@@ -29,9 +29,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 607,
-    "directoryCount": 97,
-    "referenceEdgeCount": 2010,
+    "fileCount": 611,
+    "directoryCount": 98,
+    "referenceEdgeCount": 2012,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -43,9 +43,9 @@
       "documentation": 16,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
-      "root-or-configuration": 16,
+      "root-or-configuration": 19,
       "styles": 6,
-      "tests": 79
+      "tests": 80
     },
     "filesByMocRole": {
       "application-organ": 6,
@@ -65,12 +65,12 @@
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
-      "system-configuration": 14,
+      "system-configuration": 17,
       "system-maintenance": 10,
-      "verification": 79,
+      "verification": 80,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 607
+    "filesWithMocFootprint": 611
   },
   "directories": [
     {
@@ -946,6 +946,16 @@
     {
       "id": "dir:./moc",
       "path": "./moc/",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      }
+    },
+    {
+      "id": "dir:./moc/agent",
+      "path": "./moc/agent/",
       "mocFootprint": {
         "owner": "moc",
         "role": "system-configuration",
@@ -8075,6 +8085,48 @@
       "sha256": "1a8e301d792627db1d691cea3a9685b8ec7a6d4f5b4a899508bce84690af252b"
     },
     {
+      "id": "file:./moc/agent/__init__.py",
+      "path": "./moc/agent/__init__.py",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "py",
+      "bytes": 168,
+      "sha256": "859163177db1bc50019be11f9c74012e150cbbbbc4613cd046ac029e084bde27"
+    },
+    {
+      "id": "file:./moc/agent/__main__.py",
+      "path": "./moc/agent/__main__.py",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "py",
+      "bytes": 1858,
+      "sha256": "f54a96cacb99a9d04bc9b8702f82d9bf3e2db1e9d8f5e24d9fe171de2b6b1ac1"
+    },
+    {
+      "id": "file:./moc/agent/local_agent.py",
+      "path": "./moc/agent/local_agent.py",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "py",
+      "bytes": 12283,
+      "sha256": "9ad00211c15ed0c2f567a94921a3f0093f7324431250ad01cadcba6a4afcaba7"
+    },
+    {
       "id": "file:./moc/knowledge/README.md",
       "path": "./moc/knowledge/README.md",
       "category": "root-or-configuration",
@@ -9319,6 +9371,20 @@
       "format": "py",
       "bytes": 2562,
       "sha256": "626fce9f583918e5dcb6670d706ac6b0de8125b0bc1d6139271c75086a972af3"
+    },
+    {
+      "id": "file:./tests/test_moc_local_agent.py",
+      "path": "./tests/test_moc_local_agent.py",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 2344,
+      "sha256": "782be82564f73e6b90e811b02138da32c8d69e9acc217e91735984ffcf4d42e3"
     },
     {
       "id": "file:./tests/test_normalize_all.py",
@@ -20267,6 +20333,18 @@
       "to": "file:./tools/validate_data.py",
       "relation": "markdown-code-path",
       "specifier": "tools/validate_data.py"
+    },
+    {
+      "from": "file:./moc/agent/__init__.py",
+      "to": "file:./moc/agent/local_agent.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/local_agent.py"
+    },
+    {
+      "from": "file:./moc/agent/__main__.py",
+      "to": "file:./moc/agent/local_agent.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/local_agent.py"
     },
     {
       "from": "file:./moc/knowledge/README.md",
