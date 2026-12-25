@@ -11,7 +11,9 @@ import os
 import re
 import sqlite3
 import unicodedata
+from collections import Counter
 from dataclasses import dataclass, asdict
+from html import unescape
 from pathlib import Path
 from typing import Any
 
@@ -27,6 +29,50 @@ def tokens(text: str) -> list[str]:
     ignored = {"va", "la", "cua", "cho", "trong", "mot", "nhung", "cac",
                "toi", "ban", "gi", "nao", "hay", "ve", "voi", "tu"}
     return [t for t in normalize(text).split() if len(t) > 1 and t not in ignored]
+
+
+def _plain_text(value: Any) -> str:
+    """Convert nested JSON text fields and HTML fragments into searchable text."""
+    if value is None or isinstance(value, (bool, int, float)):
+        return ""
+    if isinstance(value, str):
+        text = re.sub(r"<(script|style)\\b[^>]*>.*?</\\1>", " ", value,
+                      flags=re.IGNORECASE | re.DOTALL)
+        text = re.sub(r"<[^>]+>", " ", text)
+        return re.sub(r"\\s+", " ", unescape(text)).strip()
+    if isinstance(value, list):
+        return " ".join(part for item in value if (part := _plain_text(item)))
+    if isinstance(value, dict):
+        return " ".join(
+            part for key, item in value.items()
+            if not str(key).startswith("_") and (part := _plain_text(item))
+        )
+    return ""
+
+
+def _pick(item: dict[str, Any], *keys: str) -> str:
+    for key in keys:
+        value = item.get(key)
+        if isinstance(value, (str, int, float)) and str(value).strip():
+            return str(value).strip()
+    return ""
+
+
+def _record_body(item: dict[str, Any]) -> str:
+    preferred = ("content", "text", "body", "desc", "description", "summary",
+                 "meaning", "mean", "style", "tags", "questions", "works",
+                 "attributedWorks", "unverifiedAttributions", "sourceReferences")
+    parts = []
+    for key in preferred:
+        if key in item:
+            value = _plain_text(item[key])
+            if value:
+                parts.append(f"{key}: {value}")
+    if not parts:
+        parts = [f"{key}: {value}" for key, raw in item.items()
+                 if key not in {"id", "title", "author", "name", "label"}
+                 and (value := _plain_text(raw))]
+    return "\\n".join(parts)
 
 
 @dataclass
@@ -112,6 +158,76 @@ class LocalStore:
         self.db.commit()
         stored = self.db.execute("SELECT COUNT(*) FROM knowledge").fetchone()[0]
         return {"records_read": count, "unique_ids": len(seen), "records_in_store": stored}
+
+    def ingest_directory(self, root: str | Path) -> dict[str, int]:
+        """Read every JSON/JSONL file below root, preserving per-file provenance."""
+        base = Path(root).expanduser()
+        if not base.is_dir():
+            raise FileNotFoundError(f"Không tìm thấy thư mục dữ liệu: {base}")
+        files = sorted(
+            path for path in base.rglob("*")
+            if path.is_file() and path.suffix.lower() in {".json", ".jsonl"}
+        )
+        records_read = 0
+        files_read = 0
+        for path in files:
+            relative = path.relative_to(base).as_posix()
+            try:
+                if path.suffix.lower() == ".jsonl":
+                    items = []
+                    with path.open("r", encoding="utf-8") as handle:
+                        for line_no, line in enumerate(handle, 1):
+                            if line.strip():
+                                parsed = json.loads(line)
+                                if not isinstance(parsed, dict):
+                                    raise ValueError(f"{relative}:{line_no}: mỗi dòng phải là object JSON")
+                                items.append(parsed)
+                else:
+                    parsed = json.loads(path.read_text(encoding="utf-8"))
+                    items = parsed if isinstance(parsed, list) else [parsed]
+                if not items:
+                    files_read += 1
+                    continue
+                for index, item in enumerate(items, 1):
+                    if not isinstance(item, dict):
+                        continue
+                    source_id = _pick(item, "id", "slug", "key") or f"record-{index}"
+                    title = _pick(item, "title", "name", "label", "term") or f"{path.stem} · {index}"
+                    stable_id = f"{relative}#{source_id}"
+                    body = _record_body(item)
+                    author = _pick(item, "author", "authorName", "creator")
+                    source_refs = item.get("sourceReferences", [])
+                    source_url = _pick(item, "sourceUrl", "url")
+                    if not source_url and isinstance(source_refs, list):
+                        source_url = next((str(url) for url in source_refs
+                                           if isinstance(url, str) and url.startswith(("https://", "http://"))), "")
+                    status = _pick(item, "textStatus", "verificationStatus",
+                                   "referenceStatus", "contentReferenceStatus", "recordStatus")
+                    stored = dict(item)
+                    stored["_moc_source_path"] = relative
+                    stored["_moc_source_id"] = source_id
+                    stored["_moc_record_index"] = index
+                    self.db.execute("""
+                        INSERT INTO knowledge
+                        (id,title,author,poem_number,body,text_status,source_url,source_edition,rights_note,raw_json)
+                        VALUES (?,?,?,?,?,?,?,?,?,?)
+                        ON CONFLICT(id) DO UPDATE SET
+                          title=excluded.title, author=excluded.author,
+                          poem_number=excluded.poem_number, body=excluded.body,
+                          text_status=excluded.text_status, source_url=excluded.source_url,
+                          source_edition=excluded.source_edition, rights_note=excluded.rights_note,
+                          raw_json=excluded.raw_json
+                    """, (stable_id, title, author, _pick(item, "number", "poemNumber"),
+                          body, status, source_url, _pick(item, "edition", "sourceEdition"),
+                          _pick(item, "rightsNote", "license"), json.dumps(stored, ensure_ascii=False)))
+                    records_read += 1
+                files_read += 1
+            except (OSError, UnicodeError, json.JSONDecodeError, ValueError) as exc:
+                raise ValueError(f"Lỗi đọc dữ liệu {relative}: {exc}") from exc
+        self.db.commit()
+        stored_count = self.db.execute("SELECT COUNT(*) FROM knowledge").fetchone()[0]
+        return {"files_read": files_read, "files_found": len(files),
+                "records_read": records_read, "records_in_store": stored_count}
 
     def search(self, query: str, limit: int = 5) -> list[sqlite3.Row]:
         query_norm = normalize(query)
@@ -238,10 +354,28 @@ class TextComposer:
                 )
                 answer = "\n".join(lines)
         elif intent == "analysis":
-            answer = (f"Mộc tìm thấy tác phẩm **{best['title']}**. "
-                      "Kho hiện cung cấp văn bản và metadata nguồn, nhưng chưa có đủ dữ liệu phân tích "
-                      "được kiểm chứng để kết luận về nội dung hay nghệ thuật. "
-                      "Cần phân tích văn bản và đối chiếu nguồn trước khi đưa ra nhận định.")
+            if best["body"]:
+                plain = _plain_text(best["body"])
+                lines = [line.strip() for line in best["body"].splitlines() if line.strip()]
+                words = tokens(plain)
+                frequent = [word for word, count in Counter(words).most_common(5) if count > 1]
+                excerpts = [line[:180] for line in lines[:2]]
+                answer_lines = [
+                    "Tôi là Mộc. Tôi sẽ phân biệt điều văn bản cho thấy với điều tôi mới chỉ suy luận.",
+                    f"Đối tượng: **{best['title']}**.",
+                    f"Tác giả/quy thuộc trong dữ liệu: {best['author'] or 'Chưa ghi rõ'}.",
+                    f"Trạng thái nguồn: {status}.",
+                    f"Bằng chứng hiện có: {len(lines)} đoạn/dòng dữ liệu; {len(plain)} ký tự văn bản sau khi làm sạch định dạng."
+                ]
+                if frequent:
+                    answer_lines.append("Một số từ xuất hiện lặp trong dữ liệu: " + ", ".join(frequent) + ". Đây chỉ là dấu hiệu từ vựng, chưa tự nó chứng minh chủ đề.")
+                if excerpts:
+                    answer_lines.append("Trích đoạn làm căn cứ:\\n" + "\\n".join(f"- {part}" for part in excerpts))
+                answer_lines.append("Nhận định của Mộc: tôi có thể bắt đầu phân tích từ cấu trúc và từ ngữ quan sát được; để kết luận về bối cảnh lịch sử, dụng ý tác giả hoặc giá trị nghệ thuật, cần đối chiếu thêm nguồn đáng tin cậy.")
+                answer = "\\n".join(answer_lines)
+            else:
+                answer = (f"Tôi là Mộc. Tôi tìm thấy **{best['title']}**, nhưng bản ghi chưa có phần văn bản để phân tích. "
+                          "Tôi không suy diễn nội dung từ nhan đề hoặc metadata.")
         elif intent == "summary":
             answer = (f"**{best['title']}**\n\n"
                       f"Tác giả/quy thuộc trong dữ liệu: {best['author'] or 'Chưa ghi rõ'}.\n"
@@ -273,6 +407,9 @@ class MocLocalAgent:
 
     def ingest(self, corpus_path: str | Path) -> dict[str, int]:
         return self.store.ingest_jsonl(corpus_path)
+
+    def ingest_all(self, data_root: str | Path = "data") -> dict[str, int]:
+        return self.store.ingest_directory(data_root)
 
     def ask(self, query: str) -> AgentResult:
         query = str(query or "").strip()
