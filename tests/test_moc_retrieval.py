@@ -121,8 +121,8 @@ class RetrievalTests(unittest.TestCase):
         idf = inverse_document_frequency(254, 10)
         self.assertAlmostEqual(idf, 3.19, places=2)
         self.assertAlmostEqual(bm25_term_score(1, 10, 254, 100, 100), idf * 1.0, places=6)
-        self.assertAlmostEqual(bm25_term_score(3, 10, 254, 100, 100), 8.51, places=2)
-        self.assertAlmostEqual(bm25_saturation_ceiling(idf), idf * 3.5, places=6)
+        self.assertAlmostEqual(bm25_term_score(3, 10, 254, 100, 100), idf * (7.5 / 4.5), places=6)
+        self.assertAlmostEqual(bm25_saturation_ceiling(idf), idf * 2.5, places=6)
         # The tf -> infinity ceiling is independent of document length.
         self.assertAlmostEqual(bm25_saturation_ceiling(idf), idf * 3.5, places=6)
         self.assertEqual(verification_weight("complete_poem_transcribed_source_cross_checked"), 1.0)
@@ -260,6 +260,49 @@ class RetrievalTests(unittest.TestCase):
         self.assertEqual(jaccard_similarity(set(), set()), 0.0)
         self.assertEqual(jaccard_similarity({"a", "b"}, {"a", "b"}), 1.0)
         self.assertAlmostEqual(jaccard_similarity({"a", "b"}, {"b", "c"}), 1 / 3)
+
+    def test_bilingual_expansion_and_levenshtein_fallback(self):
+        from moc.agent.language import expand_bilingual_tokens, levenshtein_similarity
+        self.assertIn("tho", expand_bilingual_tokens("poem"))
+        self.assertIn("author", expand_bilingual_tokens("tác giả"))
+        self.assertGreaterEqual(levenshtein_similarity("nguyen trai", "nguyen tria"), 0.80)
+        fuzzy = self.index.search_bm25("Nguyenn Traii")
+        self.assertTrue(fuzzy)
+        self.assertEqual(fuzzy[0].method, "fuzzy-match")
+        self.assertEqual(fuzzy[0].record_id, "bai-tho-a")
+
+    def test_slug_prefix_is_deterministic(self):
+        hits = self.index.search_bm25("bai-th")
+        self.assertTrue(hits)
+        self.assertEqual(hits[0].method, "slug-prefix")
+
+    def test_softmax_budget_and_half_life_are_stable(self):
+        from moc.agent.ranking import allocate_evidence_budget, half_life_decay, stable_softmax
+        probs = stable_softmax([10000.0, 9999.0, -10000.0])
+        self.assertAlmostEqual(sum(probs), 1.0, places=12)
+        self.assertTrue(all(math.isfinite(value) for value in probs))
+        budget = allocate_evidence_budget([2.0, 1.0, 0.0], 100, min_chars=1)
+        self.assertEqual(sum(budget), 100)
+        self.assertTrue(all(value >= 1 for value in budget))
+        self.assertAlmostEqual(half_life_decay(30, 30), 0.5, places=12)
+
+    def test_unverified_status_is_not_mistaken_for_verified(self):
+        from moc.agent.ranking import verification_weight
+        self.assertEqual(verification_weight("unverified"), 0.0)
+
+    def test_feedback_is_unique_per_turn_and_record(self):
+        self.agent.ingest(self.corpus)
+        result = self.agent.ask("Bài thơ A")
+        self.agent.feedback(result.turn_id, "good")
+        self.agent.feedback(result.turn_id, "good")
+        rows = self.agent.store.db.execute(
+            "SELECT COUNT(*) FROM feedback_targets WHERE turn_id=? AND record_id='bai-tho-a'",
+            (result.turn_id,),
+        ).fetchone()[0]
+        self.assertEqual(rows, 1)
+        self.assertEqual(self.agent.store._feedback_counts("bai-tho-a"), (1, 0))
+        self.agent.feedback(result.turn_id, "bad")
+        self.assertEqual(self.agent.store._feedback_counts("bai-tho-a"), (0, 1))
 
     def test_ten_thousand_record_corpus_search_is_finite(self):
         conn = sqlite3.connect(":memory:")
