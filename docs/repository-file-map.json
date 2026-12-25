@@ -8989,8 +8989,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 16482,
-      "sha256": "036ededd00b511d5f2efd770902140c4d5fe980c483aa3b776ac6a3fcd8caf1c"
+      "bytes": 17515,
+      "sha256": "bee3f5ae488110a9429745905919daa4b0fd5c0cb6072750ef78bc198e9b225c"
     },
     {
       "id": "file:./tests/om0/test_cli_path_safety.py",
