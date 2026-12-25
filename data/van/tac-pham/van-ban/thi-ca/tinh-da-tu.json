@@ -2,18 +2,19 @@
   "id": "tinh-da-tu",
   "title": "Tĩnh Dạ Tứ",
   "author": "Lý Bạch",
-  "language": "Hán văn (bản chữ giản thể)",
-  "edition": "Bản thông dụng được ghi trong tài liệu học thuật/giáo dục; cần phân biệt với dị bản cổ dùng 看月光 và 望山月.",
+  "language": "Quốc ngữ (phiên âm Hán-Việt)",
+  "edition": "Bản phiên âm Hán-Việt thông dụng, tương ứng nguyên bản chữ Hán trong tài liệu đối chiếu.",
   "sourceReferences": [
-    "https://www.moe.gov.cn/srcsite/A06/s3331/201612/W020161213303084709835.pdf",
-    "https://www.gdwx.fudan.edu.cn/22/fe/c23469a205566/page.htm"
+    "https://www.nongnghiephaingoai.com/wp-content/uploads/2017/04/TuyenTapThoDuong.pdf",
+    "https://longnguyenduc.wordpress.com/page/8/",
+    "https://www.moe.gov.cn/srcsite/A06/s3331/201612/W020161213303084709835.pdf"
   ],
-  "verificationStatus": "verified",
+  "verificationStatus": "quoc_ngu_han_viet_transcription_added_source_cross_checked",
   "content": [
-    "床前明月光，",
-    "疑是地上霜。",
-    "举头望明月，",
-    "低头思故乡。"
+    "Sàng tiền minh nguyệt quang,",
+    "Nghi thị địa thượng sương.",
+    "Cử đầu vọng minh nguyệt,",
+    "Đê đầu tư cố hương."
   ],
-  "notes": "Đây là bản thông dụng trong tài liệu giáo dục. Nghiên cứu văn bản học của Đại học Phúc Đán ghi nhận các bản cổ có dị văn: “床前看月光” và “举头望山月”. Không ghép các dị bản vào cùng một văn bản."
+  "notes": "Đã chuyển nội dung lưu trữ sang phiên âm Hán-Việt bằng chữ Quốc ngữ theo nguồn đối chiếu. Dị bản cổ được ghi nhận riêng trong chú thích nghiên cứu; không trộn vào bản phiên âm này."
 }
