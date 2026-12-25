@@ -133,6 +133,10 @@ class LocalStore:
             );
         """)
         self.db.commit()
+        from .retrieval import MocKnowledgeIndex
+        self.index = MocKnowledgeIndex(self.db)
+        self.index.rebuild_fts_index()
+        self.index.rebuild_relations_from_corpus()
 
     def ingest_jsonl(self, path: str | Path) -> dict[str, int]:
         source = Path(path)
@@ -170,6 +174,7 @@ class LocalStore:
                       str(item.get("rightsNote") or ""), json.dumps(item, ensure_ascii=False)))
                 count += 1
         self.db.commit()
+        self.rebuild_retrieval_indexes()
         stored = self.db.execute("SELECT COUNT(*) FROM knowledge").fetchone()[0]
         return {"records_read": count, "unique_ids": len(seen), "records_in_store": stored}
 
@@ -265,6 +270,7 @@ class LocalStore:
             except (OSError, UnicodeError, json.JSONDecodeError, ValueError) as exc:
                 raise ValueError(f"Lỗi đọc dữ liệu {relative}: {exc}") from exc
         self.db.commit()
+        self.rebuild_retrieval_indexes()
         stored_count = self.db.execute("SELECT COUNT(*) FROM knowledge").fetchone()[0]
         return {"files_read": files_read, "files_found": len(files),
                 "empty_placeholders_skipped": empty_placeholders,
@@ -436,39 +442,33 @@ class LocalStore:
                 "SELECT COUNT(*) FROM internal_files").fetchone()[0],
         }
 
+    def rebuild_retrieval_indexes(self) -> dict[str, int]:
+        fts_records = self.index.rebuild_fts_index()
+        relation_edges = self.index.rebuild_relations_from_corpus()
+        return {"fts_records": fts_records, "relation_edges": relation_edges}
+
+    def hybrid_search(self, query: str, limit: int = 5):
+        primary = self.index.search_bm25(query, limit=min(limit, self.index.MAX_PRIMARY_RECORDS))
+        related = self.index.expand_graph(
+            [hit.record_id for hit in primary[:self.index.MAX_GRAPH_SEEDS]],
+            max_seeds=self.index.MAX_GRAPH_SEEDS,
+            max_related=self.index.MAX_RELATED_RECORDS,
+            max_hops=3,
+        )
+        return primary, related
+
     def search(self, query: str, limit: int = 5) -> list[sqlite3.Row]:
-        query_norm = normalize(query)
-        query_tokens = set(tokens(query))
-        if not query_norm:
+        # Preserve the legacy return type and expose only primary evidence here.
+        primary, _related = self.hybrid_search(query, limit)
+        if not primary:
             return []
-        rows = self.db.execute("SELECT * FROM knowledge").fetchall()
-        ranked: list[tuple[float, sqlite3.Row]] = []
-        title_matches: list[tuple[float, sqlite3.Row]] = []
-        for row in rows:
-            title_norm = normalize(row["title"])
-            id_norm = normalize(row["id"].replace("-", " "))
-            if title_norm and title_norm in query_norm:
-                title_matches.append((100.0, row))
-            elif id_norm and id_norm in query_norm:
-                title_matches.append((95.0, row))
-            body_norm = normalize(row["body"] or "")
-            author_norm = normalize(row["author"] or "")
-            score = 0.0
-            if query_norm == title_norm or query_norm == id_norm:
-                score += 100.0
-            elif title_norm and (title_norm in query_norm or query_norm in title_norm):
-                score += 35.0
-            if author_norm and author_norm in query_norm:
-                score += 12.0
-            score += 7.0 * len(query_tokens & set(tokens(row["title"])))
-            score += 1.0 * len(query_tokens & set(tokens(body_norm)))
-            if score:
-                ranked.append((score, row))
-        ranked.sort(key=lambda pair: (-pair[0], pair[1]["id"]))
-        if title_matches:
-            title_matches.sort(key=lambda pair: (-pair[0], pair[1]["id"]))
-            return [row for _, row in title_matches[:limit]]
-        return [row for _, row in ranked[:limit]]
+        ids = [hit.record_id for hit in primary]
+        placeholders = ",".join("?" for _ in ids)
+        rows = self.db.execute(
+            f"SELECT * FROM knowledge WHERE id IN ({placeholders})", ids
+        ).fetchall()
+        by_id = {row["id"]: row for row in rows}
+        return [by_id[hit.record_id] for hit in primary if hit.record_id in by_id]
 
     def remember_turn(self, query: str, result: AgentResult) -> int:
         cursor = self.db.execute(
