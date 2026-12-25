@@ -3,15 +3,40 @@
   "title": "Truyện Kiều",
   "author": "Nguyễn Du",
   "language": "Chữ Nôm; bản Quốc ngữ",
-  "edition": "Bản Chiêm Vân Thị dưới tựa Thúy Kiều Truyện tường chú trên Wikisource; không coi là bản phê bình văn bản duy nhất",
+  "edition": "Bản Liễu Văn Đường 1866 trên Wikisource",
   "sourceReferences": [
-    "https://vi.wikisource.org/wiki/Truy%E1%BB%87n_Ki%E1%BB%81u",
-    "https://hannom.vass.gov.vn/web/tchn/DATA1/0003v.htm",
-    "https://vienvanhoc.vass.gov.vn/tu-lieu/thu-muc-tai-lieu-nguyen-du-507997"
+    "https://vi.wikisource.org/wiki/Truy%E1%BB%87n_Ki%E1%BB%81u_%28b%E1%BA%A3n_Li%E1%BB%85u_V%C4%83n_%C3%90%C6%B0%E1%BB%9Dng_1866%29",
+    "https://www.nomfoundation.org/nom-project/tale-of-kieu/kieu-introduction?uiLang=en"
   ],
-  "externalTextUrl": "https://vi.wikisource.org/wiki/Truy%E1%BB%87n_Ki%E1%BB%81u",
+  "externalTextUrl": "https://vi.wikisource.org/wiki/Truy%E1%BB%87n_Ki%E1%BB%81u_%28b%E1%BA%A3n_Li%E1%BB%85u_V%C4%83n_%C3%90%C6%B0%E1%BB%9Dng_1866%29",
   "externalTextStatus": "full_text_available_at_source",
-  "verificationStatus": "external_full_text_available",
+  "verificationStatus": "partial_excerpt_saved_full_text_not_imported",
   "content": null,
-  "notes": "Nguồn Wikisource cung cấp toàn văn bản Quốc ngữ. Cần ghi rõ ấn bản Chiêm Vân Thị và đối chiếu với bản Nôm/ấn bản nghiên cứu trước khi nhập bản văn vào kho nội bộ."
+  "excerpt": {
+    "type": "partial",
+    "range": "20 câu mở đầu",
+    "lines": [
+      "Trăm năm trong cõi người ta.",
+      "Chữ tài chữ mệnh khéo là ghét nhau.",
+      "Trải qua một cuộc bể dâu,",
+      "Những điều trông thấy đã đau đớn lòng.",
+      "Lạ gì bỉ sắc tư phong,",
+      "Trời xanh quen với má hồng đánh ghen.",
+      "Cảo thơm lần giở trước đèn,",
+      "Phong tình có lục còn truyền sử xanh.",
+      "Rằng: Năm Gia Tĩnh triều Minh,",
+      "Bốn phương phẳng lặng, hai kinh vững vàng.",
+      "Có nhà viên ngoại họ Vương,",
+      "Gia tư nghĩ cũng thường thường bậc trung.",
+      "Một trai con thứ rốt lòng,",
+      "Vương Quan là chữ, nối dòng nho gia.",
+      "Đầu lòng hai ả tố nga.",
+      "Thuý Kiều là chị, em là Thuý Vân.",
+      "Mai cốt cách, tuyết tinh thần,",
+      "Một người một vẻ, mười phân vẹn mười.",
+      "Vân xem trang trọng khác vời,",
+      "Khuôn trăng đầy đặn, nét ngài nở nang"
+    ]
+  },
+  "notes": "Đã lưu trích đoạn 20 câu đầu theo bản Liễu Văn Đường 1866; đây KHÔNG phải toàn văn 3254 câu. Không đưa excerpt vào trường content để tránh ứng dụng hiểu nhầm là văn bản hoàn chỉnh. Cần nhập đủ văn bản và đối chiếu dị bản trước khi chuyển trạng thái hoàn chỉnh."
 }
