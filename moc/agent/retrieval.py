@@ -168,6 +168,17 @@ class MocKnowledgeIndex:
             exact.sort(key=lambda row: row["id"])
             return [RetrievalHit(row["id"], exact_boost, "exact-match")
                     for row in exact[:limit]]
+        # If a query names one or more complete titles inside a longer request
+        # (for example "so sánh Bài thơ A"), keep that exact-title set isolated
+        # instead of letting shared generic words pull in unrelated records.
+        phrase_matches = [row for row in exact_rows
+                          if normalize_vi(row["title"])
+                          and normalize_vi(row["title"]) in q_norm]
+        if phrase_matches:
+            phrase_matches.sort(key=lambda row: (-len(normalize_vi(row["title"])),
+                                                  row["id"]))
+            return [RetrievalHit(row["id"], exact_boost * 0.8, "title-phrase")
+                    for row in phrase_matches[:limit]]
         if not q_tokens:
             return []
         if self.fts5_enabled:
