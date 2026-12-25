@@ -15,7 +15,7 @@ def main() -> int:
                         help="Đường dẫn corpus JSONL")
     parser.add_argument("--ingest", action="store_true", help="Nạp/cập nhật corpus JSONL")
     parser.add_argument("--ingest-all", action="store_true",
-                        help="Quét và nạp toàn bộ JSON/JSONL dưới data/")
+                        help="Kiểm kê và nạp toàn bộ tệp dữ liệu được hỗ trợ dưới data/")
     parser.add_argument("--data-root", default="data",
                         help="Thư mục dữ liệu gốc, mặc định: data")
     parser.add_argument("--stats", action="store_true", help="Hiển thị thống kê local")
@@ -25,9 +25,8 @@ def main() -> int:
     agent = MocLocalAgent(args.db)
     try:
         if (not args.ingest and not args.ingest_all and not args.stats
-                and not agent.store.has_directory_ingestion()
                 and Path(args.data_root).is_dir()):
-            print("Mộc đang đồng bộ kho dữ liệu vào bộ nhớ local...")
+            print("Mộc đang đồng bộ toàn bộ tệp trong kho dữ liệu vào bộ nhớ local...")
             print(json.dumps(agent.ingest_all(args.data_root), ensure_ascii=False, indent=2))
         if args.ingest:
             print(json.dumps(agent.ingest(args.corpus), ensure_ascii=False, indent=2))
