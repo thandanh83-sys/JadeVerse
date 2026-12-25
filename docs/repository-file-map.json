@@ -29,9 +29,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 636,
+    "fileCount": 638,
     "directoryCount": 105,
-    "referenceEdgeCount": 2069,
+    "referenceEdgeCount": 2070,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -43,9 +43,9 @@
       "documentation": 16,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
-      "root-or-configuration": 31,
+      "root-or-configuration": 32,
       "styles": 6,
-      "tests": 80
+      "tests": 81
     },
     "filesByMocRole": {
       "application-organ": 6,
@@ -65,12 +65,12 @@
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
-      "system-configuration": 29,
+      "system-configuration": 30,
       "system-maintenance": 10,
-      "verification": 80,
+      "verification": 81,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 636
+    "filesWithMocFootprint": 638
   },
   "directories": [
     {
@@ -8403,8 +8403,22 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 37002,
-      "sha256": "d8d6f75ce41150a4e2f04c0220c59cd1cff79b02fa3e14763ea51df783a0c381"
+      "bytes": 36946,
+      "sha256": "c046aa14b86e57aa96951819224156433a792205618d833954a362f4a5a34a0c"
+    },
+    {
+      "id": "file:./moc/agent/retrieval.py",
+      "path": "./moc/agent/retrieval.py",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "py",
+      "bytes": 10617,
+      "sha256": "31d2c2fd47be919513201b70ddea961ad288068048ed2f7f0976dd60c2195a0f"
     },
     {
       "id": "file:./moc/agent/security.py",
@@ -9805,6 +9819,20 @@
       "format": "py",
       "bytes": 17416,
       "sha256": "7c535127c2dbc1b3465e97532d17aa056c905ba381f62c24ad5d549cb07fecad"
+    },
+    {
+      "id": "file:./tests/test_moc_retrieval.py",
+      "path": "./tests/test_moc_retrieval.py",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 2607,
+      "sha256": "9f7ea3fc90db39920fbaf3b059616e78b76f5fc1cd842e1343e7e73e26cebf74"
     },
     {
       "id": "file:./tests/test_normalize_all.py",
@@ -21101,6 +21129,12 @@
       "to": "file:./moc/agent/local_agent.py",
       "relation": "python-import",
       "specifier": "moc/agent/local_agent.py"
+    },
+    {
+      "from": "file:./moc/agent/local_agent.py",
+      "to": "file:./moc/agent/retrieval.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/retrieval.py"
     },
     {
       "from": "file:./moc/agent/local_agent.py",
