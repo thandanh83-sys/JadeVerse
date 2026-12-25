@@ -316,3 +316,54 @@ test('Mộc stops an already-aborted request before parsing or invoking RAG', as
         RagEngine.prototype.ask = originalAsk;
     }
 });
+
+
+test('RAG merges grounded query variants without duplicating DataHub records', async () => {
+    const requestContext = MocAI.createRequestContext('Tìm hiểu tác phẩm A của Nguyễn Du');
+    const calls = [];
+    const engine = new RagEngine();
+    const invokeCapability = async (capabilityId, methodName, args, options) => {
+        calls.push({ capabilityId, methodName, args, options });
+        if (methodName === 'resolveIdFromQuery') return null;
+        if (methodName === 'search') {
+            if (args[0] === 'Tìm hiểu tác phẩm A của Nguyễn Du') {
+                return [
+                    { id: 'work-a', title: 'Tác phẩm A', type: 'triet-thuyet' },
+                    { id: 'work-b', title: 'Tác phẩm B', type: 'triet-thuyet' }
+                ];
+            }
+            if (args[0] === 'Nguyễn Du') {
+                return [
+                    { id: 'work-b', title: 'Tác phẩm B', type: 'triet-thuyet' },
+                    { id: 'author-a', title: 'Nguyễn Du', type: 'ky-tai' }
+                ];
+            }
+            return [{ id: 'work-c', title: 'Tác phẩm C', type: 'triet-thuyet' }];
+        }
+        if (methodName === 'getMetadata') {
+            const id = args[0];
+            return {
+                id,
+                group: id === 'author-a' ? 'ky-tai' : 'triet-thuyet',
+                data: { title: id === 'author-a' ? 'Nguyễn Du' : `Hồ sơ ${id}` }
+            };
+        }
+        throw new Error('Unexpected DataHub method: ' + methodName);
+    };
+
+    const result = await engine.retrieve('Tìm hiểu tác phẩm A của Nguyễn Du', {
+        requestContext,
+        invokeCapability,
+        queryVariants: ['Tìm hiểu tác phẩm A của Nguyễn Du', 'Nguyễn Du', 'Tác phẩm A']
+    });
+
+    assert.deepEqual(result.records.map(record => record.id), ['work-a', 'work-b', 'author-a', 'work-c']);
+    const searches = calls.filter(call => call.methodName === 'search');
+    assert.deepEqual(searches.map(call => call.args[0]), [
+        'Tìm hiểu tác phẩm A của Nguyễn Du',
+        'Nguyễn Du',
+        'Tác phẩm A'
+    ]);
+    assert.ok(searches.every(call => call.options.requestContext === requestContext));
+    assert.ok(searches.every(call => call.args[1].requestContext === requestContext));
+});
