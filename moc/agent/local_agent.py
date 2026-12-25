@@ -6,6 +6,7 @@ No model weights, GPU, external API, or remote inference.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
