@@ -1318,8 +1318,8 @@
         "runtime": "configuration"
       },
       "format": "ps1",
-      "bytes": 891,
-      "sha256": "0aa3d509e508e86b90bd5c29e4c326faae03871f025d5ce445eb3ed750b46ccc"
+      "bytes": 1092,
+      "sha256": "3b37e4b74de0f343d3128167e9caee33f6b701c86f190f6cfd1aa624d8a4f53d"
     },
     {
       "id": "file:./Start-Moc.ps1",
