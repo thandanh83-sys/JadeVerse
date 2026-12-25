@@ -67,10 +67,10 @@ class MocLocalAgentTests(unittest.TestCase):
         (repo_root / ".git").mkdir()
         (repo_root / "secrets").mkdir()
         (repo_root / "moc" / "agent" / "core.py").write_text(
-            "class CoreEngine:\\n    pass\\nAPI_KEY = 'supersecretvalue12345'\\n",
+            "class CoreEngine:\n    pass\nAPI_KEY = 'supersecretvalue12345'\n",
             encoding="utf-8")
         (repo_root / "js" / "runtime.js").write_text(
-            "export const runtime = 'local';\\n", encoding="utf-8")
+            "export const runtime = 'local';\n", encoding="utf-8")
         (repo_root / ".git" / "ignored.py").write_text("secret = 'not indexed'", encoding="utf-8")
         (repo_root / "secrets" / "private.py").write_text("private = 'not indexed'", encoding="utf-8")
         (repo_root / ".env").write_text("PASSWORD=supersecretvalue12345", encoding="utf-8")
