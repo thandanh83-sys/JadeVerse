@@ -29,21 +29,21 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 611,
+    "fileCount": 614,
     "directoryCount": 98,
-    "referenceEdgeCount": 2012,
+    "referenceEdgeCount": 2014,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
       "application-code": 93,
       "assets": 12,
-      "automation": 12,
+      "automation": 13,
       "build-and-validation-tools": 10,
       "data": 351,
       "documentation": 16,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
-      "root-or-configuration": 19,
+      "root-or-configuration": 21,
       "styles": 6,
       "tests": 80
     },
@@ -57,7 +57,7 @@
       "knowledge-access": 1,
       "knowledge-network": 4,
       "knowledge-substrate": 351,
-      "lifecycle-governance": 12,
+      "lifecycle-governance": 13,
       "native-model-runtime": 11,
       "native-runtime-engine": 4,
       "navigation-adapter": 1,
@@ -65,12 +65,12 @@
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
-      "system-configuration": 17,
+      "system-configuration": 19,
       "system-maintenance": 10,
       "verification": 80,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 611
+    "filesWithMocFootprint": 614
   },
   "directories": [
     {
@@ -1168,6 +1168,20 @@
       "sha256": "16a812d669e2403980a2e568c3ae86368ef813b1ac5b2497f89cc38f30d65447"
     },
     {
+      "id": "file:./.github/workflows/moc-local-agent.yml",
+      "path": "./.github/workflows/moc-local-agent.yml",
+      "category": "automation",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "lifecycle-governance",
+        "relation": "build-validation-and-deployment",
+        "runtime": "automation"
+      },
+      "format": "yml",
+      "bytes": 652,
+      "sha256": "31ec6d1468d334b0b2aa218b66e5ee4b1efcf640e4c1163c194cb73b263cd961"
+    },
+    {
       "id": "file:./.github/workflows/normalize-data.yml",
       "path": "./.github/workflows/normalize-data.yml",
       "category": "automation",
@@ -1292,6 +1306,20 @@
       "format": "md",
       "bytes": 16440,
       "sha256": "bf05b1f4b8c3a9df542925171f34ec01c167aa3f8aa32ce6d0f3145e79ac5342"
+    },
+    {
+      "id": "file:./Start-Moc-Agent.ps1",
+      "path": "./Start-Moc-Agent.ps1",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "ps1",
+      "bytes": 580,
+      "sha256": "9091b58f6ec325fca17bc20a3cc1fc6542a4b8bb52015170cdd6a98a2c0c5f92"
     },
     {
       "id": "file:./Start-Moc.ps1",
@@ -8085,6 +8113,20 @@
       "sha256": "1a8e301d792627db1d691cea3a9685b8ec7a6d4f5b4a899508bce84690af252b"
     },
     {
+      "id": "file:./moc/agent/README.md",
+      "path": "./moc/agent/README.md",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "md",
+      "bytes": 2651,
+      "sha256": "b628e206452c0f3d04f3d46ab138ba34ac9b0fb58b2422cc27169c3c3148f18a"
+    },
+    {
       "id": "file:./moc/agent/__init__.py",
       "path": "./moc/agent/__init__.py",
       "category": "root-or-configuration",
@@ -9383,8 +9425,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 2344,
-      "sha256": "782be82564f73e6b90e811b02138da32c8d69e9acc217e91735984ffcf4d42e3"
+      "bytes": 2877,
+      "sha256": "518004e6e2c9ab3f6eb207ce5ca01858c20b3333af98869d9cfbe8123503dbfe"
     },
     {
       "id": "file:./tests/test_normalize_all.py",
@@ -9995,6 +10037,18 @@
       "to": "file:./tests/browser-smoke.mjs",
       "relation": "workflow-path-literal",
       "specifier": "tests/browser-smoke.mjs"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "file:./.github/workflows/moc-local-agent.yml",
+      "relation": "workflow-path-literal",
+      "specifier": ".github/workflows/moc-local-agent.yml"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "file:./tests/test_moc_local_agent.py",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/test_moc_local_agent.py"
     },
     {
       "from": "file:./.github/workflows/normalize-data.yml",
