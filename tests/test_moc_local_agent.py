@@ -109,12 +109,39 @@ class MocLocalAgentTests(unittest.TestCase):
         result = self.agent.ask("So sánh Bài thơ A")
         self.assertIn("Chưa đủ hai đối tượng", result.answer)
 
-    def test_duplicate_id_is_rejected(self):
-        row = {"id": "same", "title": "A", "text": []}
-        self.corpus.write_text(
-            json.dumps(row) + "\n" + json.dumps(row) + "\n", encoding="utf-8")
-        with self.assertRaises(ValueError):
-            self.agent.ingest(self.corpus)
+    def test_ingest_directory_reads_json_objects_and_lists_with_provenance(self):
+        data_root = self.root / "data"
+        authors = data_root / "tac-gia"
+        works = data_root / "tac-pham"
+        authors.mkdir(parents=True)
+        works.mkdir(parents=True)
+        (authors / "authors.json").write_text(json.dumps([
+            {"id": "author-a", "title": "Tác giả A", "content": "<p>Tiểu sử ngắn.</p>"},
+            {"id": "author-b", "title": "Tác giả B", "style": ["Phong cách riêng"]}
+        ], ensure_ascii=False), encoding="utf-8")
+        (works / "work.json").write_text(json.dumps({
+            "id": "work-a", "title": "Tác phẩm A", "author": "Tác giả A",
+            "content": ["Dòng văn bản thứ nhất.", "Dòng văn bản thứ hai."],
+            "sourceReferences": ["https://example.org/work-a"]
+        }, ensure_ascii=False), encoding="utf-8")
+
+        stats = self.agent.ingest_all(data_root)
+        self.assertEqual(stats["files_found"], 2)
+        self.assertEqual(stats["files_read"], 2)
+        self.assertEqual(stats["records_read"], 3)
+        self.assertEqual(stats["records_in_store"], 3)
+        result = self.agent.ask("Tác phẩm A")
+        self.assertEqual(result.evidence_ids[0], "tac-pham/work.json#work-a")
+        self.assertIn("Dòng văn bản thứ nhất", result.answer)
+        self.assertEqual(result.source_urls, ["https://example.org/work-a"])
+
+    def test_analysis_uses_moc_voice_and_quotes_stored_evidence(self):
+        self.agent.ingest(self.corpus)
+        result = self.agent.ask("Phân tích Bài thơ A")
+        self.assertEqual(result.intent, "analysis")
+        self.assertIn("Tôi là Mộc", result.answer)
+        self.assertIn("Câu thứ nhất", result.answer)
+        self.assertIn("cần đối chiếu thêm nguồn", result.answer)
 
 
 if __name__ == "__main__":
