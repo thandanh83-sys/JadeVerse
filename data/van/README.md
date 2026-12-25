@@ -47,3 +47,23 @@ Trường `workForm` trong danh mục tác phẩm là phân loại hình thức 
 
 Các mục tập hợp giữ `recordType: "collection"` để hệ thống không trình bày chúng như một sáng tác đơn nhất. UI hiển thị riêng nhãn dạng văn bản.
 
+## Phân biệt hình thức tác phẩm thơ
+
+Trường `workForm` trong `data/van/tac-pham/danh-muc.json` mô tả hình thức văn bản, không phải thể thơ:
+
+- `individual_poem`: một bài thơ độc lập.
+- `poetry_collection`: tập thơ gồm nhiều bài (ví dụ: Quốc Âm Thi Tập).
+- `poetry_anthology`: tuyển tập nhiều bài theo tiêu chí tuyển chọn.
+- `author_poetry_selection`: mục tuyển chọn thơ theo tác giả.
+- `thematic_poetry_selection`: mục tuyển chọn thơ theo chủ đề.
+- `long_poem_ngam_khuc`: một tác phẩm ngâm khúc dài, không phải tập thơ.
+- `narrative_poem`: một tác phẩm truyện thơ.
+- `epic_poem`: một trường ca.
+- `poem_excerpt`: đoạn trích thuộc một tác phẩm thơ dài khác.
+
+Các bản ghi tập hợp giữ `recordType: "collection"` để không bị trình bày như một sáng tác đơn nhất. Giao diện dùng `workForm` để hiển thị nhãn cụ thể.
+
+## Bản kể lại và văn bản gốc
+
+Các file có `textType: "editorial-retelling"` là bản kể lại mới, không phải bản phiên chép nguyên văn. Chúng phải ghi nguồn tham khảo, dị bản và trạng thái `editorial-retelling-needs-review`; không được nâng thành văn bản gốc đã xác minh chỉ vì đã có nội dung.
+

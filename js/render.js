@@ -463,7 +463,7 @@ export function buildEncyclopediaEntryLead(item, group, detail = null) {
     let value = '';
     const notes = [];
     const workFormLabel = getWorkFormLabel(record);
-    if (workFormLabel) notes.push({ label: 'Dạng văn bản', value: workFormLabel });
+    if (workFormLabel && record.recordType !== 'collection') notes.push({ label: 'Dạng văn bản', value: workFormLabel });
 
     if (group === 'tinh-hoa') {
         const status = typeof record.authorshipStatus === 'string'
@@ -475,7 +475,7 @@ export function buildEncyclopediaEntryLead(item, group, detail = null) {
 
         value = formatWorkAttribution(record);
         if (record.recordType === 'collection') {
-            label = 'Loại bản ghi';
+            label = 'Dạng bản ghi';
             value = workFormLabel || 'Tập hợp nhiều bài thơ';
         } else if (status === 'disputed' || status === 'unverified') {
             label = 'Thông tin quy thuộc';
