@@ -140,6 +140,7 @@ export class RagEngine {
         // Expand only the explicit relationship fields supplied by DataHub's
         // structured graph. Never infer links from matching author/title text.
         const graphSeeds = records.filter(record => ['tinh-hoa', 'ky-tai'].includes(record.type)).slice(0, 5);
+        const primaryIds = new Set(records.map(record => record.id));
         const relatedById = new Map();
         for (const seed of graphSeeds) {
             if (signal?.aborted) {
@@ -169,7 +170,8 @@ export class RagEngine {
                     const value = graph[field];
                     const linked = Array.isArray(value) ? value : (value ? [value] : []);
                     for (const item of linked) {
-                        if (!item || typeof item !== 'object' || typeof item.id !== 'string' || !item.id.trim()) continue;
+                        if (!item || typeof item !== 'object' || typeof item.id !== 'string' || !item.id.trim()
+                            || primaryIds.has(item.id)) continue;
                         if (!relatedById.has(item.id)) relatedById.set(item.id, { id: item.id, relation });
                         if (relatedById.size >= 6) break;
                     }
@@ -182,25 +184,21 @@ export class RagEngine {
             if (relatedById.size >= 6) break;
         }
 
-        const existingIds = new Set(records.map(record => record.id));
-        const relatedRecords = [];
-        for (const [id, reference] of relatedById) {
-            if (existingIds.has(id)) continue;
+        const relatedRecords = await Promise.all([...relatedById].map(async ([id, reference]) => {
             if (signal?.aborted) {
                 throw Object.assign(new Error('RAG request was aborted.'), { name: 'AbortError' });
             }
             const metadata = await invokeDataHub('getMetadata', [id], id);
-            if (!metadata?.data || typeof metadata.data !== 'object' || Array.isArray(metadata.data)) continue;
+            if (!metadata?.data || typeof metadata.data !== 'object' || Array.isArray(metadata.data)) return null;
             const related = await hydrateRecord({
                 ...reference,
                 title: metadata.data.title || metadata.data.name || '',
                 author: metadata.data.author || '',
                 type: metadata.group || ''
             }, metadata);
-            if (related.title) relatedRecords.push(related);
-            existingIds.add(id);
-        }
-        return { records: [...records, ...relatedRecords] };
+            return related.title ? related : null;
+        }));
+        return { records: [...records, ...relatedRecords.filter(Boolean)] };
     }
 
     async ask(question, { onProgress, onToken, resolveConversationContext, signal, invokeCapability, requestContext } = {}) {
