@@ -89,6 +89,28 @@ test('MemoryEngine prefers a typed focal work when answer evidence contains rela
     });
 });
 
+
+
+test('MemoryEngine persists the focal entity exposed by Native Mộc Core', () => {
+    withStorage(() => {
+        MemoryEngine.saveTurn('Phân tích Truyện Kiều', {
+            answer: 'Phân tích dựa trên hồ sơ Truyện Kiều.',
+            contextEntityId: 'truyen-kieu',
+            contextEntityGroup: 'tinh-hoa',
+            meta: [
+                { id: 'truyen-kieu', title: 'Truyện Kiều' },
+                { id: 'luc-van-tien', title: 'Lục Vân Tiên' },
+                { id: 'tac-gia-nguyen-du', title: 'Nguyễn Du' }
+            ]
+        });
+
+        assert.equal(
+            MemoryEngine.resolveContext('Tác phẩm này thuộc thể loại nào?')?.targetEntity,
+            'truyen-kieu'
+        );
+    });
+});
+
 test('MemoryEngine refuses to bind an explicit work follow-up to an author-only turn', () => {
     withStorage(() => {
         MemoryEngine.saveTurn('Nguồn nào xác nhận thông tin về Truyện Kiều?', {
