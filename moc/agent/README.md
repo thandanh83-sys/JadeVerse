@@ -12,7 +12,7 @@
 - Reasoning/Text Composer: xác định ý định, truy xuất bản ghi, kiểm tra mức độ đủ bằng chứng, trích dấu hiệu từ vựng và đoạn văn làm căn cứ; phân biệt dữ kiện với nhận định. Giọng Mộc nhất quán, xưng “tôi là Mộc”, không giả vờ có cảm xúc.
 - Persistent Memory: lưu hội thoại, phản hồi và preference trong SQLite.
 - Feedback Store: ghi nhận đánh giá để làm dữ liệu cho các vòng cải thiện quy tắc sau này.
-- Security Skill (`moc/agent/security.py`): Literary-Only policy chặn câu hỏi ngoài văn học và yêu cầu truy cập mã nguồn nội bộ; Output Attestor ký HMAC-SHA256 lên nội dung, request ID, thời điểm và nonce ngẫu nhiên mới cho từng lượt; xác minh trước khi lưu/xuất, phát hiện sửa nội dung và phát lại nonce.
+- Security Skill (`moc/agent/security.py`) kết hợp 6 playbook phòng thủ nội bộ trong `moc/agent/security_skills/`: phát hiện prompt injection gián tiếp, bảo vệ ranh giới gọi công cụ, quản lý bí mật, gia cố CI/CD và chuỗi cung ứng, xác minh đầu ra/nhật ký, ứng phó sự cố. Registry chỉ đọc Markdown, kiểm tra cấu trúc và không thực thi nội dung skill. Bộ quét đánh dấu đầu vào đáng ngờ và cách ly bản ghi truy xuất có dấu hiệu chỉ dẫn chèn; sự kiện chỉ lưu digest/nguồn/quyết định, không lưu payload. Tool policy mặc định từ chối, chỉ cho phép hai thao tác tra cứu chỉ-đọc được liệt kê.
 
 ## Chạy
 
@@ -31,7 +31,7 @@ Trong phiên tương tác:
 - `/feedback neutral`: lưu đánh giá trung lập.
 - `/stats`: xem số bản ghi tri thức, lượt hội thoại, phản hồi và preference.
 
-Mỗi kết quả hỏi đáp có `turn_id`, `verified` và `verification_code` riêng; mã xác minh thay đổi theo từng lượt. Runtime chỉ lưu và trả kết quả sau khi kiểm tra chữ ký, hash nội dung, thời hạn và nonce một lần. Yêu cầu không thuộc văn học bị từ chối. Phản hồi chỉ được lưu làm dữ liệu cải thiện, chưa tự động thay đổi luật suy luận.
+Mỗi kết quả hỏi đáp có `turn_id`, `verified` và `verification_code` riêng; mã xác minh thay đổi theo từng lượt. HMAC-SHA256 ràng buộc nội dung, request ID, thời điểm, nonce và digest của danh sách bằng chứng; xác minh trước khi lưu/xuất, từ chối nội dung bị sửa, ngữ cảnh bằng chứng sai, hết hạn hoặc nonce phát lại. Yêu cầu không thuộc văn học bị từ chối. Các playbook an ninh chỉ dùng nội bộ, không mở rộng phạm vi trả lời công khai ngoài văn học. Phản hồi chỉ được lưu làm dữ liệu cải thiện, chưa tự động thay đổi luật suy luận.
 
 Mặc định SQLite nằm tại \`~/.moc/agent-memory.sqlite3\`. Dùng \`--db\` hoặc biến môi trường \`MOC_AGENT_DB\` để đổi vị trí.
 
@@ -51,7 +51,7 @@ python -m unittest discover -s tests -p "test_moc_local_agent.py" -v
 
 ## Ranh giới bảo mật
 
-Bộ xác minh hiện chạy trong cùng tiến trình Mộc, dùng khóa ngẫu nhiên trong bộ nhớ của phiên chạy; không cần máy tính cục bộ hay dịch vụ xác minh bên ngoài. Đây là kiểm tra toàn vẹn và chống phát lại trong phiên, không phải chứng thực phần cứng hoặc chống được kẻ tấn công đã chiếm quyền tiến trình.
+Bộ xác minh chạy trong Runtime, dùng khóa ngẫu nhiên trong bộ nhớ của phiên; không cần máy tính cục bộ hay dịch vụ xác minh bên ngoài. Đây là kiểm tra toàn vẹn và chống phát lại trong phiên, không phải chứng thực phần cứng hoặc chống được kẻ tấn công đã chiếm quyền tiến trình. Nhật ký bảo mật chỉ lưu metadata và digest. Kho playbook nội bộ có nguồn tham khảo/giấy phép tại `moc/agent/security_skills/SOURCES.md` và `LICENSE-APACHE-2.0`.
 
 ## Ranh giới an toàn dữ liệu
 
