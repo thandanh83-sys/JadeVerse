@@ -123,6 +123,12 @@ class LocalStore:
                 decision TEXT NOT NULL, indicators TEXT NOT NULL DEFAULT '',
                 created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
             );
+            CREATE TABLE IF NOT EXISTS internal_files (
+                path TEXT PRIMARY KEY, extension TEXT NOT NULL,
+                content TEXT NOT NULL, content_sha256 TEXT NOT NULL,
+                byte_size INTEGER NOT NULL, redactions INTEGER NOT NULL DEFAULT 0,
+                indexed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            );
         """)
         self.db.commit()
 
@@ -262,6 +268,93 @@ class LocalStore:
                 "empty_placeholders_skipped": empty_placeholders,
                 "records_read": records_read, "records_in_store": stored_count}
 
+    def ingest_repository(self, root: str | Path) -> dict[str, int]:
+        """Index supported repository text files in an isolated, non-public store.
+
+        This index is deliberately never queried by the literary answer path.
+        Binary files, generated/vendor directories, credential files and
+        oversized files are skipped. Secret-like assignments are redacted.
+        """
+        base = Path(root).expanduser().resolve()
+        if not base.is_dir():
+            raise FileNotFoundError(f"Không tìm thấy repository: {base}")
+        allowed = {".py", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx",
+                   ".json", ".jsonl", ".md", ".txt", ".yml", ".yaml",
+                   ".toml", ".ini", ".cfg", ".conf", ".ps1", ".sh",
+                   ".html", ".css", ".xml", ".sql", ".svg"}
+        excluded_dirs = {".git", "node_modules", "vendor", "dist", "build",
+                         ".next", ".venv", "venv", "__pycache__", ".pytest_cache"}
+        excluded_names = {".env", ".env.local", ".env.production",
+                          "credentials.json", "secrets.json", "id_rsa",
+                          "id_ed25519", "known_hosts"}
+        secret_path = re.compile(
+            r"(^|/)(secrets?|credentials?|private[-_]?keys?)(/|$)|"
+            r"\.(pem|key|p12|pfx|keystore)$", re.IGNORECASE)
+        secret_assignment = re.compile(
+            r"(?i)(\\b(?:api[_-]?key|client[_-]?secret|access[_-]?token|"
+            r"refresh[_-]?token|auth[_-]?token|password|passwd|secret[_-]?key)"
+            r"\\b\\s*[:=]\\s*)([\\\"']?)([A-Za-z0-9_./+=:-]{12,})")
+        token_patterns = (
+            re.compile(r"\\bgh[pousr]_[A-Za-z0-9]{20,}\\b"),
+            re.compile(r"\\bsk-[A-Za-z0-9_-]{20,}\\b"),
+            re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----.*?-----END [A-Z ]*PRIVATE KEY-----",
+                       re.DOTALL),
+        )
+        found = indexed = skipped = redactions = 0
+        for path in sorted(base.rglob("*")):
+            if not path.is_file():
+                continue
+            relative = path.relative_to(base).as_posix()
+            if any(part in excluded_dirs for part in path.relative_to(base).parts):
+                continue
+            found += 1
+            if (path.name.lower() in excluded_names or secret_path.search(relative)
+                    or path.name == ".gitkeep" or path.suffix.lower() not in allowed):
+                skipped += 1
+                continue
+            try:
+                size = path.stat().st_size
+                if size > 2_000_000:
+                    skipped += 1
+                    continue
+                raw = path.read_bytes()
+                if b"\\x00" in raw:
+                    skipped += 1
+                    continue
+                source = raw.decode("utf-8-sig")
+                if source.startswith("version https://git-lfs.github.com/spec/v1"):
+                    skipped += 1
+                    continue
+                clean, count = secret_assignment.subn(r"\\1[REDACTED]", source)
+                redactions += count
+                for pattern in token_patterns:
+                    clean, count = pattern.subn("[REDACTED_SECRET]", clean)
+                    redactions += count
+                digest = hashlib.sha256(clean.encode("utf-8")).hexdigest()
+                self.db.execute(
+                    """INSERT INTO internal_files
+                       (path,extension,content,content_sha256,byte_size,redactions)
+                       VALUES(?,?,?,?,?,?)
+                       ON CONFLICT(path) DO UPDATE SET
+                         extension=excluded.extension, content=excluded.content,
+                         content_sha256=excluded.content_sha256,
+                         byte_size=excluded.byte_size, redactions=excluded.redactions,
+                         indexed_at=CURRENT_TIMESTAMP""",
+                    (relative, path.suffix.lower(), clean, digest, len(raw), count),
+                )
+                indexed += 1
+            except (OSError, UnicodeError):
+                skipped += 1
+        self.db.commit()
+        return {
+            "repository_files_found": found,
+            "internal_text_files_indexed": indexed,
+            "files_skipped": skipped,
+            "secret_values_redacted": redactions,
+            "internal_files_in_store": self.db.execute(
+                "SELECT COUNT(*) FROM internal_files").fetchone()[0],
+        }
+
     def search(self, query: str, limit: int = 5) -> list[sqlite3.Row]:
         query_norm = normalize(query)
         query_tokens = set(tokens(query))
@@ -351,6 +444,7 @@ class LocalStore:
             "feedback_records": self.db.execute("SELECT COUNT(*) FROM feedback").fetchone()[0],
             "preferences": self.db.execute("SELECT COUNT(*) FROM preferences").fetchone()[0],
             "security_events": self.db.execute("SELECT COUNT(*) FROM security_events").fetchone()[0],
+            "internal_files": self.db.execute("SELECT COUNT(*) FROM internal_files").fetchone()[0],
         }
 
     def close(self) -> None:
@@ -480,6 +574,9 @@ class MocLocalAgent:
 
     def ingest_all(self, data_root: str | Path = "data") -> dict[str, int]:
         return self.store.ingest_directory(data_root)
+
+    def ingest_repository(self, repository_root: str | Path = ".") -> dict[str, int]:
+        return self.store.ingest_repository(repository_root)
 
     def ask(self, query: str) -> AgentResult:
         query = str(query or "").strip()
