@@ -1,69 +1,59 @@
 # CHECKPOINT — Mộc Native Cognitive Agent (nguồn sự thật hiện hành)
 
-> Cập nhật 2026-12-25. Phần lịch sử phía dưới được giữ để truy vết; nếu mâu thuẫn với mục này thì áp dụng mục này.
+> Cập nhật 2026-12-25. Phần lịch sử phía dưới chỉ để truy vết; nếu mâu thuẫn với mục này thì áp dụng mục này.
 
 ## Định hướng đã chốt
 
-- Mộc Local Agent là Native Cognitive Agent xác định, không LLM, không mô hình trọng số, không GPU, không API suy luận từ xa.
-- Runtime Python chỉ dùng Standard Library và SQLite; website JadeVerse vẫn có Native JavaScript Core/DataHub/RAG riêng cho môi trường GitHub Pages. GitHub Pages không chạy tiến trình Python Local Agent.
-- OM-0/Transformer trong `moc/native/om0/` là prototype riêng, không thuộc đường chạy chính của Native Cognitive Agent. Không mô tả OM-0 như mô hình production đã huấn luyện.
-- Không trộn kho mã nguồn nội bộ với kho bằng chứng văn học. `internal_files` không được truy xuất trong câu trả lời văn học.
+- Mộc Local Agent là Native Cognitive Agent xác định, 100% offline, 0 LLM, 0 GPU, 0 trọng số học, không API suy luận từ xa.
+- Runtime Python dùng Standard Library + SQLite. Website JadeVerse có Native JavaScript Core/DataHub/RAG riêng; GitHub Pages không chạy tiến trình Python Local Agent.
+- OM-0/Transformer là prototype riêng, không thuộc đường chạy chính và không được mô tả như mô hình production đã huấn luyện.
+- Không trộn kho mã nguồn nội bộ với kho bằng chứng văn học. internal_files không được truy xuất trong câu trả lời văn học.
+- Đặc tả toán học chuẩn hiện hành là Mộc Store v1.1 tại moc/agent/MATHEMATICAL_SPEC.md.
 
-## Thành phần đã triển khai
+## Thành phần hiện hành
 
-- `moc/agent/local_agent.py`: LocalStore, ingest, controller, intent, text composer, bảo mật và tương thích API `MocLocalAgent` / `AgentResult`.
-- `moc/agent/retrieval.py`: FTS5 candidate generation, single Python Okapi BM25 scoring, bilingual query expansion and metadata-only Levenshtein fallback, SQLite relations, verified graph traversal và shortest path.
-- `moc/agent/ranking.py`: IDF, Okapi BM25, stable softmax evidence budgeting, verification weights, dynamic energy score, bounded feedback và các tiện ích xếp hạng có kiểm soát.
-- `moc/agent/reasoning.py`: ReasoningTrace gồm bước xử lý, ID bằng chứng, đường đi đồ thị và phân rã điểm.
-- `moc/agent/security.py`: quét prompt injection, cách ly bản ghi, redaction, OutputAttestor và deny-by-default tool policy.
-- `moc/agent/__main__.py`: CLI, feedback và preference.
+- moc/agent/local_agent.py: controller, ingest, memory, feedback audit, security, text composer và API MocLocalAgent.
+- moc/agent/store.py: công thức chuẩn BM25-MML, exact/partial, Jaccard, Levenshtein fallback, normalization, verification/completeness, E_rel, final ranking, tanh feedback, half-life và EvidencePack softmax budget.
+- moc/agent/language.py: Unicode NFD/ASCII-fold, stopwords Việt–Anh, từ điển mở rộng concept Anh–Việt và query bigrams.
+- moc/agent/retrieval.py: FTS5 candidate generation, Python scorer, typed graph nodes/edges, verified-only traversal và shortest path.
+- moc/agent/ranking.py: facade tương thích cho các tiện ích ranking; công thức production được định nghĩa tại store.py.
+- moc/agent/reasoning.py: ReasoningTrace gồm evidence IDs, đường đi đồ thị và breakdown điểm.
+- moc/agent/security.py: prompt-injection scanning, record quarantine, redaction, OutputAttestor và deny-by-default tool policy.
 
-## Hệ truy xuất và phân loại dữ liệu
+## Corpus và dữ liệu
 
-- Phân biệt `poetry_collection` (tập thơ) với `poem` (tác phẩm thơ/bài thơ độc lập). Mỗi bài giữ ID riêng; `collectionId` liên kết về tập. Nút tập thơ chỉ là metadata trong SQLite, không tạo thêm mục tác phẩm trong catalogue.
-- Quốc Âm Thi Tập có 254 bản ghi bài thơ; một nút metadata tập thơ được lưu riêng. Nút tập thơ bị loại khỏi tập tài liệu BM25 nên (N=254), không phải 255.
-- FTS5 chỉ tạo tập ứng viên. BM25 được tính bằng cùng một công thức Python cho cả đường FTS5 và fallback.
-- Đồ thị chỉ theo cạnh có `verified=1`. Cạnh `shared_terms` được ghi rõ là tương đồng từ vựng, không phải bằng chứng về ảnh hưởng, tác giả, niên đại hoặc thể loại.
-- Giới hạn: 8 bằng chứng chính, 5 graph seeds, 6 bản ghi liên quan, 2 hops cho graph expansion và tối đa 3 hops cho shortest-path lookup.
+- poetry_collection là metadata tập thơ, không phải một bài độc lập và không được tính vào N của BM25.
+- Quốc Âm Thi Tập có 254 bản ghi bài thơ; N=254 khi chạy đúng corpus đó.
+- Nội dung gốc, ID, path, source references, rights metadata và bài khuyết phải được giữ nguyên.
+- Các bài khuyết nhan-tran, tru, nghien-trung-nguu không được tự lấp câu hoặc loại bỏ khỏi kho chỉ vì thiếu văn bản.
+- Jaccard shared_terms chỉ dựa title+aliases; không dùng author/body. Cạnh này chỉ diễn đạt tương đồng lexical, không phải quan hệ văn học.
+- internal_files tách biệt, không bao giờ dùng làm bằng chứng văn học.
 
-## Công thức khóa hiện tại
+## Công thức v1.1 đang áp dụng
 
-- (IDF(n)=\ln(1+(N-n+0.5)/(n+0.5))).
-- (BM25=IDF(n)\cdot\frac{tf(k_1+1)}{tf+k_1(1-b+b\cdot dl/avgdl)}), với (k_1=1.5,b=0.75,\delta_{bm25}=0.0).
-- (m=1+0.5\cdot graph+0.25\cdot verification).
-- (E=m\cdot(w_e\cdot exact+w_b\cdot BM25^+)^2).
-- (S=E+2\cdot graph+0.25\cdot verification+\Delta_{fb}).
-- (Delta_{fb}=clip(0.5\cdot(good-bad),-3,+3)), được cộng ngoài bình phương.
-- Verification: complete/cross-checked = 1.0; incomplete/pending/needs-review = 0.3; unknown = 0.0. Trạng thái `unverified` không được nhận nhầm thành verified.
-- Feedback có bảng audit và bảng `feedback_targets` UNIQUE `(turn_id, record_id)`; vote lặp cùng lượt thay thế target cũ.
-- Từ điển Việt–Anh chỉ mở rộng query; Levenshtein chỉ chạy sau khi BM25 rỗng, trên ID/title/author/aliases (ngưỡng 0.80).
-- Stable softmax chỉ phân bổ ngân sách EvidencePack; half-life 30 ngày chỉ áp dụng cho memory/feedback mutable.
-- Đặc tả chi tiết: `moc/agent/MATHEMATICAL_SPEC.md`. Nếu exact=BM25=graph=0 thì S=0.
-- Ví dụ khóa: exact=0, BM25=3, graph=0.7, verification=1, feedback=0 ⇒ m=1.6, E=14.4, S=16.05.
-- Đây là độ liên quan truy xuất, không phải điểm đánh giá hay xếp hạng chất lượng tác phẩm.
+- BM25-MML bão hòa riêng title/author/body, k1=1.5, b=0.75, trọng số trường 3/2/1; FTS5 chỉ lọc ứng viên, Python là scorer duy nhất.
+- Exact ID/title=5.0; partial title=2.0; Levenshtein ≥0.80 chỉ là gợi ý metadata khi exact và BM25 đều rỗng.
+- Đồ thị chỉ duyệt verified=1; điểm một đường p là gamma^(L-1)*product(weight); S_graph cộng top 3 đường, gamma=0.7, seeds=5, related=6, H=2, shortest path=3.
+- M=source_quality*Q_verify; R=norm(BM25+0.5*graph); E_rel=M*R^2.
+- S_non_exact=norm(BM25)+2*norm(graph)+0.5*norm(E_rel).
+- S_final=0 khi exact/BM25/graph đều không có bằng chứng; nếu có thì exact + S_non_exact*Q_verify*C + Delta_fb.
+- Q_verify: verified=1.0, unverified=0.6, disputed=0.3. C: complete=1.0, incomplete=0.3, unknown=0.1.
+- Delta_fb=3*tanh(clamp(good-bad,-20,20)/5), nằm ngoài năng lượng và ranking non-exact.
+- min-max EPS=1e-9; flat positive range=1.0, values <= EPS=0.0.
+- Time half-life=30 ngày chỉ dùng memory/feedback mutable; canonical literary facts không decay.
+- Softmax chỉ phân bổ ký tự EvidencePack top K≤8 theo max(1,floor(B_total*p_i)).
 
-## Learning có kiểm soát
+## Quy ước dữ liệu chưa có trường sourceQuality
 
-- Feedback good/bad chỉ điều chỉnh ranking bằng (Delta_{fb}); không ghi đè văn bản gốc, metadata hoặc tri thức corpus.
-- Preference `response_style` hỗ trợ concise/balanced/detailed.
-- CLI hỗ trợ `/feedback-reset confirm` và rollback từ mốc thời gian.
-- Không gọi cơ chế này là huấn luyện mô hình hoặc tự tạo trọng số.
+Kho dữ liệu hiện được kiểm tra chưa có sourceQuality chuẩn hóa nhất quán. Store đọc sourceQuality/source_quality dạng số trong metadata nếu có và clamp về [0,1]. Nếu không có, giá trị trung tính dùng là 1.0; không suy đoán chất lượng nguồn từ số lượng URL hoặc tự gán nhãn.
 
-## Kiểm thử gần nhất
+## Kiểm thử và giới hạn nghiệm thu
 
-- Commit code được kiểm thử: `177f555c3702fb47163601451c9e5ba98052fd22`; main sau Auto Update Manifests: `c146748d67401b29d1af24eadfa7e9c270d44674`.
-- GitHub Actions **Mộc Local Agent**: SUCCESS, 55/55 tests; smoke ingest `data/`: 618 records từ 314 files; internal repository index: 641/641 tracked files, 0 read errors.
-- Auto Update Manifests và Validate Data đã có các lần SUCCESS trên chuỗi commit hiện tại.
-- GitHub Pages không chạy Python Local Agent; kiểm thử Local Agent chỉ xác minh runtime trong CI, không chứng minh agent đã chạy trên thiết bị của người dùng.
-
-## Việc còn lại
-
-1. Hoàn thiện kiểm chứng graph semantics và đánh giá chất lượng truy xuất bằng bộ câu hỏi tiếng Việt lớn hơn.
-2. Thêm test end-to-end trên corpus 254 bài, gồm ba bài khuyết `nhan-tran_249`, `tru_252`, `nghien-trung-nguu_254`.
-3. Tích hợp giao diện local với Python Agent qua local API nếu chọn một đường chạy duy nhất; không duy trì hai bộ reasoning song song mà không có hợp đồng rõ.
-4. Tiếp tục tách `local_agent.py` thành facade và các module store/intent/core/language/learning/security theo lộ trình, giữ nguyên public API.
-5. Không tuyên bố đã triển khai tiến trình local trên máy người dùng chỉ từ việc commit code và chạy CI.
-
+- BM25 FTS5/Python fallback phải cho cùng score vì cả hai đi qua bm25_mml_scores.
+- Graph paths chỉ dùng cạnh verified=1 và tối đa 3 đường cho mỗi node.
+- Feedback phải UNIQUE theo (turn_id,record_id), có audit và rollback, không sửa văn bản gốc.
+- Test corpus 254 bài, bài khuyết, typed graph, top3_sum, MML từng trường, FTS fallback, exact anchor, feedback tanh và 10.000 bản ghi phải chạy trong GitHub Actions.
+- Không tuyên bố Local Agent đang chạy trên thiết bị người dùng chỉ từ việc commit hoặc CI thành công.
 ---
 
 # CHECKPOINT — Mộc tập trung RAG và DataHub

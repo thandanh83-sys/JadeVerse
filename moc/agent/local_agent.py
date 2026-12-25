@@ -22,8 +22,7 @@ from typing import Any
 
 from .security import (LiteraryOnlyPolicy, OutputAttestor, SecuritySkillRegistry,
                        ToolInvocationPolicy, UntrustedContentScanner)
-from .ranking import (EXACT_MATCH_BOOST, combined_score, feedback_delta,
-                      verification_weight)
+from .store import rank_breakdowns
 from .reasoning import ReasoningTrace
 
 
@@ -557,61 +556,80 @@ class LocalStore:
         return str(row["value"]) if row else default
 
     def hybrid_search(self, query: str, limit: int = 5):
-        primary = self.index.search_bm25(
-            query, limit=min(limit, self.index.MAX_PRIMARY_RECORDS))
-        # Exact identity lookups must not silently broaden into sibling works.
-        # Graph expansion is reserved for non-exact retrieval intents.
-        exact_only = bool(primary) and all(
-            hit.method in {"exact-match", "title-phrase"} for hit in primary
+        score_data = self.index.score_query(query)
+        primary = self.index.hits_from_score_data(
+            score_data, limit=min(limit, self.index.MAX_PRIMARY_RECORDS)
         )
-        related = [] if exact_only else self.index.expand_graph(
-            [hit.record_id for hit in primary[:self.index.MAX_GRAPH_SEEDS]],
+        lexical_primary = [
+            hit for hit in primary if hit.method != "fuzzy-suggestion"
+        ]
+        exact_identity = any(
+            score >= 5.0 for score in score_data["exact_scores"].values()
+        )
+        seed_ids = [
+            hit.record_id for hit in lexical_primary[:self.index.MAX_GRAPH_SEEDS]
+        ]
+        # A direct ID/title lookup must not fan out to sibling records.
+        related = [] if exact_identity else self.index.expand_graph(
+            seed_ids,
             max_seeds=self.index.MAX_GRAPH_SEEDS,
             max_related=self.index.MAX_RELATED_RECORDS,
             max_hops=self.index.MAX_GRAPH_HOPS,
         )
-        primary_by_id = {hit.record_id: hit for hit in primary}
-        related_by_id = {hit.record_id: hit for hit in related}
+        primary_ids = [hit.record_id for hit in lexical_primary]
         candidate_ids = list(dict.fromkeys(
-            [hit.record_id for hit in primary] + [hit.record_id for hit in related]))
+            primary_ids + [hit.record_id for hit in related]
+        ))
         rows = []
         if candidate_ids:
             marks = ",".join("?" for _ in candidate_ids)
             rows = self.db.execute(
                 f"SELECT * FROM knowledge WHERE id IN ({marks})", candidate_ids
             ).fetchall()
-        by_id = {row["id"]: row for row in rows}
-        ranked = []
-        breakdowns: dict[str, dict[str, float]] = {}
-        for record_id in candidate_ids:
-            row = by_id.get(record_id)
-            if row is None:
-                continue
-            primary_hit = primary_by_id.get(record_id)
-            graph_hit = related_by_id.get(record_id)
-            # Exact/complete-title identity is a separate signal, never squared as BM25.
-            exact_signal = (primary_hit.score if primary_hit and primary_hit.method in {
-                "exact-match", "title-phrase", "slug-prefix", "fuzzy-match"
-            } else 0.0)
-            bm25_signal = (primary_hit.score if primary_hit and exact_signal == 0.0
-                           else 0.0)
-            graph_signal = graph_hit.score if graph_hit else 0.0
-            verify_signal = verification_weight(row["text_status"])
-            good, bad = self._feedback_counts(record_id)
-            fb_signal = feedback_delta(good, bad)
-            score = combined_score(exact_signal, bm25_signal, graph_signal,
-                                   verify_signal, fb_signal)
-            if score.total > 0.0:
-                ranked.append((score.total, record_id))
-                breakdowns[record_id] = score.to_dict()
+        graph_scores = {hit.record_id: hit.score for hit in related}
+        feedback_counts = {
+            record_id: self._feedback_counts(record_id)
+            for record_id in candidate_ids
+        }
+        breakdowns = rank_breakdowns(
+            rows,
+            query,
+            score_data["exact_scores"],
+            score_data["bm25_scores"],
+            graph_scores,
+            feedback_counts,
+        )
+        ranked = [
+            (breakdown["total"], record_id)
+            for record_id, breakdown in breakdowns.items()
+            if (
+                breakdown["exact"] > 0.0
+                or breakdown["bm25"] > 1e-9
+                or breakdown["graph"] > 1e-9
+            )
+        ]
         ranked.sort(key=lambda item: (-item[0], item[1]))
         ranked_ids = [record_id for _score, record_id in ranked[:max(0, limit)]]
         self.last_ranking_breakdown = {
             record_id: breakdowns[record_id] for record_id in ranked_ids
         }
+        self.last_fuzzy_suggestions = [
+            (hit.record_id, hit.score) for hit in primary
+            if hit.method == "fuzzy-suggestion"
+        ]
         trace = ReasoningTrace.create(
-            query, "retrieval", ranked_ids, related, self.last_ranking_breakdown)
+            query, "retrieval", ranked_ids, related, self.last_ranking_breakdown
+        )
         self.last_reasoning_trace = trace.to_dict()
+        if not related:
+            self.last_reasoning_trace["graph_relation_message"] = (
+                self.index.graph_no_path_message()
+            )
+        if self.last_fuzzy_suggestions:
+            self.last_reasoning_trace["fuzzy_suggestions"] = [
+                {"record_id": record_id, "similarity": score}
+                for record_id, score in self.last_fuzzy_suggestions
+            ]
         return primary, related
 
     def search(self, query: str, limit: int = 5) -> list[sqlite3.Row]:
@@ -658,13 +676,15 @@ class LocalStore:
         return int(row["id"]) if row else None
 
     def reset_feedback(self, since: str | None = None) -> int:
-        """Delete audit votes and per-record effects globally or from an ISO timestamp."""
+        """Rollback audit votes, then rebuild latest per-turn/per-record effects."""
         if since:
-            self.db.execute("DELETE FROM feedback_targets WHERE created_at >= ?", (since,))
-            cursor = self.db.execute("DELETE FROM feedback WHERE created_at >= ?", (since,))
+            cursor = self.db.execute(
+                "DELETE FROM feedback WHERE created_at >= ?", (since,)
+            )
         else:
-            self.db.execute("DELETE FROM feedback_targets")
             cursor = self.db.execute("DELETE FROM feedback")
+        self.db.execute("DELETE FROM feedback_targets")
+        self._migrate_feedback_targets()
         self.db.commit()
         return int(cursor.rowcount)
 

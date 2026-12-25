@@ -21,18 +21,23 @@ class ReasoningTrace:
     def create(cls, query: str, intent: str, evidence_ids: list[str],
                graph_hits: list[Any], score_breakdown: dict[str, dict[str, float]]) -> "ReasoningTrace":
         allowed = set(evidence_ids)
-        paths = tuple(
-            tuple(tuple(edge) for edge in hit.rel_path)
-            for hit in graph_hits
-            if hit.record_id in allowed and hit.rel_path
-            and all(src in allowed or dst in allowed for src, _rel, dst in hit.rel_path)
-        )
+        collected_paths = []
+        for hit in graph_hits:
+            if hit.record_id not in allowed:
+                continue
+            paths_for_hit = hit.rel_paths or ([hit.rel_path] if hit.rel_path else [])
+            for path in paths_for_hit:
+                if path and all(src in allowed or dst in allowed
+                                for src, _rel, dst in path):
+                    collected_paths.append(tuple(tuple(edge) for edge in path))
+        paths = tuple(collected_paths)
         steps = (
-            "Chuẩn hóa truy vấn tiếng Việt và phân loại ý định.",
-            "Truy xuất tối đa 8 bằng chứng chính bằng BM25; ưu tiên ID/nhan đề khớp chính xác.",
-            "Mở rộng đồ thị tối đa 5 seeds, 6 bản ghi liên quan và 3 hops.",
-            "Tính điểm định danh, BM25, đồ thị, trạng thái xác minh và phản hồi có giới hạn.",
-            "Giữ nguyên ID bằng chứng; không suy diễn nội dung cho bản ghi khuyết.",
+            "Chuẩn hóa Unicode, loại dấu, lọc stopwords và mở rộng truy vấn Anh–Việt.",
+            "Tính exact ID/nhan đề, BM25-MML bão hòa riêng title/author/body; FTS5 chỉ lọc ứng viên.",
+            "Tính Jaccard trên title+author+aliases; Levenshtein chỉ là fallback metadata khi BM25 rỗng.",
+            "Lan truyền tối đa 5 seeds, 6 bản ghi liên quan và 2 hops trên cạnh verified; tổng hợp tối đa 3 đường tốt nhất.",
+            "Tính E_rel, min-max, Q_verify, completeness và feedback tanh; exact được giữ ngoài hệ số Q*C.",
+            "Giữ nguyên văn bản gốc và các bài khuyết; điểm truy xuất không phải điểm chất lượng văn học.",
         )
         return cls(query=query, intent=intent, steps=steps,
                    evidence_ids=tuple(evidence_ids), graph_paths=paths,
