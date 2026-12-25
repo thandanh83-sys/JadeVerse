@@ -215,10 +215,17 @@ export function claimSingleGeneration(requestContext) {
     return true;
 }
 
-export function preservesEvidenceCitations(generatedText, baseAnswer) {
+export function preservesEvidenceCitations(generatedText, baseAnswer, evidenceRecords = null) {
     if (typeof generatedText !== 'string' || !generatedText.trim()) return false;
-    const required = [...String(baseAnswer || '').matchAll(/\[([a-z0-9][a-z0-9._:-]{0,127})\]/gi)]
-        .map(match => match[0]);
-    if (!required.length) return true;
-    return required.every(citation => generatedText.includes(citation));
+    const citationPattern = /\[([a-z0-9][a-z0-9._:-]{0,127})\]/gi;
+    const required = [...String(baseAnswer || '').matchAll(citationPattern)].map(match => match[0]);
+    if (!required.every(citation => generatedText.includes(citation))) return false;
+    if (Array.isArray(evidenceRecords)) {
+        const allowedIds = new Set(evidenceRecords
+            .map(record => record?.id)
+            .filter(id => typeof id === 'string' && id.trim()));
+        const generatedIds = [...generatedText.matchAll(citationPattern)].map(match => match[1]);
+        if (generatedIds.some(id => !allowedIds.has(id))) return false;
+    }
+    return true;
 }
