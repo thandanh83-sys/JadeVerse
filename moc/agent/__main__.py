@@ -74,10 +74,13 @@ def main() -> int:
                                 "error": "Cú pháp: /feedback-reset confirm | /feedback-reset confirm since YYYY-MM-DD HH:MM:SS"
                             }, ensure_ascii=False))
                             continue
-                        since = " ".join(command[3:]) if len(command) > 3 and command[2].lower() == "since" else None
-                        if len(command) > 2 and command[2].lower() != "since":
-                            print(json.dumps({"error": "Sau confirm chỉ chấp nhận từ khóa since"}, ensure_ascii=False))
-                            continue
+                        tail = command[2].split(maxsplit=1) if len(command) > 2 else []
+                        since = None
+                        if tail:
+                            if tail[0].lower() != "since" or len(tail) < 2 or not tail[1].strip():
+                                print(json.dumps({"error": "Cú pháp mốc: since YYYY-MM-DD HH:MM:SS"}, ensure_ascii=False))
+                                continue
+                            since = tail[1].strip()
                         deleted = agent.reset_feedback(since)
                         print(json.dumps({"feedback_deleted": deleted, "since": since}, ensure_ascii=False))
                         continue
