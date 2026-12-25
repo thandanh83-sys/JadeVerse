@@ -7,9 +7,9 @@
 ## Thành phần
 
 - Agent Controller: nhận một yêu cầu, phân loại ý định, lập kế hoạch truy xuất có giới hạn và gọi bộ tạo câu trả lời.
-- Knowledge Store: nạp JSONL vào SQLite, giữ ID, văn bản, trạng thái, nguồn, ấn bản và ghi chú quyền.
+- Knowledge Store: nạp JSONL hoặc quét đệ quy toàn bộ JSON/JSONL trong `data/`; mỗi bản ghi giữ ID nguồn, đường dẫn tệp, văn bản, trạng thái, URL, ấn bản và ghi chú quyền trong `raw_json`.
 - Retrieval: tìm kiếm từ vựng cục bộ, ưu tiên khớp ID/nhan đề, sau đó chấm điểm giao nhau giữa từ khóa.
-- Text Composer: sinh câu trả lời một lượt bằng quy tắc; hỗ trợ tra cứu, liệt kê, so sánh metadata hai bản ghi, và báo giới hạn khi phân tích/tóm tắt chưa đủ bằng chứng.
+- Reasoning/Text Composer: xác định ý định, truy xuất bản ghi, kiểm tra mức độ đủ bằng chứng, trích dấu hiệu từ vựng và đoạn văn làm căn cứ; phân biệt dữ kiện với nhận định. Giọng Mộc nhất quán, xưng “tôi là Mộc”, không giả vờ có cảm xúc.
 - Persistent Memory: lưu hội thoại, phản hồi và preference trong SQLite.
 - Feedback Store: ghi nhận đánh giá để làm dữ liệu cho các vòng cải thiện quy tắc sau này.
 
@@ -18,7 +18,7 @@
 Từ thư mục gốc JadeVerse:
 
 \`\`\`powershell
-python -m moc.agent --ingest
+python -m moc.agent --ingest-all --data-root data
 python -m moc.agent --stats
 python -m moc.agent --once "Thủ vĩ ngâm"
 python -m moc.agent
@@ -38,7 +38,7 @@ Mặc định SQLite nằm tại \`~/.moc/agent-memory.sqlite3\`. Dùng \`--db\`
 
 Bản đầu tiên hỗ trợ corpus Quốc Âm Thi Tập 254 bản ghi đã chuẩn bị. Việc nạp vào SQLite chỉ diễn ra khi chạy lệnh \`--ingest\`; commit mã nguồn không tự nạp dữ liệu vào máy local của người dùng.
 
-Bản này là agent xác định (deterministic), không phải LLM. Sinh văn bản hiện dựa trên mẫu, luật và nội dung nguồn. Nó có thể tra cứu, trình bày văn bản, metadata và trạng thái nguồn; chưa có năng lực diễn giải mở rộng hoặc viết sáng tạo tổng quát ngang một mô hình ngôn ngữ lớn.
+Bản này là agent xác định (deterministic), không phải LLM. Phần phân tích hiện thực hiện suy luận có giới hạn từ metadata, cấu trúc và dấu hiệu từ vựng trong văn bản đã nạp; chưa phải suy luận ngôn ngữ tổng quát, chưa tự xác minh sự thật bên ngoài và chưa viết sáng tạo tổng quát ngang một mô hình ngôn ngữ lớn. Khi thiếu bằng chứng, Mộc phải nói rõ.
 
 Feedback và lịch sử được lưu bền vững, nhưng bản hiện tại chưa tự sửa mã hoặc tự thay đổi quy tắc suy luận. Không tuyên bố rằng Mộc đã tự học nếu chưa có cơ chế cập nhật và kiểm thử tương ứng.
 
