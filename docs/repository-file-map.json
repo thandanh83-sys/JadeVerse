@@ -29,9 +29,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 604,
-    "directoryCount": 95,
-    "referenceEdgeCount": 2008,
+    "fileCount": 607,
+    "directoryCount": 97,
+    "referenceEdgeCount": 2010,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -43,7 +43,7 @@
       "documentation": 16,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
-      "root-or-configuration": 13,
+      "root-or-configuration": 16,
       "styles": 6,
       "tests": 79
     },
@@ -65,12 +65,12 @@
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
-      "system-configuration": 11,
+      "system-configuration": 14,
       "system-maintenance": 10,
       "verification": 79,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 604
+    "filesWithMocFootprint": 607
   },
   "directories": [
     {
@@ -946,6 +946,26 @@
     {
       "id": "dir:./moc",
       "path": "./moc/",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      }
+    },
+    {
+      "id": "dir:./moc/knowledge",
+      "path": "./moc/knowledge/",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      }
+    },
+    {
+      "id": "dir:./moc/knowledge/corpora",
+      "path": "./moc/knowledge/corpora/",
       "mocFootprint": {
         "owner": "moc",
         "role": "system-configuration",
@@ -8053,6 +8073,48 @@
       "format": "md",
       "bytes": 4286,
       "sha256": "1a8e301d792627db1d691cea3a9685b8ec7a6d4f5b4a899508bce84690af252b"
+    },
+    {
+      "id": "file:./moc/knowledge/README.md",
+      "path": "./moc/knowledge/README.md",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "md",
+      "bytes": 2759,
+      "sha256": "e7c5e6ef6caca84f1f2e4b6e26ab210de0f3fd5c570652bb084e55a4159d44aa"
+    },
+    {
+      "id": "file:./moc/knowledge/corpora/manifest.json",
+      "path": "./moc/knowledge/corpora/manifest.json",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "json",
+      "bytes": 1815,
+      "sha256": "c0e03ece8f64d3134087a26742562959e4abb7386b812f5452e2fedb28164d57"
+    },
+    {
+      "id": "file:./moc/knowledge/corpora/quoc-am-thi-tap.jsonl",
+      "path": "./moc/knowledge/corpora/quoc-am-thi-tap.jsonl",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "jsonl",
+      "bytes": 320078,
+      "sha256": "aff469c36e867ef846b10c8f4d86c60662a41624f569dc547f70382eb826e5a6"
     },
     {
       "id": "file:./moc/native/om0/README.md",
@@ -20205,6 +20267,18 @@
       "to": "file:./tools/validate_data.py",
       "relation": "markdown-code-path",
       "specifier": "tools/validate_data.py"
+    },
+    {
+      "from": "file:./moc/knowledge/README.md",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/quoc-am-thi-tap.json",
+      "relation": "markdown-code-path",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/quoc-am-thi-tap.json"
+    },
+    {
+      "from": "file:./moc/knowledge/corpora/manifest.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/quoc-am-thi-tap.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/quoc-am-thi-tap.json"
     },
     {
       "from": "file:./moc/native/om0/README.md",
