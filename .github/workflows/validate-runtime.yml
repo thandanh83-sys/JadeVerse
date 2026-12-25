@@ -25,12 +25,15 @@ jobs:
 
       - name: Check RAG and DataHub module syntax
         run: |
+          node --experimental-default-type=module --check js/runtime/agentic-rag.js
           node --experimental-default-type=module --check js/runtime/rag-engine.js
+          node --experimental-default-type=module --check js/ai/moc-master.js
           node --experimental-default-type=module --check js/network/data-hub.js
 
       - name: Run focused RAG and DataHub regression checks
         run: |
           node --experimental-default-type=module --test \
+            tests/agentic-rag.test.mjs \
             tests/data-hub-rag-search.test.mjs \
             tests/rag-context-forwarding.test.mjs \
             tests/rag-optional-moc.test.mjs
