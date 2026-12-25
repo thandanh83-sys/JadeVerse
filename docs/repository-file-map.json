@@ -29,9 +29,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 640,
+    "fileCount": 642,
     "directoryCount": 105,
-    "referenceEdgeCount": 2074,
+    "referenceEdgeCount": 2075,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -43,7 +43,7 @@
       "documentation": 16,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
-      "root-or-configuration": 34,
+      "root-or-configuration": 36,
       "styles": 6,
       "tests": 81
     },
@@ -65,12 +65,12 @@
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
-      "system-configuration": 32,
+      "system-configuration": 34,
       "system-maintenance": 10,
       "verification": 81,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 640
+    "filesWithMocFootprint": 642
   },
   "directories": [
     {
@@ -8333,8 +8333,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 43123,
-      "sha256": "537b52ef212e0f3684f77c4eb1c568b715d2f8c7090d325e3c7df160bcb4500d"
+      "bytes": 43779,
+      "sha256": "bce20bbbb25889150727ec3c357fd19e4cedfbc288dd78fd9b9d34e4a42003f0"
     },
     {
       "id": "file:./moc/CONTINUOUS_COLLABORATION_PROTOCOL.md",
@@ -8349,6 +8349,20 @@
       "format": "md",
       "bytes": 4286,
       "sha256": "1a8e301d792627db1d691cea3a9685b8ec7a6d4f5b4a899508bce84690af252b"
+    },
+    {
+      "id": "file:./moc/agent/MATHEMATICAL_SPEC.md",
+      "path": "./moc/agent/MATHEMATICAL_SPEC.md",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "md",
+      "bytes": 3031,
+      "sha256": "1e4e2685e901254c692d99c6c3a0d19863a67148135d248d42d578a02b2e6d2e"
     },
     {
       "id": "file:./moc/agent/README.md",
@@ -8393,6 +8407,20 @@
       "sha256": "93e5ebea9cf5d26e4064c8b15585d8719df022d171a05424bd889e43cfb34d76"
     },
     {
+      "id": "file:./moc/agent/language.py",
+      "path": "./moc/agent/language.py",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "py",
+      "bytes": 2277,
+      "sha256": "83a75d23bb4b908076157f82038ac340f172d8b0b875cec080da2c2bd8b4c570"
+    },
+    {
       "id": "file:./moc/agent/local_agent.py",
       "path": "./moc/agent/local_agent.py",
       "category": "root-or-configuration",
@@ -8403,8 +8431,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 46845,
-      "sha256": "f948456272785097c18890b3fc7d067c0eaae9cba0564b5ef3a269ccca1c2b03"
+      "bytes": 49388,
+      "sha256": "d19c212285129df2d79b1fd0beeb02e1a9b825ec07d4c9691e20176ec3ba9fff"
     },
     {
       "id": "file:./moc/agent/ranking.py",
@@ -8417,8 +8445,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 6378,
-      "sha256": "296974c26b82dd0d5e8bf8ffdbca16f738f5ddd9ec4c217487e5f3b13a98af1f"
+      "bytes": 8627,
+      "sha256": "64a1054b8c2f456d2276af5e9a0414b712e109f7c943fe83df807fbc5c89f1df"
     },
     {
       "id": "file:./moc/agent/reasoning.py",
@@ -8445,8 +8473,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 20083,
-      "sha256": "0fecc18d7ff06a4d5d124f976c3d14b26209dbf7eceae73d68555e58b7d9bf9b"
+      "bytes": 21973,
+      "sha256": "77139fbc752e96400f69fe35e96ee98852ba5c9e754a7884cc7e4bcc2c5d54b8"
     },
     {
       "id": "file:./moc/agent/security.py",
@@ -9860,7 +9888,7 @@
       },
       "format": "py",
       "bytes": 13847,
-      "sha256": "bbeeda6dd624a0f01c8d6608f30974173d5aed0b7f377fc3a4fb8359e5bf9c25"
+      "sha256": "21d3ec65989feccb1ec781c3e01a671dd41ce91c007e67e57db5133560fb01d8"
     },
     {
       "id": "file:./tests/test_normalize_all.py",
@@ -21187,6 +21215,12 @@
       "to": "file:./moc/agent/security.py",
       "relation": "python-import",
       "specifier": "moc/agent/security.py"
+    },
+    {
+      "from": "file:./moc/agent/retrieval.py",
+      "to": "file:./moc/agent/language.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/language.py"
     },
     {
       "from": "file:./moc/agent/retrieval.py",
