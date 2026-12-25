@@ -166,7 +166,7 @@ class LocalStore:
             raise FileNotFoundError(f"Không tìm thấy thư mục dữ liệu: {base}")
         files = sorted(
             path for path in base.rglob("*")
-            if path.is_file() and path.suffix.lower() in {".json", ".jsonl", ".js"}
+            if path.is_file() and path.suffix.lower() in {".json", ".jsonl", ".js", ".md"}
         )
         records_read = 0
         files_read = 0
@@ -192,6 +192,15 @@ class LocalStore:
                         raise ValueError(f"{relative}: chỉ hỗ trợ hồ sơ JS tĩnh dạng const record = {{...}}")
                     parsed = json.loads(match.group(1))
                     items = [parsed]
+                elif path.suffix.lower() == ".md":
+                    source = path.read_text(encoding="utf-8")
+                    heading = re.search(r"^#\s+(.+)$", source, flags=re.MULTILINE)
+                    items = [{
+                        "id": relative,
+                        "title": heading.group(1).strip() if heading else path.stem,
+                        "content": source,
+                        "contentType": "documentation"
+                    }]
                 else:
                     parsed = json.loads(path.read_text(encoding="utf-8"))
                     items = parsed if isinstance(parsed, list) else [parsed]
