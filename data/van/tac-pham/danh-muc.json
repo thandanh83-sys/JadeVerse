@@ -1345,5 +1345,20 @@
     ],
     "referenceStatus": "verified",
     "contentReferenceStatus": "not-present"
+  },
+  {
+    "id": "canh-khuya",
+    "title": "Cảnh Khuya",
+    "file": "van/tac-pham/danh-gia/thi-ca/canh-khuya.json",
+    "authorId": "tac-gia-ho-chi-minh",
+    "author": "Hồ Chí Minh",
+    "loai_hinh": "thi-ca",
+    "categoryId": "thi-ca",
+    "genreIds": [
+      "tho-duong-luat"
+    ],
+    "referenceStatus": "verified",
+    "contentReferenceStatus": "verified-public-domain-text",
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/canh-khuya.json"
   }
 ]
