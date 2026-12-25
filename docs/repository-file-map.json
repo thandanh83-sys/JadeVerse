@@ -7953,8 +7953,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 9960,
-      "sha256": "f3b11f7e1611bd0fa4e8bfcee7dda22ff9e7eba0239b7cf9350e88049e02183a"
+      "bytes": 13576,
+      "sha256": "912a809e881029d8583e417db99772bc73692e0b69f528b3a7542a3e5fa20196"
     },
     {
       "id": "file:./js/search.js",
@@ -9045,8 +9045,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 16064,
-      "sha256": "ed8f2f71b439f28070d384fc0f4aa2434bbe5e9bdcf675011c4d4460d0c0753d"
+      "bytes": 18676,
+      "sha256": "35111df6331b4a7feef81b150bf17493ccaf519aa91d54538610ef86617eaead"
     },
     {
       "id": "file:./tests/rag-optional-moc.test.mjs",
