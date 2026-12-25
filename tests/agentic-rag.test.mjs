@@ -1,0 +1,123 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+    AgenticRagPlanner,
+    buildLocalGenerationRequest,
+    claimSingleGeneration,
+    preservesEvidenceCitations
+} from '../js/runtime/agentic-rag.js';
+import { RagEngine } from '../js/runtime/rag-engine.js';
+
+test('Agentic RAG plans bounded queries from the actual input and resolved entity', () => {
+    const plan = AgenticRagPlanner.plan('So sánh nghệ thuật của tác phẩm này', {
+        retrievalQuery: 'Truyện Kiều So sánh nghệ thuật của tác phẩm này',
+        targetEntity: { id: 'truyen-kieu', name: 'Truyện Kiều' },
+        entities: [{ id: 'nguyen-du', name: 'Nguyễn Du' }]
+    });
+    assert.equal(plan.strategy, 'bounded-agentic-rag');
+    assert.equal(plan.intent, 'comparison');
+    assert.equal(plan.targetEntity.id, 'truyen-kieu');
+    assert.equal(plan.graphExpansion, true);
+    assert.ok(plan.queryVariants.length <= 2);
+    assert.equal(plan.limits.maxSearchQueries, 3);
+    assert.equal(plan.limits.maxRelatedRecords, 6);
+    assert.equal(plan.generation.callsPerRequest, 1);
+});
+
+test('Agentic RAG does not invent a target entity or unrelated search terms', () => {
+    const question = 'Nêu nội dung chính của văn bản';
+    const plan = AgenticRagPlanner.plan(question);
+    assert.equal(plan.targetEntity, null);
+    assert.equal(plan.intent, 'summary');
+    assert.ok(plan.queryVariants.every(query => query.includes(question) || query === question));
+    assert.equal(plan.graphExpansion, false);
+});
+
+test('Agentic RAG assesses evidence without treating empty retrieval as success', () => {
+    const plan = AgenticRagPlanner.plan('So sánh hai tác phẩm');
+    const empty = AgenticRagPlanner.assess(plan, []);
+    assert.equal(empty.decision, 'insufficient-evidence');
+    assert.equal(empty.sufficientForComparison, false);
+    const evidence = AgenticRagPlanner.assess(plan, [
+        { id: 'work-a', title: 'Tác phẩm A', data: { desc: 'Mô tả A' } },
+        { id: 'work-b', title: 'Tác phẩm B', data: { desc: 'Mô tả B' } }
+    ]);
+    assert.equal(evidence.decision, 'synthesize');
+    assert.equal(evidence.uniqueRecordCount, 2);
+    assert.equal(evidence.sufficientForComparison, true);
+});
+
+test('Local generation request is shaped around the original input and bounded evidence', () => {
+    const request = buildLocalGenerationRequest({
+        query: 'Phân tích Truyện Kiều',
+        result: {
+            answer: 'Dữ kiện nền [work-a].',
+            meta: [{
+                id: 'work-a',
+                title: 'Truyện Kiều',
+                content: 'Nội dung có căn cứ.',
+                privateField: 'must not enter the prompt'
+            }]
+        },
+        requestContext: { activeEntity: { id: 'work-a', name: 'Truyện Kiều' } },
+        plan: AgenticRagPlanner.plan('Phân tích Truyện Kiều', {
+            targetEntity: { id: 'work-a', name: 'Truyện Kiều' }
+        })
+    });
+    const prompt = request.messages.map(message => message.content).join('\n');
+    assert.match(prompt, /Phân tích Truyện Kiều/);
+    assert.match(prompt, /ĐỐI TƯỢNG TRỌNG TÂM ĐÃ ĐỊNH DANH/);
+    assert.match(prompt, /work-a/);
+    assert.match(prompt, /Nội dung có căn cứ/);
+    assert.doesNotMatch(prompt, /must not enter the prompt/);
+    assert.equal(request.temperature, 0.25);
+    assert.ok(request.maxNewTokens <= 512);
+});
+
+test('A request context can claim local model generation exactly once', () => {
+    const context = {};
+    assert.equal(claimSingleGeneration(context), true);
+    assert.equal(claimSingleGeneration(context), false);
+    assert.equal(context.localModelGenerationAttempted, true);
+});
+
+test('Generated answer must preserve all evidence citations from the grounded answer', () => {
+    assert.equal(preservesEvidenceCitations('Kết luận theo hồ sơ [work-a] và [author-a].', 'Nền [work-a] và [author-a].'), true);
+    assert.equal(preservesEvidenceCitations('Kết luận theo hồ sơ [work-a].', 'Nền [work-a] và [author-a].'), false);
+    assert.equal(preservesEvidenceCitations('', 'Nền [work-a].'), false);
+});
+
+test('RagEngine applies the agentic plan and records bounded retrieval assessment', async () => {
+    const engine = new RagEngine();
+    let received = null;
+    engine.retrieve = async (_query, options) => {
+        received = options;
+        return {
+            records: [{ id: 'work-a', title: 'Tác phẩm A', type: 'tinh-hoa', data: { title: 'Tác phẩm A' } }],
+            assessment: { decision: 'synthesize', recordCount: 1, usefulRecordCount: 1 }
+        };
+    };
+    engine.moc = {
+        answer: (question, records, context) => ({
+            answer: 'Tác phẩm A [work-a].',
+            source: 'moc-native-grounded',
+            meta: records,
+            context
+        })
+    };
+    const requestContext = { trace: [] };
+    const result = await engine.ask('Nêu nội dung chính của tác phẩm này', {
+        requestContext,
+        resolveConversationContext: () => ({
+            retrievalQuery: 'Tác phẩm A Nêu nội dung chính',
+            targetEntity: { id: 'work-a', name: 'Tác phẩm A' }
+        })
+    });
+    assert.equal(result.source, 'moc-native-grounded');
+    assert.equal(received.plan.strategy, 'bounded-agentic-rag');
+    assert.equal(received.plan.targetEntity.id, 'work-a');
+    assert.equal(requestContext.agenticPlan.intent, 'summary');
+    assert.equal(requestContext.agenticAssessment.decision, 'synthesize');
+    assert.ok(requestContext.trace.some(item => item.stage === 'agentic-rag-planning'));
+    assert.ok(requestContext.trace.some(item => item.stage === 'agentic-rag-assessment'));
+});
