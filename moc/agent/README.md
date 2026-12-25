@@ -11,11 +11,17 @@
 - Internal Repository Index: đọc và lập chỉ mục mọi mục Git-tracked trong repository vào bảng SQLite `internal_files` riêng, không giới hạn kích thước. File văn bản UTF-8 được đọc nội dung; file nhị phân được ghi nhận kích thước, SHA-256 và chuỗi ASCII có thể trích xuất; file nhạy cảm theo tên/đường dẫn chỉ lưu marker đã che, không lưu nội dung; khóa/token/password nhận diện được trong file thường cũng được che. File không đọc được vẫn có bản ghi lỗi để kiểm kê, không bị âm thầm bỏ qua. Thư mục `.git` không thuộc manifest; submodule được ghi nhận dưới dạng gitlink/commit, không tự đọc toàn bộ nội dung repo con. Khi chạy trong Git repository, phạm vi là file đã được Git theo dõi; file untracked chưa được đưa vào manifest. Kho nội bộ tách biệt hoàn toàn và không được dùng làm bằng chứng cho câu trả lời văn học công khai.
 - Retrieval: SQLite FTS5 tạo tập ứng viên; Python tính BM25+ nhất quán và dùng fallback quét corpus nếu FTS5 không khả dụng/không có ứng viên. Trọng số trường: tiêu đề 3, tác giả 2, thân văn bản 1. Khớp ID/nhan đề được tách khỏi BM25 và dùng tín hiệu exact riêng.
 - Graph Store: lưu cạnh có cờ `verified`, gồm quan hệ tác giả, liên kết ID tường minh và cạnh `shared_terms` chỉ biểu thị tương đồng từ vựng (không khẳng định ảnh hưởng, đồng tác giả, thể loại hay quan hệ văn học). BFS mở rộng tối đa 5 seeds, 6 bản ghi liên quan, 2 hops; shortest-path lookup tối đa 3 hops. Hệ số suy giảm theo hop là 0.7.
-- Công thức IDF/BM25+: (IDF(n)=\ln(1+(N-n+0.5)/(n+0.5))); (BM25^+=IDF(n)\cdot(\frac{tf(k_1+1)}{tf+k_1(1-b+b\cdot dl/avgdl)}+\delta)). Mặc định (k_1=1.5,b=0.75,\delta=1.0). (N) chỉ đếm tác phẩm thơ độc lập; 254 bài Quốc Âm Thi Tập được tính, nút metadata tập thơ không tính vào BM25. Trần khi (tf\to\infty) là (IDF\cdot(k_1+1+\delta)), độc lập độ dài văn bản.
-- Ranking: (m=1+0.5\cdot graph+0.25\cdot verification); (E=m\cdot(w_e\cdot exact+w_b\cdot BM25^+)^2); (S=E+2\cdot graph+0.25\cdot verification+\Delta_{fb}). Mặc định (w_e=w_b=1,w_g=2,w_v=0.25). Với (exact=0,BM25=3,graph=0.7,verification=1): (m=1.6,E=14.4,S=16.05). Khớp ID/nhan đề dùng tín hiệu exact 50 điểm.
+- Công thức IDF/BM25+:
+  - `IDF(n) = ln(1 + (N - n + 0.5) / (n + 0.5))`
+  - `BM25+ = IDF(n) * (tf * (k1 + 1) / (tf + k1 * (1 - b + b * dl/avgdl)) + delta)`
+  - Mặc định `k1=1.5`, `b=0.75`, `delta=1.0`. N chỉ đếm tác phẩm thơ độc lập; 254 bài Quốc Âm Thi Tập được tính, nút metadata tập thơ không tính vào BM25. Trần khi `tf -> infinity` là `IDF * (k1 + 1 + delta)`, độc lập độ dài văn bản.
+- Ranking:
+  - `m = 1 + 0.5 * graph + 0.25 * verification`
+  - `E = m * (w_e * exact + w_b * BM25+) ** 2`
+  - `S = E + 2 * graph + 0.25 * verification + delta_fb`
+  - Mặc định `w_e=w_b=1`, `w_g=2`, `w_v=0.25`. Với `exact=0, BM25=3, graph=0.7, verification=1`: `m=1.6, E=14.4, S=16.05`. Khớp ID/nhan đề dùng tín hiệu exact 50 điểm.
 - Verification: trạng thái complete/verified/cross-checked có trọng số 1.0; incomplete/pending/needs-review giữ 0.3; trạng thái không rõ là 0.0. Không loại bản ghi khuyết chỉ vì thiếu câu; không chấm điểm chất lượng thơ. Nếu exact=BM25=graph=0 thì (S=0), bất kể feedback.
 
-- Verification: bản ghi complete có trọng số 1.0; incomplete/pending/needs-review giữ 0.3 và không bị loại chỉ vì thiếu câu. Điểm này chỉ xác định độ tin cậy trạng thái dữ liệu, không đánh giá chất lượng nghệ thuật.
 - Reasoning/Text Composer: sinh ReasoningTrace có bước truy xuất, ID bằng chứng, đường đi đồ thị và bảng phân rã điểm; không tự bịa trích dẫn. Không chấm điểm chất lượng thơ.
 - Persistent Memory: lưu hội thoại, phản hồi và preference trong SQLite.
 - Feedback Store: good/bad tạo Δfb = clip(0.5 × (good − bad), −3, +3), cộng ngoài năng lượng E. Feedback chỉ đổi xếp hạng, không sửa corpus hay văn bản gốc. Có rollback toàn bộ hoặc từ mốc thời gian.

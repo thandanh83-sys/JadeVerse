@@ -47,8 +47,8 @@
 
 ## Kiểm thử gần nhất
 
-- Commit code: `f3882209b947042f218f4c47eec9a22bc1710c17`.
-- GitHub Actions **Mộc Local Agent**: SUCCESS, 54/54 tests; smoke ingest `data/`: 618 records từ 314 files; internal repository index: 641/641 tracked files, 0 read errors.
+- Commit code được kiểm thử: `177f555c3702fb47163601451c9e5ba98052fd22`; main sau Auto Update Manifests: `c146748d67401b29d1af24eadfa7e9c270d44674`.
+- GitHub Actions **Mộc Local Agent**: SUCCESS, 55/55 tests; smoke ingest `data/`: 618 records từ 314 files; internal repository index: 641/641 tracked files, 0 read errors.
 - Auto Update Manifests và Validate Data đã có các lần SUCCESS trên chuỗi commit hiện tại.
 - GitHub Pages không chạy Python Local Agent; kiểm thử Local Agent chỉ xác minh runtime trong CI, không chứng minh agent đã chạy trên thiết bị của người dùng.
 
