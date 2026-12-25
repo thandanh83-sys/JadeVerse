@@ -29,9 +29,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 603,
+    "fileCount": 604,
     "directoryCount": 95,
-    "referenceEdgeCount": 2005,
+    "referenceEdgeCount": 2008,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -40,7 +40,7 @@
       "automation": 12,
       "build-and-validation-tools": 10,
       "data": 351,
-      "documentation": 15,
+      "documentation": 16,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
       "root-or-configuration": 13,
@@ -49,7 +49,7 @@
     },
     "filesByMocRole": {
       "application-organ": 6,
-      "architectural-memory": 16,
+      "architectural-memory": 17,
       "capability-registry": 1,
       "central-intelligence": 1,
       "cognitive-engine": 27,
@@ -70,7 +70,7 @@
       "verification": 79,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 603
+    "filesWithMocFootprint": 604
   },
   "directories": [
     {
@@ -6667,6 +6667,20 @@
       "format": "md",
       "bytes": 6060,
       "sha256": "e9a3912563e33bfdcc5692dc8aed88b1987b65617a4bf5a10e27b15eab921f13"
+    },
+    {
+      "id": "file:./docs/thi-ca-quoc-ngu-import-audit-2026-12-25.md",
+      "path": "./docs/thi-ca-quoc-ngu-import-audit-2026-12-25.md",
+      "category": "documentation",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "architectural-memory",
+        "relation": "system-contracts-and-maintainer-guidance",
+        "runtime": "documentation"
+      },
+      "format": "md",
+      "bytes": 4903,
+      "sha256": "e5ee42b97be6246b2af4633063169b94d75f9569fb80c841858a579b04eeb67a"
     },
     {
       "id": "file:./docs/van-hien-remediation-audit-2026-12-04.md",
@@ -18253,6 +18267,24 @@
       "to": "file:./tools/build_repository_map.py",
       "relation": "markdown-code-path",
       "specifier": "tools/build_repository_map.py"
+    },
+    {
+      "from": "file:./docs/thi-ca-quoc-ngu-import-audit-2026-12-25.md",
+      "to": "dir:./data/van/tac-pham/van-ban/thi-ca",
+      "relation": "markdown-code-path",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/"
+    },
+    {
+      "from": "file:./docs/thi-ca-quoc-ngu-import-audit-2026-12-25.md",
+      "to": "file:./data/manifests/data-version.json",
+      "relation": "markdown-code-path",
+      "specifier": "data/manifests/data-version.json"
+    },
+    {
+      "from": "file:./docs/thi-ca-quoc-ngu-import-audit-2026-12-25.md",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "markdown-code-path",
+      "specifier": "data/van/tac-pham/danh-muc.json"
     },
     {
       "from": "file:./docs/van-hien-remediation-audit-2026-12-04.md",
