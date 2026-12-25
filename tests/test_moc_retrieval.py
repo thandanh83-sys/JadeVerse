@@ -124,7 +124,7 @@ class RetrievalTests(unittest.TestCase):
         self.assertAlmostEqual(bm25_term_score(3, 10, 254, 100, 100), idf * (7.5 / 4.5), places=6)
         self.assertAlmostEqual(bm25_saturation_ceiling(idf), idf * 2.5, places=6)
         # The tf -> infinity ceiling is independent of document length.
-        self.assertAlmostEqual(bm25_saturation_ceiling(idf), idf * 3.5, places=6)
+        self.assertAlmostEqual(bm25_saturation_ceiling(idf), idf * 2.5, places=6)
         self.assertEqual(verification_weight("complete_poem_transcribed_source_cross_checked"), 1.0)
 
     def test_combined_score_matches_supplied_example_and_feedback_is_additive(self):
