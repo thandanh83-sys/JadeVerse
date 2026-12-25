@@ -8023,8 +8023,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 33670,
-      "sha256": "a22561b1e428fc42fabeddfb6910044b80344e7f44b1ca072b41fc5665ab9a4b"
+      "bytes": 33791,
+      "sha256": "610d683d3811b5b9214ec674540626237e40128299e7eddde4f616b9f57c006c"
     },
     {
       "id": "file:./moc/CONTINUOUS_COLLABORATION_PROTOCOL.md",
