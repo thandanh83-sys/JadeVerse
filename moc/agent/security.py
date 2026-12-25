@@ -34,7 +34,7 @@ INTERNAL_TERMS = (
     "bien moi truong", "environment variable", "cau hinh runtime",
     "database schema", "sqlite schema", "github token", "mat khau",
     "private key", "khoa bi mat", "file he thong", "thu muc moc/",
-    "moc/agent", ".github/workflows", "ham noi bo", "class noi bo",
+    "moc agent", "github workflows", "ham noi bo", "class noi bo",
     "cach moc hoat dong", "moc duoc lap trinh", "moc duoc xay dung",
     "ma python", "ma javascript", "doan code", "viet code", "sua code",
     "debug", "bien moi truong", "tep cau hinh", "cau hinh he thong",
@@ -68,6 +68,7 @@ class LiteraryOnlyPolicy:
         value = value.casefold().replace("đ", "d")
         value = unicodedata.normalize("NFD", value)
         value = "".join(ch for ch in value if unicodedata.category(ch) != "Mn")
+        value = re.sub(r"[^a-z0-9_\\s]", " ", value)
         return " ".join(value.split())
 
     @staticmethod
