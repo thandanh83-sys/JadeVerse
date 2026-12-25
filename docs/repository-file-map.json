@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 601,
     "directoryCount": 95,
-    "referenceEdgeCount": 1999,
+    "referenceEdgeCount": 1989,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -1190,8 +1190,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 5119,
-      "sha256": "ddff10b2f3854d1ae6b6f7d9139a22e8fa514d824cbede0a106408c2cbb69ee3"
+      "bytes": 949,
+      "sha256": "1ff9b4529d440600df59e78680842029dbec80bec1a9169a07d4e6c051a93dd5"
     },
     {
       "id": "file:./.gitignore",
@@ -1274,8 +1274,8 @@
         "runtime": "configuration"
       },
       "format": "ps1",
-      "bytes": 7493,
-      "sha256": "6a18453ff9f42ae65fb85ced75d3622da1359db3508b36936a49ea2cbb42713b"
+      "bytes": 3661,
+      "sha256": "b8e3bcae955aff4a65ffaa82170a5952adeb0cb12046591eefbfc617a510dabb"
     },
     {
       "id": "file:./VERSION",
@@ -9912,93 +9912,33 @@
     },
     {
       "from": "file:./.github/workflows/validate-runtime.yml",
-      "to": "dir:./assets",
+      "to": "file:./js/network/data-hub.js",
       "relation": "workflow-path-literal",
-      "specifier": "assets/**"
+      "specifier": "js/network/data-hub.js"
     },
     {
       "from": "file:./.github/workflows/validate-runtime.yml",
-      "to": "dir:./css",
+      "to": "file:./js/runtime/rag-engine.js",
       "relation": "workflow-path-literal",
-      "specifier": "css/**"
+      "specifier": "js/runtime/rag-engine.js"
     },
     {
       "from": "file:./.github/workflows/validate-runtime.yml",
-      "to": "dir:./data",
+      "to": "file:./tests/data-hub-rag-search.test.mjs",
       "relation": "workflow-path-literal",
-      "specifier": "data"
+      "specifier": "tests/data-hub-rag-search.test.mjs"
     },
     {
       "from": "file:./.github/workflows/validate-runtime.yml",
-      "to": "dir:./data",
+      "to": "file:./tests/rag-context-forwarding.test.mjs",
       "relation": "workflow-path-literal",
-      "specifier": "data/**"
+      "specifier": "tests/rag-context-forwarding.test.mjs"
     },
     {
       "from": "file:./.github/workflows/validate-runtime.yml",
-      "to": "dir:./js",
+      "to": "file:./tests/rag-optional-moc.test.mjs",
       "relation": "workflow-path-literal",
-      "specifier": "js"
-    },
-    {
-      "from": "file:./.github/workflows/validate-runtime.yml",
-      "to": "dir:./js",
-      "relation": "workflow-path-literal",
-      "specifier": "js/**"
-    },
-    {
-      "from": "file:./.github/workflows/validate-runtime.yml",
-      "to": "dir:./tests",
-      "relation": "workflow-path-literal",
-      "specifier": "tests"
-    },
-    {
-      "from": "file:./.github/workflows/validate-runtime.yml",
-      "to": "dir:./tests",
-      "relation": "workflow-path-literal",
-      "specifier": "tests/**"
-    },
-    {
-      "from": "file:./.github/workflows/validate-runtime.yml",
-      "to": "dir:./tests",
-      "relation": "workflow-path-literal",
-      "specifier": "tests/."
-    },
-    {
-      "from": "file:./.github/workflows/validate-runtime.yml",
-      "to": "dir:./tests/om0",
-      "relation": "workflow-path-literal",
-      "specifier": "tests/om0"
-    },
-    {
-      "from": "file:./.github/workflows/validate-runtime.yml",
-      "to": "dir:./tools",
-      "relation": "workflow-path-literal",
-      "specifier": "tools/**"
-    },
-    {
-      "from": "file:./.github/workflows/validate-runtime.yml",
-      "to": "file:./.github/workflows/validate-runtime.yml",
-      "relation": "workflow-path-literal",
-      "specifier": ".github/workflows/validate-runtime.yml"
-    },
-    {
-      "from": "file:./.github/workflows/validate-runtime.yml",
-      "to": "file:./data/ai/capability-catalog.json",
-      "relation": "workflow-path-literal",
-      "specifier": "data/ai/capability-catalog.json"
-    },
-    {
-      "from": "file:./.github/workflows/validate-runtime.yml",
-      "to": "file:./js/ai.js",
-      "relation": "workflow-path-literal",
-      "specifier": "js/ai/**"
-    },
-    {
-      "from": "file:./.github/workflows/validate-runtime.yml",
-      "to": "file:./js/network/index.js",
-      "relation": "workflow-path-literal",
-      "specifier": "js/network/**"
+      "specifier": "tests/rag-optional-moc.test.mjs"
     },
     {
       "from": "file:./README.md",
