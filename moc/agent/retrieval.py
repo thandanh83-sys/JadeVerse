@@ -92,14 +92,15 @@ class MocKnowledgeIndex:
         """Build only defensible author edges; never infer literary relations from word overlap."""
         self.conn.execute("DELETE FROM relations WHERE rel_type = 'same_author'")
         rows = self.conn.execute(
-            "SELECT id,title,author FROM knowledge WHERE TRIM(COALESCE(author,'')) <> ''"
+            "SELECT id,title,author,raw_json FROM knowledge"
         ).fetchall()
         groups: dict[str, list[sqlite3.Row]] = {}
+        known_ids = {row["id"] for row in rows}
+        edges = []
         for row in rows:
-            key = normalize_vi(row["author"])
+            key = normalize_vi(row["author"] or "")
             if key:
                 groups.setdefault(key, []).append(row)
-        edges = []
         for group in groups.values():
             ids = sorted({row["id"] for row in group})
             for src in ids:
@@ -107,6 +108,39 @@ class MocKnowledgeIndex:
                     if src != dst:
                         edges.append((src, "same_author", dst, 1.0,
                                       "Cùng trường tác giả trong metadata corpus"))
+
+        # Explicit ID references are stronger than lexical similarity. Only
+        # create an edge when both endpoints already exist in knowledge.
+        relation_fields = (
+            ("authorId", "by_author"), ("author_id", "by_author"),
+            ("genreId", "has_genre"), ("genre_id", "has_genre"),
+            ("collectionId", "part_of"), ("collection_id", "part_of"),
+            ("variantOf", "variant_of"), ("variant_of", "variant_of"),
+        )
+        for row in rows:
+            try:
+                item = json.loads(row["raw_json"] or "{}")
+            except (TypeError, ValueError):
+                continue
+            if not isinstance(item, dict):
+                continue
+            for field_name, rel_type in relation_fields:
+                value = item.get(field_name)
+                values = value if isinstance(value, list) else [value]
+                for target in values:
+                    target_id = str(target or "").strip()
+                    if target_id in known_ids and target_id != row["id"]:
+                        edges.append((row["id"], rel_type, target_id, 1.0,
+                                      f"ID relation từ trường {field_name} trong metadata"))
+            for field_name in ("relatedIds", "related_ids", "relatedWorks"):
+                values = item.get(field_name, [])
+                if isinstance(values, list):
+                    for target in values:
+                        target_id = (str(target.get("id") or "").strip()
+                                     if isinstance(target, dict) else str(target or "").strip())
+                        if target_id in known_ids and target_id != row["id"]:
+                            edges.append((row["id"], "explicit_related", target_id, 1.0,
+                                          f"ID relation từ trường {field_name} trong metadata"))
         self.conn.executemany(
             """INSERT OR REPLACE INTO relations
                (src_id,rel_type,dst_id,weight,evidence_note) VALUES(?,?,?,?,?)""", edges)
@@ -121,7 +155,19 @@ class MocKnowledgeIndex:
     def search_bm25(self, query: str, limit: int = 8,
                     exact_boost: float = 50.0) -> list[RetrievalHit]:
         q_norm, q_tokens = normalize_vi(query), tokenize_vi(query)
-        if not q_norm or not q_tokens or limit <= 0:
+        if not q_norm or limit <= 0:
+            return []
+        # Exact ID/title lookup bypasses tokenization so short IDs/titles and
+        # stopword-only titles remain discoverable even when FTS has no terms.
+        exact_rows = self.conn.execute("SELECT id,title FROM knowledge").fetchall()
+        exact = [row for row in exact_rows
+                 if q_norm in {normalize_vi(row["id"].replace("-", " ")),
+                               normalize_vi(row["title"])}]
+        if exact:
+            exact.sort(key=lambda row: row["id"])
+            return [RetrievalHit(row["id"], exact_boost, "exact-match")
+                    for row in exact[:limit]]
+        if not q_tokens:
             return []
         if self.fts5_enabled:
             hits, raw_positive = self._search_fts5(q_norm, q_tokens, limit, exact_boost)

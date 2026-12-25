@@ -45,6 +45,11 @@ class RetrievalTests(unittest.TestCase):
         self.assertEqual(hits[0].record_id, "bai-tho-b")
         self.assertEqual(hits[0].rel_path[0], ("bai-tho-a", "same_author", "bai-tho-b"))
 
+    def test_exact_short_id_bypasses_tokenization(self):
+        hits = self.index.search_bm25("bai-tho-a")
+        self.assertEqual(hits[0].record_id, "bai-tho-a")
+        self.assertEqual(hits[0].method, "exact-match")
+
     def test_graph_never_links_only_by_shared_terms(self):
         self.db.execute("UPDATE knowledge SET body='trăng sáng bên sông' WHERE id='truyen-c'")
         self.index.rebuild_relations_from_corpus()
