@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
     AgenticRagPlanner,
     buildLocalGenerationRequest,
@@ -85,6 +86,8 @@ test('Generated answer must preserve all evidence citations from the grounded an
     assert.equal(preservesEvidenceCitations('Kết luận theo hồ sơ [work-a] và [author-a].', 'Nền [work-a] và [author-a].'), true);
     assert.equal(preservesEvidenceCitations('Kết luận theo hồ sơ [work-a].', 'Nền [work-a] và [author-a].'), false);
     assert.equal(preservesEvidenceCitations('', 'Nền [work-a].'), false);
+    assert.equal(preservesEvidenceCitations('Kết luận [invented-id].', 'Nền [work-a].', [{ id: 'work-a' }]), false);
+    assert.equal(preservesEvidenceCitations('Kết luận [work-a].', 'Nền [work-a].', [{ id: 'work-a' }]), true);
 });
 
 test('RagEngine applies the agentic plan and records bounded retrieval assessment', async () => {
@@ -120,4 +123,13 @@ test('RagEngine applies the agentic plan and records bounded retrieval assessmen
     assert.equal(requestContext.agenticAssessment.decision, 'synthesize');
     assert.ok(requestContext.trace.some(item => item.stage === 'agentic-rag-planning'));
     assert.ok(requestContext.trace.some(item => item.stage === 'agentic-rag-assessment'));
+});
+
+test('MocAI dispatch uses the one-shot claim before local inference', () => {
+    const source = readFileSync(new URL('../js/ai/moc-master.js', import.meta.url), 'utf8');
+    const claim = source.indexOf('if (!claimSingleGeneration(requestContext))');
+    const invoke = source.indexOf("this.invokeLocalModel(\n                            'moc-response'", claim);
+    assert.ok(claim >= 0, 'dispatch must claim the request-scoped generation slot');
+    assert.ok(invoke > claim, 'local inference must happen only after the one-shot claim');
+    assert.match(source.slice(claim, invoke), /single-generation-already-claimed/);
 });
