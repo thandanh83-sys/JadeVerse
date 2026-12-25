@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 624,
     "directoryCount": 105,
-    "referenceEdgeCount": 2021,
+    "referenceEdgeCount": 2020,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -1248,8 +1248,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 1972,
-      "sha256": "f8b374535ec9759bd14dc16cf2b34c1f5f74e99e3e10724c74de2ffe837b3168"
+      "bytes": 1861,
+      "sha256": "6cf4ef7944a114c7265a644e68757ec7abd61c383eafec921761b9f93163b492"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -8235,8 +8235,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 33499,
-      "sha256": "c08aceaf8d15c6496c7ffa44d5663ffdaff11491654dca39309ba80024ddd609"
+      "bytes": 36034,
+      "sha256": "57a031a2e105f4dd5583f76a7eae91b7ae0a6a22386177f4b5f7a661e5816c5b"
     },
     {
       "id": "file:./moc/agent/security.py",
@@ -9635,8 +9635,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 16371,
-      "sha256": "3e1840b22abadeb876d8accc2b4fac9acbdfdbf97cee4b6bea419214836f98ba"
+      "bytes": 17416,
+      "sha256": "7c535127c2dbc1b3465e97532d17aa056c905ba381f62c24ad5d549cb07fecad"
     },
     {
       "id": "file:./tests/test_normalize_all.py",
@@ -10247,12 +10247,6 @@
       "to": "file:./tests/browser-smoke.mjs",
       "relation": "workflow-path-literal",
       "specifier": "tests/browser-smoke.mjs"
-    },
-    {
-      "from": "file:./.github/workflows/moc-local-agent.yml",
-      "to": "dir:./data",
-      "relation": "workflow-path-literal",
-      "specifier": "data"
     },
     {
       "from": "file:./.github/workflows/moc-local-agent.yml",
