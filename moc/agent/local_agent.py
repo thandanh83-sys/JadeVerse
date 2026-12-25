@@ -160,19 +160,24 @@ class LocalStore:
         return {"records_read": count, "unique_ids": len(seen), "records_in_store": stored}
 
     def ingest_directory(self, root: str | Path) -> dict[str, int]:
-        """Read every JSON/JSONL file below root, preserving per-file provenance."""
+        """Inspect every file; ingest supported data and report empty placeholders."""
         base = Path(root).expanduser()
         if not base.is_dir():
             raise FileNotFoundError(f"Không tìm thấy thư mục dữ liệu: {base}")
-        files = sorted(
-            path for path in base.rglob("*")
-            if path.is_file() and path.suffix.lower() in {".json", ".jsonl", ".js", ".md"}
-        )
+        files = sorted(path for path in base.rglob("*") if path.is_file())
         records_read = 0
         files_read = 0
+        empty_placeholders = 0
         for path in files:
             relative = path.relative_to(base).as_posix()
             try:
+                if path.name == ".gitkeep" and path.stat().st_size == 0:
+                    empty_placeholders += 1
+                    continue
+                if path.suffix.lower() not in {".json", ".jsonl", ".js", ".md"}:
+                    raise ValueError(
+                        f"định dạng chưa được hỗ trợ: {path.suffix or '(không có phần mở rộng)'}"
+                    )
                 if path.suffix.lower() == ".jsonl":
                     items = []
                     with path.open("r", encoding="utf-8") as handle:
@@ -209,7 +214,9 @@ class LocalStore:
                     continue
                 for index, item in enumerate(items, 1):
                     if not isinstance(item, dict):
-                        continue
+                        raise ValueError(
+                            f"{relative}: bản ghi {index} phải là object JSON, không được bỏ qua âm thầm"
+                        )
                     source_id = _pick(item, "id", "slug", "key") or f"record-{index}"
                     title = _pick(item, "title", "name", "label", "term") or f"{path.stem} · {index}"
                     stable_id = f"{relative}#{source_id}"
@@ -246,6 +253,7 @@ class LocalStore:
         self.db.commit()
         stored_count = self.db.execute("SELECT COUNT(*) FROM knowledge").fetchone()[0]
         return {"files_read": files_read, "files_found": len(files),
+                "empty_placeholders_skipped": empty_placeholders,
                 "records_read": records_read, "records_in_store": stored_count}
 
     def search(self, query: str, limit: int = 5) -> list[sqlite3.Row]:
