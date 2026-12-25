@@ -104,7 +104,8 @@
         "ngu-ngon"
       ],
       "referenceStatus": "verified",
-      "contentReferenceStatus": "not-present"
+      "contentReferenceStatus": "metadata-only-pending-text-verification",
+      "textRecordFile": "van/tac-pham/van-ban/van-hoc-dan-gian/ech-ngoi-day-gieng.json"
     },
     {
       "id": "huyen-thoai-thoi-hung-vuong",
@@ -206,7 +207,8 @@
         "co-tich"
       ],
       "referenceStatus": "verified",
-      "contentReferenceStatus": "not-present"
+      "contentReferenceStatus": "metadata-only-pending-text-verification",
+      "textRecordFile": "van/tac-pham/van-ban/van-hoc-dan-gian/tam-cam.json"
     },
     {
       "id": "thach-sanh",
@@ -250,7 +252,8 @@
         "ngu-ngon"
       ],
       "referenceStatus": "verified",
-      "contentReferenceStatus": "not-present"
+      "contentReferenceStatus": "metadata-only-pending-text-verification",
+      "textRecordFile": "van/tac-pham/van-ban/van-hoc-dan-gian/thay-boi-xem-voi.json"
     },
     {
       "id": "tho-moi-tuyen-tap",

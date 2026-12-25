@@ -10,16 +10,16 @@
     "recordNodes": "All top-level JSON records with canonical IDs, including archived records and category keys."
   },
   "summary": {
-    "fileCount": 359,
+    "fileCount": 362,
     "recordCount": 235,
-    "edgeCount": 1561,
+    "edgeCount": 1570,
     "directoryCount": 1,
     "unresolvedReferenceCount": 97,
     "filesByCategory": {
       "ai-catalog": 3,
       "author-catalog": 1,
       "author-detail": 82,
-      "auxiliary": 52,
+      "auxiliary": 55,
       "classification": 4,
       "dictionary": 3,
       "directory-placeholder": 49,
@@ -353,8 +353,8 @@
       "path": "./data/van/README.md",
       "category": "auxiliary",
       "format": "md",
-      "bytes": 2518,
-      "sha256": "0d8277fcd258b96d75a7cd868a8dcffe4590483e93283792b4e035af76be2736"
+      "bytes": 3492,
+      "sha256": "e4d64836573bb6e08502582879d65b846cdd34f70188bd7f5b60eed33c0f78e2"
     },
     {
       "id": "file:./data/van/tac-gia/danh-muc.json",
@@ -1985,8 +1985,8 @@
       "path": "./data/van/tac-gia/tac-gia-nhieu-tac-gia.json",
       "category": "author-detail",
       "format": "json",
-      "bytes": 15814,
-      "sha256": "d07574a1835c3246d29688495e9ccd9b868091ba75503d8d88f9a213df084bf0",
+      "bytes": 16152,
+      "sha256": "c69aaa9b53c21763d89bc4945e0676d04d507da3568d7f9ed3b580d7e91b422f",
       "rootType": "dict",
       "topLevelKeys": [
         "archiveRelationCounts",
@@ -6043,8 +6043,8 @@
       "path": "./data/van/tac-pham/danh-muc.json",
       "category": "work-catalog",
       "format": "json",
-      "bytes": 44810,
-      "sha256": "5ce0825a6e8a3550ad08c5894765bafd3eabfd0b47babbc6c45b7792eaa94969",
+      "bytes": 45142,
+      "sha256": "8784253d384e87830d6735b697c447db02f3bf9016a8447a6774f5e373c63725",
       "rootType": "array",
       "topLevelKeys": [],
       "recordCount": 94,
@@ -6272,8 +6272,8 @@
       "path": "./data/van/tac-pham/van-ban/thi-ca/ban-den-choi-nha.json",
       "category": "auxiliary",
       "format": "json",
-      "bytes": 769,
-      "sha256": "6252d478ee549639603e9713dcb3ee1f1268e6d8d65ff10bec00a5c134b4eabc",
+      "bytes": 1126,
+      "sha256": "33d258e01e8839939543c5e2747d22f29dd4daa9d1eb0c402cb844c94e9f4352",
       "rootType": "dict",
       "topLevelKeys": [
         "author",
@@ -6281,6 +6281,7 @@
         "edition",
         "id",
         "language",
+        "notes",
         "sourceReferences",
         "title",
         "verificationStatus"
@@ -6651,8 +6652,8 @@
       "path": "./data/van/tac-pham/van-ban/thi-ca/qua-deo-ngang.json",
       "category": "auxiliary",
       "format": "json",
-      "bytes": 779,
-      "sha256": "b1173368e15d94fc314de1ff77ff9616920847b9304b6daddab02211965acfe0",
+      "bytes": 1108,
+      "sha256": "fb57feb66f35bb100e7a01324e859981b005794bed2f603412bcde9cbae47952",
       "rootType": "dict",
       "topLevelKeys": [
         "author",
@@ -6660,6 +6661,7 @@
         "edition",
         "id",
         "language",
+        "notes",
         "sourceReferences",
         "title",
         "verificationStatus"
@@ -6843,8 +6845,8 @@
       "path": "./data/van/tac-pham/van-ban/thi-ca/thu-dieu.json",
       "category": "auxiliary",
       "format": "json",
-      "bytes": 758,
-      "sha256": "226cdf422787e34e92c38aebbd4c510819b01816e16b91caf1d688126388b2a2",
+      "bytes": 975,
+      "sha256": "579b136a14747a77cd0336a31b42128dfbb718a5f007d0a879621d912dfddcd5",
       "rootType": "dict",
       "topLevelKeys": [
         "author",
@@ -6852,6 +6854,7 @@
         "edition",
         "id",
         "language",
+        "notes",
         "sourceReferences",
         "title",
         "verificationStatus"
@@ -7119,6 +7122,30 @@
       "recordIds": []
     },
     {
+      "id": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/ech-ngoi-day-gieng.json",
+      "path": "./data/van/tac-pham/van-ban/van-hoc-dan-gian/ech-ngoi-day-gieng.json",
+      "category": "auxiliary",
+      "format": "json",
+      "bytes": 2043,
+      "sha256": "64d7206731e7b56993207a020a0d6a9437468e855d86b764d8d46283011a8410",
+      "rootType": "dict",
+      "topLevelKeys": [
+        "author",
+        "content",
+        "edition",
+        "id",
+        "language",
+        "notes",
+        "rightsNote",
+        "sourceReferences",
+        "textType",
+        "title",
+        "verificationStatus"
+      ],
+      "recordCount": 0,
+      "recordIds": []
+    },
+    {
       "id": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/son-tinh-thuy-tinh.json",
       "path": "./data/van/tac-pham/van-ban/van-hoc-dan-gian/son-tinh-thuy-tinh.json",
       "category": "auxiliary",
@@ -7215,6 +7242,30 @@
       "recordIds": []
     },
     {
+      "id": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/tam-cam.json",
+      "path": "./data/van/tac-pham/van-ban/van-hoc-dan-gian/tam-cam.json",
+      "category": "auxiliary",
+      "format": "json",
+      "bytes": 3003,
+      "sha256": "a9799a75fceb5a9a513b98a4d3a7f7d4044794ec4a21540bc361c77005f54ac8",
+      "rootType": "dict",
+      "topLevelKeys": [
+        "author",
+        "content",
+        "edition",
+        "id",
+        "language",
+        "notes",
+        "rightsNote",
+        "sourceReferences",
+        "textType",
+        "title",
+        "verificationStatus"
+      ],
+      "recordCount": 0,
+      "recordIds": []
+    },
+    {
       "id": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/thach-sanh.json",
       "path": "./data/van/tac-pham/van-ban/van-hoc-dan-gian/thach-sanh.json",
       "category": "auxiliary",
@@ -7245,6 +7296,30 @@
       "format": "json",
       "bytes": 2216,
       "sha256": "f2139777ca7ed9892fb35cf9105688bb3ed200a65c877b591d19371795f138b6",
+      "rootType": "dict",
+      "topLevelKeys": [
+        "author",
+        "content",
+        "edition",
+        "id",
+        "language",
+        "notes",
+        "rightsNote",
+        "sourceReferences",
+        "textType",
+        "title",
+        "verificationStatus"
+      ],
+      "recordCount": 0,
+      "recordIds": []
+    },
+    {
+      "id": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/thay-boi-xem-voi.json",
+      "path": "./data/van/tac-pham/van-ban/van-hoc-dan-gian/thay-boi-xem-voi.json",
+      "category": "auxiliary",
+      "format": "json",
+      "bytes": 2126,
+      "sha256": "5b195e5fb9da1176e25c3697b6a6a11dc95cd87499e318c69ad72008d576f97e",
       "rootType": "dict",
       "topLevelKeys": [
         "author",
@@ -10351,6 +10426,7 @@
         "id",
         "loai_hinh",
         "referenceStatus",
+        "textRecordFile",
         "title"
       ]
     },
@@ -11079,6 +11155,7 @@
         "id",
         "loai_hinh",
         "referenceStatus",
+        "textRecordFile",
         "title"
       ]
     },
@@ -11220,6 +11297,7 @@
         "id",
         "loai_hinh",
         "referenceStatus",
+        "textRecordFile",
         "title"
       ]
     },
@@ -13335,6 +13413,12 @@
     },
     {
       "from": "file:./data/manifests/data-version.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/ech-ngoi-day-gieng.json",
+      "relation": "tracks-revision-of",
+      "field": "files"
+    },
+    {
+      "from": "file:./data/manifests/data-version.json",
       "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/son-tinh-thuy-tinh.json",
       "relation": "tracks-revision-of",
       "field": "files"
@@ -13359,6 +13443,12 @@
     },
     {
       "from": "file:./data/manifests/data-version.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/tam-cam.json",
+      "relation": "tracks-revision-of",
+      "field": "files"
+    },
+    {
+      "from": "file:./data/manifests/data-version.json",
       "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/thach-sanh.json",
       "relation": "tracks-revision-of",
       "field": "files"
@@ -13366,6 +13456,12 @@
     {
       "from": "file:./data/manifests/data-version.json",
       "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/thanh-giong.json",
+      "relation": "tracks-revision-of",
+      "field": "files"
+    },
+    {
+      "from": "file:./data/manifests/data-version.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/thay-boi-xem-voi.json",
       "relation": "tracks-revision-of",
       "field": "files"
     },
@@ -15351,6 +15447,12 @@
     },
     {
       "from": "file:./data/manifests/static-assets.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/ech-ngoi-day-gieng.json",
+      "relation": "includes-data-asset",
+      "field": "json_data"
+    },
+    {
+      "from": "file:./data/manifests/static-assets.json",
       "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/son-tinh-thuy-tinh.json",
       "relation": "includes-data-asset",
       "field": "json_data"
@@ -15375,6 +15477,12 @@
     },
     {
       "from": "file:./data/manifests/static-assets.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/tam-cam.json",
+      "relation": "includes-data-asset",
+      "field": "json_data"
+    },
+    {
+      "from": "file:./data/manifests/static-assets.json",
       "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/thach-sanh.json",
       "relation": "includes-data-asset",
       "field": "json_data"
@@ -15382,6 +15490,12 @@
     {
       "from": "file:./data/manifests/static-assets.json",
       "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/thanh-giong.json",
+      "relation": "includes-data-asset",
+      "field": "json_data"
+    },
+    {
+      "from": "file:./data/manifests/static-assets.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/thay-boi-xem-voi.json",
       "relation": "includes-data-asset",
       "field": "json_data"
     },
@@ -18999,6 +19113,12 @@
     },
     {
       "from": "record:work:ech-ngoi-day-gieng",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/ech-ngoi-day-gieng.json",
+      "relation": "has-text-record",
+      "field": "textRecordFile"
+    },
+    {
+      "from": "record:work:ech-ngoi-day-gieng",
       "to": "file:./data/van/tac-pham/danh-muc.json",
       "relation": "stored-in",
       "field": "sourceFile"
@@ -20133,6 +20253,12 @@
     },
     {
       "from": "record:work:tam-cam",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/tam-cam.json",
+      "relation": "has-text-record",
+      "field": "textRecordFile"
+    },
+    {
+      "from": "record:work:tam-cam",
       "to": "file:./data/van/tac-pham/danh-muc.json",
       "relation": "stored-in",
       "field": "sourceFile"
@@ -20358,6 +20484,12 @@
       "to": "file:./data/van/tac-pham/danh-gia/van-hoc-dan-gian/thay-boi-xem-voi.json",
       "relation": "has-detail",
       "field": "file"
+    },
+    {
+      "from": "record:work:thay-boi-xem-voi",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/thay-boi-xem-voi.json",
+      "relation": "has-text-record",
+      "field": "textRecordFile"
     },
     {
       "from": "record:work:thay-boi-xem-voi",
