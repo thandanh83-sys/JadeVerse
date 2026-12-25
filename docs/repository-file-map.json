@@ -8179,8 +8179,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 5231,
-      "sha256": "16758c32afac37d3e3ad5bb243ded18bd8a96b0048bbb29610f9054af889712a"
+      "bytes": 5227,
+      "sha256": "a39b6f120566f8ce0c78da344bcc2ab6799e912262d049a833108d8a3a850ff1"
     },
     {
       "id": "file:./moc/knowledge/README.md",
