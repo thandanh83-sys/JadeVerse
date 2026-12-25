@@ -305,7 +305,6 @@ class MocKnowledgeIndex:
             editions.extend(self._values(raw.get("sourceEdition", raw.get("source_edition"))))
             edition_verified = (
                 str(raw.get("editionReferenceStatus") or "").lower() == "verified"
-                or verified
             )
             for edition in dict.fromkeys(editions):
                 node_id = "edition:" + normalize_vi(edition)
@@ -410,7 +409,7 @@ class MocKnowledgeIndex:
                     "SELECT id FROM knowledge_fts WHERE knowledge_fts MATCH ?",
                     (fts_query,),
                 ).fetchall()
-                candidate_ids = {row["id"] for row in found}
+                candidate_ids = {row["id"] for row in found} or None
         bm25_scores = bm25_mml_scores(rows, query, candidate_ids=candidate_ids)
         jaccard_scores = {row["id"]: metadata_jaccard(query_tokens, row) for row in rows}
         fuzzy_scores: dict[str, float] = {}

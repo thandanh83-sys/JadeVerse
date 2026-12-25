@@ -44,6 +44,9 @@ EPS = 1e-9
 TIME_HALF_LIFE_DAYS = 30.0
 MAX_PRIMARY_RECORDS = 8
 MAX_GRAPH_SEEDS = 5
+GRAPH_MAX_SEEDS = MAX_GRAPH_SEEDS  # retrieval.py compatibility alias
+GRAPH_MAX_RELATED = MAX_RELATED_RECORDS
+SHORTEST_PATH_MAX_HOPS = GRAPH_SHORTEST_MAX_HOPS
 MAX_RELATED_RECORDS = 6
 GRAPH_MAX_HOPS = 2
 GRAPH_SHORTEST_MAX_HOPS = 3
@@ -286,6 +289,8 @@ def source_quality(row: Mapping[str, Any]) -> float:
         number = float(value)
     except (TypeError, ValueError):
         return 1.0
+    if not math.isfinite(number):
+        return 1.0
     return clip(number)
 
 
@@ -318,7 +323,7 @@ def completeness_quality(row: Mapping[str, Any]) -> float:
     for value in values:
         if any(word in value for word in (
             "incomplete", "pending", "needs_review", "needs_source",
-            "metadata-only", "source_gap", "partial",
+            "metadata-only", "source_gap", "partial", "not-present",
         )):
             return C_INCOMPLETE
     return C_UNKNOWN
