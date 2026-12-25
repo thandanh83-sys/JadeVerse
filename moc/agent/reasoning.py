@@ -32,11 +32,11 @@ class ReasoningTrace:
                     collected_paths.append(tuple(tuple(edge) for edge in path))
         paths = tuple(collected_paths)
         steps = (
-            "Chuẩn hóa Unicode, loại dấu, lọc stopwords và mở rộng truy vấn Anh–Việt.",
+            "Chuẩn hóa Unicode, loại dấu, lọc stopwords và mở rộng một chiều Anh→Việt.",
             "Tính exact ID/nhan đề, BM25-MML bão hòa riêng title/author/body; FTS5 chỉ lọc ứng viên.",
-            "Tính Jaccard trên title+author+aliases; Levenshtein chỉ là fallback metadata khi BM25 rỗng.",
-            "Lan truyền tối đa 5 seeds, 6 bản ghi liên quan và 2 hops trên cạnh verified; tổng hợp tối đa 3 đường tốt nhất.",
-            "Tính E_rel, min-max, Q_verify, completeness và feedback tanh; exact được giữ ngoài hệ số Q*C.",
+            "Tính Jaccard title+author+aliases; Levenshtein chỉ chạy khi exact=0, BM25=0 và Q khác rỗng.",
+            "Chọn 5 seeds bằng score_0 chuẩn hóa trên C1; BFS visited tối đa 2 hops hoặc 3 ở path-mode; S_graph cộng tối đa 3 đường tốt nhất.",
+            "Tính M=source_quality×D_time (không nhân Q_verify), E_rel=M×R²; S_ret chỉ chẩn đoán; S_final áp Q_verify×C đúng một lần, exact neo ngoài Q×C.",
             "Giữ nguyên văn bản gốc và các bài khuyết; điểm truy xuất không phải điểm chất lượng văn học.",
         )
         return cls(query=query, intent=intent, steps=steps,

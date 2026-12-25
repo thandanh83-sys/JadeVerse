@@ -125,7 +125,7 @@ class RetrievalTests(unittest.TestCase):
         self.assertGreaterEqual(fuzzy_metadata_similarity("Nguyenn Traii", row), 0.80)
         hits = self.index.search_bm25("Nguyenn Traii")
         self.assertTrue(hits)
-        self.assertEqual(hits[0].method, "fuzzy-suggestion")
+        self.assertEqual(hits[0].method, "levenshtein")
         self.assertEqual(hits[0].record_id, "bai-tho-a")
 
     def test_metadata_jaccard_excludes_body(self):
@@ -275,6 +275,175 @@ class RetrievalTests(unittest.TestCase):
         self.assertEqual(completeness_quality(disputed), 0.3)
         self.assertEqual(verification_quality(unknown), 0.6)
         self.assertEqual(completeness_quality(unknown), 0.1)
+
+    def test_v12_b3_verification_is_not_double_counted_in_energy(self):
+        from moc.agent.store import rank_candidates
+        rows = [
+            {"id":"verified","raw_json":json.dumps({"referenceStatus":"verified",
+                                                     "contentReferenceStatus":"complete",
+                                                     "sourceQuality":0.8})},
+            {"id":"unverified","raw_json":json.dumps({"referenceStatus":"unverified",
+                                                       "contentReferenceStatus":"complete",
+                                                       "sourceQuality":0.8})},
+        ]
+        verified_scores = rank_candidates(
+            [rows[0]], {}, {"verified":2.0}, {},
+            {"verified":(0,0)}, lev_scores={},
+            now="2026-12-25T00:00:00Z",
+        )
+        unverified_scores = rank_candidates(
+            [rows[1]], {}, {"unverified":2.0}, {},
+            {"unverified":(0,0)}, lev_scores={},
+            now="2026-12-25T00:00:00Z",
+        )
+        scores = {**verified_scores, **unverified_scores}
+        self.assertEqual(scores["verified"]["mass"], 0.8)
+        self.assertEqual(scores["unverified"]["mass"], 0.8)
+        self.assertEqual(scores["verified"]["energy"], scores["unverified"]["energy"])
+        self.assertEqual(scores["verified"]["verification_quality"], 1.0)
+        self.assertEqual(scores["unverified"]["verification_quality"], 0.6)
+
+    def test_v12_empty_query_and_q_empty_exact_path(self):
+        empty = self.index.score_query("!!!")
+        self.assertTrue(empty["empty_query"])
+        self.assertEqual(empty["candidate_ids"], set())
+        self.assertEqual(self.index.search_bm25("!!!"), [])
+        q_empty = self.index.score_query("a")
+        self.assertEqual(q_empty["query_tokens"], [])
+        self.assertEqual(q_empty["bm25_scores"], {})
+        self.assertEqual(q_empty["lev_scores"], {})
+
+    def test_v12_english_expansion_is_one_way(self):
+        from moc.agent.language import expand_en_vi
+        self.assertEqual(set(expand_en_vi(["author"])), {"author","tac","gia"})
+        self.assertEqual(set(expand_en_vi(["tac","gia"])), {"tac","gia"})
+
+    def test_v12_b11_full_corpus_levenshtein_when_fts_empty(self):
+        self.index.fts5_enabled = True
+        data = self.index.score_query("Nguyenn Traii")
+        self.assertEqual(data["c0_ids"], {row["id"] for row in data["corpus_rows"]})
+        self.assertGreaterEqual(data["lev_scores"].get("bai-tho-a", 0.0), 1.6)
+
+    def test_v12_source_quality_five_levels_and_default(self):
+        from moc.agent.store import source_quality
+        self.assertEqual(source_quality({"raw_json":'{"sourceQualityLevel":"canonical"}'}), 1.0)
+        self.assertEqual(source_quality({"raw_json":'{"sourceQualityLevel":"verified_secondary"}'}), 0.85)
+        self.assertEqual(source_quality({"raw_json":'{"sourceQualityLevel":"manuscript"}'}), 0.6)
+        self.assertEqual(source_quality({"raw_json":'{"sourceQualityLevel":"uncertain"}'}), 0.4)
+        self.assertEqual(source_quality({"raw_json":"{}"}), 0.7)
+
+    def test_v12_flags_gate_includes_lev_and_excludes_feedback(self):
+        from moc.agent.store import (
+            FLAG_HAS_FEEDBACK, MASK_EVIDENCE, compute_flags_dynamic,
+            compute_flags_static, has_evidence,
+        )
+        dynamic = compute_flags_dynamic(0,0,0,1.8)
+        self.assertEqual(dynamic, 64)
+        self.assertEqual(MASK_EVIDENCE, 120)
+        self.assertTrue(has_evidence(dynamic))
+        static = compute_flags_static("verified","complete",True)
+        self.assertEqual(static & FLAG_HAS_FEEDBACK, 128)
+        self.assertFalse(has_evidence(0))
+
+    def test_v12_q10_sha256_and_simhash_are_stable(self):
+        from moc.agent.store import q10, sha256_record, simhash64, simhash_similarity
+        self.assertEqual(q10(float("nan"),6),0.0)
+        self.assertEqual(q10(float("inf"),6),0.0)
+        self.assertEqual(q10(1.2345675,6),1.234568)
+        self.assertNotEqual(
+            sha256_record("a","title","author","body"),
+            sha256_record("a","title","author","bodx"),
+        )
+        self.assertEqual(simhash64(""),0)
+        self.assertEqual(simhash64("a poem with moon"),simhash64("a poem with moon"))
+        self.assertEqual(simhash_similarity(3,3),1.0)
+
+    def test_v12_score0_normalizes_on_c1_and_tie_breaks_by_id(self):
+        from moc.agent.store import score0_seeds
+        seeds = score0_seeds(
+            ["b","a","c"], {"a":5.0,"b":5.0}, {}, {}, limit=3
+        )
+        self.assertEqual(seeds[:2], ["a","b"])
+
+    def test_v12_graph_seed_never_gets_graph_score_and_path_mode(self):
+        self.db.execute(
+            "INSERT OR REPLACE INTO graph_edges(src_id,rel_type,dst_id,weight,evidence_note,verified) "
+            "VALUES(?,?,?,?,?,?)",
+            ("bai-tho-a","variant_of","truyen-c",0.9,"verified",1),
+        )
+        self.db.execute(
+            "INSERT OR REPLACE INTO graph_edges(src_id,rel_type,dst_id,weight,evidence_note,verified) "
+            "VALUES(?,?,?,?,?,?)",
+            ("truyen-c","next_poem","bai-tho-b",0.4,"verified",1),
+        )
+        hits = self.index.expand_graph(["bai-tho-a"], max_hops=3)
+        self.assertEqual(next(h for h in hits if h.record_id=="bai-tho-b").hop,2)
+        self.assertEqual(self.index.detect_graph_hops("relationship path",1),3)
+        self.assertEqual(self.index.detect_graph_hops("moon",2),3)
+        self.assertEqual(self.index.detect_graph_hops("moon",1),2)
+
+    def test_v12_feedback_is_applied_once_after_energy_and_is_clamped(self):
+        from moc.agent.store import feedback_tanh, FEEDBACK_CAP
+        self.assertAlmostEqual(feedback_tanh(1000,0),3.0*math.tanh(4.0))
+        self.assertAlmostEqual(feedback_tanh(0,1000),-3.0*math.tanh(4.0))
+        self.assertLessEqual(abs(feedback_tanh(1000,0)),FEEDBACK_CAP)
+
+    def test_v12_lev_only_is_a_valid_evidence_bit(self):
+        from moc.agent.store import rank_candidates
+        row = {
+            "id":"nhan tran",
+            "title":"Nhân Trần",
+            "author":"",
+            "body":"",
+            "raw_json":json.dumps({
+                "referenceStatus":"verified",
+                "contentReferenceStatus":"complete",
+                "sourceQualityLevel":"canonical",
+            }),
+        }
+        scores = rank_candidates(
+            [row], {}, {}, {}, {"nhan tran":(0,0)},
+            lev_scores={"nhan tran":1.8},
+            now="2026-12-25T00:00:00Z",
+        )
+        self.assertEqual(scores["nhan tran"]["flags_dynamic"], 64.0)
+        self.assertEqual(scores["nhan tran"]["has_evidence"], 1.0)
+        self.assertEqual(scores["nhan tran"]["total"], 1.0)
+
+    def test_v12_information_units_bloom_kl_and_variant_helpers(self):
+        from moc.agent.store import (
+            bloom_parameters, decimal_to_binary, binary_to_decimal,
+            information_content_bits, information_content_hartleys,
+            is_variant_title_candidate, kl_divergence,
+            twos_complement_decode, twos_complement_encode,
+            variant_title_jaccard,
+        )
+        self.assertEqual(decimal_to_binary(254), "11111110")
+        self.assertEqual(binary_to_decimal("11111110"), 254)
+        encoded = twos_complement_encode(-5, 8)
+        self.assertEqual(encoded, 251)
+        self.assertEqual(twos_complement_decode(encoded, 8), -5)
+        self.assertGreater(information_content_bits(100,10), 0.0)
+        self.assertGreater(information_content_hartleys(100,10), 0.0)
+        self.assertEqual(variant_title_jaccard("moon river", "moon river"), 1.0)
+        self.assertTrue(is_variant_title_candidate("moon river", "moon river"))
+        m,k=bloom_parameters(1000,0.01)
+        self.assertGreater(m,0)
+        self.assertGreater(k,0)
+        self.assertAlmostEqual(kl_divergence({"a":1.0},{"a":1.0},{"a"}),0.0)
+
+    def test_v12_time_decay_invalid_future_and_half_life(self):
+        from moc.agent.store import compute_D_time
+        self.assertEqual(compute_D_time(None, now="2026-12-25T00:00:00Z"), 1.0)
+        self.assertEqual(compute_D_time("not-a-date", now="2026-12-25T00:00:00Z"), 1.0)
+        self.assertEqual(
+            compute_D_time("2027-01-04T00:00:00Z", now="2026-12-25T00:00:00Z"),
+            1.0,
+        )
+        self.assertAlmostEqual(
+            compute_D_time("2026-11-25T00:00:00Z", now="2026-12-25T00:00:00Z"),
+            0.5, places=12,
+        )
 
     def test_v11_rank_formula_exact_anchor_and_tanh_feedback(self):
         from moc.agent.store import rank_candidates, feedback_tanh

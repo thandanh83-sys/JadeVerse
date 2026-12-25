@@ -61,6 +61,78 @@ class MocLocalAgentTests(unittest.TestCase):
         self.assertEqual(result.source_urls, ["https://example.org/a"])
         self.assertIsNotNone(result.turn_id)
 
+    def test_v12_metadata_schema_backfill_and_update_triggers(self):
+        self.agent.ingest(self.corpus)
+        row = self.agent.store.db.execute(
+            "SELECT id_norm,title_norm,status,completeness,source_quality,"
+            "sha256,simhash64,flags_static,has_feedback "
+            "FROM knowledge WHERE id='bai-tho-a'"
+        ).fetchone()
+        self.assertEqual(row["id_norm"], "bai tho a")
+        self.assertEqual(row["title_norm"], "bai tho a")
+        self.assertEqual(row["completeness"], "complete")
+        self.assertEqual(row["source_quality"], 0.7)
+        self.assertEqual(len(row["sha256"]), 64)
+        original_hash = row["sha256"]
+        original_simhash = row["simhash64"]
+
+        self.agent.store.db.execute(
+            "UPDATE knowledge SET body=body || ' changed' WHERE id='bai-tho-a'"
+        )
+        changed = self.agent.store.db.execute(
+            "SELECT sha256,simhash64 FROM knowledge WHERE id='bai-tho-a'"
+        ).fetchone()
+        self.assertNotEqual(changed["sha256"], original_hash)
+        self.assertNotEqual(changed["simhash64"], original_simhash)
+
+        verified_raw = json.dumps({
+            "referenceStatus":"verified",
+            "contentReferenceStatus":"complete",
+            "sourceQualityLevel":"verified_secondary",
+        }, ensure_ascii=False)
+        self.agent.store.db.execute(
+            "UPDATE knowledge SET raw_json=?,text_status='complete' WHERE id='bai-tho-a'",
+            (verified_raw,),
+        )
+        flags = self.agent.store.db.execute(
+            "SELECT status,completeness,source_quality,flags_static "
+            "FROM knowledge WHERE id='bai-tho-a'"
+        ).fetchone()
+        self.assertEqual(flags["status"], "verified")
+        self.assertEqual(flags["completeness"], "complete")
+        self.assertEqual(flags["source_quality"], 0.85)
+        self.assertEqual(flags["flags_static"] & 1, 1)
+        self.assertEqual(flags["flags_static"] & 2, 2)
+        self.assertEqual(flags["flags_static"] & 4, 0)
+
+        incomplete_raw = json.dumps({
+            "referenceStatus":"unverified",
+            "contentReferenceStatus":"incomplete",
+        }, ensure_ascii=False)
+        self.agent.store.db.execute(
+            "UPDATE knowledge SET raw_json=?,text_status='incomplete' WHERE id='bai-tho-a'",
+            (incomplete_raw,),
+        )
+        flags = self.agent.store.db.execute(
+            "SELECT status,completeness,flags_static FROM knowledge WHERE id='bai-tho-a'"
+        ).fetchone()
+        self.assertEqual(flags["status"], "unverified")
+        self.assertEqual(flags["completeness"], "incomplete")
+        self.assertEqual(flags["flags_static"] & 1, 0)
+        self.assertEqual(flags["flags_static"] & 2, 0)
+        self.assertEqual(flags["flags_static"] & 4, 4)
+
+    def test_v12_fts_trigger_tracks_title_updates(self):
+        self.agent.ingest(self.corpus)
+        self.agent.store.db.execute(
+            "UPDATE knowledge SET title='Moonlight archive' WHERE id='bai-tho-a'"
+        )
+        self.agent.store.db.commit()
+        matches = self.agent.store.db.execute(
+            "SELECT id FROM knowledge_fts WHERE knowledge_fts MATCH 'moonlight'"
+        ).fetchall()
+        self.assertEqual([row["id"] for row in matches], ["bai-tho-a"])
+
     def test_incomplete_source_is_not_reconstructed(self):
         self.agent.ingest(self.corpus)
         result = self.agent.ask("Bài thơ B")

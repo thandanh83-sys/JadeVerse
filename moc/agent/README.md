@@ -9,29 +9,25 @@
 - Agent Controller: nhận một yêu cầu, phân loại ý định, lập kế hoạch truy xuất có giới hạn và gọi bộ tạo câu trả lời.
 - Knowledge Store văn học: nạp JSONL hoặc kiểm kê tệp trong `data/`, giữ ID nguồn, đường dẫn, metadata lồng nhau, trạng thái văn bản, URL, ấn bản và ghi chú quyền trong SQLite. Tách rõ `poetry_collection` (tập thơ) khỏi `poem` (bài thơ/tác phẩm thơ độc lập); trường `collectionId` liên kết bài thơ về tập thơ. Khi corpus có `collectionId` và `collectionTitle`, Mộc tạo nút metadata cho tập thơ trong SQLite, không tạo thêm tác phẩm trong catalogue.
 - Internal Repository Index: đọc và lập chỉ mục mọi mục Git-tracked trong repository vào bảng SQLite `internal_files` riêng, không giới hạn kích thước. File văn bản UTF-8 được đọc nội dung; file nhị phân được ghi nhận kích thước, SHA-256 và chuỗi ASCII có thể trích xuất; file nhạy cảm theo tên/đường dẫn chỉ lưu marker đã che, không lưu nội dung; khóa/token/password nhận diện được trong file thường cũng được che. File không đọc được vẫn có bản ghi lỗi để kiểm kê, không bị âm thầm bỏ qua. Thư mục `.git` không thuộc manifest; submodule được ghi nhận dưới dạng gitlink/commit, không tự đọc toàn bộ nội dung repo con. Khi chạy trong Git repository, phạm vi là file đã được Git theo dõi; file untracked chưa được đưa vào manifest. Kho nội bộ tách biệt hoàn toàn và không được dùng làm bằng chứng cho câu trả lời văn học công khai.
-- Retrieval (Store v1.1): SQLite FTS5 chỉ lọc ứng viên; Python tính BM25-MML duy nhất, bão hòa Michaelis–Menten riêng cho title/author/body, trọng số 3/2/1, field-specific document length và average length. Khi FTS5 tắt, Python scan gọi cùng scorer.
-- Typed Graph Store: node types record/author/genre/edition/status; edge types chỉ thuộc author_of, written_by, in_genre, has_edition, variant_of, next_poem, prev_poem, has_status, shared_terms. Chỉ duyệt verified=1. shared_terms chỉ dùng title+aliases, không dùng author/body; Jaccard ≥0.12 và giao ≥2 token. S_graph là tổng tối đa 3 đường tốt nhất, gamma=0.7, 5 seeds, 6 records, 2 hops; shortest path tối đa 3 hops.
-- Mộc Store v1.1:
-  - IDF(t) = ln(1 + (N - df(t) + 0.5) / (df(t) + 0.5)).
-  - Theo từng trường f: Km_f = 1.5 * (1 - 0.75 + 0.75 * dl_f / max(avgdl_f,1)); TFsat_f = 2.5 * tf_f / (Km_f + tf_f).
-  - BM25-MML = Σ IDF(t) * (3*TFsat_title + 2*TFsat_author + TFsat_body), gồm query unigrams và bigrams. N loại poetry_collection; corpus Quốc Âm Thi Tập có N=254.
-  - Exact ID/nhan đề = 5.0; partial title = 2.0. Levenshtein ≥0.80 chỉ chạy khi cả exact và BM25 rỗng; nó tạo suggestions metadata, không tự thành bằng chứng ranking.
-  - Jaccard so Q với title+author+aliases (không body); score được lưu trong breakdown nhưng không tự cộng vào S_final vì đặc tả không cấp trọng số Jaccard.
-- Ranking:
-  - M(d) = source_quality(d) * Q_verify(d); R(q,d) = norm(BM25 + 0.5*graph); E_rel = M * R².
-  - S_non_exact = norm(BM25) + 2*norm(graph) + 0.5*norm(E_rel).
-  - S_final = 0 nếu không có exact/BM25/graph; ngược lại exact + S_non_exact * Q_verify * C + Δfb.
-  - Q_verify: verified=1.0, unverified=0.6, disputed=0.3. C: complete=1.0, incomplete=0.3, unknown=0.1. Exact luôn ngoài tích Q*C.
-  - Min-max EPS=1e-9; flat positive range=1.0, giá trị tối đa ≤EPS=0.0. E_rel không phải điểm chất lượng văn học.
-- Source quality:
-  - Store đọc sourceQuality/source_quality dạng số trong metadata nếu có và clamp [0,1]. Các bản ghi hiện chưa có trường này đồng nhất; mặc định trung tính 1.0, không tự suy từ số lượng URL.
-- Feedback:
-  - raw_fb = clamp(good-bad,-20,20); Δfb = 3*tanh(raw_fb/5). Feedback nằm ngoài năng lượng, audit và target UNIQUE(turn_id,record_id), có rollback.
-- Time/EvidencePack:
-  - Half-life 30 ngày chỉ áp dụng memory/feedback mutable, không decay dữ kiện văn học canonical.
-  - Softmax top K≤8 dùng exp(score-s_max); budget_i=max(1,floor(B_total*p_i)).
-
-
+- Retrieval (Store v1.2-FINAL-MASTER): SQLite FTS5 tạo C0 bằng OR/phrase/exact candidates; Python tính BM25-MML trên toàn corpus bằng đúng một hàm. Query bigrams chỉ lọc phrase candidates, không được cộng vào BM25. N/df/avgdl lấy trên corpus và cache tại corpus_stats.
+- Typed Graph Store v1.2: node types record/author/genre/edition/status; edge types author_of, written_by, in_genre, has_edition, variant_of, next_poem, prev_poem, has_status, shared_terms. BFS duyệt cạnh verified=1 qua tất cả node types với visited per seed. H=2 mặc định, H=3 ở path mode; top3 path sum theo path_score rồi path_id.
+- Ngôn ngữ: Unicode NFD + ASCII-fold; stopwords VI/EN; expand_en_vi một chiều EN→VI. Levenshtein chỉ kích hoạt khi exact=0, BM25<EPS và Q khác rỗng; nếu C0 rỗng, fallback quét toàn corpus (B11).
+- BM25-MML: IDF(t)=ln(1+(N-df+0.5)/(df+0.5)); saturation Michaelis–Menten riêng từng trường title/author/body, k1=1.5, b=.75, trọng số 3/2/1. FTS5 không cung cấp điểm.
+- Exact/Jaccard/Lev: exact ID/title=5, partial title=2, Jaccard trên title+author+aliases, Lev threshold=.80 với bonus scale=2. Jaccard là chẩn đoán/edge condition, không tự thêm trọng số vào final score.
+- Graph: gamma=.7; tối đa 5 seeds, 6 related, 3 path mỗi đỉnh; cạnh shared_terms lấy title+aliases không dùng author/body; Jaccard≥.12 và giao≥2 token. Cạnh này chỉ nói về lexical overlap.
+- Ranking v1.2:
+  - M(d)=source_quality(d)×D_time(d), KHÔNG nhân Q_verify.
+  - R=norm_C(BM25+.5×graph); E_rel=M×R².
+  - S_non_exact=norm_C(BM25)+2×norm_C(graph)+.5×norm_C(E_rel)+norm_C(Lev).
+  - S_ret=exact+S_non_exact chỉ là chẩn đoán.
+  - S_final=0 nếu không evidence; ngược lại max(0, exact+S_non_exact×Q_verify×C+Δfb).
+  - Q_verify=1/.6/.3; C=1/.3/.1; exact-anchor nằm ngoài Q_verify×C.
+- Source quality: canonical=1.0, verified_secondary=.85, manuscript=.6, uncertain=.4, mặc định=.7. Chỉ lấy numeric/level explicit, không suy từ số lượng URL.
+- Time/feedback: D_time=2^(-max(0,Δt)/30); invalid/None/future timestamp cho D_time=1. Delta_fb=3×tanh(clamp(sum_good-sum_bad,-20,20)/5), aggregate qua turns, UNIQUE(turn_id,record_id), audit và rollback.
+- Bitmask: flags static gồm verified/complete/incomplete/has_feedback; dynamic gồm exact/BM25/graph/Levenshtein. MASK_EVIDENCE=120, nên LEV-only là evidence hợp lệ.
+- EvidencePack: stable softmax top K≤8, trừ s_max; B_TOTAL_DEFAULT=800; budget_i=max(1,floor(800×p_i)).
+- Metadata integrity: id_norm/title_norm, source quality/status/completeness, SHA-256, SimHash64 được migration vào knowledge; Python UDF được đăng ký trên từng SQLite connection trước khi trigger metadata chạy. FTS5 có 3 trigger đồng bộ riêng.
+- Biên quan trọng: query rỗng trả [] ; Q rỗng vẫn exact lookup nhưng bỏ BM25/graph/Lev; final score clamp không âm và tie-break (-Q10(score,6), id).
 - Reasoning/Text Composer: sinh ReasoningTrace có bước truy xuất, ID bằng chứng, đường đi đồ thị và bảng phân rã điểm; không tự bịa trích dẫn. Không chấm điểm chất lượng thơ.
 - Persistent Memory: lưu hội thoại, phản hồi và preference trong SQLite.
 - Feedback Store: good/bad tạo Δfb = 3*tanh(clamp(good-bad,-20,20)/5), cộng ngoài E_rel và S_non_exact. Feedback chỉ đổi xếp hạng, không sửa corpus hay văn bản gốc; UNIQUE(turn_id,record_id), audit và rollback.

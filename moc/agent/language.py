@@ -31,15 +31,8 @@ EN_VI = {
     "edition": ("phien", "ban"),
     "status": ("trang", "thai"),
 }
-VI_EN = {
-    ("tac", "gia"): ("author",),
-    ("tho",): ("poem",),
-    ("khuyet", "cau"): ("incomplete",),
-    ("day", "du"): ("complete",),
-    ("the", "loai"): ("genre",),
-    ("phien", "ban"): ("edition",),
-    ("trang", "thai"): ("status",),
-}
+# v1.2 freezes one-way EN -> VI expansion. Vietnamese queries remain unchanged.
+
 
 
 def normalize_text(text: str) -> str:
@@ -61,11 +54,6 @@ def expand_en_vi(tokens: list[str] | tuple[str, ...]) -> list[str]:
     expanded = list(original)
     for token in original:
         expanded.extend(EN_VI.get(token, ()))
-    for phrase, translations in VI_EN.items():
-        width = len(phrase)
-        for index in range(0, len(original) - width + 1):
-            if tuple(original[index:index + width]) == phrase:
-                expanded.extend(translations)
     return list(dict.fromkeys(expanded))
 
 

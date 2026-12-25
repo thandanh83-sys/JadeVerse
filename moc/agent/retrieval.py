@@ -1,29 +1,32 @@
-"""Deterministic Mộc lexical retrieval and typed verified knowledge graph.
+"""Mộc v1.2 retrieval: FTS5 candidate generation, one Python scorer, typed BFS.
 
-FTS5 generates candidates only. Python's BM25-MML scorer in store.py
-computes every lexical score identically for FTS5 and scan fallback.
+The DB adapter preserves the existing knowledge table and migrates legacy
+relations/graph tables in place. FTS5 is an internal-content index synchronised
+by SQLite triggers; it never supplies a relevance score.
 """
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
 from collections import Counter, defaultdict, deque
 from dataclasses import dataclass, field
 from typing import Any, Iterable
 
-from .language import levenshtein_similarity, normalize_text, query_features, tokenize_text
+from .language import normalize_text, query_features, tokenize_text
 from .store import (
-    ALLOWED_EDGE_TYPES, ALLOWED_NODE_TYPES, GRAPH_GAMMA,
-    GRAPH_MAX_HOPS, GRAPH_MAX_SEEDS, GRAPH_SHORTEST_MAX_HOPS,
-    GRAPH_TOP_K_PATHS, JACCARD_MIN, MAX_PRIMARY_RECORDS,
-    MAX_RELATED_RECORDS, NO_VERIFIED_RELATIONSHIP, SHARED_INTER_MIN,
-    bm25_mml_scores, exact_match_score, fuzzy_metadata_similarity,
-    metadata_jaccard,
+    ALLOWED_EDGE_TYPES, ALLOWED_NODE_TYPES, B_TOTAL_DEFAULT, EPS,
+    EDGE_WEIGHTS, GRAPH_GAMMA, GRAPH_MAX_HOPS, GRAPH_MAX_SEEDS,
+    GRAPH_SHORTEST_MAX_HOPS, GRAPH_TOP_K_PATHS, JACCARD_MIN,
+    MAX_PRIMARY_RECORDS, MAX_RELATED_RECORDS, NO_VERIFIED_RELATIONSHIP,
+    SHARED_INTER_MIN, BIGRAM_SEPARATOR, bm25_mml_scores, exact_match_score,
+    fuzzy_metadata_similarity, levenshtein_score, metadata_jaccard,
+    path_id, path_score, q10, rank_breakdowns, score0_seeds,
+    softmax_evidence_budget,
 )
 
 
 def normalize_vi(text: str) -> str:
-    """Backward-compatible Vietnamese ASCII-fold normalizer."""
     return normalize_text(text)
 
 
@@ -52,15 +55,17 @@ class GraphHit:
     score: float
     rel_path: list[tuple[str, str, str]] = field(default_factory=list)
     rel_paths: list[list[tuple[str, str, str]]] = field(default_factory=list)
+    edge_paths: list[tuple[int, ...]] = field(default_factory=list)
 
 
 class MocKnowledgeIndex:
-    """FTS5 candidate filter + BM25-MML + typed, verified graph traversal."""
+    """Single lexical scorer + verified typed graph + v1.2 top/related pipeline."""
 
     MAX_PRIMARY_RECORDS = MAX_PRIMARY_RECORDS
     MAX_GRAPH_SEEDS = GRAPH_MAX_SEEDS
     MAX_RELATED_RECORDS = MAX_RELATED_RECORDS
     MAX_GRAPH_HOPS = GRAPH_MAX_HOPS
+    GRAPH_SHORTEST_MAX_HOPS = GRAPH_SHORTEST_MAX_HOPS
     SHARED_TERMS_JACCARD_MIN = JACCARD_MIN
     SHARED_TERMS_INTERSECTION_MIN = SHARED_INTER_MIN
     SHARED_TERMS_CANDIDATE_LIMIT = 64
@@ -68,8 +73,12 @@ class MocKnowledgeIndex:
     def __init__(self, conn: sqlite3.Connection):
         self.conn = conn
         self.conn.row_factory = sqlite3.Row
+        self.conn.create_function(
+            "moc_norm", 1, normalize_text, deterministic=True
+        )
         self.fts5_enabled = self._init_schema()
         self.last_fuzzy_suggestions: list[RetrievalHit] = []
+        self.last_pipeline: dict[str, Any] = {}
 
     def _init_schema(self) -> bool:
         self.conn.executescript("""
@@ -91,9 +100,14 @@ class MocKnowledgeIndex:
             );
             CREATE INDEX IF NOT EXISTS idx_graph_node_type ON graph_nodes(node_type);
             CREATE TABLE IF NOT EXISTS graph_edges (
+                edge_id INTEGER,
+                src_type TEXT NOT NULL DEFAULT 'record'
+                    CHECK(src_type IN ('record','author','genre','edition','status')),
                 src_id TEXT NOT NULL,
-                rel_type TEXT NOT NULL,
+                dst_type TEXT NOT NULL DEFAULT 'record'
+                    CHECK(dst_type IN ('record','author','genre','edition','status')),
                 dst_id TEXT NOT NULL,
+                rel_type TEXT NOT NULL,
                 weight REAL NOT NULL DEFAULT 1.0,
                 evidence_note TEXT NOT NULL DEFAULT '',
                 verified INTEGER NOT NULL DEFAULT 0,
@@ -107,20 +121,73 @@ class MocKnowledgeIndex:
                 ON graph_edges(src_id, verified, rel_type);
             CREATE INDEX IF NOT EXISTS idx_graph_edges_dst
                 ON graph_edges(dst_id, verified, rel_type);
+            CREATE TABLE IF NOT EXISTS corpus_stats (
+                key TEXT PRIMARY KEY,
+                value REAL NOT NULL
+            );
         """)
-        columns = {row["name"] for row in self.conn.execute("PRAGMA table_info(relations)")}
-        if "verified" not in columns:
+        relation_columns = {
+            row["name"] for row in self.conn.execute("PRAGMA table_info(relations)")
+        }
+        if "verified" not in relation_columns:
             self.conn.execute(
                 "ALTER TABLE relations ADD COLUMN verified INTEGER NOT NULL DEFAULT 0"
             )
+        edge_columns = {
+            row["name"] for row in self.conn.execute("PRAGMA table_info(graph_edges)")
+        }
+        if "edge_id" not in edge_columns:
+            self.conn.execute("ALTER TABLE graph_edges ADD COLUMN edge_id INTEGER")
+        if "src_type" not in edge_columns:
+            self.conn.execute(
+                "ALTER TABLE graph_edges ADD COLUMN src_type TEXT NOT NULL DEFAULT 'record'"
+            )
+        if "dst_type" not in edge_columns:
+            self.conn.execute(
+                "ALTER TABLE graph_edges ADD COLUMN dst_type TEXT NOT NULL DEFAULT 'record'"
+            )
         self.conn.execute(
-            "CREATE INDEX IF NOT EXISTS idx_rel_verified_src "
-            "ON relations(verified, src_id, rel_type)"
+            "CREATE INDEX IF NOT EXISTS idx_graph_edge_id ON graph_edges(edge_id)"
         )
+        self.conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_graph_edge_types "
+            "ON graph_edges(src_type,dst_type,verified)"
+        )
+
+        # FTS5 is intentionally an internal index so old database layouts can
+        # migrate without replacing the canonical knowledge table.
+        has_knowledge = self.conn.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='knowledge'"
+        ).fetchone()
+        if not has_knowledge:
+            return False
         try:
             self.conn.execute("""CREATE VIRTUAL TABLE IF NOT EXISTS knowledge_fts
-                USING fts5(id UNINDEXED, title_norm, author_norm, body_norm,
-                           tokenize='unicode61')""")
+                USING fts5(id UNINDEXED,title_norm,author_norm,body_norm,
+                           tokenize='unicode61 remove_diacritics 2')""")
+            self.conn.executescript("""
+                DROP TRIGGER IF EXISTS trg_knowledge_fts_insert;
+                DROP TRIGGER IF EXISTS trg_knowledge_fts_delete;
+                DROP TRIGGER IF EXISTS trg_knowledge_fts_update;
+
+                CREATE TRIGGER IF NOT EXISTS trg_knowledge_fts_insert
+                AFTER INSERT ON knowledge BEGIN
+                    INSERT INTO knowledge_fts(rowid,id,title_norm,author_norm,body_norm)
+                    VALUES(NEW.rowid,NEW.id,moc_norm(NEW.title),
+                           moc_norm(NEW.author),moc_norm(NEW.body));
+                END;
+                CREATE TRIGGER IF NOT EXISTS trg_knowledge_fts_delete
+                AFTER DELETE ON knowledge BEGIN
+                    DELETE FROM knowledge_fts WHERE rowid=OLD.rowid;
+                END;
+                CREATE TRIGGER IF NOT EXISTS trg_knowledge_fts_update
+                AFTER UPDATE OF id,title,author,body ON knowledge BEGIN
+                    DELETE FROM knowledge_fts WHERE rowid=OLD.rowid;
+                    INSERT INTO knowledge_fts(rowid,id,title_norm,author_norm,body_norm)
+                    VALUES(NEW.rowid,NEW.id,moc_norm(NEW.title),
+                           moc_norm(NEW.author),moc_norm(NEW.body));
+                END;
+            """)
             self.conn.commit()
             return True
         except sqlite3.OperationalError:
@@ -128,14 +195,16 @@ class MocKnowledgeIndex:
             return False
 
     def _knowledge_rows(self) -> list[sqlite3.Row]:
-        columns = {row["name"] for row in self.conn.execute("PRAGMA table_info(knowledge)")}
+        columns = {
+            row["name"] for row in self.conn.execute("PRAGMA table_info(knowledge)")
+        }
         if "record_kind" in columns:
             return self.conn.execute(
-                "SELECT id,title,author,body,raw_json,record_kind FROM knowledge "
+                "SELECT rowid AS _rowid_,* FROM knowledge "
                 "WHERE record_kind != 'poetry_collection' ORDER BY id"
             ).fetchall()
         return self.conn.execute(
-            "SELECT id,title,author,body,raw_json FROM knowledge ORDER BY id"
+            "SELECT rowid AS _rowid_,* FROM knowledge ORDER BY id"
         ).fetchall()
 
     @staticmethod
@@ -162,12 +231,16 @@ class MocKnowledgeIndex:
 
     @staticmethod
     def _metadata_verified(raw: dict[str, Any]) -> bool:
-        status = str(raw.get("referenceStatus") or raw.get("verificationStatus") or "").strip().lower()
-        record_status = str(raw.get("recordStatus") or "").strip().lower()
-        authorship = str(raw.get("authorshipStatus") or raw.get("attributionStatus") or "").strip().lower()
-        return (
-            status == "verified" or status.startswith("verified_")
-        ) and "disputed" not in record_status and "disputed" not in authorship
+        values = [
+            str(raw.get(key) or "").strip().lower()
+            for key in (
+                "referenceStatus", "verificationStatus", "recordStatus",
+                "authorshipStatus", "attributionStatus",
+            )
+        ]
+        if any("disputed" in value for value in values):
+            return False
+        return any(value == "verified" or value.startswith("verified_") for value in values)
 
     def rebuild_fts_index(self) -> int:
         if not self.fts5_enabled:
@@ -175,55 +248,101 @@ class MocKnowledgeIndex:
         self.conn.execute("DELETE FROM knowledge_fts")
         rows = self._knowledge_rows()
         self.conn.executemany(
-            "INSERT INTO knowledge_fts(id,title_norm,author_norm,body_norm) VALUES(?,?,?,?)",
-            [(row["id"], normalize_vi(row["title"]), normalize_vi(row["author"]),
-              normalize_vi(row["body"] or "")) for row in rows],
+            """INSERT INTO knowledge_fts(rowid,id,title_norm,author_norm,body_norm)
+               VALUES(?,?,?,?,?)""",
+            [
+                (
+                    int(row["_rowid_"]), row["id"],
+                    normalize_vi(row["title"]), normalize_vi(row["author"] or ""),
+                    normalize_vi(row["body"] or ""),
+                )
+                for row in rows
+            ],
         )
         self.conn.commit()
+        self.rebuild_corpus_stats(rows)
         return len(rows)
+
+    def rebuild_corpus_stats(self, rows: list[sqlite3.Row] | None = None) -> int:
+        """Batch cache N, field avgdl and corpus-wide document frequency."""
+        source_rows = rows if rows is not None else self._knowledge_rows()
+        fields = ("title", "author", "body")
+        totals = {field: 0 for field in fields}
+        dfs: Counter[str] = Counter()
+        for row in source_rows:
+            present: set[str] = set()
+            for field in fields:
+                tokens = tokenize_text(str(row[field] or ""))
+                totals[field] += len(tokens)
+                present.update(tokens)
+            for term in present:
+                dfs[term] += 1
+        n_docs = len(source_rows)
+        stats: dict[str, float] = {"N": float(n_docs)}
+        for field in fields:
+            stats[f"avgdl_{field}"] = max(totals[field] / max(n_docs, 1), 1.0)
+        stats.update({f"df:{term}": float(value) for term, value in dfs.items()})
+        self.conn.execute("DELETE FROM corpus_stats")
+        self.conn.executemany(
+            "INSERT INTO corpus_stats(key,value) VALUES(?,?)",
+            list(stats.items()),
+        )
+        self.conn.commit()
+        return len(stats)
+
+    def load_corpus_stats(self) -> dict[str, float]:
+        return {
+            str(row["key"]): float(row["value"])
+            for row in self.conn.execute("SELECT key,value FROM corpus_stats")
+        }
 
     def _record_aliases(self, raw: dict[str, Any]) -> list[str]:
         aliases = raw.get("aliases", raw.get("alias", []))
         if isinstance(aliases, str):
-            aliases = [aliases]
+            aliases = aliases.split("|")
         if not isinstance(aliases, list):
             return []
-        return [str(value) for value in aliases if isinstance(value, str) and value.strip()]
+        return [
+            str(value) for value in aliases
+            if isinstance(value, str) and value.strip()
+        ]
 
     def _shared_term_edges(
         self, rows: list[sqlite3.Row], raw_by_id: dict[str, dict[str, Any]]
     ) -> list[tuple[str, str, str, float, str, int]]:
-        """Generate symmetric title+aliases edges; author and body are excluded."""
+        """Symmetric computed edges from title+aliases only; author/body excluded."""
         terms: dict[str, set[str]] = {}
         postings: dict[str, list[str]] = defaultdict(list)
         for row in rows:
-            values = [str(row["title"] or "")]
-            values.extend(self._record_aliases(raw_by_id[row["id"]]))
-            token_set = {token for value in values for token in tokenize_text(value)}
+            fields = [str(row["title"] or "")]
+            fields.extend(self._record_aliases(raw_by_id[row["id"]]))
+            token_set = {token for field in fields for token in tokenize_text(field)}
             terms[row["id"]] = token_set
             for token in token_set:
                 postings[token].append(row["id"])
 
         edges: dict[tuple[str, str, str], tuple[str, str, str, float, str, int]] = {}
         for source_id in sorted(terms):
-            counts: Counter[str] = Counter()
+            intersections: Counter[str] = Counter()
             for token in terms[source_id]:
                 for target_id in postings.get(token, []):
                     if target_id != source_id:
-                        counts[target_id] += 1
-            candidates = sorted(counts, key=lambda target: (-counts[target], target))[
-                :self.SHARED_TERMS_CANDIDATE_LIMIT
-            ]
+                        intersections[target_id] += 1
+            candidates = sorted(
+                intersections, key=lambda target: (-intersections[target], target)
+            )[:self.SHARED_TERMS_CANDIDATE_LIMIT]
             for target_id in candidates:
-                intersection = counts[target_id]
+                intersection = intersections[target_id]
                 if intersection < self.SHARED_TERMS_INTERSECTION_MIN:
                     continue
-                similarity = jaccard_similarity(terms[source_id], terms[target_id])
+                union = terms[source_id] | terms[target_id]
+                similarity = intersection / max(len(union), 1)
                 if similarity < self.SHARED_TERMS_JACCARD_MIN:
                     continue
                 note = (
-                    f"Title+aliases lexical overlap only; Jaccard={similarity:.6f}; "
-                    f"intersection={intersection}; not a literary fact."
+                    "Verified deterministic lexical overlap of title+aliases only; "
+                    f"Jaccard={similarity:.6f}; intersection={intersection}; "
+                    "not a literary or authorship claim."
                 )
                 for src, dst in ((source_id, target_id), (target_id, source_id)):
                     edges[(src, "shared_terms", dst)] = (
@@ -235,16 +354,18 @@ class MocKnowledgeIndex:
         rows = self._knowledge_rows()
         raw_by_id = {row["id"]: self._raw(row) for row in rows}
         nodes: dict[str, tuple[str, str]] = {}
-        edges: dict[tuple[str, str, str], tuple[str, str, str, float, str, int]] = {}
-        known_record_ids = {row["id"] for row in rows}
-        source_id_map: dict[str, list[str]] = defaultdict(list)
+        edges: dict[
+            tuple[str, str, str], tuple[str, str, str, float, str, int]
+        ] = {}
+        known_ids = {row["id"] for row in rows}
+        source_ids: dict[str, list[str]] = defaultdict(list)
         author_names: dict[str, str] = {}
 
         for row in rows:
             raw = raw_by_id[row["id"]]
             source_id = str(raw.get("_moc_source_id") or raw.get("id") or "").strip()
             if source_id:
-                source_id_map[source_id].append(row["id"])
+                source_ids[source_id].append(row["id"])
             source_path = str(raw.get("_moc_source_path") or "")
             if source_path.startswith("van/tac-gia/"):
                 display = str(row["title"] or "").strip()
@@ -259,13 +380,14 @@ class MocKnowledgeIndex:
                 nodes[node_id] = (node_type, display)
 
         def add_edge(
-            src: str, rel: str, dst: str, weight: float = 1.0,
-            note: str = "", verified: int = 0,
+            src: str, rel: str, dst: str, weight: float,
+            note: str, verified: bool,
         ) -> None:
-            if rel not in ALLOWED_EDGE_TYPES or src == dst or src not in nodes or dst not in nodes:
+            if rel not in ALLOWED_EDGE_TYPES or src == dst:
                 return
-            key = (src, rel, dst)
-            edges[key] = (
+            if src not in nodes or dst not in nodes:
+                return
+            edges[(src, rel, dst)] = (
                 src, rel, dst, max(0.0, min(1.0, float(weight))),
                 note[:500], 1 if verified else 0,
             )
@@ -287,10 +409,14 @@ class MocKnowledgeIndex:
             for author_id in author_ids:
                 node_id = "author:" + author_id
                 add_node(node_id, "author", author_name or author_id)
-                add_edge(record_id, "written_by", node_id, 1.0,
-                         f"Explicit authorId relation; metadata verified={verified}", verified)
-                add_edge(node_id, "author_of", record_id, 1.0,
-                         f"Explicit authorId relation; metadata verified={verified}", verified)
+                add_edge(
+                    record_id, "written_by", node_id, EDGE_WEIGHTS["written_by"],
+                    "Explicit author identifier; metadata marked verified", verified,
+                )
+                add_edge(
+                    node_id, "author_of", record_id, EDGE_WEIGHTS["author_of"],
+                    "Explicit author identifier; metadata marked verified", verified,
+                )
 
             genre_ids = self._values(raw.get("genreIds", raw.get("genre_ids")))
             genre_ids.extend(self._values(raw.get("categoryId", raw.get("category_id"))))
@@ -298,31 +424,40 @@ class MocKnowledgeIndex:
             for genre_id in dict.fromkeys(genre_ids):
                 node_id = "genre:" + genre_id
                 add_node(node_id, "genre", genre_id)
-                add_edge(record_id, "in_genre", node_id, 1.0,
-                         f"Explicit genre/category identifier; metadata verified={verified}", verified)
+                note = "Explicit genre/category identifier; metadata verification required"
+                add_edge(record_id, "in_genre", node_id, EDGE_WEIGHTS["in_genre"], note, verified)
+                add_edge(node_id, "in_genre", record_id, EDGE_WEIGHTS["in_genre"], note, verified)
 
             editions = self._values(raw.get("edition"))
             editions.extend(self._values(raw.get("sourceEdition", raw.get("source_edition"))))
             edition_verified = (
-                str(raw.get("editionReferenceStatus") or "").lower() == "verified"
+                str(raw.get("editionReferenceStatus") or "").strip().lower() == "verified"
             )
             for edition in dict.fromkeys(editions):
                 node_id = "edition:" + normalize_vi(edition)
                 add_node(node_id, "edition", edition)
-                add_edge(record_id, "has_edition", node_id, 1.0,
-                         f"Explicit edition field; metadata verified={edition_verified}",
-                         edition_verified)
+                note = "Explicit edition metadata; editionReferenceStatus verified"
+                add_edge(record_id, "has_edition", node_id, EDGE_WEIGHTS["has_edition"],
+                         note, edition_verified)
+                add_edge(node_id, "has_edition", record_id, EDGE_WEIGHTS["has_edition"],
+                         note, edition_verified)
 
-            for field_name in (
+            status_values = []
+            for key in (
                 "recordStatus", "referenceStatus", "contentReferenceStatus",
                 "verificationStatus", "textStatus", "text_status",
             ):
-                statuses = self._values(raw.get(field_name))
-                for status in statuses:
-                    node_id = "status:" + normalize_vi(status)
-                    add_node(node_id, "status", status)
-                    add_edge(record_id, "has_status", node_id, 1.0,
-                             f"Explicit metadata field {field_name}", 1)
+                status_values.extend(self._values(raw.get(key)))
+            if not status_values:
+                status_values.extend(self._values(
+                    row["text_status"] if "text_status" in row.keys() else None
+                ))
+            for status in dict.fromkeys(status_values):
+                node_id = "status:" + normalize_vi(status)
+                add_node(node_id, "status", status)
+                note = "Explicit status field stored on the record"
+                add_edge(record_id, "has_status", node_id, EDGE_WEIGHTS["has_status"], note, True)
+                add_edge(node_id, "has_status", record_id, EDGE_WEIGHTS["has_status"], note, True)
 
             for field_name, rel_type in (
                 ("variantOf", "variant_of"), ("variant_of", "variant_of"),
@@ -330,13 +465,15 @@ class MocKnowledgeIndex:
                 ("prevPoem", "prev_poem"), ("prev_poem", "prev_poem"),
             ):
                 for target in self._values(raw.get(field_name)):
-                    target_ids = [target] if target in known_record_ids else source_id_map.get(target, [])
-                    if len(target_ids) == 1:
-                        add_edge(record_id, rel_type, target_ids[0], 1.0,
-                                 f"Explicit ID relation in {field_name}", verified)
+                    targets = [target] if target in known_ids else source_ids.get(target, [])
+                    if len(targets) == 1:
+                        weight = EDGE_WEIGHTS[rel_type]
+                        add_edge(
+                            record_id, rel_type, targets[0], weight,
+                            f"Explicit record ID relation in {field_name}", verified,
+                        )
 
-        # Verified author-profile work declarations supplement records lacking
-        # authorId fields; unresolved or ambiguous IDs are never linked.
+        # Only verified explicit work declarations create author-profile edges.
         for row in rows:
             raw = raw_by_id[row["id"]]
             if not str(raw.get("_moc_source_path") or "").startswith("van/tac-gia/"):
@@ -350,17 +487,19 @@ class MocKnowledgeIndex:
             if not isinstance(works, list):
                 continue
             for work in works:
-                if not isinstance(work, dict) or str(work.get("referenceStatus") or "").lower() != "verified":
+                if not isinstance(work, dict):
+                    continue
+                if str(work.get("referenceStatus") or "").strip().lower() != "verified":
                     continue
                 target = str(work.get("id") or "").strip()
-                target_ids = [target] if target in known_record_ids else source_id_map.get(target, [])
-                if len(target_ids) != 1:
+                targets = [target] if target in known_ids else source_ids.get(target, [])
+                if len(targets) != 1:
                     continue
-                target_id = target_ids[0]
+                target_id = targets[0]
                 add_edge(author_node, "author_of", target_id, 1.0,
-                         "Verified explicit author-profile works[] entry", 1)
+                         "Verified explicit author-profile works[] entry", True)
                 add_edge(target_id, "written_by", author_node, 1.0,
-                         "Verified explicit author-profile works[] entry", 1)
+                         "Verified explicit author-profile works[] entry", True)
 
         for edge in self._shared_term_edges(rows, raw_by_id):
             edges[(edge[0], edge[1], edge[2])] = edge
@@ -370,98 +509,174 @@ class MocKnowledgeIndex:
         if nodes:
             self.conn.executemany(
                 "INSERT INTO graph_nodes(node_id,node_type,display_name) VALUES(?,?,?)",
-                [(node_id, node_type, display) for node_id, (node_type, display) in sorted(nodes.items())],
+                [
+                    (node_id, node_type, display)
+                    for node_id, (node_type, display) in sorted(nodes.items())
+                ],
             )
-        if edges:
+        ordered_edges = sorted(edges.values(), key=lambda edge: (edge[0], edge[1], edge[2]))
+        if ordered_edges:
             self.conn.executemany(
                 """INSERT INTO graph_edges
-                   (src_id,rel_type,dst_id,weight,evidence_note,verified)
-                   VALUES(?,?,?,?,?,?)""",
-                list(edges.values()),
+                   (edge_id,src_type,src_id,dst_type,dst_id,rel_type,
+                    weight,evidence_note,verified)
+                   VALUES(?,?,?,?,?,?,?,?,?)""",
+                [
+                    (
+                        index, nodes[src][0], src, nodes[dst][0], dst,
+                        rel, weight, note, verified,
+                    )
+                    for index, (src, rel, dst, weight, note, verified)
+                    in enumerate(ordered_edges, 1)
+                ],
             )
         self.conn.commit()
-        return len(edges)
+        return len(ordered_edges)
 
     def rebuild_relations_from_corpus(self) -> int:
-        """Compatibility entry point: rebuild the typed graph from source metadata."""
         return self.rebuild_typed_graph()
 
     @staticmethod
-    def _fts_query(tokens: list[str]) -> str:
-        return " OR ".join(
+    def _fts_query(tokens: list[str], bigrams: list[tuple[str, str]]) -> str:
+        terms = [
             '"' + token.replace('"', '""') + '"*'
             for token in dict.fromkeys(tokens) if token
+        ]
+        terms.extend(
+            '"' + " ".join(pair).replace('"', '""') + '"'
+            for pair in bigrams
         )
+        return " OR ".join(dict.fromkeys(terms))
 
     def score_query(self, query: str) -> dict[str, Any]:
-        """Return lexical maps; FTS changes candidates, never the Python scorer."""
+        """Build C0/C1; all BM25 and Lev scores are Python calculations."""
+        q_norm = normalize_vi(query)
         rows = self._knowledge_rows()
-        exact_scores = {
-            row["id"]: score for row in rows
+        if not q_norm:
+            return {
+                "rows": [], "corpus_rows": rows, "exact_scores": {},
+                "bm25_scores": {}, "lev_scores": {}, "jaccard_scores": {},
+                "candidate_ids": set(), "c0_ids": set(), "q_norm": "",
+                "query_tokens": [], "query_bigrams": [], "empty_query": True,
+            }
+
+        query_tokens, query_bigrams, _original = query_features(query)
+        exact_all = {
+            str(row["id"]): score for row in rows
             if (score := exact_match_score(query, row)) > 0.0
         }
-        query_tokens, _bigrams, _original = query_features(query)
-        candidate_ids: set[str] | None = None
-        if self.fts5_enabled and query_tokens:
-            fts_query = self._fts_query(query_tokens)
-            if fts_query:
-                found = self.conn.execute(
-                    "SELECT id FROM knowledge_fts WHERE knowledge_fts MATCH ?",
-                    (fts_query,),
-                ).fetchall()
-                candidate_ids = {row["id"] for row in found} or None
-        bm25_scores = bm25_mml_scores(rows, query, candidate_ids=candidate_ids)
-        jaccard_scores = {row["id"]: metadata_jaccard(query_tokens, row) for row in rows}
-        fuzzy_scores: dict[str, float] = {}
-        if not exact_scores and not any(value > 1e-9 for value in bm25_scores.values()):
-            for row in rows:
-                similarity = fuzzy_metadata_similarity(query, row)
-                if similarity >= 0.80:
-                    fuzzy_scores[row["id"]] = similarity
+        # A full ID/title identity match is a direct lookup, not a broad FTS query.
+        # Keep the candidate set precise while retaining the exact score unchanged.
+        direct_ids = {
+            record_id for record_id, score in exact_all.items()
+            if score >= 5.0
+        }
+        c0_ids: set[str] = set(direct_ids or exact_all)
+
+        if not direct_ids and (query_tokens or query_bigrams):
+            if self.fts5_enabled:
+                expression = self._fts_query(query_tokens, query_bigrams)
+                if expression:
+                    try:
+                        found = self.conn.execute(
+                            "SELECT id FROM knowledge_fts WHERE knowledge_fts MATCH ?",
+                            (expression,),
+                        ).fetchall()
+                        c0_ids.update(str(row["id"]) for row in found)
+                    except sqlite3.OperationalError:
+                        # FTS parse/runtime failure degrades to a deterministic scan.
+                        c0_ids.update(str(row["id"]) for row in rows)
+            else:
+                c0_ids.update(str(row["id"]) for row in rows)
+
+        # B11: typo fallback must inspect the whole corpus, not only FTS hits.
+        # G11: when Q is empty, only exact ID/title matching is permitted.
+        if not c0_ids and query_tokens and q_norm:
+            c0_ids = {str(row["id"]) for row in rows}
+
+        candidate_rows = [row for row in rows if str(row["id"]) in c0_ids]
+        if not candidate_rows:
+            return {
+                "rows": [], "corpus_rows": rows, "exact_scores": {},
+                "bm25_scores": {}, "lev_scores": {}, "jaccard_scores": {},
+                "candidate_ids": set(), "c0_ids": c0_ids, "q_norm": q_norm,
+                "query_tokens": query_tokens, "query_bigrams": query_bigrams,
+                "empty_query": False,
+            }
+
+        candidate_ids = {str(row["id"]) for row in candidate_rows}
+        stats = self.load_corpus_stats()
+        if not stats or int(stats.get("N", -1)) != len(rows):
+            self.rebuild_corpus_stats(rows)
+            stats = self.load_corpus_stats()
+        bm25_scores = (
+            bm25_mml_scores(
+                rows, query, candidate_ids=candidate_ids, corpus_stats=stats
+            )
+            if query_tokens else {}
+        )
+        exact_scores = {
+            key: exact_all[key] for key in candidate_ids if key in exact_all
+        }
+        lev_scores: dict[str, float] = {}
+        if query_tokens:
+            for row in candidate_rows:
+                record_id = str(row["id"])
+                if (
+                    exact_scores.get(record_id, 0.0) <= 0.0
+                    and bm25_scores.get(record_id, 0.0) < EPS
+                ):
+                    lev_scores[record_id] = levenshtein_score(query, row)
+        jaccard_scores = {
+            str(row["id"]): metadata_jaccard(query_tokens, row)
+            for row in candidate_rows
+        }
         return {
-            "rows": rows,
+            "rows": candidate_rows,
+            "corpus_rows": rows,
             "exact_scores": exact_scores,
             "bm25_scores": bm25_scores,
+            "lev_scores": lev_scores,
             "jaccard_scores": jaccard_scores,
-            "fuzzy_scores": fuzzy_scores,
             "candidate_ids": candidate_ids,
+            "c0_ids": c0_ids,
+            "q_norm": q_norm,
+            "query_tokens": query_tokens,
+            "query_bigrams": query_bigrams,
+            "empty_query": False,
         }
 
     @staticmethod
     def hits_from_score_data(data: dict[str, Any], limit: int = 8) -> list[RetrievalHit]:
-        rows = data["rows"]
-        exact_scores = data["exact_scores"]
-        bm25_scores = data["bm25_scores"]
         hits: list[RetrievalHit] = []
-        for row in rows:
-            record_id = row["id"]
-            exact = exact_scores.get(record_id, 0.0)
-            bm25 = bm25_scores.get(record_id, 0.0)
-            if exact > 0.0 or bm25 > 1e-9:
-                method = "exact-match" if exact >= 5.0 else (
-                    "title-phrase" if exact > 0 else "bm25-mml"
-                )
-                hits.append(RetrievalHit(record_id, exact + bm25, method))
-        hits.sort(key=lambda hit: (-hit.score, hit.record_id))
-        if hits:
-            return hits[:max(0, limit)]
-        fuzzy = [
-            RetrievalHit(record_id, similarity, "fuzzy-suggestion")
-            for record_id, similarity in data["fuzzy_scores"].items()
-        ]
-        fuzzy.sort(key=lambda hit: (-hit.score, hit.record_id))
-        return fuzzy[:max(0, limit)]
+        for row in data["rows"]:
+            record_id = str(row["id"])
+            exact = float(data["exact_scores"].get(record_id, 0.0))
+            bm25 = float(data["bm25_scores"].get(record_id, 0.0))
+            lev = float(data.get("lev_scores", {}).get(record_id, 0.0))
+            if exact <= 0 and bm25 <= EPS and lev <= 0:
+                continue
+            if exact >= 5.0:
+                method = "exact-match"
+            elif exact > 0:
+                method = "title-phrase"
+            elif bm25 > EPS:
+                method = "bm25-mml"
+            else:
+                method = "levenshtein"
+            hits.append(RetrievalHit(record_id, exact + bm25 + lev, method))
+        hits.sort(key=lambda hit: (-q10(hit.score, 6), hit.record_id))
+        return hits[:max(0, min(int(limit), MAX_PRIMARY_RECORDS))]
 
-    def search_bm25(self, query: str, limit: int = 8,
-                    exact_boost: float = 5.0) -> list[RetrievalHit]:
+    def search_bm25(
+        self, query: str, limit: int = 8, exact_boost: float = 5.0
+    ) -> list[RetrievalHit]:
         data = self.score_query(query)
+        hits = self.hits_from_score_data(data, limit)
         self.last_fuzzy_suggestions = [
-            RetrievalHit(record_id, score, "fuzzy-suggestion")
-            for record_id, score in sorted(
-                data["fuzzy_scores"].items(), key=lambda item: (-item[1], item[0])
-            )[:max(0, limit)]
+            hit for hit in hits if hit.method == "levenshtein"
         ]
-        return self.hits_from_score_data(data, limit)
+        return hits
 
     def _search_python(
         self, q_tokens: list[str], limit: int,
@@ -469,20 +684,45 @@ class MocKnowledgeIndex:
         candidate_ids: set[str] | None = None,
         method: str = "python-bm25-mml",
     ) -> list[RetrievalHit]:
-        """Compatibility helper routed to the single BM25-MML scorer."""
-        scores = bm25_mml_scores(self._knowledge_rows(), " ".join(q_tokens), candidate_ids)
+        rows = self._knowledge_rows()
+        scores = bm25_mml_scores(rows, " ".join(q_tokens), candidate_ids)
         hits = [RetrievalHit(key, value, method) for key, value in scores.items()]
-        return sorted(hits, key=lambda hit: (-hit.score, hit.record_id))[:max(0, limit)]
+        return sorted(hits, key=lambda hit: (-q10(hit.score, 6), hit.record_id))[:max(0, limit)]
+
+    @staticmethod
+    def detect_graph_hops(query: str, seed_count: int) -> int:
+        normalized = normalize_vi(query)
+        path_mode = bool(
+            re.search(r"\b(?:quan he|relationship|path)\b", normalized)
+            or int(seed_count) >= 2
+        )
+        return GRAPH_SHORTEST_MAX_HOPS if path_mode else GRAPH_MAX_HOPS
+
+    def _ensure_edge_ids(self) -> None:
+        rows = self.conn.execute(
+            "SELECT src_id,rel_type,dst_id,edge_id FROM graph_edges "
+            "ORDER BY src_id,rel_type,dst_id"
+        ).fetchall()
+        if any(row["edge_id"] is None or int(row["edge_id"] or 0) <= 0 for row in rows):
+            for index, row in enumerate(rows, 1):
+                self.conn.execute(
+                    "UPDATE graph_edges SET edge_id=? "
+                    "WHERE src_id=? AND rel_type=? AND dst_id=?",
+                    (index, row["src_id"], row["rel_type"], row["dst_id"]),
+                )
+            self.conn.commit()
 
     def expand_graph(
         self, seed_ids: list[str], max_seeds: int = GRAPH_MAX_SEEDS,
         max_related: int = MAX_RELATED_RECORDS, max_hops: int = GRAPH_MAX_HOPS,
         allowed_rel_types: set[str] | None = None,
     ) -> list[GraphHit]:
-        seeds = list(dict.fromkeys(str(value) for value in seed_ids if value))[:max_seeds]
-        if not seeds or max_related <= 0 or max_hops <= 0:
+        seed_limit = max(0, min(int(max_seeds), MAX_GRAPH_SEEDS))
+        related_limit = max(0, min(int(max_related), MAX_RELATED_RECORDS))
+        hop_limit = max(0, min(int(max_hops), GRAPH_SHORTEST_MAX_HOPS))
+        seeds = list(dict.fromkeys(str(value) for value in seed_ids if value))[:seed_limit]
+        if not seeds or related_limit <= 0 or hop_limit <= 0:
             return []
-        seed_set = set(seeds)
         placeholders = ",".join("?" for _ in seeds)
         valid_seeds = {
             row["node_id"] for row in self.conn.execute(
@@ -492,56 +732,78 @@ class MocKnowledgeIndex:
         }
         if not valid_seeds:
             return []
-        rel_filter = allowed_rel_types & ALLOWED_EDGE_TYPES if allowed_rel_types else ALLOWED_EDGE_TYPES
-        if not rel_filter:
+        allowed = (
+            allowed_rel_types & ALLOWED_EDGE_TYPES
+            if allowed_rel_types is not None else ALLOWED_EDGE_TYPES
+        )
+        rels = sorted(allowed)
+        if not rels:
             return []
-        paths_by_record: dict[str, list[tuple[float, int, list[tuple[str, str, str]], str]]] = defaultdict(list)
-        rels = sorted(rel_filter)
+        self._ensure_edge_ids()
+
+        seed_set = set(valid_seeds)
+        paths_by_record: dict[
+            str, list[tuple[float, int, list[tuple[str, str, str]], tuple[int, ...], str]]
+        ] = defaultdict(list)
+
+        # Q2: visited is global per seed (not per queued path). BFS therefore
+        # chooses one deterministic shortest path per reached node per seed.
         for seed in sorted(valid_seeds):
-            queue = deque([(seed, 0, 1.0, [], frozenset({seed}))])
+            visited = {seed}
+            queue = deque([(seed, 0, 1.0, [], [])])
             while queue:
-                current, hop, score, path, visited = queue.popleft()
-                if hop >= max_hops:
+                current, depth, running_score, rel_path, edge_ids = queue.popleft()
+                if depth >= hop_limit:
                     continue
                 sql = (
-                    "SELECT e.dst_id,e.rel_type,e.weight,n.node_type,n.display_name "
+                    "SELECT e.edge_id,e.dst_id,e.rel_type,e.weight,"
+                    "n.node_type,n.display_name "
                     "FROM graph_edges e JOIN graph_nodes n ON n.node_id=e.dst_id "
                     "WHERE e.src_id=? AND e.verified=1 AND e.rel_type IN ("
                     + ",".join("?" for _ in rels) + ") "
-                    "ORDER BY e.weight DESC,e.rel_type,e.dst_id"
+                    "ORDER BY e.weight DESC,e.rel_type,e.dst_id,e.edge_id"
                 )
                 for edge in self.conn.execute(sql, (current, *rels)):
-                    dst = edge["dst_id"]
+                    dst = str(edge["dst_id"])
                     if dst in visited:
                         continue
-                    next_hop = hop + 1
+                    visited.add(dst)
+                    next_depth = depth + 1
                     weight = max(0.0, min(1.0, float(edge["weight"])))
-                    next_score = score * weight * (GRAPH_GAMMA ** hop)
-                    next_path = path + [(current, edge["rel_type"], dst)]
-                    next_visited = visited | {dst}
+                    next_score = running_score * weight * (
+                        GRAPH_GAMMA ** depth
+                    )
+                    next_path = rel_path + [(current, edge["rel_type"], dst)]
+                    next_edge_ids = edge_ids + [int(edge["edge_id"] or 0)]
                     if edge["node_type"] == "record" and dst not in seed_set:
                         paths_by_record[dst].append((
-                            next_score, next_hop, next_path, edge["display_name"]
+                            next_score, next_depth, next_path,
+                            path_id(next_edge_ids), edge["display_name"],
                         ))
-                    if next_hop < max_hops:
-                        queue.append((dst, next_hop, next_score, next_path, next_visited))
+                    if next_depth < hop_limit:
+                        queue.append((
+                            dst, next_depth, next_score, next_path, next_edge_ids
+                        ))
 
         results: list[GraphHit] = []
         for record_id, paths in paths_by_record.items():
-            paths.sort(key=lambda item: (-item[0], item[1], tuple(item[2])))
+            paths.sort(key=lambda item: (-item[0], item[3]))
             selected = paths[:GRAPH_TOP_K_PATHS]
-            aggregated = sum(item[0] for item in selected)
-            if aggregated <= 0:
+            total = sum(item[0] for item in selected)
+            if total <= 0:
                 continue
             results.append(GraphHit(
-                record_id=record_id, title=selected[0][3],
-                hop=min(item[1] for item in selected), score=aggregated,
+                record_id=record_id,
+                title=selected[0][4],
+                hop=min(item[1] for item in selected),
+                score=total,
                 rel_path=selected[0][2],
                 rel_paths=[item[2] for item in selected],
+                edge_paths=[item[3] for item in selected],
             ))
         return sorted(
-            results, key=lambda hit: (-hit.score, hit.hop, hit.record_id)
-        )[:max_related]
+            results, key=lambda hit: (-q10(hit.score, 6), hit.hop, hit.record_id)
+        )[:related_limit]
 
     @staticmethod
     def graph_no_path_message() -> str:
@@ -556,15 +818,16 @@ class MocKnowledgeIndex:
             return []
         if max_hops <= 0:
             return None
-        if not self.conn.execute(
-            "SELECT 1 FROM graph_nodes WHERE node_id=?", (source_id,)
-        ).fetchone():
+        allowed = (
+            allowed_rel_types & ALLOWED_EDGE_TYPES
+            if allowed_rel_types is not None else ALLOWED_EDGE_TYPES
+        )
+        rels = sorted(allowed)
+        if not rels:
             return None
-        allowed = sorted(allowed_rel_types & ALLOWED_EDGE_TYPES) if allowed_rel_types else sorted(ALLOWED_EDGE_TYPES)
-        if not allowed:
-            return None
+        self._ensure_edge_ids()
         queue = deque([(source_id, [])])
-        visited_depth = {source_id: 0}
+        visited = {source_id}
         while queue:
             current, path = queue.popleft()
             if len(path) >= max_hops:
@@ -572,22 +835,113 @@ class MocKnowledgeIndex:
             sql = (
                 "SELECT dst_id,rel_type FROM graph_edges "
                 "WHERE src_id=? AND verified=1 AND rel_type IN ("
-                + ",".join("?" for _ in allowed) + ") ORDER BY dst_id,rel_type"
+                + ",".join("?" for _ in rels) + ") "
+                "ORDER BY dst_id,rel_type,edge_id"
             )
-            for row in self.conn.execute(sql, (current, *allowed)):
-                next_id = row["dst_id"]
-                next_path = path + [(current, row["rel_type"], next_id)]
-                if next_id == target_id:
+            for row in self.conn.execute(sql, (current, *rels)):
+                dst = row["dst_id"]
+                if dst in visited:
+                    continue
+                next_path = path + [(current, row["rel_type"], dst)]
+                if dst == target_id:
                     return next_path
-                depth = len(next_path)
-                if depth < visited_depth.get(next_id, max_hops + 1):
-                    visited_depth[next_id] = depth
-                    queue.append((next_id, next_path))
+                visited.add(dst)
+                queue.append((dst, next_path))
         return None
 
-    def hybrid_retrieve(self, query: str) -> tuple[list[RetrievalHit], list[GraphHit]]:
+    def run_pipeline(
+        self,
+        query: str,
+        feedback_counts: dict[str, tuple[int, int]] | None = None,
+        now: Any = None,
+    ) -> dict[str, Any]:
+        """Execute v1.2 pipeline: C0/C1, score0, BFS, C, rank, top-K, softmax."""
         data = self.score_query(query)
-        primary = self.hits_from_score_data(data, self.MAX_PRIMARY_RECORDS)
-        seeds = [hit.record_id for hit in primary if hit.method != "fuzzy-suggestion"]
-        related = self.expand_graph(seeds[:self.MAX_GRAPH_SEEDS])
+        if data["empty_query"] or not data["rows"]:
+            result = {
+                "score_data": data, "seeds": [], "hops": GRAPH_MAX_HOPS,
+                "graph_hits": [], "breakdowns": {}, "top_ids": [],
+                "related_ids": [], "budgets": {}, "candidate_ids": [],
+            }
+            self.last_pipeline = result
+            return result
+
+        c1_ids = [str(row["id"]) for row in data["rows"]]
+        if data["query_tokens"]:
+            seeds = score0_seeds(
+                c1_ids, data["exact_scores"], data["bm25_scores"],
+                data["lev_scores"], MAX_GRAPH_SEEDS,
+            )
+            hops = self.detect_graph_hops(query, len(seeds))
+            graph_hits = self.expand_graph(
+                seeds, max_seeds=MAX_GRAPH_SEEDS,
+                max_related=MAX_RELATED_RECORDS, max_hops=hops,
+            )
+        else:
+            # G11/G20: with Q empty, retain exact lookup but skip BM25, Lev and BFS.
+            seeds = []
+            hops = GRAPH_MAX_HOPS
+            graph_hits = []
+        graph_scores = {hit.record_id: hit.score for hit in graph_hits}
+
+        c_ids = list(dict.fromkeys(c1_ids + [
+            hit.record_id for hit in graph_hits if hit.record_id not in set(c1_ids)
+        ]))
+        corpus_by_id = {
+            str(row["id"]): row for row in data["corpus_rows"]
+        }
+        candidate_rows = [corpus_by_id[key] for key in c_ids if key in corpus_by_id]
+        counts = feedback_counts or {}
+        feedback_map = {
+            key: counts.get(key, (0, 0)) for key in c_ids
+        }
+        breakdowns = rank_breakdowns(
+            candidate_rows, query, data["exact_scores"], data["bm25_scores"],
+            graph_scores, feedback_map, lev_scores=data["lev_scores"], now=now,
+        )
+        ranked_ids = sorted(
+            breakdowns,
+            key=lambda key: (-q10(breakdowns[key]["total"], 6), key),
+        )
+        # G22/X.2.7: no top records when every final score is zero.
+        if not ranked_ids or max(
+            (breakdowns[key]["total"] for key in ranked_ids), default=0.0
+        ) <= 0.0:
+            ranked_ids = []
+        top_ids = ranked_ids[:MAX_PRIMARY_RECORDS]
+        related_ids = ranked_ids[
+            MAX_PRIMARY_RECORDS:MAX_PRIMARY_RECORDS + MAX_RELATED_RECORDS
+        ]
+        budgets_list = softmax_evidence_budget(
+            [breakdowns[key]["total"] for key in top_ids], B_TOTAL_DEFAULT
+        )
+        budgets = dict(zip(top_ids, budgets_list))
+        result = {
+            "score_data": data,
+            "seeds": seeds,
+            "hops": hops,
+            "graph_hits": graph_hits,
+            "breakdowns": breakdowns,
+            "top_ids": top_ids,
+            "related_ids": related_ids,
+            "budgets": budgets,
+            "candidate_ids": c_ids,
+        }
+        self.last_pipeline = result
+        return result
+
+    def hybrid_retrieve(self, query: str) -> tuple[list[RetrievalHit], list[GraphHit]]:
+        pipeline = self.run_pipeline(query)
+        scores = pipeline["breakdowns"]
+        primary = [
+            RetrievalHit(key, scores[key]["total"], "ranked")
+            for key in pipeline["top_ids"]
+        ]
+        graph_by_id = {hit.record_id: hit for hit in pipeline["graph_hits"]}
+        related = [
+            graph_by_id.get(key, GraphHit(
+                record_id=key, title=key, hop=0, score=0.0
+            ))
+            for key in pipeline["related_ids"]
+        ]
         return primary, related

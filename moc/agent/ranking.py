@@ -1,22 +1,36 @@
-"""Compatibility facade for Mộc Store v1.1 ranking utilities.
+"""Compatibility facade for Mộc Store v1.2-FINAL-MASTER ranking utilities.
 
-The canonical BM25-MML, min-max, verification, energy and feedback equations
-live in store.py. This module exposes stable helper names for integrations.
+The canonical v1.2 BM25-MML, min-max, quality, energy, bitmask, time, feedback
+and EvidencePack equations live in store.py. This module exposes stable helper names for integrations.
 """
 from __future__ import annotations
 
 import math
 
 from .store import (
-    ALPHA_RESONANCE, BM25_B, BM25_K1, C_COMPLETE, C_INCOMPLETE, C_UNKNOWN,
+    ALPHA_RESONANCE, BM25_B, BM25_K1, B_TOTAL_DEFAULT,
+    C_COMPLETE, C_INCOMPLETE, C_UNKNOWN,
     EPS, EXACT_ID_TITLE, FEEDBACK_CAP, FEEDBACK_RAW_CLAMP, FEEDBACK_TAU,
     GRAPH_GAMMA, GRAPH_MAX_HOPS, GRAPH_MAX_SEEDS, GRAPH_SHORTEST_MAX_HOPS,
     GRAPH_TOP_K_PATHS, JACCARD_MIN, LEV_THRESHOLD, MAX_PRIMARY_RECORDS,
     MAX_RELATED_RECORDS, Q_DISPUTED, Q_UNVERIFIED, Q_VERIFIED,
     SHARED_INTER_MIN, TIME_HALF_LIFE_DAYS, W_BM25, W_ENERGY, W_EXACT,
-    W_FIELD_AUTHOR, W_FIELD_BODY, W_FIELD_TITLE, W_GRAPH,
-    feedback_tanh, inverse_document_frequency, normalize_minmax,
+    W_FIELD_AUTHOR, W_FIELD_BODY, W_FIELD_TITLE, W_GRAPH, W_LEV,
+    MASK_EVIDENCE, MASK_EXACT_BM25_GRAPH, MASK_LEV_ONLY,
+    SQ_CANONICAL, SQ_VERIFIED_SECONDARY, SQ_MANUSCRIPT, SQ_UNCERTAIN, SQ_DEFAULT,
+    QUANT_K_INTERNAL, QUANT_K_DISPLAY, FLAG_VERIFIED, FLAG_COMPLETE,
+    FLAG_INCOMPLETE, FLAG_EXACT_HIT, FLAG_BM25_HIT, FLAG_GRAPH_HIT,
+    FLAG_LEV_FALLBACK, FLAG_HAS_FEEDBACK,
+    feedback_tanh, inverse_document_frequency, information_content_bits,
+    information_content_hartleys, normalize_minmax, q10, Q10,
+    compute_flags_static, compute_flags_dynamic, has_evidence,
+    sha256_record, simhash64, simhash_similarity, path_score, path_id,
+    score0_seeds, rank_candidates, rank_breakdowns, source_quality,
+    verification_status, completeness_status, compute_D_time,
     softmax_evidence_budget, stable_softmax, time_decay,
+    decimal_to_binary, binary_to_decimal, twos_complement_encode,
+    twos_complement_decode, bloom_parameters, kl_divergence,
+    variant_title_jaccard, is_variant_title_candidate,
 )
 
 DEFAULT_CORPUS_SIZE = 254
@@ -65,7 +79,7 @@ def verification_weight(status: str | None) -> float:
 
 def feedback_delta(good_count: int, bad_count: int,
                    alpha: float | None = None, delta_max: float = FEEDBACK_CAP) -> float:
-    # alpha is accepted only for signature compatibility; v1.1 uses tanh(tau=5).
+    # alpha is retained only for call compatibility; v1.2 fixes tanh(cap=3,tau=5).
     return clip(feedback_tanh(good_count, bad_count), -delta_max, delta_max)
 
 

@@ -22,7 +22,10 @@ from typing import Any
 
 from .security import (LiteraryOnlyPolicy, OutputAttestor, SecuritySkillRegistry,
                        ToolInvocationPolicy, UntrustedContentScanner)
-from .store import rank_breakdowns
+from .store import (
+    completeness_status, compute_flags_static, normalize_text as store_normalize,
+    sha256_record, simhash64, source_quality, verification_status,
+)
 from .reasoning import ReasoningTrace
 
 
@@ -160,7 +163,9 @@ class LocalStore:
             self.db.execute(
                 "ALTER TABLE knowledge ADD COLUMN record_kind TEXT NOT NULL DEFAULT 'literary_work'"
             )
+        self._init_v12_metadata_schema()
         self._migrate_feedback_targets()
+        self._refresh_all_feedback_flags()
         self.db.commit()
         from .retrieval import MocKnowledgeIndex
         self.index = MocKnowledgeIndex(self.db)
@@ -168,6 +173,184 @@ class LocalStore:
         self.index.rebuild_relations_from_corpus()
         self.last_reasoning_trace: dict[str, Any] = {}
         self.last_ranking_breakdown: dict[str, dict[str, float]] = {}
+        self.last_top_ids: list[str] = []
+        self.last_related_ids: list[str] = []
+        self.last_evidence_budgets: dict[str, int] = {}
+
+    def _init_v12_metadata_schema(self) -> None:
+        """Migrate the existing knowledge table in place; never duplicate corpus data."""
+        columns = {
+            row["name"] for row in self.db.execute("PRAGMA table_info(knowledge)")
+        }
+        additions = {
+            "id_norm": "TEXT NOT NULL DEFAULT ''",
+            "title_norm": "TEXT NOT NULL DEFAULT ''",
+            "aliases": "TEXT",
+            "genre": "TEXT",
+            "edition": "TEXT",
+            "status": "TEXT NOT NULL DEFAULT 'unverified' CHECK(status IN ('verified','unverified','disputed'))",
+            "completeness": "TEXT NOT NULL DEFAULT 'unknown' CHECK(completeness IN ('complete','incomplete','unknown'))",
+            "source_quality": "REAL NOT NULL DEFAULT 0.7 CHECK(source_quality > 0 AND source_quality <= 1)",
+            "updated_at": "TEXT",
+            "sha256": "TEXT NOT NULL DEFAULT ''",
+            "simhash64": "INTEGER NOT NULL DEFAULT 0",
+            "flags_static": "INTEGER NOT NULL DEFAULT 0 CHECK(flags_static BETWEEN 0 AND 255)",
+            "has_feedback": "INTEGER NOT NULL DEFAULT 0 CHECK(has_feedback IN (0,1))",
+        }
+        for name, definition in additions.items():
+            if name not in columns:
+                self.db.execute(
+                    f"ALTER TABLE knowledge ADD COLUMN {name} {definition}"
+                )
+
+        def raw_object(raw_json: Any) -> dict[str, Any]:
+            try:
+                value = json.loads(raw_json or "{}") if isinstance(raw_json, str) else raw_json
+            except (TypeError, ValueError, json.JSONDecodeError):
+                return {}
+            return value if isinstance(value, dict) else {}
+
+        def sql_status(raw_json: Any) -> str:
+            return verification_status({"raw_json": json.dumps(raw_object(raw_json), ensure_ascii=False)})
+
+        def sql_completeness(raw_json: Any, text_status: Any) -> str:
+            return completeness_status({
+                "raw_json": json.dumps(raw_object(raw_json), ensure_ascii=False),
+                "text_status": text_status or "",
+            })
+
+        def sql_quality(raw_json: Any) -> float:
+            return source_quality({
+                "raw_json": json.dumps(raw_object(raw_json), ensure_ascii=False),
+            })
+
+        def sql_aliases(raw_json: Any) -> str:
+            raw = raw_object(raw_json)
+            values = raw.get("aliases", raw.get("alias", []))
+            if isinstance(values, str):
+                values = values.split("|")
+            if not isinstance(values, list):
+                return ""
+            return "|".join(
+                str(value).strip() for value in values
+                if isinstance(value, str) and str(value).strip()
+            )
+
+        def sql_genre(raw_json: Any) -> str:
+            raw = raw_object(raw_json)
+            values = raw.get("genreIds", raw.get("genre_ids", []))
+            if isinstance(values, str):
+                values = [values]
+            if not isinstance(values, list):
+                values = []
+            if not values:
+                values = [raw.get("genre") or raw.get("genreId") or raw.get("categoryId") or ""]
+            return "|".join(str(value).strip() for value in values if value)
+
+        def sql_edition(raw_json: Any) -> str:
+            raw = raw_object(raw_json)
+            return str(raw.get("edition") or raw.get("sourceEdition") or "")
+
+        def sql_updated_at(raw_json: Any, column_value: Any = None) -> str | None:
+            value = column_value
+            if not value:
+                raw = raw_object(raw_json)
+                value = raw.get("updated_at") or raw.get("updatedAt")
+            return str(value) if value not in (None, "") else None
+
+        self.db.create_function("moc_norm", 1, store_normalize, deterministic=True)
+        self.db.create_function("moc_sha256", 4, sha256_record, deterministic=True)
+        self.db.create_function("moc_simhash64", 1, simhash64, deterministic=True)
+        self.db.create_function("moc_status", 1, sql_status, deterministic=True)
+        self.db.create_function("moc_completeness", 2, sql_completeness, deterministic=True)
+        self.db.create_function("moc_quality", 1, sql_quality, deterministic=True)
+        self.db.create_function("moc_aliases", 1, sql_aliases, deterministic=True)
+        self.db.create_function("moc_genre", 1, sql_genre, deterministic=True)
+        self.db.create_function("moc_edition", 1, sql_edition, deterministic=True)
+        self.db.create_function("moc_updated_at", 2, sql_updated_at, deterministic=True)
+        self.db.create_function(
+            "moc_flags_static", 3, compute_flags_static, deterministic=True
+        )
+
+        self.db.executescript("""
+            DROP TRIGGER IF EXISTS trg_knowledge_meta;
+            DROP TRIGGER IF EXISTS trg_knowledge_flags;
+            DROP TRIGGER IF EXISTS trg_knowledge_insert;
+
+            CREATE INDEX IF NOT EXISTS idx_knowledge_status ON knowledge(status);
+            CREATE INDEX IF NOT EXISTS idx_knowledge_completeness ON knowledge(completeness);
+            CREATE INDEX IF NOT EXISTS idx_knowledge_updated_at ON knowledge(updated_at);
+            CREATE INDEX IF NOT EXISTS idx_knowledge_id_norm ON knowledge(id_norm);
+            CREATE INDEX IF NOT EXISTS idx_knowledge_title_norm ON knowledge(title_norm);
+
+            CREATE TRIGGER IF NOT EXISTS trg_knowledge_meta
+            AFTER UPDATE OF id,title,body,author,raw_json,text_status,updated_at ON knowledge
+            BEGIN
+                UPDATE knowledge SET
+                    id_norm = moc_norm(NEW.id),
+                    title_norm = moc_norm(NEW.title),
+                    aliases = moc_aliases(NEW.raw_json),
+                    genre = moc_genre(NEW.raw_json),
+                    edition = moc_edition(NEW.raw_json),
+                    status = moc_status(NEW.raw_json),
+                    completeness = moc_completeness(NEW.raw_json,NEW.text_status),
+                    source_quality = moc_quality(NEW.raw_json),
+                    updated_at = moc_updated_at(NEW.raw_json,NEW.updated_at),
+                    sha256 = moc_sha256(NEW.id,NEW.title,NEW.author,NEW.body),
+                    simhash64 = moc_simhash64(NEW.title || ' ' || COALESCE(NEW.body,'')),
+                    flags_static = moc_flags_static(
+                        moc_status(NEW.raw_json),
+                        moc_completeness(NEW.raw_json,NEW.text_status),
+                        NEW.has_feedback
+                    )
+                WHERE rowid=NEW.rowid;
+            END;
+
+            CREATE TRIGGER IF NOT EXISTS trg_knowledge_flags
+            AFTER UPDATE OF status,completeness,has_feedback ON knowledge
+            BEGIN
+                UPDATE knowledge SET flags_static =
+                    moc_flags_static(NEW.status,NEW.completeness,NEW.has_feedback)
+                WHERE rowid=NEW.rowid;
+            END;
+
+            CREATE TRIGGER IF NOT EXISTS trg_knowledge_insert
+            AFTER INSERT ON knowledge
+            BEGIN
+                UPDATE knowledge SET
+                    id_norm = moc_norm(NEW.id),
+                    title_norm = moc_norm(NEW.title),
+                    aliases = moc_aliases(NEW.raw_json),
+                    genre = moc_genre(NEW.raw_json),
+                    edition = moc_edition(NEW.raw_json),
+                    status = moc_status(NEW.raw_json),
+                    completeness = moc_completeness(NEW.raw_json,NEW.text_status),
+                    source_quality = moc_quality(NEW.raw_json),
+                    updated_at = moc_updated_at(NEW.raw_json,NEW.updated_at),
+                    sha256 = moc_sha256(NEW.id,NEW.title,NEW.author,NEW.body),
+                    simhash64 = moc_simhash64(NEW.title || ' ' || COALESCE(NEW.body,'')),
+                    flags_static = moc_flags_static(
+                        moc_status(NEW.raw_json),
+                        moc_completeness(NEW.raw_json,NEW.text_status),
+                        NEW.has_feedback
+                    )
+                WHERE rowid=NEW.rowid;
+            END;
+        """)
+
+        # Backfill pre-v1.2 rows through the same SQL metadata trigger.
+        self.db.execute("UPDATE knowledge SET id=id")
+        self.db.commit()
+
+    def _refresh_all_feedback_flags(self) -> None:
+        self.db.execute("""
+            UPDATE knowledge
+            SET has_feedback = CASE WHEN EXISTS(
+                SELECT 1 FROM feedback_targets ft
+                WHERE ft.record_id=knowledge.id
+            ) THEN 1 ELSE 0 END
+        """)
+        self.db.commit()
 
     def ingest_jsonl(self, path: str | Path) -> dict[str, int]:
         source = Path(path)
@@ -556,89 +739,73 @@ class LocalStore:
         return str(row["value"]) if row else default
 
     def hybrid_search(self, query: str, limit: int = 5):
-        score_data = self.index.score_query(query)
-        primary = self.index.hits_from_score_data(
-            score_data, limit=min(limit, self.index.MAX_PRIMARY_RECORDS)
-        )
-        identity_ids = {
-            record_id for record_id, score in score_data["exact_scores"].items()
-            if score > 0.0
-        }
-        lexical_primary = [
-            hit for hit in primary
-            if hit.method != "fuzzy-suggestion"
-            and (not identity_ids or hit.record_id in identity_ids)
+        from datetime import datetime, timezone
+        from .retrieval import GraphHit, RetrievalHit
+
+        all_ids = [
+            row["id"] for row in self.db.execute("SELECT id FROM knowledge")
         ]
-        exact_identity = bool(identity_ids)
-        seed_ids = [
-            hit.record_id for hit in lexical_primary[:self.index.MAX_GRAPH_SEEDS]
-        ]
-        # A direct or partial title/ID match stays within identified records.
-        related = [] if exact_identity else self.index.expand_graph(
-            seed_ids,
-            max_seeds=self.index.MAX_GRAPH_SEEDS,
-            max_related=self.index.MAX_RELATED_RECORDS,
-            max_hops=self.index.MAX_GRAPH_HOPS,
-        )
-        primary_ids = [hit.record_id for hit in lexical_primary]
-        candidate_ids = list(dict.fromkeys(
-            primary_ids + [hit.record_id for hit in related]
-        ))
-        rows = []
-        if candidate_ids:
-            marks = ",".join("?" for _ in candidate_ids)
-            rows = self.db.execute(
-                f"SELECT * FROM knowledge WHERE id IN ({marks})", candidate_ids
-            ).fetchall()
-        graph_scores = {hit.record_id: hit.score for hit in related}
         feedback_counts = {
-            record_id: self._feedback_counts(record_id)
-            for record_id in candidate_ids
+            record_id: self._feedback_counts(record_id) for record_id in all_ids
         }
-        breakdowns = rank_breakdowns(
-            rows,
-            query,
-            score_data["exact_scores"],
-            score_data["bm25_scores"],
-            graph_scores,
-            feedback_counts,
+        pipeline = self.index.run_pipeline(
+            query, feedback_counts=feedback_counts, now=datetime.now(timezone.utc)
         )
-        ranked = [
-            (breakdown["total"], record_id)
-            for record_id, breakdown in breakdowns.items()
-            if (
-                breakdown["exact"] > 0.0
-                or breakdown["bm25"] > 1e-9
-                or breakdown["graph"] > 1e-9
-            )
-        ]
-        ranked.sort(key=lambda item: (-item[0], item[1]))
-        ranked_ids = [record_id for _score, record_id in ranked[:max(0, limit)]]
+        breakdowns = pipeline["breakdowns"]
+        ordered_ids = pipeline["top_ids"] + pipeline["related_ids"]
+        self.last_top_ids = list(pipeline["top_ids"])
+        self.last_related_ids = list(pipeline["related_ids"])
+        self.last_evidence_budgets = dict(pipeline["budgets"])
         self.last_ranking_breakdown = {
-            record_id: breakdowns[record_id] for record_id in ranked_ids
+            record_id: breakdowns[record_id]
+            for record_id in ordered_ids if record_id in breakdowns
         }
+        score_data = pipeline["score_data"]
         self.last_fuzzy_suggestions = [
-            (hit.record_id, hit.score) for hit in primary
-            if hit.method == "fuzzy-suggestion"
+            (record_id, score)
+            for record_id, score in sorted(
+                score_data["lev_scores"].items(),
+                key=lambda item: (-item[1], item[0])
+            )
+            if score > 0.0
+        ]
+        graph_by_id = {
+            hit.record_id: hit for hit in pipeline["graph_hits"]
+        }
+        primary = [
+            RetrievalHit(
+                record_id, breakdowns[record_id]["total"], "ranked"
+            )
+            for record_id in self.last_top_ids[:max(0, min(limit, self.index.MAX_PRIMARY_RECORDS))]
+        ]
+        related = [
+            graph_by_id.get(record_id, GraphHit(
+                record_id=record_id, title=record_id, hop=0, score=0.0
+            ))
+            for record_id in self.last_related_ids
         ]
         trace = ReasoningTrace.create(
-            query, "retrieval", ranked_ids, related, self.last_ranking_breakdown
+            query, "retrieval", self.last_top_ids, pipeline["graph_hits"],
+            self.last_ranking_breakdown,
         )
         self.last_reasoning_trace = trace.to_dict()
-        if not related:
-            self.last_reasoning_trace["graph_relation_message"] = (
+        self.last_reasoning_trace.update({
+            "seeds": pipeline["seeds"],
+            "graph_hops": pipeline["hops"],
+            "candidate_count": len(pipeline["candidate_ids"]),
+            "top_ids": self.last_top_ids,
+            "related_ids": self.last_related_ids,
+            "evidence_budgets": self.last_evidence_budgets,
+            "empty_graph_message": (
                 self.index.graph_no_path_message()
-            )
-        if self.last_fuzzy_suggestions:
-            self.last_reasoning_trace["fuzzy_suggestions"] = [
-                {"record_id": record_id, "similarity": score}
-                for record_id, score in self.last_fuzzy_suggestions
-            ]
+                if not pipeline["graph_hits"] else ""
+            ),
+        })
         return primary, related
 
     def search(self, query: str, limit: int = 5) -> list[sqlite3.Row]:
         self.hybrid_search(query, limit)
-        ids = list(self.last_ranking_breakdown)
+        ids = self.last_top_ids[:max(0, min(limit, self.index.MAX_PRIMARY_RECORDS))]
         if not ids:
             return []
         placeholders = ",".join("?" for _ in ids)
@@ -680,7 +847,7 @@ class LocalStore:
         return int(row["id"]) if row else None
 
     def reset_feedback(self, since: str | None = None) -> int:
-        """Rollback audit votes, then rebuild latest per-turn/per-record effects."""
+        """Rollback audit log, then restore the latest retained target for each turn."""
         if since:
             cursor = self.db.execute(
                 "DELETE FROM feedback WHERE created_at >= ?", (since,)
@@ -689,6 +856,7 @@ class LocalStore:
             cursor = self.db.execute("DELETE FROM feedback")
         self.db.execute("DELETE FROM feedback_targets")
         self._migrate_feedback_targets()
+        self._refresh_all_feedback_flags()
         self.db.commit()
         return int(cursor.rowcount)
 
@@ -721,6 +889,13 @@ class LocalStore:
                          created_at=CURRENT_TIMESTAMP""",
                     (turn_id, record_id, rating, note[:1000]),
                 )
+        for record_id in evidence_ids:
+            self.db.execute(
+                """UPDATE knowledge SET has_feedback=CASE WHEN EXISTS(
+                       SELECT 1 FROM feedback_targets WHERE record_id=?
+                   ) THEN 1 ELSE 0 END WHERE id=?""",
+                (record_id,record_id),
+            )
         self.db.commit()
 
     def set_preference(self, key: str, value: str) -> None:
@@ -785,6 +960,17 @@ class TextComposer:
                      for r in records]
             answer = "Các bản ghi phù hợp trong kho tri thức:\n" + "\n".join(lines)
         elif intent == "comparison":
+            # Compare only works whose full normalized title is actually named
+            # in the query; lexical co-occurrence alone is not a second subject.
+            query_norm = normalize(query)
+            mentioned = [
+                record for record in records
+                if normalize(str(record["title"] or ""))
+                and normalize(str(record["title"] or "")) in query_norm
+            ]
+            if mentioned:
+                records = mentioned
+                best = records[0]
             if len(records) < 2:
                 answer = (f"Mộc tìm thấy {best['title']}, nhưng chỉ có một bản ghi phù hợp. "
                           "Chưa đủ hai đối tượng có bằng chứng để thực hiện so sánh.")
