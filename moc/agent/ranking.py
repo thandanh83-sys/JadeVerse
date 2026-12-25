@@ -5,6 +5,7 @@ import math
 from dataclasses import dataclass, asdict
 
 DEFAULT_CORPUS_SIZE = 254
+EXACT_MATCH_BOOST = 50.0
 BM25_K1 = 1.5
 BM25_B = 0.75
 BM25_DELTA = 1.0  # Explicit BM25+ lower-bound lift; not inferred from other weights.
