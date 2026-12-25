@@ -282,6 +282,8 @@ class LocalStore:
                    ".json", ".jsonl", ".md", ".txt", ".yml", ".yaml",
                    ".toml", ".ini", ".cfg", ".conf", ".ps1", ".sh",
                    ".html", ".css", ".xml", ".sql", ".svg"}
+        special_text_names = {".gitignore", ".gitmodules", ".nojekyll",
+                              "version", "license", "makefile", "dockerfile"}
         excluded_dirs = {".git", "node_modules", "vendor", "dist", "build",
                          ".next", ".venv", "venv", "__pycache__", ".pytest_cache"}
         excluded_names = {".env", ".env.local", ".env.production",
@@ -309,7 +311,9 @@ class LocalStore:
                 continue
             found += 1
             if (path.name.lower() in excluded_names or secret_path.search(relative)
-                    or path.name == ".gitkeep" or path.suffix.lower() not in allowed):
+                    or path.name == ".gitkeep"
+                    or (path.suffix.lower() not in allowed
+                        and path.name.lower() not in special_text_names)):
                 skipped += 1
                 continue
             try:
@@ -325,11 +329,11 @@ class LocalStore:
                 if source.startswith("version https://git-lfs.github.com/spec/v1"):
                     skipped += 1
                     continue
-                clean, count = secret_assignment.subn(r"\1[REDACTED]", source)
-                redactions += count
+                clean, file_redactions = secret_assignment.subn(r"\1[REDACTED]", source)
                 for pattern in token_patterns:
                     clean, count = pattern.subn("[REDACTED_SECRET]", clean)
-                    redactions += count
+                    file_redactions += count
+                redactions += file_redactions
                 digest = hashlib.sha256(clean.encode("utf-8")).hexdigest()
                 self.db.execute(
                     """INSERT INTO internal_files
@@ -340,7 +344,7 @@ class LocalStore:
                          content_sha256=excluded.content_sha256,
                          byte_size=excluded.byte_size, redactions=excluded.redactions,
                          indexed_at=CURRENT_TIMESTAMP""",
-                    (relative, path.suffix.lower(), clean, digest, len(raw), count),
+                    (relative, path.suffix.lower(), clean, digest, len(raw), file_redactions),
                 )
                 indexed += 1
             except (OSError, UnicodeError):
