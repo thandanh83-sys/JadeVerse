@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 624,
     "directoryCount": 105,
-    "referenceEdgeCount": 2020,
+    "referenceEdgeCount": 2021,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -1248,8 +1248,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 1268,
-      "sha256": "0c4ab336f3d05e1a0207fe524b73b347cdf43e320836917af7f0e0db43b0393a"
+      "bytes": 1972,
+      "sha256": "f8b374535ec9759bd14dc16cf2b34c1f5f74e99e3e10724c74de2ffe837b3168"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -8221,8 +8221,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 3571,
-      "sha256": "aaea29aa954f92d5e38d798f23c2bd4bb51f61834da3fe3eb03a5d69ebbe54d2"
+      "bytes": 4427,
+      "sha256": "2787ae96b8869501a7ac507d6fccd52518038174d7419897d4dd67a90cf2fd55"
     },
     {
       "id": "file:./moc/agent/local_agent.py",
@@ -8235,8 +8235,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 33205,
-      "sha256": "c3076fe2528698895e24542362d426bb9f3463baec4975ca0c7c1072e410335a"
+      "bytes": 33484,
+      "sha256": "541971b6362e0f2c6f0fd5ee9dd2b3b91c02aaa754641e2513c0c4c862ff4855"
     },
     {
       "id": "file:./moc/agent/security.py",
@@ -9635,8 +9635,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 14414,
-      "sha256": "3973e22821829e5083519da5144cc6e7f50b133e1193b87a0e77081063ba1d88"
+      "bytes": 16375,
+      "sha256": "e7e3aaba90045957e086f4c9b0599f6edfa01c68f164dc57d0f7e06ca6cb1bb5"
     },
     {
       "id": "file:./tests/test_normalize_all.py",
@@ -10259,6 +10259,12 @@
       "to": "file:./.github/workflows/moc-local-agent.yml",
       "relation": "workflow-path-literal",
       "specifier": ".github/workflows/moc-local-agent.yml"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "file:./js/runtime/rag-engine.js",
+      "relation": "workflow-path-literal",
+      "specifier": "js/runtime/rag-engine.js"
     },
     {
       "from": "file:./.github/workflows/moc-local-agent.yml",
