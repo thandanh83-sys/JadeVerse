@@ -78,7 +78,7 @@ export class AgenticRagPlanner {
         const graphExpansion = Boolean(
             targetEntity?.id
             || ['analysis', 'comparison', 'source', 'history_context'].includes(intent)
-            || /\b(lien he|quan he|tac gia|tac pham|the loai|tuyen tap|dong tac gia)\b/.test(normalizeRouteText(input))
+            || /\b(lien he|quan he|tac gia|tac pham|the loai|tuyen tap|dong tac gia|nha tho|nha van|ai viet|ai sang tac|cua ai|do ai viet|sang tac boi|tac quyen)\b/.test(normalizeRouteText(input))
         );
 
         return Object.freeze({
