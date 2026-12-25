@@ -26,6 +26,7 @@ jobs:
           python-version: "3.12"
       - name: Test Mộc local agent
         run: python -m unittest discover -s tests -p "test_moc_local_agent.py" -v
+      # This smoke test checks every file and indexes nested source metadata.
       - name: Smoke test full repository data ingestion
         run: |
           python - <<'PY'
