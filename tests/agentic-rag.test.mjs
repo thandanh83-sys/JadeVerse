@@ -78,6 +78,18 @@ test('Local generation request is shaped around the original input and bounded e
     assert.doesNotMatch(prompt, /must not enter the prompt/);
     assert.equal(request.temperature, 0.25);
     assert.ok(request.maxNewTokens <= 512);
+
+    const contextBounded = buildLocalGenerationRequest({
+        query: 'Phân tích Truyện Kiều',
+        result: { answer: 'Nền [work-a].', meta: [{ id: 'work-a', title: 'Truyện Kiều', content: 'Nội dung.' }] },
+        requestContext: {},
+        plan: AgenticRagPlanner.plan('Phân tích Truyện Kiều'),
+        contextWindow: 2048
+    });
+    assert.ok(contextBounded);
+    assert.ok(new TextEncoder().encode(contextBounded.messages.map(message => message.content).join('\\n')).length <= 2008);
+    assert.equal(buildLocalGenerationRequest({ query: 'x', result: { answer: 'x', meta: [] }, contextWindow: 256 }), null,
+        'OM-0 default context is too small for a grounded prompt and must not be invoked');
 });
 
 test('A request context can claim local model generation exactly once', () => {
