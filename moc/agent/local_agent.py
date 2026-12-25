@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import secrets
 import sqlite3
 import unicodedata
 from collections import Counter
@@ -16,6 +17,8 @@ from dataclasses import dataclass, asdict
 from html import unescape
 from pathlib import Path
 from typing import Any
+
+from .security import LiteraryOnlyPolicy, OutputAttestor
 
 
 def normalize(text: str) -> str:
@@ -78,6 +81,8 @@ class AgentResult:
     confidence: float
     turn_id: int | None = None
     mode: str = "native-rule-agent"
+    verification_code: str = ""
+    verified: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -157,8 +162,7 @@ class LocalStore:
         """Inspect every file; ingest supported data and report empty placeholders."""
         base = Path(root).expanduser()
         if not base.is_dir():
-            raise FileNotFoundError(f"Không tìm thấy thư mục dữ liệu: {base}")
-        files = sorted(path for path in base.rglob("*") if path.is_file())
+            raise FileNotFoundError(f"Không tìm thấy thư mục dữ liệu: {base}")        files = sorted(path for path in base.rglob("*") if path.is_file())
         records_read = 0
         files_read = 0
         empty_placeholders = 0
@@ -317,8 +321,7 @@ class LocalStore:
         self.db.commit()
 
     def set_preference(self, key: str, value: str) -> None:
-        self.db.execute("""INSERT INTO preferences(key,value) VALUES(?,?)
-            ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=CURRENT_TIMESTAMP""",
+        self.db.execute("""INSERT INTO preferences(key,value) VALUES(?,?)            ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=CURRENT_TIMESTAMP""",
             (key[:100], value[:1000]))
         self.db.commit()
 
@@ -445,6 +448,8 @@ class MocLocalAgent:
     def __init__(self, db_path: str | Path | None = None):
         default_db = Path.home() / ".moc" / "agent-memory.sqlite3"
         self.store = LocalStore(db_path or os.environ.get("MOC_AGENT_DB", default_db))
+        self.security_policy = LiteraryOnlyPolicy()
+        self.output_attestor = OutputAttestor()
 
     def ingest(self, corpus_path: str | Path) -> dict[str, int]:
         return self.store.ingest_jsonl(corpus_path)
@@ -456,9 +461,31 @@ class MocLocalAgent:
         query = str(query or "").strip()
         if not query:
             raise ValueError("Câu hỏi không được để trống")
-        intent = IntentEngine.classify(query)
-        records = self.store.search(query, limit=5)
-        result = TextComposer.compose(query, intent, records)
+        if not self.security_policy.allows_query(query):
+            result = AgentResult(
+                answer=LiteraryOnlyPolicy.REFUSAL,
+                intent="blocked",
+                evidence_ids=[],
+                source_urls=[],
+                confidence=0.0,
+            )
+        else:
+            intent = IntentEngine.classify(query)
+            records = self.store.search(query, limit=5)
+            result = TextComposer.compose(query, intent, records)
+
+        if not self.security_policy.output_is_safe(result.answer):
+            result.answer = LiteraryOnlyPolicy.REFUSAL
+            result.intent = "blocked"
+            result.evidence_ids = []
+            result.source_urls = []
+            result.confidence = 0.0
+
+        attestation = self.output_attestor.issue_and_verify(
+            result.answer, request_id=secrets.token_urlsafe(12)
+        )
+        result.verification_code = attestation.code
+        result.verified = True
         result.turn_id = self.store.remember_turn(query, result)
         return result
 
