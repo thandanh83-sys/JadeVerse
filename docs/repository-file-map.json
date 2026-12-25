@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 615,
     "directoryCount": 98,
-    "referenceEdgeCount": 2019,
+    "referenceEdgeCount": 2020,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -8165,8 +8165,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 25294,
-      "sha256": "918a8411730e2cfb9d1b701dd223276a3e30ec001829c193b5f53619d33ad4cc"
+      "bytes": 25296,
+      "sha256": "232c207a1d7deff26e71e8380b7e0460b054c858e2ddeaae5a527da8de6877e1"
     },
     {
       "id": "file:./moc/agent/security.py",
@@ -20443,6 +20443,12 @@
       "to": "file:./moc/agent/local_agent.py",
       "relation": "python-import",
       "specifier": "moc/agent/local_agent.py"
+    },
+    {
+      "from": "file:./moc/agent/local_agent.py",
+      "to": "file:./moc/agent/security.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/security.py"
     },
     {
       "from": "file:./moc/knowledge/README.md",
