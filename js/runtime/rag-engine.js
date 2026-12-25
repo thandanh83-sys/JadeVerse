@@ -108,12 +108,13 @@ export class RagEngine {
             && typeof record.id === 'string' && record.id.trim()
         ).slice(0, 8);
 
-        const records = await Promise.all(candidates.map(async record => {
-            const metadata = await invokeDataHub('getMetadata', [record.id], record.id);
+        const hydrateRecord = async (record, knownMetadata = null) => {
+            const metadata = knownMetadata || await invokeDataHub('getMetadata', [record.id], record.id);
             const base = metadata?.data && typeof metadata.data === 'object' && !Array.isArray(metadata.data)
                 ? metadata.data : {};
             let detail = {};
-            if (record.type === 'tinh-hoa' || record.type === 'ky-tai') {
+            const group = record.type || metadata?.group || '';
+            if (group === 'tinh-hoa' || group === 'ky-tai') {
                 try {
                     const result = await invokeDataHub('getDetail', [record.id, { signal }], record.id);
                     if (result && typeof result === 'object' && !Array.isArray(result)) detail = result;
@@ -129,12 +130,77 @@ export class RagEngine {
                 ...record,
                 title: record.title || data.title || data.name || '',
                 author: record.author || data.author || '',
-                type: record.type || metadata?.group || '',
+                type: group,
                 data,
                 content: this.cleanText(content)
             };
-        }));
-        return { records };
+        };
+
+        const records = await Promise.all(candidates.map(record => hydrateRecord(record)));
+        // Expand only the explicit relationship fields supplied by DataHub's
+        // structured graph. Never infer links from matching author/title text.
+        const graphSeeds = records.filter(record => ['tinh-hoa', 'ky-tai'].includes(record.type)).slice(0, 5);
+        const relatedById = new Map();
+        for (const seed of graphSeeds) {
+            if (signal?.aborted) {
+                throw Object.assign(new Error('RAG request was aborted.'), { name: 'AbortError' });
+            }
+            try {
+                const graph = await invokeDataHub('getGraph', [seed.id], seed.id);
+                if (!graph || typeof graph !== 'object' || Array.isArray(graph)) continue;
+                const relationFields = seed.type === 'tinh-hoa'
+                    ? [
+                        ['author', 'written_by'],
+                        ['attributedAuthors', 'traditional_attribution'],
+                        ['candidateAuthors', 'possible_attribution'],
+                        ['collectiveAuthors', 'collective_authorship'],
+                        ['collectionSubjects', 'collection_subject'],
+                        ['sourceWork', 'source_work'],
+                        ['relatedWorks', 'related_work']
+                    ]
+                    : [
+                        ['works', 'wrote'],
+                        ['attributedWorks', 'traditional_attribution'],
+                        ['unverifiedAttributions', 'possible_attribution'],
+                        ['collections', 'collection'],
+                        ['collectiveWorks', 'collective_authorship']
+                    ];
+                for (const [field, relation] of relationFields) {
+                    const value = graph[field];
+                    const linked = Array.isArray(value) ? value : (value ? [value] : []);
+                    for (const item of linked) {
+                        if (!item || typeof item !== 'object' || typeof item.id !== 'string' || !item.id.trim()) continue;
+                        if (!relatedById.has(item.id)) relatedById.set(item.id, { id: item.id, relation });
+                        if (relatedById.size >= 6) break;
+                    }
+                    if (relatedById.size >= 6) break;
+                }
+            } catch (error) {
+                if (signal?.aborted || error?.name === 'AbortError') throw error;
+                console.warn('[RAG] Không mở rộng được đồ thị liên kết:', seed.id, error);
+            }
+            if (relatedById.size >= 6) break;
+        }
+
+        const existingIds = new Set(records.map(record => record.id));
+        const relatedRecords = [];
+        for (const [id, reference] of relatedById) {
+            if (existingIds.has(id)) continue;
+            if (signal?.aborted) {
+                throw Object.assign(new Error('RAG request was aborted.'), { name: 'AbortError' });
+            }
+            const metadata = await invokeDataHub('getMetadata', [id], id);
+            if (!metadata?.data || typeof metadata.data !== 'object' || Array.isArray(metadata.data)) continue;
+            const related = await hydrateRecord({
+                ...reference,
+                title: metadata.data.title || metadata.data.name || '',
+                author: metadata.data.author || '',
+                type: metadata.group || ''
+            }, metadata);
+            if (related.title) relatedRecords.push(related);
+            existingIds.add(id);
+        }
+        return { records: [...records, ...relatedRecords] };
     }
 
     async ask(question, { onProgress, onToken, resolveConversationContext, signal, invokeCapability, requestContext } = {}) {
