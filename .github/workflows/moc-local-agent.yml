@@ -26,29 +26,21 @@ jobs:
           python-version: "3.12"
       - name: Test Mộc local agent
         run: python -m unittest discover -s tests -p "test_moc_local_agent.py" -v
-      # This smoke test checks every file and indexes nested source metadata.
-      - name: Smoke test full repository data ingestion
-        run: |
-          python - <<'PY'
-          from moc.agent.local_agent import MocLocalAgent
-          agent = MocLocalAgent("/tmp/moc-full-data.sqlite3")
-          try:
-              result = agent.ingest_all("data")
-              assert result["files_read"] + result["empty_placeholders_skipped"] == result["files_found"], result
-              assert result["records_read"] > 0, result
-              print(result)
-          finally:
-              agent.close()
-          PY
-      - name: Index all repository text files in isolated internal store
+      # Index every Git-tracked repository file, including binary payload metadata.
+      - name: Index every repository file in isolated internal store
         run: |
           python -m moc.agent --ingest-repository --repository-root . --db /tmp/moc-repository.sqlite3
           python - <<'PY'
           import sqlite3
+          import subprocess
           db = sqlite3.connect("/tmp/moc-repository.sqlite3")
-          count = db.execute("SELECT COUNT(*) FROM internal_files").fetchone()[0]
-          assert count > 100, count
+          indexed = db.execute("SELECT COUNT(*) FROM internal_files").fetchone()[0]
+          tracked = len([p for p in subprocess.check_output(["git", "ls-files", "-z"]).split(b"\\0") if p])
+          skipped = db.execute("SELECT COUNT(*) FROM internal_files WHERE content LIKE '%[READ ERROR:%'").fetchone()[0]
+          assert indexed == tracked, {"indexed": indexed, "tracked": tracked}
+          assert skipped == 0, {"read_errors": skipped}
           assert db.execute("SELECT 1 FROM internal_files WHERE path='moc/agent/local_agent.py'").fetchone()
           assert db.execute("SELECT 1 FROM internal_files WHERE path='js/runtime/rag-engine.js'").fetchone()
-          print({"internal_files_indexed": count})
+          print({"tracked_files": tracked, "internal_files_indexed": indexed,
+                 "read_errors": skipped})
           PY
