@@ -34,9 +34,23 @@ def main() -> int:
                     break
                 if not query:
                     continue
+                command = query.split(maxsplit=2)
                 try:
+                    if command[0].lower() == "/feedback":
+                        if len(command) < 2:
+                            print(json.dumps({"error": "Cú pháp: /feedback good|bad|neutral [ghi chú]"},
+                                              ensure_ascii=False))
+                            continue
+                        note = command[2] if len(command) > 2 else ""
+                        turn_id = agent.feedback_latest(command[1].lower(), note)
+                        print(json.dumps({"feedback_saved": True, "turn_id": turn_id,
+                                          "rating": command[1].lower()}, ensure_ascii=False))
+                        continue
+                    if command[0].lower() == "/stats":
+                        print(json.dumps(agent.stats(), ensure_ascii=False))
+                        continue
                     print(json.dumps(agent.ask(query).to_dict(), ensure_ascii=False))
-                except Exception as exc:
+                except (ValueError, OSError) as exc:
                     print(json.dumps({"error": str(exc)}, ensure_ascii=False))
         return 0
     finally:
