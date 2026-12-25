@@ -8249,8 +8249,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 5227,
-      "sha256": "a39b6f120566f8ce0c78da344bcc2ab6799e912262d049a833108d8a3a850ff1"
+      "bytes": 10099,
+      "sha256": "42680297c5023db7cdc3db5c0405c2e5c287aa07777fccc39a6a0a8eb750b339"
     },
     {
       "id": "file:./moc/agent/security_skills/LICENSE-APACHE-2.0",
