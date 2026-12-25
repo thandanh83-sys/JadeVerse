@@ -29,9 +29,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 602,
+    "fileCount": 603,
     "directoryCount": 95,
-    "referenceEdgeCount": 1996,
+    "referenceEdgeCount": 1999,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -45,7 +45,7 @@
       "native-model-runtime": 11,
       "root-or-configuration": 13,
       "styles": 6,
-      "tests": 78
+      "tests": 79
     },
     "filesByMocRole": {
       "application-organ": 6,
@@ -67,10 +67,10 @@
       "shared-capability-semantics": 1,
       "system-configuration": 11,
       "system-maintenance": 10,
-      "verification": 78,
+      "verification": 79,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 602
+    "filesWithMocFootprint": 603
   },
   "directories": [
     {
@@ -7547,8 +7547,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 151788,
-      "sha256": "c9ddb75cf12b311ce00d570e47afdc103a75c27cf5442f1cc6c7815a54d496f2"
+      "bytes": 151053,
+      "sha256": "145bb7dbceaeebd59a72ceb38c01871d9c5bd8d35e8202db48633b48e0700a66"
     },
     {
       "id": "file:./js/ai/moc-style.js",
@@ -8249,6 +8249,20 @@
       "format": "mjs",
       "bytes": 37471,
       "sha256": "5a8d1bcd58f4870f071ccdae11e9f05ecd1471259f8ac5fadd50e9d2400acc9e"
+    },
+    {
+      "id": "file:./tests/agentic-rag.test.mjs",
+      "path": "./tests/agentic-rag.test.mjs",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "mjs",
+      "bytes": 5743,
+      "sha256": "c5bf69a6e8de0cb1d9c5b2b8dd508db855946f62bde3e2686d1c347e00f99b03"
     },
     {
       "id": "file:./tests/answer-format.test.mjs",
@@ -19532,6 +19546,12 @@
     },
     {
       "from": "file:./js/ai/moc-master.js",
+      "to": "file:./js/runtime/agentic-rag.js",
+      "relation": "module-import",
+      "specifier": "../runtime/agentic-rag.js"
+    },
+    {
+      "from": "file:./js/ai/moc-master.js",
       "to": "file:./js/runtime/rag-engine.js",
       "relation": "module-import",
       "specifier": "../runtime/rag-engine.js"
@@ -20273,6 +20293,18 @@
       "to": "file:./js/search.js",
       "relation": "module-import",
       "specifier": "../js/search.js"
+    },
+    {
+      "from": "file:./tests/agentic-rag.test.mjs",
+      "to": "file:./js/runtime/agentic-rag.js",
+      "relation": "module-import",
+      "specifier": "../js/runtime/agentic-rag.js"
+    },
+    {
+      "from": "file:./tests/agentic-rag.test.mjs",
+      "to": "file:./js/runtime/rag-engine.js",
+      "relation": "module-import",
+      "specifier": "../js/runtime/rag-engine.js"
     },
     {
       "from": "file:./tests/answer-format.test.mjs",
