@@ -8193,8 +8193,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 4822,
-      "sha256": "3ddd6a4a8ce22a59c152a64399a1802dd5c704d80be754858aa10e7e7c6865b6"
+      "bytes": 5591,
+      "sha256": "f7b407a28e170fab2490e9de0654a60da841dc0bd946b9859c3cabcaaaa4c66e"
     },
     {
       "id": "file:./moc/agent/__init__.py",
@@ -9635,8 +9635,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 13552,
-      "sha256": "816a05ba56c96015848e1ec3a535b5664bf158ba10ba7baa429bbb83c42d44f1"
+      "bytes": 13551,
+      "sha256": "b544dbf23146315dcc6ed9cab781ba3cb58ede6d5c2930ed11ecdb3c4c2c0770"
     },
     {
       "id": "file:./tests/test_normalize_all.py",
