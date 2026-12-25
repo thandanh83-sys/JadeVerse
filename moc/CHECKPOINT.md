@@ -358,3 +358,20 @@ Target: `main`, repository `thandanh83-sys/JadeVerse`.
 - `Live Browser E2E — GitHub Pages` run `51765957998` still failed the same follow-up against the deployed GitHub Pages URL. The deployed-site result therefore remains unresolved; do not treat the local browser pass as proof that the public deployment has updated.
 - Auto Update Manifests run `51766004714` completed successfully after the checkpoint reference was corrected. The generated repository map was refreshed and the workflow passed.
 - The dedicated manual RAG/DataHub regression workflow has not yet been executed, so the newly added unit/regression tests remain unverified by CI.
+
+
+## 2026-12-25 — Mộc model-free local agent direction
+
+User clarified the target: do not train an AI model, do not create weights, and do not use an LLM. Mộc should be an independent, fast local agent that produces one-shot text using its own deterministic components.
+
+A first runnable foundation now exists at `moc/agent/`:
+- Python standard-library runtime; no model inference, remote APIs, GPU, or third-party dependencies.
+- SQLite-backed local knowledge store, conversation history, feedback and preference persistence.
+- JSONL ingestion with duplicate-ID validation and upsert.
+- Bounded lexical retrieval and rule-based intent routing.
+- One-shot, evidence-based template composition with source IDs/URLs.
+- CLI entrypoint: `python -m moc.agent`.
+- Windows launcher: `Start-Moc-Agent.ps1`.
+- Tests: `tests/test_moc_local_agent.py`; CI workflow: `.github/workflows/moc-local-agent.yml`.
+
+The 254-record Quốc Âm Thi Tập corpus is prepared in the repository, but the agent does not ingest it until the user runs `--ingest` locally. No claim is made that it has been loaded into the user's local machine. The current implementation is a deterministic agent foundation, not general-purpose natural-language intelligence; generation is rule/template/evidence based. Feedback is persisted but does not yet autonomously rewrite rules or code. The OM-0 model/trainer prototype is not part of this runtime path.
