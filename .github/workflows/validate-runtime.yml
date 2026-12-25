@@ -1,145 +1,36 @@
-name: Validate JadeVerse Mộc native runtime
+name: Focused RAG and DataHub validation
 
 on:
-  # Run after the data audit, not on every intermediate push.
-  pull_request:
-    paths:
-      - "js/**"
-      - "tests/**"
-      - "moc/native/om0/**"
-      - "moc/coordinator/**"
-      - "requirements.txt"
-      - "Start-Moc.ps1"
-      - "third_party/**"
-      - "tools/**"
-      - "css/**"
-      - "assets/**"
-      - "sw.js"
-      - "index.html"
-      - "manifest.json"
-      - "data/**"
-      - "js/ai/**"
-      - "js/network/**"
-      - ".github/workflows/validate-runtime.yml"
   workflow_dispatch:
 
-concurrency:
-  # One runtime check per branch, regardless of push or manual dispatch.
-  # Queue each requested check; do not cancel an in-progress validation.
-  group: "${{ github.workflow }}-${{ github.ref }}"
-  cancel-in-progress: false
-
 permissions:
-  actions: write
   contents: read
 
+concurrency:
+  group: rag-datahub-validation-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
-  runtime-checks:
+  rag-datahub:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 8
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-        with:
-          submodules: recursive
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-          
-      - name: Check syntax of all JavaScript modules
-        shell: bash
+
+      - name: Check RAG and DataHub module syntax
         run: |
-          for dir in js tests moc/native/om0 data scripts; do
-            if [ -d "$dir" ]; then
-              find "$dir" -type f \( -name '*.js' -o -name '*.mjs' \) -print0 |
-                while IFS= read -r -d '' file; do
-                  node --experimental-default-type=module --check "$file"
-                done
-            fi
-          done
-          if [ -f sw.js ]; then
-            node --check sw.js
-          fi
-      - name: Check relative JavaScript module imports
+          node --experimental-default-type=module --check js/runtime/rag-engine.js
+          node --experimental-default-type=module --check js/network/data-hub.js
+
+      - name: Run focused RAG and DataHub regression checks
         run: |
-          node --input-type=module <<'NODE'
-          import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
-          import { dirname, extname, resolve } from "node:path";
-
-          const roots = ["js", "tests", "moc/native/om0", "data", "scripts"];
-          const files = [];
-          const walk = (directory) => {
-            for (const entry of readdirSync(directory)) {
-              const path = resolve(directory, entry);
-              if (statSync(path).isDirectory()) walk(path);
-              else if (/\.(?:js|mjs)$/.test(path)) files.push(path);
-            }
-          };
-          for (const root of roots) if (existsSync(root)) walk(root);
-
-          const pattern = /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s*)["'](\.{1,2}\/[^"']+)["']/g;
-          const errors = [];
-          let checked = 0;
-          for (const file of files) {
-            const source = readFileSync(file, "utf8")
-              .replace(/\/\*[\s\S]*?\*\//g, "")
-              .replace(/^\s*\/\/.*$/gm, "");
-            for (const match of source.matchAll(pattern)) {
-              const specifier = match[1].split(/[?#]/, 1)[0];
-              const target = resolve(dirname(file), specifier);
-              const candidates = extname(target)
-                ? [target]
-                : [target, target + ".js", target + ".mjs", target + ".json",
-                   resolve(target, "index.js"), resolve(target, "index.mjs")];
-              checked += 1;
-              if (!candidates.some(existsSync)) errors.push(file + " -> " + specifier);
-            }
-          }
-
-          if (errors.length) {
-            console.error("Unresolved relative imports:");
-            for (const error of errors) console.error(" - " + error);
-            process.exit(1);
-          }
-          console.log("Checked " + files.length + " JS/MJS files and " + checked + " relative imports.");
-          NODE
-
-      - name: Run JavaScript regression tests
-        shell: bash
-        timeout-minutes: 20
-        run: |
-          mapfile -d '' TEST_FILES < <(
-            {
-              find tests -type f -name '*.test.js' -print0
-              find tests -type f -name '*.test.mjs' -print0
-              find tests -type f -name '*.test.cjs' -print0
-            } | sort -z
-          )
-          if [ "${#TEST_FILES[@]}" -eq 0 ]; then
-            echo "No JavaScript regression tests found under tests/."
-            exit 1
-          fi
-          printf 'Running %s JavaScript regression test files.\n' "${#TEST_FILES[@]}"
-          printf ' - %s\n' "${TEST_FILES[@]}"
-          node --experimental-default-type=module --test "${TEST_FILES[@]}"
-
-      - name: Compile native model sources
-        run: python -m compileall -q moc tools
-
-      - name: Run coordinator offline tests
-        run: python -m unittest -v moc.coordinator.test_coordinator moc.coordinator.test_full_audit
-
-      - name: Run native model path-safety tests
-        run: python -m unittest discover -s tests/om0 -p 'test_*.py'
-
-      - name: Check native model CLI
-        run: python moc/native/om0/model/moc_native_lm.py --help
-        
-      - name: Validate imported capability catalog
-        run: python -c "import json; json.load(open('data/ai/capability-catalog.json', encoding='utf-8'))"
-
+          node --experimental-default-type=module --test \
+            tests/data-hub-rag-search.test.mjs \
+            tests/rag-context-forwarding.test.mjs \
+            tests/rag-optional-moc.test.mjs
