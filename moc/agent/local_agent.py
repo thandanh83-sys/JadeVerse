@@ -15,13 +15,15 @@ import sqlite3
 import subprocess
 import unicodedata
 from collections import Counter
-from dataclasses import dataclass, asdict
+from dataclasses import dataclass, asdict, field
 from html import unescape
 from pathlib import Path
 from typing import Any
 
 from .security import (LiteraryOnlyPolicy, OutputAttestor, SecuritySkillRegistry,
                        ToolInvocationPolicy, UntrustedContentScanner)
+from .ranking import combined_score, feedback_delta, verification_weight
+from .reasoning import ReasoningTrace
 
 
 def normalize(text: str) -> str:
@@ -86,6 +88,7 @@ class AgentResult:
     mode: str = "native-rule-agent"
     verification_code: str = ""
     verified: bool = False
+    reasoning_trace: dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -137,6 +140,8 @@ class LocalStore:
         self.index = MocKnowledgeIndex(self.db)
         self.index.rebuild_fts_index()
         self.index.rebuild_relations_from_corpus()
+        self.last_reasoning_trace: dict[str, Any] = {}
+        self.last_ranking_breakdown: dict[str, dict[str, float]] = {}
 
     def ingest_jsonl(self, path: str | Path) -> dict[str, int]:
         source = Path(path)
@@ -447,28 +452,91 @@ class LocalStore:
         relation_edges = self.index.rebuild_relations_from_corpus()
         return {"fts_records": fts_records, "relation_edges": relation_edges}
 
+    def _feedback_counts(self, record_id: str) -> tuple[int, int]:
+        good = bad = 0
+        rows = self.db.execute(
+            """SELECT t.evidence_ids, f.rating
+               FROM feedback f JOIN turns t ON t.id=f.turn_id
+               WHERE f.rating IN ('good','bad')"""
+        ).fetchall()
+        for row in rows:
+            try:
+                ids = json.loads(row["evidence_ids"] or "[]")
+            except (TypeError, json.JSONDecodeError):
+                continue
+            if record_id in ids:
+                good += row["rating"] == "good"
+                bad += row["rating"] == "bad"
+        return good, bad
+
+    def get_preference(self, key: str, default: str = "") -> str:
+        row = self.db.execute("SELECT value FROM preferences WHERE key=?", (key,)).fetchone()
+        return str(row["value"]) if row else default
+
     def hybrid_search(self, query: str, limit: int = 5):
-        primary = self.index.search_bm25(query, limit=min(limit, self.index.MAX_PRIMARY_RECORDS))
+        primary = self.index.search_bm25(
+            query, limit=min(limit, self.index.MAX_PRIMARY_RECORDS))
         related = self.index.expand_graph(
             [hit.record_id for hit in primary[:self.index.MAX_GRAPH_SEEDS]],
             max_seeds=self.index.MAX_GRAPH_SEEDS,
             max_related=self.index.MAX_RELATED_RECORDS,
             max_hops=3,
         )
+        primary_by_id = {hit.record_id: hit for hit in primary}
+        related_by_id = {hit.record_id: hit for hit in related}
+        candidate_ids = list(dict.fromkeys(
+            [hit.record_id for hit in primary] + [hit.record_id for hit in related]))
+        rows = []
+        if candidate_ids:
+            marks = ",".join("?" for _ in candidate_ids)
+            rows = self.db.execute(
+                f"SELECT * FROM knowledge WHERE id IN ({marks})", candidate_ids
+            ).fetchall()
+        by_id = {row["id"]: row for row in rows}
+        ranked = []
+        breakdowns: dict[str, dict[str, float]] = {}
+        for record_id in candidate_ids:
+            row = by_id.get(record_id)
+            if row is None:
+                continue
+            primary_hit = primary_by_id.get(record_id)
+            graph_hit = related_by_id.get(record_id)
+            # Exact/complete-title identity is a separate signal, never squared as BM25.
+            exact_signal = 50.0 if primary_hit and primary_hit.method in {
+                "exact-match", "title-phrase"
+            } else 0.0
+            bm25_signal = (primary_hit.score if primary_hit and exact_signal == 0.0
+                           else 0.0)
+            graph_signal = graph_hit.score if graph_hit else 0.0
+            verify_signal = verification_weight(row["text_status"])
+            good, bad = self._feedback_counts(record_id)
+            fb_signal = feedback_delta(good, bad)
+            score = combined_score(exact_signal, bm25_signal, graph_signal,
+                                   verify_signal, fb_signal)
+            if score.total > 0.0:
+                ranked.append((score.total, record_id))
+                breakdowns[record_id] = score.to_dict()
+        ranked.sort(key=lambda item: (-item[0], item[1]))
+        ranked_ids = [record_id for _score, record_id in ranked[:max(0, limit)]]
+        self.last_ranking_breakdown = {
+            record_id: breakdowns[record_id] for record_id in ranked_ids
+        }
+        trace = ReasoningTrace.create(
+            query, "retrieval", ranked_ids, related, self.last_ranking_breakdown)
+        self.last_reasoning_trace = trace.to_dict()
         return primary, related
 
     def search(self, query: str, limit: int = 5) -> list[sqlite3.Row]:
-        # Preserve the legacy return type and expose only primary evidence here.
-        primary, _related = self.hybrid_search(query, limit)
-        if not primary:
+        self.hybrid_search(query, limit)
+        ids = list(self.last_ranking_breakdown)
+        if not ids:
             return []
-        ids = [hit.record_id for hit in primary]
         placeholders = ",".join("?" for _ in ids)
         rows = self.db.execute(
             f"SELECT * FROM knowledge WHERE id IN ({placeholders})", ids
         ).fetchall()
         by_id = {row["id"]: row for row in rows}
-        return [by_id[hit.record_id] for hit in primary if hit.record_id in by_id]
+        return [by_id[record_id] for record_id in ids if record_id in by_id]
 
     def remember_turn(self, query: str, result: AgentResult) -> int:
         cursor = self.db.execute(
@@ -551,7 +619,8 @@ class TextComposer:
     """Template-and-evidence generation, deliberately not an LLM."""
 
     @staticmethod
-    def compose(query: str, intent: str, records: list[sqlite3.Row]) -> AgentResult:
+    def compose(query: str, intent: str, records: list[sqlite3.Row],
+                response_style: str = "balanced") -> AgentResult:
         if not records:
             return AgentResult(
                 answer="Tôi là Mộc. Tôi chưa tìm thấy bản ghi phù hợp trong kho tri thức local. "
@@ -635,6 +704,10 @@ class TextComposer:
             answer = "\n".join(lines)
         if not answer.startswith("Tôi là Mộc."):
             answer = "Tôi là Mộc. " + answer
+        if response_style == "concise" and intent == "analysis":
+            answer_lines = answer.splitlines()
+            if len(answer_lines) > 7:
+                answer = "\n".join(answer_lines[:6] + [answer_lines[-1]])
         return AgentResult(answer=answer, intent=intent, evidence_ids=ids,
                            source_urls=urls, confidence=0.95 if best["body"] else 0.65)
 
@@ -702,7 +775,20 @@ class MocLocalAgent:
                     )
                 else:
                     records.append(record)
-            result = TextComposer.compose(query, intent, records)
+            result = TextComposer.compose(
+                query, intent, records,
+                response_style=self.store.get_preference("response_style", "balanced"),
+            )
+            if records:
+                trace = dict(self.store.last_reasoning_trace)
+                trace["intent"] = intent
+                trace["evidence_ids"] = list(result.evidence_ids)
+                allowed = set(result.evidence_ids)
+                trace["graph_paths"] = [
+                    path for path in trace.get("graph_paths", [])
+                    if all(edge[0] in allowed or edge[2] in allowed for edge in path)
+                ]
+                result.reasoning_trace = trace
             if quarantined and not records:
                 result.answer = (
                     "Tôi là Mộc. Tôi chưa thể xác nhận nội dung văn bản từ nguồn dữ liệu hiện có."

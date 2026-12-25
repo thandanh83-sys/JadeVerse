@@ -181,11 +181,23 @@ class MocKnowledgeIndex:
                     for row in phrase_matches[:limit]]
         if not q_tokens:
             return []
+        candidate_ids = None
         if self.fts5_enabled:
-            hits, raw_positive = self._search_fts5(q_norm, q_tokens, limit, exact_boost)
-            if hits and raw_positive:
-                return hits
-        return self._search_python(q_norm, q_tokens, limit, exact_boost)
+            fts_query = self._fts_query(q_tokens)
+            if fts_query:
+                rows = self.conn.execute(
+                    "SELECT id FROM knowledge_fts WHERE knowledge_fts MATCH ? "
+                    "ORDER BY bm25(knowledge_fts) LIMIT ?",
+                    (fts_query, max(limit * 8, 64)),
+                ).fetchall()
+                candidate_ids = {row["id"] for row in rows}
+                if not candidate_ids:
+                    candidate_ids = None
+        return self._search_python(
+            q_norm, q_tokens, limit, exact_boost,
+            candidate_ids=candidate_ids,
+            method="fts5-candidate+okapi-bm25" if candidate_ids is not None else "python-bm25",
+        )
 
     def _boost(self, score: float, q_norm: str, record_id: str, title: str,
                exact_boost: float) -> float:
@@ -218,7 +230,8 @@ class MocKnowledgeIndex:
 
     def _search_python(self, q_norm: str, q_tokens: list[str], limit: int,
                        exact_boost: float, k1: float = 1.5,
-                       b: float = 0.75) -> list[RetrievalHit]:
+                       b: float = 0.75, candidate_ids: set[str] | None = None,
+                       method: str = "python-bm25") -> list[RetrievalHit]:
         rows = self.conn.execute(
             "SELECT id,title,author,body FROM knowledge").fetchall()
         if not rows:
@@ -247,9 +260,9 @@ class MocKnowledgeIndex:
                                / (doc_freq + 0.5))
                 denominator = freq + k1 * (1.0 - b + b * (dl / (avgdl or 1.0)))
                 score += idf * (freq * (k1 + 1.0)) / denominator
-            score = self._boost(score, q_norm, row["id"], row["title"], exact_boost)
-            if score > 0:
-                hits.append(RetrievalHit(row["id"], round(score, 6), "python-bm25"))
+            if candidate_ids is None or row["id"] in candidate_ids:
+                if score > 0:
+                    hits.append(RetrievalHit(row["id"], round(score, 6), method))
         hits.sort(key=lambda hit: (-hit.score, hit.record_id))
         return hits[:limit]
 

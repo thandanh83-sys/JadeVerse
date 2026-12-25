@@ -62,5 +62,48 @@ class RetrievalTests(unittest.TestCase):
         self.assertLessEqual(len(hits), 1)
 
 
+
+    def test_bm25_formula_and_saturation_ceiling(self):
+        from moc.agent.ranking import (inverse_document_frequency, bm25_term_score,
+                                       bm25_saturation_ceiling)
+        idf = inverse_document_frequency(254, 10)
+        self.assertAlmostEqual(idf, 3.19, places=2)
+        self.assertAlmostEqual(bm25_term_score(1, 10, 254, 100, 100), idf, places=6)
+        self.assertAlmostEqual(bm25_term_score(3, 10, 254, 100, 100), 5.32, places=2)
+        self.assertAlmostEqual(bm25_saturation_ceiling(idf), 7.97, places=2)
+
+    def test_combined_score_matches_supplied_example_and_feedback_is_additive(self):
+        from moc.agent.ranking import combined_score
+        score = combined_score(exact=0, bm25=3, graph=0.7, verification=1, feedback=0)
+        self.assertAlmostEqual(score.energy, 14.4, places=6)
+        self.assertAlmostEqual(score.total, 16.05, places=6)
+        with_feedback = combined_score(0, 3, 0.7, 1, feedback=0.5)
+        self.assertAlmostEqual(with_feedback.total - score.total, 0.5, places=6)
+
+    def test_zero_evidence_has_zero_score_and_incomplete_is_retained(self):
+        from moc.agent.ranking import combined_score, verification_weight
+        self.assertEqual(combined_score(0, 0, 0, 1, 3).total, 0)
+        self.assertEqual(verification_weight("incomplete_transcription_source_gap"), 0.3)
+
+    def test_feedback_changes_ranking_without_mutating_corpus(self):
+        self.agent.ingest(self.corpus)
+        first = self.agent.ask("Bài thơ A")
+        before = self.agent.store.db.execute(
+            "SELECT raw_json FROM knowledge WHERE id='bai-tho-a'").fetchone()[0]
+        self.agent.feedback(first.turn_id, "bad", "Không đúng mục tiêu")
+        self.agent.ask("trăng sáng")
+        after = self.agent.store.db.execute(
+            "SELECT raw_json FROM knowledge WHERE id='bai-tho-a'").fetchone()[0]
+        self.assertEqual(before, after)
+        self.assertLessEqual(abs(self.agent.store.last_ranking_breakdown.get(
+            "bai-tho-a", {}).get("feedback", 0)), 3.0)
+
+    def test_reasoning_trace_preserves_exact_evidence_ids(self):
+        self.agent.ingest(self.corpus)
+        result = self.agent.ask("Bài thơ A")
+        self.assertIn("bai-tho-a", result.reasoning_trace["evidence_ids"])
+        self.assertTrue(result.reasoning_trace["steps"])
+
+
 if __name__ == "__main__":
     unittest.main()
