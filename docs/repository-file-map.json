@@ -8473,8 +8473,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 26626,
-      "sha256": "d860242c18d4e256da88e32ecb7741be0af89f0de8cdc7d61d907d8e41736a70"
+      "bytes": 26606,
+      "sha256": "94122aafbe4680d893a1e5d4974d00ac97b08bddf39a311f64baf9acdec688f8"
     },
     {
       "id": "file:./moc/agent/security.py",
@@ -8627,8 +8627,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 14611,
-      "sha256": "aff67dc7cdd4966c1ae0c1d2d89e027d7ab8e694759bd9a872024b67823b5a7b"
+      "bytes": 14838,
+      "sha256": "178f9f25910587f6571a0e7aeaa8e7546bf5739b030d3cd6fac518635678cc27"
     },
     {
       "id": "file:./moc/knowledge/README.md",
