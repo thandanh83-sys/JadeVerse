@@ -2649,7 +2649,7 @@ export const MocAI = {
                         const validText = typeof generatedText === 'string'
                             && generatedText.trim()
                             && generatedText.length <= 8000
-                            && preservesEvidenceCitations(generatedText, result.answer);
+                            && preservesEvidenceCitations(generatedText, result.answer, result.meta);
                         if (validText) {
                             const candidate = {
                                 ...result,
@@ -2667,7 +2667,7 @@ export const MocAI = {
                                     stage: 'om0-generation',
                                     status: 'completed',
                                     modelId: modelStatus.modelId,
-                                    evidenceCount: generationInput.messages?.length ? result.meta.length : 0,
+                                    evidenceCount: result.meta.length,
                                     calls: 1
                                 });
                             } else {
