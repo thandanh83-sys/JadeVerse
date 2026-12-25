@@ -58,6 +58,19 @@ class MocLocalAgentTests(unittest.TestCase):
         self.assertEqual(stats["unique_ids"], 254)
         self.assertEqual(stats["records_in_store"], 254)
 
+    def test_feedback_and_preferences_persist(self):
+        self.agent.ingest(self.corpus)
+        self.agent.ask("Bài thơ A")
+        self.agent.feedback(1, "good", "Tra cứu đúng bản ghi")
+        self.agent.store.set_preference("response_style", "concise")
+        stats = self.agent.stats()
+        self.assertEqual(stats["feedback_records"], 1)
+        self.assertEqual(stats["preferences"], 1)
+
+    def test_invalid_feedback_rating_is_rejected(self):
+        with self.assertRaises(ValueError):
+            self.agent.feedback(None, "excellent", "invalid rating")
+
     def test_duplicate_id_is_rejected(self):
         row = {"id": "same", "title": "A", "text": []}
         self.corpus.write_text(
