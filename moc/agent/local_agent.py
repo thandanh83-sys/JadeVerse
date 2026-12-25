@@ -560,16 +560,20 @@ class LocalStore:
         primary = self.index.hits_from_score_data(
             score_data, limit=min(limit, self.index.MAX_PRIMARY_RECORDS)
         )
+        identity_ids = {
+            record_id for record_id, score in score_data["exact_scores"].items()
+            if score > 0.0
+        }
         lexical_primary = [
-            hit for hit in primary if hit.method != "fuzzy-suggestion"
+            hit for hit in primary
+            if hit.method != "fuzzy-suggestion"
+            and (not identity_ids or hit.record_id in identity_ids)
         ]
-        exact_identity = any(
-            score >= 5.0 for score in score_data["exact_scores"].values()
-        )
+        exact_identity = bool(identity_ids)
         seed_ids = [
             hit.record_id for hit in lexical_primary[:self.index.MAX_GRAPH_SEEDS]
         ]
-        # A direct ID/title lookup must not fan out to sibling records.
+        # A direct or partial title/ID match stays within identified records.
         related = [] if exact_identity else self.index.expand_graph(
             seed_ids,
             max_seeds=self.index.MAX_GRAPH_SEEDS,
