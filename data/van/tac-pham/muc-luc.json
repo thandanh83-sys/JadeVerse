@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "description": "Mục lục phân loại tác phẩm; mọi đường dẫn được đồng bộ từ ./danh-muc.json theo ID.",
   "generatedFrom": "./danh-muc.json",
-  "totalRecords": 95,
+  "totalRecords": 97,
   "organization": "loai_hinh > the_loai",
   "groups": [
     {
@@ -263,7 +263,7 @@
     {
       "id": "thi-ca",
       "label": "Thi ca",
-      "count": 32,
+      "count": 34,
       "subgroups": [
         {
           "genre": "Đường luật",
@@ -407,7 +407,7 @@
         },
         {
           "genre": "Thất ngôn bát cú",
-          "count": 5,
+          "count": 7,
           "works": [
             {
               "id": "ban-den-choi-nha",
@@ -478,6 +478,33 @@
               "path": "./danh-gia/thi-ca/tu-tinh.json",
               "verificationStatus": "not-assessed",
               "textPath": "./van-ban/thi-ca/tu-tinh.json"
+            },
+            {
+              "id": "hoai-co",
+              "title": "Hoài Cổ",
+              "author": "Bà Huyện Thanh Quan",
+              "authorId": "tac-gia-ba-huyen-thanh-quan",
+              "genres": [
+                "Thơ Đường luật",
+                "Thất ngôn bát cú"
+              ],
+              "recordType": "work",
+              "path": "./danh-gia/thi-ca/hoai-co.json",
+              "verificationStatus": "verified",
+              "textPath": "./van-ban/thi-ca/hoai-co.json"
+            },
+            {
+              "id": "canh-rung-viet-bac",
+              "title": "Cảnh Rừng Việt Bắc",
+              "author": "Hồ Chí Minh",
+              "authorId": "tac-gia-ho-chi-minh",
+              "genres": [
+                "Thất ngôn bát cú"
+              ],
+              "recordType": "work",
+              "path": "./danh-gia/thi-ca/canh-rung-viet-bac.json",
+              "verificationStatus": "verified",
+              "textPath": "./van-ban/thi-ca/canh-rung-viet-bac.json"
             }
           ]
         },
