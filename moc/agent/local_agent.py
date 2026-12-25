@@ -291,12 +291,12 @@ class LocalStore:
             r"(^|/)(secrets?|credentials?|private[-_]?keys?)(/|$)|"
             r"\.(pem|key|p12|pfx|keystore)$", re.IGNORECASE)
         secret_assignment = re.compile(
-            r"(?i)(\\b(?:api[_-]?key|client[_-]?secret|access[_-]?token|"
+            r"(?i)(\b(?:api[_-]?key|client[_-]?secret|access[_-]?token|"
             r"refresh[_-]?token|auth[_-]?token|password|passwd|secret[_-]?key)"
-            r"\\b\\s*[:=]\\s*)([\\\"']?)([A-Za-z0-9_./+=:-]{12,})")
+            r"\b\s*[:=]\s*)([\"']?)([A-Za-z0-9_./+=:-]{12,})")
         token_patterns = (
-            re.compile(r"\\bgh[pousr]_[A-Za-z0-9]{20,}\\b"),
-            re.compile(r"\\bsk-[A-Za-z0-9_-]{20,}\\b"),
+            re.compile(r"\bgh[pousr]_[A-Za-z0-9]{20,}\b"),
+            re.compile(r"\bsk-[A-Za-z0-9_-]{20,}\b"),
             re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----.*?-----END [A-Z ]*PRIVATE KEY-----",
                        re.DOTALL),
         )
@@ -318,14 +318,14 @@ class LocalStore:
                     skipped += 1
                     continue
                 raw = path.read_bytes()
-                if b"\\x00" in raw:
+                if b"\x00" in raw:
                     skipped += 1
                     continue
                 source = raw.decode("utf-8-sig")
                 if source.startswith("version https://git-lfs.github.com/spec/v1"):
                     skipped += 1
                     continue
-                clean, count = secret_assignment.subn(r"\\1[REDACTED]", source)
+                clean, count = secret_assignment.subn(r"\1[REDACTED]", source)
                 redactions += count
                 for pattern in token_patterns:
                     clean, count = pattern.subn("[REDACTED_SECRET]", clean)
