@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "description": "Mục lục phân loại tác phẩm; mọi đường dẫn được đồng bộ từ ./danh-muc.json theo ID.",
   "generatedFrom": "./danh-muc.json",
-  "totalRecords": 94,
+  "totalRecords": 95,
   "organization": "loai_hinh > the_loai",
   "groups": [
     {
@@ -263,7 +263,7 @@
     {
       "id": "thi-ca",
       "label": "Thi ca",
-      "count": 31,
+      "count": 50,
       "subgroups": [
         {
           "genre": "Đường luật",
@@ -483,7 +483,7 @@
         },
         {
           "genre": "Thất ngôn tứ tuyệt",
-          "count": 2,
+          "count": 3,
           "works": [
             {
               "id": "banh-troi-nuoc",
@@ -512,6 +512,19 @@
               "path": "./danh-gia/thi-ca/nam-quoc-son-ha.json",
               "verificationStatus": "disputed",
               "textPath": "./van-ban/thi-ca/nam-quoc-son-ha.json"
+            },
+            {
+              "id": "canh-khuya",
+              "title": "Cảnh Khuya",
+              "author": "Hồ Chí Minh",
+              "authorId": "tac-gia-ho-chi-minh",
+              "genres": [
+                "Thất ngôn tứ tuyệt"
+              ],
+              "recordType": "work",
+              "path": "./danh-gia/thi-ca/canh-khuya.json",
+              "verificationStatus": "verified",
+              "textPath": "./van-ban/thi-ca/canh-khuya.json"
             }
           ]
         },
