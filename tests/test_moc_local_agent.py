@@ -48,6 +48,16 @@ class MocLocalAgentTests(unittest.TestCase):
         self.agent.ask("Bài thơ A")
         self.assertEqual(self.agent.stats()["conversation_turns"], 1)
 
+    def test_repository_quoc_am_thi_tap_corpus_ingests_254_records(self):
+        repo_root = Path(__file__).resolve().parents[1]
+        corpus = repo_root / "moc" / "knowledge" / "corpora" / "quoc-am-thi-tap.jsonl"
+        if not corpus.is_file():
+            self.skipTest("Repository corpus is not present in this checkout")
+        stats = self.agent.ingest(corpus)
+        self.assertEqual(stats["records_read"], 254)
+        self.assertEqual(stats["unique_ids"], 254)
+        self.assertEqual(stats["records_in_store"], 254)
+
     def test_duplicate_id_is_rejected(self):
         row = {"id": "same", "title": "A", "text": []}
         self.corpus.write_text(
