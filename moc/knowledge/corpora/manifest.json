@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "datasetId": "moc-quoc-am-thi-tap-v1",
+  "title": "Quốc Âm Thi Tập — Mộc knowledge corpus",
+  "purpose": "retrieval-and-grounded-answering",
+  "sourceFile": "data/van/tac-pham/van-ban/thi-ca/quoc-am-thi-tap.json",
+  "sourceBlobSha1": "01e14dbdf510fbd392877b88b2cb5c29428b159f",
+  "corpusFile": "moc/knowledge/corpora/quoc-am-thi-tap.jsonl",
+  "corpusGitBlobSha1": "a481d03557c8d64b99df7a24ab06141b53a489c8",
+  "recordCount": 254,
+  "uniqueIdCount": 254,
+  "language": "vi",
+  "recordUnit": "one poem per JSONL line",
+  "incompleteRecords": [
+    {
+      "id": "nhan-tran",
+      "number": "249",
+      "missing": "câu 7",
+      "status": "incomplete_transcription_source_gap"
+    },
+    {
+      "id": "tru",
+      "number": "252",
+      "missing": "câu 6",
+      "status": "incomplete_transcription_source_gap"
+    },
+    {
+      "id": "nghien-trung-nguu",
+      "number": "254",
+      "missing": "hai câu cuối",
+      "status": "incomplete_transcription_source_gap"
+    }
+  ],
+  "retrievalAllowed": true,
+  "modelTrainingAllowed": false,
+  "trainingBlockReason": "Chưa có phê duyệt quyền huấn luyện riêng cho toàn bộ bản phiên âm/biên tập; CC BY-SA và quyền truy cập giáo dục/nghiên cứu không tự động được coi là cho phép huấn luyện mô hình.",
+  "deduplication": "Preserve source poem IDs; variants remain nested under their parent poem and are not counted as separate poems.",
+  "integrity": "Verify corpus Git blob SHA-1 against manifest before ingestion.",
+  "ingestionStatus": "prepared-not-yet-loaded-into-running-moc",
+  "notes": "This corpus is a flattened retrieval copy of selectedPoems. The source JSON remains canonical. It does not assert that Mộc has read, memorized, trained on, or loaded these records."
+}
