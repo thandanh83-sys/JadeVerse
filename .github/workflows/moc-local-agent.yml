@@ -26,3 +26,16 @@ jobs:
           python-version: "3.12"
       - name: Test Mộc local agent
         run: python -m unittest discover -s tests -p "test_moc_local_agent.py" -v
+      - name: Smoke test full repository data ingestion
+        run: |
+          python - <<'PY'
+          from moc.agent.local_agent import MocLocalAgent
+          agent = MocLocalAgent("/tmp/moc-full-data.sqlite3")
+          try:
+              result = agent.ingest_all("data")
+              assert result["files_read"] == result["files_found"], result
+              assert result["records_read"] > 0, result
+              print(result)
+          finally:
+              agent.close()
+          PY
