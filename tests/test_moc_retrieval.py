@@ -51,13 +51,13 @@ class RetrievalTests(unittest.TestCase):
 
     def test_feedback_changes_ranking_without_mutating_corpus(self):
         self.agent.ingest(self.corpus)
-        self.agent.ask("trăng sáng")
+        self.agent.store.hybrid_search("trăng sáng")
         baseline = self.agent.store.last_ranking_breakdown["bai-tho-a"]["total"]
         first = self.agent.ask("Bài thơ A")
         before = self.agent.store.db.execute(
             "SELECT raw_json FROM knowledge WHERE id='bai-tho-a'").fetchone()[0]
         self.agent.feedback(first.turn_id, "bad", "Không đúng mục tiêu")
-        self.agent.ask("trăng sáng")
+        self.agent.store.hybrid_search("trăng sáng")
         after = self.agent.store.db.execute(
             "SELECT raw_json FROM knowledge WHERE id='bai-tho-a'").fetchone()[0]
         changed = self.agent.store.last_ranking_breakdown["bai-tho-a"]["total"]
