@@ -299,3 +299,10 @@ Target: `main`, repository `thandanh83-sys/JadeVerse`.
 - Native Mộc Core now returns `contextEntityId` and `contextEntityGroup` as explicit result fields, derived from the focal entity selected by its evidence/context pass.
 - Memory consumes those fields when the caller does not provide a typed `targetEntity` object. This supports follow-up resolution even when the evidence pack contains multiple related works/authors.
 - Added core and memory regression assertions for the focal-entity contract. These tests are committed but still await execution in the focused workflow.
+
+
+### Post-fix browser verification — 2026-12-25
+- `Browser E2E — Mộc and public UI` run `51765958062` completed successfully at commit `4db723681f1ef59caa3b425342c5761a5ce49dc4`. This is evidence that the local-checkout browser journey, including the follow-up scenario that previously failed, passed after the typed focal-entity fix.
+- `Live Browser E2E — GitHub Pages` run `51765957998` still failed the same follow-up against the deployed GitHub Pages URL. The deployed-site result therefore remains unresolved; do not treat the local browser pass as proof that the public deployment has updated.
+- Auto Update Manifests run `51766004714` completed successfully after the checkpoint reference was corrected. The generated repository map was refreshed and the workflow passed.
+- The dedicated manual RAG/DataHub regression workflow has not yet been executed, so the newly added unit/regression tests remain unverified by CI.
