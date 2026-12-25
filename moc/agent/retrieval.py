@@ -427,9 +427,8 @@ class MocKnowledgeIndex:
             for genre_id in dict.fromkeys(genre_ids):
                 node_id = "genre:" + genre_id
                 add_node(node_id, "genre", genre_id)
-                note = "Explicit genre/category identifier; metadata verification required"
+                note = "Explicit record-to-genre membership; metadata verification required"
                 add_edge(record_id, "in_genre", node_id, EDGE_WEIGHTS["in_genre"], note, verified)
-                add_edge(node_id, "in_genre", record_id, EDGE_WEIGHTS["in_genre"], note, verified)
 
             editions = self._values(raw.get("edition"))
             editions.extend(self._values(raw.get("sourceEdition", raw.get("source_edition"))))
@@ -439,10 +438,8 @@ class MocKnowledgeIndex:
             for edition in dict.fromkeys(editions):
                 node_id = "edition:" + normalize_vi(edition)
                 add_node(node_id, "edition", edition)
-                note = "Explicit edition metadata; editionReferenceStatus verified"
+                note = "Explicit record-to-edition metadata; editionReferenceStatus verified"
                 add_edge(record_id, "has_edition", node_id, EDGE_WEIGHTS["has_edition"],
-                         note, edition_verified)
-                add_edge(node_id, "has_edition", record_id, EDGE_WEIGHTS["has_edition"],
                          note, edition_verified)
 
             status_values = []
@@ -458,9 +455,8 @@ class MocKnowledgeIndex:
             for status in dict.fromkeys(status_values):
                 node_id = "status:" + normalize_vi(status)
                 add_node(node_id, "status", status)
-                note = "Explicit status field stored on the record"
-                add_edge(record_id, "has_status", node_id, EDGE_WEIGHTS["has_status"], note, True)
-                add_edge(node_id, "has_status", record_id, EDGE_WEIGHTS["has_status"], note, True)
+                note = "Explicit directed record-to-status metadata"
+                add_edge(record_id, "has_status", node_id, EDGE_WEIGHTS["has_status"], note, verified)
 
             for field_name, rel_type in (
                 ("variantOf", "variant_of"), ("variant_of", "variant_of"),
