@@ -13,8 +13,27 @@
   "externalTextStatus": "digitized_collection_available_educational_research_access",
   "verificationStatus": "partial_collection_30_complete_poems_saved_full_collection_not_imported",
   "content": null,
-  "notes": "Nguồn số hóa cung cấp bộ sưu tập và giao diện tra cứu; điều kiện truy cập ghi rõ phục vụ giáo dục/nghiên cứu, không dùng thương mại. Không chép toàn bộ nội dung khi chưa xác định quyền tái sử dụng từng lớp phiên âm/chú giải. Đã lưu 3 bài hoàn chỉnh đầu tiên thuộc mục Bảo kính cảnh giới theo các trang Wikisource I–III. Đây chưa phải toàn bộ Quốc Âm Thi Tập (danh mục tác giả liệt kê nhiều nhóm/bài khác); giữ content=null để không đánh dấu nhầm toàn tập đã đầy đủ. Văn bản giữ cách viết theo bản Wikisource; cần tiếp tục đối chiếu dị bản Nôm và phiên âm. Bổ sung tiếp Bảo kính cảnh giới IV–VI theo các trang Wikisource tương ứng; mỗi bài gồm 8 câu theo bản phiên âm hiển thị tại nguồn. Tổng hiện lưu 6 bài hoàn chỉnh, không đại diện toàn bộ Quốc Âm Thi Tập. Bổ sung theo lô các bài Bảo kính cảnh giới VII–XVIII (trừ XIX), XX–XXIV và LVII từ bản Wikisource; tổng số bài hoàn chỉnh đã lưu hiện là 24. Các trang nguồn hiển thị giấy phép CC BY-SA; giữ đường dẫn nguồn riêng cho từng bài. Không coi đây là toàn bộ Quốc Âm Thi Tập; còn nhiều bài chưa được thu thập/đối chiếu. Đợt bổ sung 6 bài có nguồn Wikisource: Tự thán II–IV và Bảo kính cảnh giới XXV, XXVI, XXIX. Các mục giữ nguyên chữ và dấu câu theo bản hiển thị nguồn; toàn bộ tuyển tập Quốc âm thi tập vẫn chưa đầy đủ.",
+  "notes": "Nguồn số hóa cung cấp bộ sưu tập và giao diện tra cứu; điều kiện truy cập ghi rõ phục vụ giáo dục/nghiên cứu, không dùng thương mại. Không chép toàn bộ nội dung khi chưa xác định quyền tái sử dụng từng lớp phiên âm/chú giải. Đã lưu 3 bài hoàn chỉnh đầu tiên thuộc mục Bảo kính cảnh giới theo các trang Wikisource I–III. Đây chưa phải toàn bộ Quốc Âm Thi Tập (danh mục tác giả liệt kê nhiều nhóm/bài khác); giữ content=null để không đánh dấu nhầm toàn tập đã đầy đủ. Văn bản giữ cách viết theo bản Wikisource; cần tiếp tục đối chiếu dị bản Nôm và phiên âm. Bổ sung tiếp Bảo kính cảnh giới IV–VI theo các trang Wikisource tương ứng; mỗi bài gồm 8 câu theo bản phiên âm hiển thị tại nguồn. Tổng hiện lưu 6 bài hoàn chỉnh, không đại diện toàn bộ Quốc Âm Thi Tập. Bổ sung theo lô các bài Bảo kính cảnh giới VII–XVIII (trừ XIX), XX–XXIV và LVII từ bản Wikisource; tổng số bài hoàn chỉnh đã lưu hiện là 24. Các trang nguồn hiển thị giấy phép CC BY-SA; giữ đường dẫn nguồn riêng cho từng bài. Không coi đây là toàn bộ Quốc Âm Thi Tập; còn nhiều bài chưa được thu thập/đối chiếu. Đợt bổ sung 6 bài có nguồn Wikisource: Tự thán II–IV và Bảo kính cảnh giới XXV, XXVI, XXIX. Các mục giữ nguyên chữ và dấu câu theo bản hiển thị nguồn; toàn bộ tuyển tập Quốc âm thi tập vẫn chưa đầy đủ. Bổ sung bài Thủ vĩ ngâm (8 câu) từ bản phiên âm số hóa có đối chiếu nguồn Nôm Foundation; đây là một bài bổ sung, không làm thay đổi trạng thái toàn tập.",
   "selectedPoems": [
+    {
+      "id": "thu-vi-ngam",
+      "title": "Thủ vĩ ngâm",
+      "number": "1",
+      "text": [
+        "Góc thành nam lều một căn,",
+        "No nước uống thiếu cơm ăn.",
+        "Con đòi trốn dường ai quyến,",
+        "Bà ngựa gày thiếu kẻ chăn.",
+        "Ao bởi hẹp hòi khôn thả cá,",
+        "Nhà quen thú thứa ngại nuôi vằn.",
+        "Triều quan chẳng phải ẩn chẳng phải,",
+        "Góc thành nam lều một căn."
+      ],
+      "sourceUrl": "https://nomfoundation.org/nom-tools/QATT/QATT?poem_id=1&uiLang=vn",
+      "sourceEdition": "Digitizing Vietnam, Quốc Âm Thi Tập, mục 1; đối chiếu Vietnamese Nôm Preservation Foundation",
+      "textStatus": "complete_poem_transcribed_source_cross_checked",
+      "rightsNote": "Nguyễn Trãi qua đời năm 1442; tác phẩm gốc thuộc phạm vi công cộng. Bản phiên âm/biên tập cụ thể cần tiếp tục đối chiếu ấn bản."
+    },
     {
       "id": "bao-kinh-canh-gioi-1",
       "title": "Bảo kính cảnh giới (I)",
