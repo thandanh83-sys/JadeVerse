@@ -1,3 +1,19 @@
+# CHECKPOINT — Mộc tập trung RAG và DataHub
+
+> **Trạng thái mới nhất — 2026-12-25**
+> Nhánh làm việc: `cleanup/moc-rag-datahub-focus`.
+> 
+> - Mộc phải vận hành độc lập, không phụ thuộc Gemini/Groq API hoặc dịch vụ AI bên ngoài.
+> - Đã loại bỏ gói Gemini coordinator và workflow audit Gemini khỏi nhánh này.
+> - `Start-Moc.ps1` không yêu cầu API key, không chạy bài test trong lúc khởi động; chỉ đồng bộ repository và mở website Mộc cục bộ.
+> - RAG Engine tại `js/runtime/rag-engine.js` truy xuất qua DataHub tại `js/network/data-hub.js`, sau đó chuyển bằng chứng cho Native Mộc Core.
+> - Ưu tiên tiếp theo: kiểm tra chất lượng truy xuất, tính đúng ID/path, provenance, cache/fallback, liên kết tác giả–tác phẩm–thể loại và tính nhất quán của DataHub.
+> - Workflow Runtime chỉ chạy thủ công, giới hạn ở các regression test RAG/DataHub. Kiểm tra dữ liệu cốt lõi vẫn được giữ độc lập.
+> - Không xóa dữ liệu văn học, manifest, Native Mộc Core hoặc các module RAG/DataHub.
+> - Đây là checkpoint thay thế các chỉ dẫn phối hợp Gemini/Groq cũ bên dưới; nội dung lịch sử được giữ để truy vết, không còn là chỉ dẫn vận hành hiện hành.
+>
+> ---
+>
 # MỘC — PROJECT CHECKPOINT
 
 Checkpoint date: 2026-12-18
