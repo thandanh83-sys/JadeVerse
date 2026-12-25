@@ -130,13 +130,15 @@ class MocLocalAgentTests(unittest.TestCase):
             '// Static data record\nconst record = { "id": "tho-duong-luat", "name": "Thơ Đường Luật", "description": "Niêm luật và đối." };\nexport default Object.freeze(record);\n',
             encoding="utf-8")
         (data_root / "README.md").write_text("# Hướng dẫn kho dữ liệu" + chr(10) + "Đây là tài liệu mô tả cấu trúc kho.", encoding="utf-8")
+        (data_root / ".gitkeep").write_text("", encoding="utf-8")
 
         self.agent.ingest(self.corpus)
         self.assertFalse(self.agent.store.has_directory_ingestion())
         stats = self.agent.ingest_all(data_root)
         self.assertTrue(self.agent.store.has_directory_ingestion())
-        self.assertEqual(stats["files_found"], 4)
+        self.assertEqual(stats["files_found"], 5)
         self.assertEqual(stats["files_read"], 4)
+        self.assertEqual(stats["empty_placeholders_skipped"], 1)
         self.assertEqual(stats["records_read"], 5)
         self.assertEqual(stats["records_in_store"], 7)
         result = self.agent.ask("Tác phẩm A")
@@ -146,6 +148,20 @@ class MocLocalAgentTests(unittest.TestCase):
         genre = self.agent.ask("Thơ Đường Luật")
         self.assertEqual(genre.evidence_ids[0], "the-loai/tho-duong-luat.js#tho-duong-luat")
         self.assertIn("Niêm luật và đối", genre.answer)
+
+    def test_ingest_directory_rejects_unsupported_nonempty_files(self):
+        data_root = self.root / "data"
+        data_root.mkdir()
+        (data_root / "unreadable.csv").write_text("id,title\\na,b\\n", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "định dạng chưa được hỗ trợ"):
+            self.agent.ingest_all(data_root)
+
+    def test_ingest_directory_rejects_non_object_records(self):
+        data_root = self.root / "data"
+        data_root.mkdir()
+        (data_root / "invalid.json").write_text('[{"id":"valid","title":"Valid"}, 7]', encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "phải là object JSON"):
+            self.agent.ingest_all(data_root)
 
     def test_analysis_uses_moc_voice_and_quotes_stored_evidence(self):
         self.agent.ingest(self.corpus)
