@@ -1,0 +1,45 @@
+# Mộc Local Agent — runtime độc lập, không LLM
+
+## Mục tiêu
+
+Đây là agent local chạy bằng Python standard library. Nó không nạp mô hình, không tạo trọng số, không gọi ChatGPT/Gemini/Groq hay bất kỳ API suy luận từ xa nào.
+
+## Thành phần
+
+- Agent Controller: nhận một yêu cầu, phân loại ý định, lập kế hoạch truy xuất có giới hạn và gọi bộ tạo câu trả lời.
+- Knowledge Store: nạp JSONL vào SQLite, giữ ID, văn bản, trạng thái, nguồn, ấn bản và ghi chú quyền.
+- Retrieval: tìm kiếm từ vựng cục bộ, ưu tiên khớp ID/nhan đề, sau đó chấm điểm giao nhau giữa từ khóa.
+- Text Composer: sinh một câu trả lời trong một lượt bằng quy tắc và mẫu văn bản dựa trên bằng chứng.
+- Persistent Memory: lưu hội thoại, phản hồi và preference trong SQLite.
+- Feedback Store: ghi nhận đánh giá để làm dữ liệu cho các vòng cải thiện quy tắc sau này.
+
+## Chạy
+
+Từ thư mục gốc JadeVerse:
+
+\`\`\`powershell
+python -m moc.agent --ingest
+python -m moc.agent --stats
+python -m moc.agent --once "Thủ vĩ ngâm"
+python -m moc.agent
+\`\`\`
+
+Mặc định SQLite nằm tại \`~/.moc/agent-memory.sqlite3\`. Dùng \`--db\` hoặc biến môi trường \`MOC_AGENT_DB\` để đổi vị trí.
+
+## Phạm vi hiện tại
+
+Bản đầu tiên hỗ trợ corpus Quốc Âm Thi Tập 254 bản ghi đã chuẩn bị. Việc nạp vào SQLite chỉ diễn ra khi chạy lệnh \`--ingest\`; commit mã nguồn không tự nạp dữ liệu vào máy local của người dùng.
+
+Bản này là agent xác định (deterministic), không phải LLM. Sinh văn bản hiện dựa trên mẫu, luật và nội dung nguồn. Nó có thể tra cứu, trình bày văn bản, metadata và trạng thái nguồn; chưa có năng lực diễn giải mở rộng hoặc viết sáng tạo tổng quát ngang một mô hình ngôn ngữ lớn.
+
+Feedback và lịch sử được lưu bền vững, nhưng bản hiện tại chưa tự sửa mã hoặc tự thay đổi quy tắc suy luận. Không tuyên bố rằng Mộc đã tự học nếu chưa có cơ chế cập nhật và kiểm thử tương ứng.
+
+## Kiểm thử
+
+\`\`\`powershell
+python -m unittest discover -s tests -p "test_moc_local_agent.py" -v
+\`\`\`
+
+## Ranh giới an toàn dữ liệu
+
+Không phục dựng phần văn bản bị khuyết. Không bỏ metadata nguồn/quyền. Không dùng corpus cho huấn luyện trọng số. Câu trả lời phải giữ ID và URL bằng chứng để có thể kiểm tra.
