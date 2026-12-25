@@ -122,7 +122,8 @@ class MocLocalAgentTests(unittest.TestCase):
         (works / "work.json").write_text(json.dumps({
             "id": "work-a", "title": "Tác phẩm A", "author": "Tác giả A",
             "content": ["Dòng văn bản thứ nhất.", "Dòng văn bản thứ hai."],
-            "sourceReferences": ["https://example.org/work-a"]
+            "sourceReferences": ["https://example.org/work-a"],
+            "customMetadata": {"editorialTag": "từ khóa hiếm dùng để kiểm tra metadata lồng nhau"}
         }, ensure_ascii=False), encoding="utf-8")
         genres = data_root / "the-loai"
         genres.mkdir()
@@ -145,6 +146,9 @@ class MocLocalAgentTests(unittest.TestCase):
         self.assertEqual(result.evidence_ids[0], "tac-pham/work.json#work-a")
         self.assertIn("Dòng văn bản thứ nhất", result.answer)
         self.assertEqual(result.source_urls, ["https://example.org/work-a"])
+        metadata_result = self.agent.ask("từ khóa hiếm")
+        self.assertEqual(metadata_result.evidence_ids[0], "tac-pham/work.json#work-a")
+        self.assertIn("customMetadata", metadata_result.answer)
         genre = self.agent.ask("Thơ Đường Luật")
         self.assertEqual(genre.evidence_ids[0], "the-loai/tho-duong-luat.js#tho-duong-luat")
         self.assertIn("Niêm luật và đối", genre.answer)
