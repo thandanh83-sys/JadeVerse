@@ -7,7 +7,8 @@
 ## Thành phần
 
 - Agent Controller: nhận một yêu cầu, phân loại ý định, lập kế hoạch truy xuất có giới hạn và gọi bộ tạo câu trả lời.
-- Knowledge Store: nạp JSONL hoặc kiểm kê mọi tệp trong `data/`, nạp JSON/JSONL, Markdown và hồ sơ JavaScript tĩnh `const record = {...}`; bỏ qua có thống kê các `.gitkeep` rỗng; mỗi bản ghi giữ ID nguồn, đường dẫn tệp, toàn bộ trường dữ liệu và metadata lồng nhau để truy xuất, trạng thái, URL, ấn bản và ghi chú quyền trong `raw_json`.
+- Knowledge Store văn học: nạp JSONL hoặc kiểm kê tệp trong `data/`, giữ ID nguồn, đường dẫn, metadata lồng nhau, trạng thái văn bản, URL, ấn bản và ghi chú quyền trong SQLite.
+- Internal Repository Index: đọc nội dung văn bản của mã nguồn Python/JavaScript/TypeScript, cấu hình, workflow, tài liệu, kiểm thử và dữ liệu JSON/JSONL trong toàn repository; lưu vào bảng `internal_files` riêng, kèm SHA-256, kích thước và số giá trị bí mật đã che. Bỏ qua binary, file sinh tự động/vendor, file bí mật theo tên/đường dẫn và file quá 2 MB. Các giá trị dạng API key/token/password được che trước khi lưu. Kho này không được nối vào bộ truy xuất câu trả lời văn học.
 - Retrieval: tìm kiếm từ vựng cục bộ, ưu tiên khớp ID/nhan đề, sau đó chấm điểm giao nhau giữa từ khóa.
 - Reasoning/Text Composer: xác định ý định, truy xuất bản ghi, kiểm tra mức độ đủ bằng chứng, trích dấu hiệu từ vựng và đoạn văn làm căn cứ; phân biệt dữ kiện với nhận định. Giọng Mộc nhất quán, xưng “tôi là Mộc”, không giả vờ có cảm xúc.
 - Persistent Memory: lưu hội thoại, phản hồi và preference trong SQLite.
@@ -20,10 +21,13 @@ Từ thư mục gốc JadeVerse:
 
 \`\`\`powershell
 python -m moc.agent --ingest-all --data-root data
+python -m moc.agent --ingest-repository --repository-root .
 python -m moc.agent --stats
 python -m moc.agent --once "Thủ vĩ ngâm"
 python -m moc.agent
 \`\`\`
+
+Khởi chạy mặc định sẽ đồng bộ thư mục `data/` và lập chỉ mục file văn bản của repository vào hai kho tách biệt. Dùng `--ingest-repository` để chạy riêng bộ đọc mã nguồn; `--stats` hiển thị số file nội bộ đã lập chỉ mục.
 
 Trong phiên tương tác:
 - `/feedback good Câu trả lời hữu ích`: gắn phản hồi với lượt hỏi gần nhất.
