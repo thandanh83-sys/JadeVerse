@@ -124,16 +124,24 @@ class MocLocalAgentTests(unittest.TestCase):
             "content": ["Dòng văn bản thứ nhất.", "Dòng văn bản thứ hai."],
             "sourceReferences": ["https://example.org/work-a"]
         }, ensure_ascii=False), encoding="utf-8")
+        genres = data_root / "the-loai"
+        genres.mkdir()
+        (genres / "tho-duong-luat.js").write_text(
+            '// Static data record\\nconst record = { "id": "tho-duong-luat", "name": "Thơ Đường Luật", "description": "Niêm luật và đối." };\\nexport default Object.freeze(record);\\n',
+            encoding="utf-8")
 
         stats = self.agent.ingest_all(data_root)
-        self.assertEqual(stats["files_found"], 2)
-        self.assertEqual(stats["files_read"], 2)
-        self.assertEqual(stats["records_read"], 3)
-        self.assertEqual(stats["records_in_store"], 3)
+        self.assertEqual(stats["files_found"], 3)
+        self.assertEqual(stats["files_read"], 3)
+        self.assertEqual(stats["records_read"], 4)
+        self.assertEqual(stats["records_in_store"], 4)
         result = self.agent.ask("Tác phẩm A")
         self.assertEqual(result.evidence_ids[0], "tac-pham/work.json#work-a")
         self.assertIn("Dòng văn bản thứ nhất", result.answer)
         self.assertEqual(result.source_urls, ["https://example.org/work-a"])
+        genre = self.agent.ask("Thơ Đường Luật")
+        self.assertEqual(genre.evidence_ids[0], "the-loai/tho-duong-luat.js#tho-duong-luat")
+        self.assertIn("Niêm luật và đối", genre.answer)
 
     def test_analysis_uses_moc_voice_and_quotes_stored_evidence(self):
         self.agent.ingest(self.corpus)
