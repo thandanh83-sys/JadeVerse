@@ -66,6 +66,17 @@ def _pick(item: dict[str, Any], *keys: str) -> str:
     return ""
 
 
+def _record_kind(item: dict[str, Any]) -> str:
+    explicit = _pick(item, "recordKind", "record_kind", "entityType", "entity_type").lower()
+    if explicit in {"poetry_collection", "poem_collection", "collection", "tap_tho"}:
+        return "poetry_collection"
+    if explicit in {"poem", "poetry_work", "individual_poem", "tac_pham_tho"}:
+        return "poem"
+    if _pick(item, "collectionId", "collection_id") and _pick(item, "collectionTitle", "collection_title"):
+        return "poem"
+    return "literary_work"
+
+
 def _record_body(item: dict[str, Any]) -> str:
     """Index every non-internal field, including nested metadata and text."""
     parts = []
@@ -106,7 +117,8 @@ class LocalStore:
             CREATE TABLE IF NOT EXISTS knowledge (
                 id TEXT PRIMARY KEY, title TEXT NOT NULL, author TEXT,
                 poem_number TEXT, body TEXT, text_status TEXT, source_url TEXT,
-                source_edition TEXT, rights_note TEXT, raw_json TEXT NOT NULL
+                source_edition TEXT, rights_note TEXT, raw_json TEXT NOT NULL,
+                record_kind TEXT NOT NULL DEFAULT 'literary_work'
             );
             CREATE TABLE IF NOT EXISTS turns (
                 id INTEGER PRIMARY KEY AUTOINCREMENT, query TEXT NOT NULL,
@@ -135,6 +147,11 @@ class LocalStore:
                 indexed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
             );
         """)
+        columns = {row["name"] for row in self.db.execute("PRAGMA table_info(knowledge)")}
+        if "record_kind" not in columns:
+            self.db.execute(
+                "ALTER TABLE knowledge ADD COLUMN record_kind TEXT NOT NULL DEFAULT 'literary_work'"
+            )
         self.db.commit()
         from .retrieval import MocKnowledgeIndex
         self.index = MocKnowledgeIndex(self.db)
@@ -163,20 +180,41 @@ class LocalStore:
                 seen.add(item_id)
                 body_value = item.get("text", [])
                 body = "\n".join(str(x) for x in body_value) if isinstance(body_value, list) else str(body_value or "")
+                record_kind = _record_kind(item)
                 self.db.execute("""
                     INSERT INTO knowledge
-                    (id,title,author,poem_number,body,text_status,source_url,source_edition,rights_note,raw_json)
-                    VALUES (?,?,?,?,?,?,?,?,?,?)
+                    (id,title,author,poem_number,body,text_status,source_url,source_edition,
+                     rights_note,raw_json,record_kind)
+                    VALUES (?,?,?,?,?,?,?,?,?,?,?)
                     ON CONFLICT(id) DO UPDATE SET
                       title=excluded.title, author=excluded.author,
                       poem_number=excluded.poem_number, body=excluded.body,
                       text_status=excluded.text_status, source_url=excluded.source_url,
                       source_edition=excluded.source_edition, rights_note=excluded.rights_note,
-                      raw_json=excluded.raw_json
+                      raw_json=excluded.raw_json, record_kind=excluded.record_kind
                 """, (item_id, title, str(item.get("author") or ""),
                       str(item.get("number") or ""), body, str(item.get("textStatus") or ""),
                       str(item.get("sourceUrl") or ""), str(item.get("sourceEdition") or ""),
-                      str(item.get("rightsNote") or ""), json.dumps(item, ensure_ascii=False)))
+                      str(item.get("rightsNote") or ""), json.dumps(item, ensure_ascii=False),
+                      record_kind))
+                collection_id = _pick(item, "collectionId", "collection_id")
+                collection_title = _pick(item, "collectionTitle", "collection_title")
+                if collection_id and collection_title:
+                    collection_raw = {
+                        "id": collection_id, "title": collection_title,
+                        "recordKind": "poetry_collection",
+                        "author": str(item.get("author") or ""),
+                        "metadataOnly": True,
+                        "relationshipSource": "explicit collectionId/collectionTitle in corpus",
+                    }
+                    self.db.execute("""
+                        INSERT OR IGNORE INTO knowledge
+                        (id,title,author,poem_number,body,text_status,source_url,source_edition,
+                         rights_note,raw_json,record_kind)
+                        VALUES (?,?,?,?,?,?,?,?,?,?,?)
+                    """, (collection_id, collection_title, str(item.get("author") or ""),
+                          "", "", "collection-metadata-only", "", "", "",
+                          json.dumps(collection_raw, ensure_ascii=False), "poetry_collection"))
                 count += 1
         self.db.commit()
         self.rebuild_retrieval_indexes()
@@ -257,19 +295,39 @@ class LocalStore:
                     stored["_moc_source_path"] = relative
                     stored["_moc_source_id"] = source_id
                     stored["_moc_record_index"] = index
+                    record_kind = _record_kind(item)
                     self.db.execute("""
                         INSERT INTO knowledge
-                        (id,title,author,poem_number,body,text_status,source_url,source_edition,rights_note,raw_json)
-                        VALUES (?,?,?,?,?,?,?,?,?,?)
+                        (id,title,author,poem_number,body,text_status,source_url,source_edition,
+                         rights_note,raw_json,record_kind)
+                        VALUES (?,?,?,?,?,?,?,?,?,?,?)
                         ON CONFLICT(id) DO UPDATE SET
                           title=excluded.title, author=excluded.author,
                           poem_number=excluded.poem_number, body=excluded.body,
                           text_status=excluded.text_status, source_url=excluded.source_url,
                           source_edition=excluded.source_edition, rights_note=excluded.rights_note,
-                          raw_json=excluded.raw_json
+                          raw_json=excluded.raw_json, record_kind=excluded.record_kind
                     """, (stable_id, title, author, _pick(item, "number", "poemNumber"),
                           body, status, source_url, _pick(item, "edition", "sourceEdition"),
-                          _pick(item, "rightsNote", "license"), json.dumps(stored, ensure_ascii=False)))
+                          _pick(item, "rightsNote", "license"), json.dumps(stored, ensure_ascii=False),
+                          record_kind))
+                    collection_id = _pick(item, "collectionId", "collection_id")
+                    collection_title = _pick(item, "collectionTitle", "collection_title")
+                    if collection_id and collection_title:
+                        collection_raw = {
+                            "id": collection_id, "title": collection_title,
+                            "recordKind": "poetry_collection", "author": author,
+                            "metadataOnly": True,
+                            "relationshipSource": "explicit collectionId/collectionTitle in data record",
+                        }
+                        self.db.execute("""
+                            INSERT OR IGNORE INTO knowledge
+                            (id,title,author,poem_number,body,text_status,source_url,source_edition,
+                             rights_note,raw_json,record_kind)
+                            VALUES (?,?,?,?,?,?,?,?,?,?,?)
+                        """, (collection_id, collection_title, author, "", "",
+                              "collection-metadata-only", "", "", "",
+                              json.dumps(collection_raw, ensure_ascii=False), "poetry_collection"))
                     records_read += 1
                 files_read += 1
             except (OSError, UnicodeError, json.JSONDecodeError, ValueError) as exc:
@@ -639,7 +697,14 @@ class TextComposer:
         ids = [r["id"] for r in records]
         urls = list(dict.fromkeys(r["source_url"] for r in records if r["source_url"]))
         status = best["text_status"] or "unknown"
-        if intent == "list":
+        if best["record_kind"] == "poetry_collection":
+            answer = (
+                f"**{best['title']}** là một **tập thơ**, không phải một bài thơ riêng lẻ.\n"
+                f"ID tập thơ: {best['id']}\n"
+                "Các bài thơ thành phần được lưu thành bản ghi độc lập và liên kết bằng collectionId. "
+                "Bản ghi tập hiện chỉ chứa metadata, không đại diện cho toàn văn của từng bài."
+            )
+        elif intent == "list":
             lines = [f"- {r['poem_number'] + '. ' if r['poem_number'] else ''}{r['title']} (ID: {r['id']})"
                      for r in records]
             answer = "Các bản ghi phù hợp trong kho tri thức:\n" + "\n".join(lines)
@@ -698,12 +763,25 @@ class TextComposer:
                       "Kho hiện chưa có bản tóm tắt đã kiểm chứng riêng cho tác phẩm này; "
                       "Mộc không tự tạo nội dung tóm tắt khi chưa phân tích đủ văn bản.")
         else:
+            kind_label = {
+                "poem": "Tác phẩm thơ (bài thơ độc lập)",
+                "poetry_collection": "Tập thơ",
+                "literary_work": "Tác phẩm văn học",
+            }.get(best["record_kind"], "Tác phẩm văn học")
+            try:
+                metadata = json.loads(best["raw_json"] or "{}")
+            except (TypeError, json.JSONDecodeError):
+                metadata = {}
             lines = [
                 f"**{best['title']}**",
                 f"ID: {best['id']}" + (f" · Số thứ tự: {best['poem_number']}" if best["poem_number"] else ""),
+                f"Phân loại: {kind_label}",
                 f"Tác giả/quy thuộc: {best['author'] or 'Chưa ghi rõ'}",
                 f"Trạng thái văn bản: {status}",
             ]
+            collection_title = _pick(metadata, "collectionTitle", "collection_title")
+            if best["record_kind"] == "poem" and collection_title:
+                lines.append(f"Thuộc tập thơ: {collection_title}")
             if best["body"]:
                 lines.extend(["", "**Văn bản đang lưu:**", best["body"]])
             else:
