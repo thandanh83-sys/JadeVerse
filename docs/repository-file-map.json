@@ -8361,8 +8361,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 7553,
-      "sha256": "1fd2afd399f67b3fb80c7edb899288daab084985420eece16afdb55fbe97a2f5"
+      "bytes": 9110,
+      "sha256": "9d543d37cffe14cb07143359821d4e4a478f0df5bc267f518e04a501df4d98eb"
     },
     {
       "id": "file:./moc/agent/__init__.py",
@@ -8389,8 +8389,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 4427,
-      "sha256": "2787ae96b8869501a7ac507d6fccd52518038174d7419897d4dd67a90cf2fd55"
+      "bytes": 6357,
+      "sha256": "93e5ebea9cf5d26e4064c8b15585d8719df022d171a05424bd889e43cfb34d76"
     },
     {
       "id": "file:./moc/agent/local_agent.py",
@@ -8403,8 +8403,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 41078,
-      "sha256": "480185bb393572649ab7c4a74a9be7531953df52f0eb9d254197124510056682"
+      "bytes": 41696,
+      "sha256": "50686e5d20e298ccc042e1ae4c44ecec421ada12d73d78a91d60370feadf551c"
     },
     {
       "id": "file:./moc/agent/ranking.py",
@@ -9859,8 +9859,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 6126,
-      "sha256": "955b9523734fafcef5bf8ef6a33d130ac6b2f357502f339d571a9dee358bad8e"
+      "bytes": 7115,
+      "sha256": "f34e27f6445f7557512e52970e249548820ccccc074c0d05fcd52895beb80a1b"
     },
     {
       "id": "file:./tests/test_normalize_all.py",
