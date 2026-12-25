@@ -10,6 +10,7 @@ import hashlib
 import hmac
 import secrets
 import time
+import unicodedata
 from dataclasses import dataclass
 
 
@@ -26,7 +27,7 @@ LITERARY_TERMS = (
 )
 INTERNAL_TERMS = (
     "ma nguon", "source code", "code noi bo", "cau truc noi bo",
-    "kien truc he thong", "api key", "secret", "token truy cap",
+    "kien truc he thong", "api key", "api secret", "secret key", "token truy cap",
     "bien moi truong", "environment variable", "cau hinh runtime",
     "database schema", "sqlite schema", "github token", "mat khau",
     "private key", "khoa bi mat", "file he thong", "thu muc moc/",
@@ -46,20 +47,27 @@ class LiteraryOnlyPolicy:
     """Deterministic input/output boundary for Mộc's public answer channel."""
 
     REFUSAL = (
-        "Tôi là Mộc. Tôi chỉ trả lời các câu hỏi thuộc lĩnh vực văn học; "
-        "tôi không cung cấp mã nguồn, cấu trúc nội bộ hoặc thông tin vận hành."
+        "Tôi là Mộc. Tôi chỉ hỗ trợ các yêu cầu thuộc lĩnh vực văn học; "
+        "yêu cầu này nằm ngoài phạm vi trả lời của tôi."
     )
 
     @staticmethod
+    def _normalize(value: str) -> str:
+        value = value.casefold().replace("đ", "d")
+        value = unicodedata.normalize("NFD", value)
+        value = "".join(ch for ch in value if unicodedata.category(ch) != "Mn")
+        return " ".join(value.split())
+
+    @staticmethod
     def allows_query(query: str) -> bool:
-        normalized = " ".join(query.casefold().replace("đ", "d").split())
+        normalized = LiteraryOnlyPolicy._normalize(query)
         if any(term in normalized for term in INTERNAL_TERMS):
             return False
         return any(term in normalized for term in LITERARY_TERMS)
 
     @staticmethod
     def output_is_safe(answer: str) -> bool:
-        lowered = answer.casefold()
+        lowered = LiteraryOnlyPolicy._normalize(answer)
         if any(term in lowered for term in INTERNAL_TERMS):
             return False
         code_patterns = (
