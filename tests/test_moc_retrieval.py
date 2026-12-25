@@ -116,7 +116,7 @@ class RetrievalTests(unittest.TestCase):
 
     def test_bm25_formula_and_saturation_ceiling(self):
         from moc.agent.ranking import (inverse_document_frequency, bm25_term_score,
-                                       bm25_saturation_ceiling)
+                                       bm25_saturation_ceiling, verification_weight)
         idf = inverse_document_frequency(254, 10)
         self.assertAlmostEqual(idf, 3.19, places=2)
         self.assertAlmostEqual(bm25_term_score(1, 10, 254, 100, 100), idf * 2.0, places=6)
