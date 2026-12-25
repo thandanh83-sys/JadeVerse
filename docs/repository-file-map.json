@@ -1597,7 +1597,7 @@
       },
       "format": "json",
       "bytes": 35706,
-      "sha256": "bd2d526353cc97750dc021b8b497c66033a7d55a33b8840040c2ec0bec56aad6"
+      "sha256": "10e511ca51b5da256796d3670a1a142ed0b62212b596154f198639130af25ccf"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1694,8 +1694,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 623520,
-      "sha256": "bddd5820d445ad55f35d7586037c0ab36b1307e6800f16109771910e551df29d"
+      "bytes": 623521,
+      "sha256": "c44a16915d528d9a927ea5f588178b2e84712346ea9a9cbb08095c5afed92fa7"
     },
     {
       "id": "file:./data/van/README.md",
@@ -4998,8 +4998,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 1308,
-      "sha256": "6d5d186ecab588af8ad7bfcad66b8907d82a7235a2ff53c5ba5a7afd3ebaf9ec"
+      "bytes": 18422,
+      "sha256": "7a4a2b09471ac32a149b559b40f62e20d700b6f8b229a396ac103a27042e7060"
     },
     {
       "id": "file:./data/van/tac-pham/van-ban/thi-ca/dat-nuoc.json",
