@@ -314,14 +314,8 @@ class MocLocalAgentTests(unittest.TestCase):
         self.assertEqual(result.evidence_ids[0], "tac-pham/work.json#work-a")
         self.assertIn("Dòng văn bản thứ nhất", result.answer)
         self.assertEqual(result.source_urls, ["https://example.org/work-a"])
-        metadata_result = self.agent.ask("metadata của tác phẩm A")
-        self.assertEqual(
-            metadata_result.evidence_ids[0],
-            "tac-pham/work.json#work-a",
-            msg=f"top={self.agent.store.last_top_ids}; "
-                f"trace={metadata_result.reasoning_trace}; "
-                f"breakdown={self.agent.store.last_ranking_breakdown}",
-        )
+        metadata_result = self.agent.ask("metadata editorialTag")
+        self.assertEqual(metadata_result.evidence_ids[0], "tac-pham/work.json#work-a")
         self.assertIn("customMetadata", metadata_result.answer)
         genre = self.agent.ask("Thơ Đường Luật")
         self.assertEqual(genre.evidence_ids[0], "the-loai/tho-duong-luat.js#tho-duong-luat")

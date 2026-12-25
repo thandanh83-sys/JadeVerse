@@ -27,7 +27,7 @@
 - Bitmask: flags static gồm verified/complete/incomplete/has_feedback; dynamic gồm exact/BM25/graph/Levenshtein. MASK_EVIDENCE=120, nên LEV-only là evidence hợp lệ.
 - EvidencePack: stable softmax top K≤8, trừ s_max; B_TOTAL_DEFAULT=800; budget_i=max(1,floor(800×p_i)).
 - Metadata integrity: id_norm/title_norm, source quality/status/completeness, SHA-256, SimHash64 được migration vào knowledge; Python UDF được đăng ký trên từng SQLite connection trước khi trigger metadata chạy. FTS5 có 3 trigger đồng bộ riêng.
-- Biên quan trọng: query rỗng trả [] ; Q rỗng vẫn exact lookup nhưng bỏ BM25/graph/Lev; final score clamp không âm và tie-break (-Q10(score,6), id).
+- Biên quan trọng: query rỗng trả [] ; Q rỗng vẫn exact lookup nhưng bỏ BM25/graph/Lev; full exact ID/title lookup không fan-out graph; final score clamp không âm và tie-break (-Q10(score,6), id).
 - Reasoning/Text Composer: sinh ReasoningTrace có bước truy xuất, ID bằng chứng, đường đi đồ thị và bảng phân rã điểm; không tự bịa trích dẫn. Không chấm điểm chất lượng thơ.
 - Persistent Memory: lưu hội thoại, phản hồi và preference trong SQLite.
 - Feedback Store: good/bad tạo Δfb = 3*tanh(clamp(good-bad,-20,20)/5), cộng ngoài E_rel và S_non_exact. Feedback chỉ đổi xếp hạng, không sửa corpus hay văn bản gốc; UNIQUE(turn_id,record_id), audit và rollback.

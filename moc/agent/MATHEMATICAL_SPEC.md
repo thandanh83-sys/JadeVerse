@@ -177,6 +177,7 @@ S_graph(v) là tổng điểm của tối đa ba đường tốt nhất, sort th
 - Mỗi seed có một visited set riêng, được cập nhật khi một node được phát hiện.
 - Seed không được đưa trở lại danh sách reached records: S_graph(seed)=0.
 - Mặc định H=2. Nếu query match quan he, relationship, path, hoặc số seed từ 2 trở lên, H=3.
+- Direct exact identity (S_exact=5 trên ID/title) không fan-out sang graph neighbors; đây là chế độ tra cứu định danh, không phải truy vấn quan hệ.
 - MAX_GRAPH_SEEDS=5, MAX_RELATED_RECORDS=6, GRAPH_TOP_K_PATHS=3, GRAPH_SHORTEST_MAX_HOPS=3.
 - Traversal phải đi qua mọi node type hợp lệ. Chỉ lọc src_type=record sẽ làm đứt đường hai hop qua node author.
 - Khi không có đường verified: thông báo chính xác “chưa tìm thấy quan hệ được kiểm chứng”.
