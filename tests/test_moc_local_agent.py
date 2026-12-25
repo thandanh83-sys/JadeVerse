@@ -87,6 +87,14 @@ class MocLocalAgentTests(unittest.TestCase):
         ).fetchone()
         self.assertEqual(collection["record_kind"], "poetry_collection")
         self.assertEqual(collection["text_status"], "collection-metadata-only")
+        self.assertEqual(
+            self.agent.store.db.execute(
+                "SELECT COUNT(*) FROM knowledge WHERE record_kind='poem'"
+            ).fetchone()[0], 254)
+        self.assertEqual(
+            self.agent.store.db.execute(
+                "SELECT COUNT(*) FROM knowledge WHERE record_kind='poetry_collection'"
+            ).fetchone()[0], 1)
 
     def test_repository_files_are_indexed_separately_and_secrets_are_redacted(self):
         repo_root = self.root / "repo"
