@@ -96,22 +96,30 @@ class OutputAttestor:
         self._ttl = ttl_seconds
         self._used_nonces: set[str] = set()
 
-    def issue_and_verify(self, answer: str, request_id: str, evidence_ids: tuple[str, ...] | list[str] = ()) -> Attestation:
+    def issue(self, answer: str, request_id: str,
+              evidence_ids: tuple[str, ...] | list[str] = ()) -> Attestation:
         nonce = secrets.token_urlsafe(24)
         issued_at = time.time()
         digest = hashlib.sha256(answer.encode("utf-8")).hexdigest()
-        context_digest = hashlib.sha256("\\n".join(evidence_ids).encode("utf-8")).hexdigest()
-        message = f"{request_id}\\n{nonce}\\n{issued_at:.6f}\\n{digest}\\n{context_digest}".encode("utf-8")
+        context_digest = hashlib.sha256("\n".join(evidence_ids).encode("utf-8")).hexdigest()
+        message = (
+            f"{request_id}\n{nonce}\n{issued_at:.6f}\n{digest}\n{context_digest}"
+        ).encode("utf-8")
         signature = hmac.new(self._key, message, hashlib.sha256).hexdigest()
-        attestation = Attestation(
+        return Attestation(
             code=f"MOC-{nonce}.{signature}", nonce=nonce,
             digest=digest, issued_at=issued_at, context_digest=context_digest,
         )
+
+    def issue_and_verify(self, answer: str, request_id: str,
+                         evidence_ids: tuple[str, ...] | list[str] = ()) -> Attestation:
+        attestation = self.issue(answer, request_id, evidence_ids)
         if not self.verify(answer, request_id, attestation, evidence_ids):
             raise RuntimeError("Mộc không thể xác minh tính toàn vẹn đầu ra")
         return attestation
 
-    def verify(self, answer: str, request_id: str, attestation: Attestation, evidence_ids: tuple[str, ...] | list[str] = ()) -> bool:
+    def verify(self, answer: str, request_id: str, attestation: Attestation,
+               evidence_ids: tuple[str, ...] | list[str] = ()) -> bool:
         now = time.time()
         if attestation.nonce in self._used_nonces:
             return False
@@ -120,12 +128,12 @@ class OutputAttestor:
         digest = hashlib.sha256(answer.encode("utf-8")).hexdigest()
         if not hmac.compare_digest(digest, attestation.digest):
             return False
-        context_digest = hashlib.sha256("\\n".join(evidence_ids).encode("utf-8")).hexdigest()
+        context_digest = hashlib.sha256("\n".join(evidence_ids).encode("utf-8")).hexdigest()
         if not hmac.compare_digest(context_digest, attestation.context_digest):
             return False
         message = (
-            f"{request_id}\\n{attestation.nonce}\\n"
-            f"{attestation.issued_at:.6f}\\n{digest}\\n{context_digest}"
+            f"{request_id}\n{attestation.nonce}\n"
+            f"{attestation.issued_at:.6f}\n{digest}\n{context_digest}"
         ).encode("utf-8")
         expected = hmac.new(self._key, message, hashlib.sha256).hexdigest()
         supplied = attestation.code.rsplit(".", 1)[-1]
