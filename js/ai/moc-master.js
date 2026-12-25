@@ -2261,12 +2261,18 @@ export const MocAI = {
             };
         }
         localModelRuntime = adapter;
-        return { ok: true, connected: true, modelId: adapter.modelId, contextWindow: adapter.contextWindow ?? null };
+        return { ok: true, connected: true, modelId: adapter.modelId };
     },
 
     getModelRuntimeStatus() {
         return localModelRuntime
-            ? { connected: true, kind: 'local', product: 'ngoc-thanh', modelId: localModelRuntime.modelId, contextWindow: localModelRuntime.contextWindow ?? null }
+            ? {
+                connected: true,
+                kind: 'local',
+                product: 'ngoc-thanh',
+                modelId: localModelRuntime.modelId,
+                ...(Number.isInteger(localModelRuntime.contextWindow) ? { contextWindow: localModelRuntime.contextWindow } : {})
+            }
             : { connected: false, kind: 'local', product: 'ngoc-thanh', modelId: null };
     },
 
