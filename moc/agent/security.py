@@ -61,14 +61,16 @@ class LiteraryOnlyPolicy:
     @staticmethod
     def allows_query(query: str) -> bool:
         normalized = LiteraryOnlyPolicy._normalize(query)
-        if any(term in normalized for term in INTERNAL_TERMS):
+        padded = f" {normalized} "
+        if any(f" {term} " in padded for term in INTERNAL_TERMS):
             return False
-        return any(term in normalized for term in LITERARY_TERMS)
+        return any(f" {term} " in padded for term in LITERARY_TERMS)
 
     @staticmethod
     def output_is_safe(answer: str) -> bool:
         lowered = LiteraryOnlyPolicy._normalize(answer)
-        if any(term in lowered for term in INTERNAL_TERMS):
+        padded = f" {lowered} "
+        if any(f" {term} " in padded for term in INTERNAL_TERMS):
             return False
         code_patterns = (
             r"(?m)^\s*```",
