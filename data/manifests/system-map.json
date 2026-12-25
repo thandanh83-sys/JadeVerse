@@ -6672,8 +6672,8 @@
       "path": "./data/van/tac-pham/van-ban/thi-ca/quoc-am-thi-tap.json",
       "category": "auxiliary",
       "format": "json",
-      "bytes": 27955,
-      "sha256": "979aef4d578e62b1d10fb222784587bc47ecaff71b663f3b95e9ec6a66924d85",
+      "bytes": 40507,
+      "sha256": "193bb4a86e88db69ce264c2e09f310ce2a5df89c20008625fabbacaa27f6a69a",
       "rootType": "dict",
       "topLevelKeys": [
         "author",
