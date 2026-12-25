@@ -8009,8 +8009,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 25256,
-      "sha256": "0f0ca1a9faada9130bdcae63ebc77102e84944711800a98a333357a2b8fd70ee"
+      "bytes": 26314,
+      "sha256": "2e08640648820ad2c5e7d1bf4d47f8d107e30fd0dd2e5d74ead2c16ba1112b0d"
     },
     {
       "id": "file:./moc/CONTINUOUS_COLLABORATION_PROTOCOL.md",
@@ -9045,8 +9045,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 18676,
-      "sha256": "35111df6331b4a7feef81b150bf17493ccaf519aa91d54538610ef86617eaead"
+      "bytes": 18832,
+      "sha256": "0b7b6e5dfdd5529329ac8c6dba3a39d04b747561ca4a5a2433cdb26dad542b0a"
     },
     {
       "id": "file:./tests/rag-optional-moc.test.mjs",
