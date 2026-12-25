@@ -339,6 +339,28 @@ class RetrievalTests(unittest.TestCase):
         self.agent.feedback(result.turn_id, "bad")
         self.assertEqual(self.agent.store._feedback_counts("bai-tho-a"), (0, 1))
 
+    def test_feedback_time_rollback_restores_previous_vote(self):
+        self.agent.ingest(self.corpus)
+        result = self.agent.ask("Bài thơ A")
+        self.agent.feedback(result.turn_id, "good", "initial positive vote")
+        self.agent.feedback(result.turn_id, "bad", "later correction")
+        audit = self.agent.store.db.execute(
+            "SELECT id FROM feedback ORDER BY id"
+        ).fetchall()
+        self.agent.store.db.execute(
+            "UPDATE feedback SET created_at='2026-01-01 00:00:00' WHERE id=?",
+            (audit[0]["id"],),
+        )
+        self.agent.store.db.execute(
+            "UPDATE feedback SET created_at='2026-01-02 00:00:00' WHERE id=?",
+            (audit[1]["id"],),
+        )
+        self.agent.store.db.commit()
+        deleted = self.agent.reset_feedback("2026-01-02 00:00:00")
+        self.assertEqual(deleted, 1)
+        self.assertEqual(self.agent.store._feedback_counts("bai-tho-a"), (1, 0))
+        self.assertEqual(self.agent.stats()["feedback_records"], 1)
+
     def test_feedback_reset_rolls_back_adaptation(self):
         self.agent.ingest(self.corpus)
         result = self.agent.ask("Bài thơ A")
