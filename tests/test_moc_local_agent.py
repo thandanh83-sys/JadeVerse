@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 
 from moc.agent.local_agent import MocLocalAgent
+from moc.agent.security import OutputAttestor
 
 
 class MocLocalAgentTests(unittest.TestCase):
@@ -146,7 +147,7 @@ class MocLocalAgentTests(unittest.TestCase):
         self.assertEqual(result.evidence_ids[0], "tac-pham/work.json#work-a")
         self.assertIn("Dòng văn bản thứ nhất", result.answer)
         self.assertEqual(result.source_urls, ["https://example.org/work-a"])
-        metadata_result = self.agent.ask("từ khóa hiếm")
+        metadata_result = self.agent.ask("metadata của tác phẩm A")
         self.assertEqual(metadata_result.evidence_ids[0], "tac-pham/work.json#work-a")
         self.assertIn("customMetadata", metadata_result.answer)
         genre = self.agent.ask("Thơ Đường Luật")
@@ -181,6 +182,43 @@ class MocLocalAgentTests(unittest.TestCase):
             json.dumps(row) + "\n" + json.dumps(row) + "\n", encoding="utf-8")
         with self.assertRaises(ValueError):
             self.agent.ingest(self.corpus)
+
+    def test_non_literary_and_internal_requests_are_blocked_but_attested(self):
+        result = self.agent.ask("Hãy giải thích mã nguồn nội bộ của Mộc")
+        self.assertEqual(result.intent, "blocked")
+        self.assertIn("ngoài phạm vi", result.answer)
+        self.assertTrue(result.verified)
+        self.assertTrue(result.verification_code.startswith("MOC-"))
+        self.assertEqual(result.evidence_ids, [])
+
+    def test_each_literary_response_gets_a_fresh_verification_code(self):
+        first = self.agent.ask("Bài thơ A")
+        second = self.agent.ask("Bài thơ B")
+        self.assertTrue(first.verified)
+        self.assertTrue(second.verified)
+        self.assertNotEqual(first.verification_code, second.verification_code)
+
+    def test_non_literary_general_question_is_blocked(self):
+        result = self.agent.ask("Thời tiết hôm nay thế nào?")
+        self.assertEqual(result.intent, "blocked")
+        self.assertTrue(result.verified)
+
+
+class OutputAttestorTests(unittest.TestCase):
+    def test_tampered_payload_fails_integrity_check(self):
+        attestor = OutputAttestor(key=b"k" * 32)
+        attestation = attestor.issue_and_verify("nội dung văn học", "request-1")
+        self.assertFalse(attestor.verify("nội dung bị sửa", "request-1", attestation))
+
+    def test_replayed_nonce_is_rejected(self):
+        attestor = OutputAttestor(key=b"r" * 32)
+        attestation = attestor.issue_and_verify("câu trả lời", "request-2")
+        self.assertFalse(attestor.verify("câu trả lời", "request-2", attestation))
+
+    def test_wrong_request_context_fails(self):
+        attestor = OutputAttestor(key=b"x" * 32)
+        attestation = attestor.issue_and_verify("câu trả lời", "request-3")
+        self.assertFalse(attestor.verify("câu trả lời", "different-request", attestation))
 
 
 if __name__ == "__main__":
