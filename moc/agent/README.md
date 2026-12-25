@@ -12,6 +12,7 @@
 - Reasoning/Text Composer: xác định ý định, truy xuất bản ghi, kiểm tra mức độ đủ bằng chứng, trích dấu hiệu từ vựng và đoạn văn làm căn cứ; phân biệt dữ kiện với nhận định. Giọng Mộc nhất quán, xưng “tôi là Mộc”, không giả vờ có cảm xúc.
 - Persistent Memory: lưu hội thoại, phản hồi và preference trong SQLite.
 - Feedback Store: ghi nhận đánh giá để làm dữ liệu cho các vòng cải thiện quy tắc sau này.
+- Security Skill (`moc/agent/security.py`): Literary-Only policy chặn câu hỏi ngoài văn học và yêu cầu truy cập mã nguồn nội bộ; Output Attestor ký HMAC-SHA256 lên nội dung, request ID, thời điểm và nonce ngẫu nhiên mới cho từng lượt; xác minh trước khi lưu/xuất, phát hiện sửa nội dung và phát lại nonce.
 
 ## Chạy
 
@@ -30,7 +31,7 @@ Trong phiên tương tác:
 - `/feedback neutral`: lưu đánh giá trung lập.
 - `/stats`: xem số bản ghi tri thức, lượt hội thoại, phản hồi và preference.
 
-Mỗi kết quả hỏi đáp có `turn_id`; phản hồi được liên kết với ID này. Phản hồi chỉ được lưu làm dữ liệu cải thiện, chưa tự động thay đổi luật suy luận.
+Mỗi kết quả hỏi đáp có `turn_id`, `verified` và `verification_code` riêng; mã xác minh thay đổi theo từng lượt. Runtime chỉ lưu và trả kết quả sau khi kiểm tra chữ ký, hash nội dung, thời hạn và nonce một lần. Yêu cầu không thuộc văn học bị từ chối. Phản hồi chỉ được lưu làm dữ liệu cải thiện, chưa tự động thay đổi luật suy luận.
 
 Mặc định SQLite nằm tại \`~/.moc/agent-memory.sqlite3\`. Dùng \`--db\` hoặc biến môi trường \`MOC_AGENT_DB\` để đổi vị trí.
 
@@ -47,6 +48,10 @@ Feedback và lịch sử được lưu bền vững, nhưng bản hiện tại c
 \`\`\`powershell
 python -m unittest discover -s tests -p "test_moc_local_agent.py" -v
 \`\`\`
+
+## Ranh giới bảo mật
+
+Bộ xác minh hiện chạy trong cùng tiến trình Mộc, dùng khóa ngẫu nhiên trong bộ nhớ của phiên chạy; không cần máy tính cục bộ hay dịch vụ xác minh bên ngoài. Đây là kiểm tra toàn vẹn và chống phát lại trong phiên, không phải chứng thực phần cứng hoặc chống được kẻ tấn công đã chiếm quyền tiến trình.
 
 ## Ranh giới an toàn dữ liệu
 
