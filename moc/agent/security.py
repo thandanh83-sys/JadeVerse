@@ -68,7 +68,7 @@ class LiteraryOnlyPolicy:
         value = value.casefold().replace("đ", "d")
         value = unicodedata.normalize("NFD", value)
         value = "".join(ch for ch in value if unicodedata.category(ch) != "Mn")
-        value = re.sub(r"[^a-z0-9_\\s]", " ", value)
+        value = re.sub(r"[^a-z0-9_\s]", " ", value)
         return " ".join(value.split())
 
     @staticmethod
