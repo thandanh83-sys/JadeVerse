@@ -25,9 +25,9 @@ def main() -> int:
     agent = MocLocalAgent(args.db)
     try:
         if (not args.ingest and not args.ingest_all and not args.stats
-                and agent.stats()["knowledge_records"] == 0
+                and not agent.store.has_directory_ingestion()
                 and Path(args.data_root).is_dir()):
-            print("Mộc đang đọc kho dữ liệu lần đầu...")
+            print("Mộc đang đồng bộ kho dữ liệu vào bộ nhớ local...")
             print(json.dumps(agent.ingest_all(args.data_root), ensure_ascii=False, indent=2))
         if args.ingest:
             print(json.dumps(agent.ingest(args.corpus), ensure_ascii=False, indent=2))
