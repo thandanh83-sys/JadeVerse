@@ -1,6 +1,35 @@
 # CHECKPOINT — Mộc tập trung RAG và DataHub
 
 > **Trạng thái mới nhất — 2026-12-25**
+
+## Current implementation — bounded Agentic RAG + one-shot local generation (2026-12-25)
+
+Working branch: `main`.
+
+### Implemented
+- Added `js/runtime/agentic-rag.js`: deterministic input-aware planner, bounded DataHub query plan, evidence coverage assessment, allowlisted evidence packing, local-generation prompt builder, one-shot generation claim and citation validation.
+- Integrated the planner into `RagEngine`: maximum 3 search queries, 8 primary records, 5 graph seeds and 6 related records per request. Graph expansion is conditional on intent/context; relation expansion only follows DataHub-provided IDs.
+- Integrated the planner/evidence context into the optional Mộc local model path. The original user input, inferred request intent, resolved focal entity, grounded baseline answer and bounded evidence pack are passed to the model in one request.
+- Added a request-scoped generation guard: at most one local inference call even if dispatch retries its structural verification pass. Generated output is rejected if it removes citations from the baseline or introduces citation IDs outside the retrieved evidence; the deterministic answer remains the fallback.
+- Added `tests/agentic-rag.test.mjs` and included it in the manual RAG/DataHub validation workflow.
+- Updated runtime and repository documentation.
+
+### Local model readiness — important limitation
+- The repository already contains the OM-0 byte-level Transformer and native Python worker, plus `MocAI.attachLocalModelRuntime()` / `invokeLocalModel()` adapter integration.
+- The repository documentation states that no independently trained and evaluated OM-0 checkpoint is present. Therefore this change wires and constrains the one-shot local generation path, but does **not** create trained weights or prove that OM-0 can yet produce production-quality language. GitHub Pages also cannot launch the native Python worker.
+- No Gemini/Groq API or hosted inference endpoint was added.
+
+### Verification status
+- Added automated regression coverage, but the new workflow has not yet been run after these commits. Do not mark the new Agentic RAG/local-generation tests as passed until GitHub Actions reports success.
+- The previous browser E2E result remains separate from this new change; no new browser deployment verification has been performed.
+
+### Relevant commits
+- `6dc6abb9e69c12ecf88fed3d001f208c1b7cc83d` — add bounded Agentic RAG planner and one-shot generation helpers.
+- `8fa98434cf04a64680df2b3b411cfeb028a0c991` — integrate agentic plan into DataHub retrieval.
+- `9754d7ec2c6df73cd8b824d2c8cefccf1c82598e` — enforce one local generation claim per request.
+- `f36901a9834b78056c41766f55c44388e80cc026` — add Agentic RAG and single-generation tests.
+- `476e09ae6cfd2802c983d1432cb786a6b418ce23` — include new tests and syntax checks in manual validation.
+
 > Nhánh làm việc: `cleanup/moc-rag-datahub-focus`.
 > 
 > - Mộc phải vận hành độc lập, không phụ thuộc Gemini/Groq API hoặc dịch vụ AI bên ngoài.
