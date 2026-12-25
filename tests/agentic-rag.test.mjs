@@ -72,7 +72,7 @@ test('Local generation request is shaped around the original input and bounded e
     });
     const prompt = request.messages.map(message => message.content).join('\n');
     assert.match(prompt, /Phân tích Truyện Kiều/);
-    assert.match(prompt, /ĐỐI TƯỢNG TRỌNG TÂM ĐÃ ĐỊNH DANH/);
+    assert.match(prompt, /ĐỐI TƯỢNG ĐÃ ĐỊNH DANH/);
     assert.match(prompt, /work-a/);
     assert.match(prompt, /Nội dung có căn cứ/);
     assert.doesNotMatch(prompt, /must not enter the prompt/);
