@@ -14,6 +14,7 @@ W_VERIFY = 0.25
 FEEDBACK_ALPHA = 0.5
 FEEDBACK_DELTA_MAX = 3.0
 ENERGY_MASS = 1.6
+EXACT_MATCH_BOOST = 50.0
 
 
 def inverse_document_frequency(document_count: int, document_frequency: int) -> float:
@@ -41,16 +42,18 @@ def bm25_term_score(tf: int, df: int, n_docs: int, doc_length: int,
     return idf * (freq * (k1 + 1.0)) / denominator
 
 
-def bm25_saturation_ceiling(idf: float, k1: float = BM25_K1) -> float:
-    """Limit of the BM25 term contribution as tf approaches infinity."""
-    return max(0.0, float(idf)) * (k1 + 1.0)
+def bm25_saturation_ceiling(idf: float, k1: float = BM25_K1,
+                            b: float = BM25_B, length_ratio: float = 1.0) -> float:
+    """BM25 term limit as tf→∞, including document-length normalization."""
+    norm = 1.0 - b + b * max(0.0, float(length_ratio))
+    return max(0.0, float(idf)) * (k1 + 1.0) / max(norm, 1e-12)
 
 
 def verification_weight(text_status: str) -> float:
     status = str(text_status or "").strip().lower()
     if "incomplete" in status or "pending" in status or "needs_review" in status:
         return 0.3
-    if status in {"complete", "verified", "verified-original"} or "verified" in status:
+    if status in {"complete", "verified", "verified-original"} or status.startswith("complete") or "verified" in status:
         return 1.0
     # Unknown/provisional records remain retrievable; verification is not a hard filter.
     return 0.3

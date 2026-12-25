@@ -2,13 +2,14 @@
 from __future__ import annotations
 
 import json
-import math
 import re
 import sqlite3
 import unicodedata
 from collections import Counter, deque
 from dataclasses import dataclass, field
 from typing import Any
+
+from .ranking import BM25_K1, BM25_B, bm25_term_score
 
 
 _STOPWORDS = {"va", "la", "cua", "cho", "trong", "mot", "nhung", "cac",
@@ -235,8 +236,8 @@ class MocKnowledgeIndex:
         return hits[:limit], raw_positive
 
     def _search_python(self, q_norm: str, q_tokens: list[str], limit: int,
-                       exact_boost: float, k1: float = 1.5,
-                       b: float = 0.75, candidate_ids: set[str] | None = None,
+                       exact_boost: float, k1: float = BM25_K1,
+                       b: float = BM25_B, candidate_ids: set[str] | None = None,
                        method: str = "python-bm25") -> list[RetrievalHit]:
         rows = self.conn.execute(
             "SELECT id,title,author,body FROM knowledge").fetchall()
@@ -262,10 +263,9 @@ class MocKnowledgeIndex:
                 if not freq:
                     continue
                 doc_freq = df[term]
-                idf = math.log(1.0 + (len(docs) - doc_freq + 0.5)
-                               / (doc_freq + 0.5))
-                denominator = freq + k1 * (1.0 - b + b * (dl / (avgdl or 1.0)))
-                score += idf * (freq * (k1 + 1.0)) / denominator
+                score += bm25_term_score(
+                    freq, doc_freq, len(docs), dl, avgdl, k1=k1, b=b
+                )
             if candidate_ids is None or row["id"] in candidate_ids:
                 if score > 0:
                     hits.append(RetrievalHit(row["id"], round(score, 6), method))

@@ -22,7 +22,8 @@ from typing import Any
 
 from .security import (LiteraryOnlyPolicy, OutputAttestor, SecuritySkillRegistry,
                        ToolInvocationPolicy, UntrustedContentScanner)
-from .ranking import combined_score, feedback_delta, verification_weight
+from .ranking import (EXACT_MATCH_BOOST, combined_score, feedback_delta,
+                      verification_weight)
 from .reasoning import ReasoningTrace
 
 
@@ -560,7 +561,7 @@ class LocalStore:
             primary_hit = primary_by_id.get(record_id)
             graph_hit = related_by_id.get(record_id)
             # Exact/complete-title identity is a separate signal, never squared as BM25.
-            exact_signal = 50.0 if primary_hit and primary_hit.method in {
+            exact_signal = EXACT_MATCH_BOOST if primary_hit and primary_hit.method in {
                 "exact-match", "title-phrase"
             } else 0.0
             bm25_signal = (primary_hit.score if primary_hit and exact_signal == 0.0
