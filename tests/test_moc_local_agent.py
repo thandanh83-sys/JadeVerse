@@ -143,6 +143,13 @@ class MocLocalAgentTests(unittest.TestCase):
         self.assertIn("Câu thứ nhất", result.answer)
         self.assertIn("cần đối chiếu thêm nguồn", result.answer)
 
+    def test_duplicate_id_is_rejected(self):
+        row = {"id": "same", "title": "A", "text": []}
+        self.corpus.write_text(
+            json.dumps(row) + "\n" + json.dumps(row) + "\n", encoding="utf-8")
+        with self.assertRaises(ValueError):
+            self.agent.ingest(self.corpus)
+
 
 if __name__ == "__main__":
     unittest.main()
