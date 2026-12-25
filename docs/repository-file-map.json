@@ -1248,8 +1248,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 2461,
-      "sha256": "1a489642d209ab2e4fd1a4d60b589e03ba8d52d5d30ce0217a6884fc565b0899"
+      "bytes": 2460,
+      "sha256": "5bc81a8f24b38aeec7bc903b6015613c7be3fec2377d6f5fb84ad1a035e52a70"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -8235,8 +8235,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 36034,
-      "sha256": "57a031a2e105f4dd5583f76a7eae91b7ae0a6a22386177f4b5f7a661e5816c5b"
+      "bytes": 37002,
+      "sha256": "d8d6f75ce41150a4e2f04c0220c59cd1cff79b02fa3e14763ea51df783a0c381"
     },
     {
       "id": "file:./moc/agent/security.py",
