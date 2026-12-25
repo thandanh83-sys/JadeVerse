@@ -1,0 +1,60 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from moc.agent.local_agent import MocLocalAgent
+
+
+class MocLocalAgentTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        self.corpus = self.root / "sample.jsonl"
+        rows = [
+            {"id": "bai-tho-a", "title": "Bài thơ A", "author": "Nguyễn Trãi",
+             "number": "1", "text": ["Câu thứ nhất", "Câu thứ hai"],
+             "textStatus": "complete", "sourceUrl": "https://example.org/a"},
+            {"id": "bai-tho-b", "title": "Bài thơ B", "author": "Tác giả B",
+             "number": "2", "text": ["Một văn bản khác"],
+             "textStatus": "incomplete_transcription_source_gap",
+             "sourceUrl": "https://example.org/b"},
+        ]
+        self.corpus.write_text(
+            "\n".join(json.dumps(x, ensure_ascii=False) for x in rows) + "\n",
+            encoding="utf-8")
+        self.agent = MocLocalAgent(self.root / "memory.sqlite3")
+
+    def tearDown(self):
+        self.agent.close()
+        self.temp.cleanup()
+
+    def test_ingest_and_exact_lookup(self):
+        stats = self.agent.ingest(self.corpus)
+        self.assertEqual(stats["records_read"], 2)
+        result = self.agent.ask("Bài thơ A")
+        self.assertIn("Câu thứ nhất", result.answer)
+        self.assertEqual(result.evidence_ids[0], "bai-tho-a")
+        self.assertEqual(result.source_urls, ["https://example.org/a"])
+
+    def test_incomplete_source_is_not_reconstructed(self):
+        self.agent.ingest(self.corpus)
+        result = self.agent.ask("Bài thơ B")
+        self.assertIn("incomplete_transcription_source_gap", result.answer)
+        self.assertIn("không tự phục dựng", result.answer)
+
+    def test_memory_persists(self):
+        self.agent.ingest(self.corpus)
+        self.agent.ask("Bài thơ A")
+        self.assertEqual(self.agent.stats()["conversation_turns"], 1)
+
+    def test_duplicate_id_is_rejected(self):
+        row = {"id": "same", "title": "A", "text": []}
+        self.corpus.write_text(
+            json.dumps(row) + "\n" + json.dumps(row) + "\n", encoding="utf-8")
+        with self.assertRaises(ValueError):
+            self.agent.ingest(self.corpus)
+
+
+if __name__ == "__main__":
+    unittest.main()
