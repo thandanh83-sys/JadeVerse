@@ -29,7 +29,7 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 614,
+    "fileCount": 615,
     "directoryCount": 98,
     "referenceEdgeCount": 2019,
     "unresolvedStaticReferenceCount": 0,
@@ -43,7 +43,7 @@
       "documentation": 16,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
-      "root-or-configuration": 21,
+      "root-or-configuration": 22,
       "styles": 6,
       "tests": 80
     },
@@ -65,12 +65,12 @@
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
-      "system-configuration": 19,
+      "system-configuration": 20,
       "system-maintenance": 10,
       "verification": 80,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 614
+    "filesWithMocFootprint": 615
   },
   "directories": [
     {
@@ -8165,8 +8165,22 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 24263,
-      "sha256": "4a42af628f4bd228b67ea97361e7f3f1ce2fbff931939b3456225de3dd26586f"
+      "bytes": 25294,
+      "sha256": "918a8411730e2cfb9d1b701dd223276a3e30ec001829c193b5f53619d33ad4cc"
+    },
+    {
+      "id": "file:./moc/agent/security.py",
+      "path": "./moc/agent/security.py",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "py",
+      "bytes": 5152,
+      "sha256": "1e2f666b067959b520dc5ee0c41c7e1edb31ce9c43c24a76f2c5a0d4cb191031"
     },
     {
       "id": "file:./moc/knowledge/README.md",
