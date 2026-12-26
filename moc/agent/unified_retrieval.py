@@ -1392,7 +1392,7 @@ class UnifiedRetrieval:
                     if str(item.get("canonical_id") or "") in lev_anchor_ids
                 ]
 
-        work_lookup_query = bool(re.search(r"\btac pham\b", normalize_text(raw_query)))
+        work_lookup_query = bool(re.search(r"\b(tac pham|tap tho|bai tho|poem|literary work)\b", normalize_text(raw_query)))
         def is_author_profile(item: dict[str, Any]) -> bool:
             record = item.get("record", {})
             kind = str(record.get("record_kind") or "").casefold() if isinstance(record, Mapping) else ""
