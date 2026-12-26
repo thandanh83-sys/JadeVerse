@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 669,
     "directoryCount": 106,
-    "referenceEdgeCount": 2155,
+    "referenceEdgeCount": 2160,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -1258,8 +1258,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 18437,
-      "sha256": "c19c009acec22456a89ec9f2a0ae64302331ea0fd1d3e94693ad308b3abd3353"
+      "bytes": 18797,
+      "sha256": "610035d5f081c14a8c9122e79eaba44b51913defa6a29c2bd1dc848ccbedd5eb"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -8371,8 +8371,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 73909,
-      "sha256": "05b3601b14cb4b8389eb26b92b1b31d2e991032a58b77a1b89c58a74c828dcdd"
+      "bytes": 81815,
+      "sha256": "362db00755f72f8a20fae9997f5607fc8d5e9d87db061a7e78523a5879a52fc6"
     },
     {
       "id": "file:./moc/CONTINUOUS_COLLABORATION_PROTOCOL.md",
@@ -8441,8 +8441,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 38260,
-      "sha256": "0d32466ed7595b3dfa470a2cb06e69092c2a6fbda06185d7bfadf285364fee76"
+      "bytes": 46176,
+      "sha256": "70a94e93e2a565cb53ca6096960abcabc48a901094c2e2e23155d99f807a3e51"
     },
     {
       "id": "file:./moc/agent/UNIFIED_RETRIEVAL_STATUS.md",
@@ -11097,6 +11097,24 @@
       "to": "file:./tests/fixtures/moc-retrieval-realworld.jsonl",
       "relation": "workflow-path-literal",
       "specifier": "tests/fixtures/moc-retrieval-realworld.jsonl"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "file:./tests/input-understanding-semantic-matrix.test.mjs",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/input-understanding-semantic-matrix.test.mjs"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "file:./tests/language-adaptation-benchmark.test.mjs",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/language-adaptation-benchmark.test.mjs"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "file:./tests/memory-dialogue-literary.test.mjs",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/memory-dialogue-literary.test.mjs"
     },
     {
       "from": "file:./.github/workflows/moc-local-agent.yml",
@@ -21936,6 +21954,12 @@
     },
     {
       "from": "file:./moc/CHECKPOINT.md",
+      "to": "file:./tests/fixtures/moc-input-contract-parity.json",
+      "relation": "markdown-code-path",
+      "specifier": "tests/fixtures/moc-input-contract-parity.json"
+    },
+    {
+      "from": "file:./moc/CHECKPOINT.md",
       "to": "file:./tests/rag-context-forwarding.test.mjs",
       "relation": "markdown-code-path",
       "specifier": "tests/rag-context-forwarding.test.mjs"
@@ -21957,6 +21981,12 @@
       "to": "file:./js/main.js",
       "relation": "markdown-code-path",
       "specifier": "js/main.js"
+    },
+    {
+      "from": "file:./moc/agent/SYSTEM_COMPLETION_PLAN.md",
+      "to": "file:./tests/fixtures/moc-input-contract-parity.json",
+      "relation": "markdown-code-path",
+      "specifier": "tests/fixtures/moc-input-contract-parity.json"
     },
     {
       "from": "file:./moc/agent/SYSTEM_COMPLETION_PLAN.md",
