@@ -137,6 +137,63 @@ test('MemoryEngine refuses to bind an explicit author follow-up to a work-only t
     });
 });
 
+test('MemoryEngine migrates the original array-only browser memory into v2', () => {
+    withStorage(() => {
+        localStorage.setItem('vandao_ai_memory', JSON.stringify([{
+            query: 'Nguyễn Du',
+            answer: 'Hồ sơ tác giả Nguyễn Du.',
+            entities: ['tac-gia-nguyen-du'],
+            timestamp: 1730000000000
+        }]));
+
+        const data = MemoryEngine.getData();
+        assert.equal(data.history.length, 1);
+        assert.equal(data.history[0].targetEntity, 'tac-gia-nguyen-du');
+        assert.equal(data.history[0].targetEntityGroup, null);
+        assert.equal(MemoryEngine.resolveContext('ông ấy sinh năm bao nhiêu?')?.targetEntity, 'tac-gia-nguyen-du');
+        assert.equal(localStorage.getItem('vandao_ai_memory'), null);
+        assert.ok(localStorage.getItem('vandao_memory_v2'));
+    });
+});
+
+test('MemoryEngine preserves legacy history but refuses ambiguous first-entity fallback', () => {
+    withStorage(() => {
+        localStorage.setItem('vandao_ai_memory', JSON.stringify([{
+            query: 'Các bản ghi liên quan',
+            answer: 'Có nhiều kết quả.',
+            entities: ['work-a', 'work-b'],
+            timestamp: 1730000000000
+        }]));
+
+        const data = MemoryEngine.getData();
+        assert.equal(data.history[0].targetEntity, null);
+        assert.equal(data.history[0].entities.length, 2);
+        assert.equal(MemoryEngine.resolveContext('Nó có đặc điểm gì?'), null);
+    });
+});
+
+test('MemoryEngine does not discard legacy storage when migration write fails', () => {
+    const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+    const values = new Map([['vandao_ai_memory', JSON.stringify([{
+        query: 'Bài thơ A', answer: 'Thông tin', entities: ['work-a'], timestamp: 1730000000000
+    }])]]);
+    Object.defineProperty(globalThis, 'localStorage', {
+        configurable: true,
+        value: {
+            getItem: key => values.has(key) ? values.get(key) : null,
+            setItem: () => { throw new Error('quota exceeded'); },
+            removeItem: key => values.delete(key)
+        }
+    });
+    try {
+        assert.equal(MemoryEngine.getData().history[0].targetEntity, 'work-a');
+        assert.ok(localStorage.getItem('vandao_ai_memory'), 'legacy copy must survive failed migration write');
+    } finally {
+        if (original) Object.defineProperty(globalThis, 'localStorage', original);
+        else delete globalThis.localStorage;
+    }
+});
+
 test('MemoryEngine and Mộc can clear only local conversation memory', () => {
     withStorage(() => {
         MemoryEngine.saveTurn('Câu hỏi cần xóa', {answer:'Câu trả lời',meta:[{id:'quyen-a'}]});
