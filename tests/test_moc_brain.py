@@ -1,0 +1,48 @@
+import unittest
+
+from moc.agent.brain import BrainEngine
+
+
+class BrainEngineTests(unittest.TestCase):
+    def call(self, **overrides):
+        values = {
+            "intent": "analysis", "perception": {"query_length": 12},
+            "semantic_frame": {"intent": "analysis"}, "memory": {},
+            "plan": {"version": "moc.cognitive-plan.v1"},
+            "evidence_state": {"truth_status": "supported"},
+            "evidence_validation": {"errors": []}, "claim_validation": {"errors": []},
+            "source_conflicts": [], "curiosity": {"knowledge_gaps": []},
+            "reflection": {"status": "passed"}, "evidence_ids": ["poem-1"],
+        }
+        values.update(overrides)
+        return BrainEngine.think(**values)
+
+    def test_grounded_evidence_selects_citation_posture(self):
+        result = self.call()
+        self.assertEqual(result["state"]["posture"], "evidence_bounded")
+        self.assertEqual(result["state"]["next_action"], "answer_with_citations")
+
+    def test_no_evidence_never_claims_grounded_answer(self):
+        result = self.call(evidence_ids=[])
+        self.assertEqual(result["state"]["posture"], "insufficient_evidence")
+
+    def test_validation_errors_withhold_claims(self):
+        result = self.call(claim_validation={"errors": [{"code": "bad"}]})
+        self.assertEqual(result["state"]["next_action"], "withhold_unvalidated_claims")
+
+    def test_source_conflicts_force_qualified_posture(self):
+        result = self.call(source_conflicts=[{"source": "a"}, {"source": "b"}])
+        self.assertEqual(result["state"]["posture"], "qualified")
+
+    def test_blocked_intent_is_refused_even_with_evidence(self):
+        result = self.call(intent="blocked")
+        self.assertEqual(result["state"]["posture"], "blocked")
+
+    def test_output_is_audit_summary_not_chain_of_thought(self):
+        result = self.call()
+        self.assertFalse(result["private_chain_of_thought_exposed"])
+        self.assertTrue(result["safety_invariants"]["conversation_is_not_literary_evidence"])
+
+
+if __name__ == "__main__":
+    unittest.main()
