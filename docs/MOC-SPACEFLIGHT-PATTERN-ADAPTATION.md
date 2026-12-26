@@ -53,7 +53,7 @@ The source notes mention a 14-attribute NASA SARB model. This repository does no
 - [x] Read-only/deny-by-default tool boundary and internal audit controls exist.
 - [x] Browser-side restricted-source verbatim-output guard added.
 - [x] Deterministic utility algorithms isolated from frozen Store v1.2.
-- [ ] Typed lifecycle supervisor wired into server startup/shutdown.
+- [x] Thread-safe runtime lifecycle state machine wired into bridge construction, health reporting and shutdown.
 - [ ] Durable key management and cross-runtime attestation verification.
 - [ ] Independent security assessment and clause-by-clause conformity evidence.
 - [ ] Hardware/flight-specific protocols only if the product scope ever changes to require them.

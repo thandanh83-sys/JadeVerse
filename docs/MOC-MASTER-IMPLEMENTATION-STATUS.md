@@ -10,7 +10,7 @@ This is an implementation ledger, not a certification statement. Each item disti
 
 | Area | Current state | Remaining work |
 |---|---|---|
-| Dual runtime | Browser/PWA runtime and Python local agent exist as separate modules | Add an explicit lifecycle supervisor and operational health-state model |
+| Dual runtime | Browser/PWA runtime and Python local agent exist as separate modules; a thread-safe lifecycle state machine is wired into bridge construction, health and shutdown | A process supervisor/installer that launches and monitors the Python runtime remains separate work |
 | Master orchestration | Native Mộc core, RAG planner and task/capability registries exist | Keep one canonical dispatch owner; continue contract-parity tests |
 | Input contract | Versioned moc.input.v2 validation exists on the Python bridge | Expand shared golden fixtures and schema compatibility tests |
 | Evidence contract | Versioned moc.evidence.v2 and claim/evidence validation exist | Keep semantic entailment marked unproven unless independently established |
@@ -59,6 +59,7 @@ A separate adaptation note maps component boundaries, typed interfaces, command 
 - A regression suite covers the five rights states, nested metadata and normalized source echoes.
 - Deterministic algorithm helpers were added as a separate module with boundary-focused tests.
 - Spaceflight architecture patterns were documented as adaptations, not as adopted runtime frameworks.
+- The loopback bridge now reports a minimal lifecycle health state and records a bounded in-process transition history.
 
 ## Acceptance rule
 
