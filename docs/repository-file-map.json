@@ -10163,8 +10163,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 7486,
-      "sha256": "580083fd11ef0b88d32e0f7ee6873aa76c697ce8563a4e9f82d2d5288281be38"
+      "bytes": 7526,
+      "sha256": "13f8f23986cf730a7c097fb4f503803755d6012b9a2a618902a68b02b85422a5"
     },
     {
       "id": "file:./tests/test_moc_input_contract_parity.py",
@@ -10527,8 +10527,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 10359,
-      "sha256": "e4a594d3ab6d7b6f1f630c864386fed51d502795089236bd706dd81e8e7a5e5f"
+      "bytes": 10782,
+      "sha256": "09a2e661d0f371e8e774b930b818d2200a6086ee574c751d790d154322961d36"
     },
     {
       "id": "file:./tools/validate_moc_graph_review.py",
@@ -10541,8 +10541,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 11497,
-      "sha256": "8325af28a8de5202083ee51ebc1b15fb2f1d2189388a0d84287bcc48563f062b"
+      "bytes": 11909,
+      "sha256": "b769dbe02e27724dbf3f63c5f706ce2245d7d5f6d2d53d94be153f1f5192f337"
     }
   ],
   "references": [
