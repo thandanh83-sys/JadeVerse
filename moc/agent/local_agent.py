@@ -134,9 +134,14 @@ def _evidence_source_ref(record: dict[str, Any]) -> dict[str, Any]:
     repository_path = str(raw.get("_moc_repo_path") or "").strip().replace("\\", "/")
     record_id = str(record.get("id") or "")
     if source_path and source_id:
+        identity_mode = str(raw.get("_moc_identity_mode") or "")
+        composite_match = record_id == f"{source_path}#{source_id}"
+        source_id_match = (
+            identity_mode == "source_id_with_path" and record_id == source_id
+        )
         identity_status = (
             "verified"
-            if record_id == f"{source_path}#{source_id}"
+            if (composite_match or source_id_match)
             and repository_path == f"data/{source_path}"
             else "mismatch"
         )
