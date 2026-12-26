@@ -38,13 +38,18 @@ def _hit_identity(hit: Mapping[str, Any]) -> dict[str, set[str]]:
         raw = {}
 
     ids: set[str] = set()
+    work_ids: set[str] = set()
     for source in (hit, record, raw):
-        for key in ("canonical_id", "id", "workId", "work_id", "workID"):
+        for key in ("canonical_id", "id"):
             value = source.get(key)
             if value is not None and str(value).strip():
                 candidate = str(value).strip()
-                # Older stores use <source-path>#<stable-work-id> as row keys.
+                # Older stores use <source-path>#<stable-record-id> as row keys.
                 ids.add(candidate.rsplit("#", 1)[-1])
+        for key in ("workId", "work_id", "workID", "collectionId"):
+            value = source.get(key)
+            if value is not None and str(value).strip():
+                work_ids.add(str(value).strip())
     paths: set[str] = set()
     path_keys = (
         "source_path", "source_path_norm", "repository_path", "repo_path",
@@ -61,7 +66,11 @@ def _hit_identity(hit: Mapping[str, Any]) -> dict[str, set[str]]:
                 normalized = _normal_path(value)
                 if normalized:
                     paths.add(normalized)
-    return {"ids": {_norm_id(value) for value in ids if _norm_id(value)}, "paths": paths}
+    return {
+        "ids": {_norm_id(value) for value in ids if _norm_id(value)},
+        "work_ids": {_norm_id(value) for value in work_ids if _norm_id(value)},
+        "paths": paths,
+    }
 
 
 def _path_matches(expected: str, actual: str) -> bool:
@@ -149,7 +158,10 @@ def _is_path_match(identity: Mapping[str, set[str]], labels: list[dict[str, Any]
 
 
 def _work_ids(identity: Mapping[str, set[str]]) -> set[str]:
-    return set(identity["ids"])
+    # Explicit work/collection IDs take precedence, while ordinary stable IDs
+    # remain the backward-compatible work identity when no parent ID exists.
+    explicit = set(identity.get("work_ids", set()))
+    return explicit or set(identity["ids"])
 
 
 def evaluate_retrieval(
@@ -235,12 +247,7 @@ def evaluate_retrieval(
         answerable_cases.append(case)
         ranked_relevance = [any(_is_relevant(identity, label) for label in labels) for identity in identities]
         relevant_work_ids = {label["work_id"] for label in labels}
-        ranked_work_ids = [
-            set().union(*[
-                {label["work_id"] for label in labels if label["id"] in identity["ids"]}
-            ]) if identity["ids"] else set()
-            for identity in identities
-        ]
+        ranked_work_ids = [_work_ids(identity) for identity in identities]
         reciprocal_rank = next(
             (1.0 / rank for rank, relevant in enumerate(ranked_relevance, 1) if relevant), 0.0
         )
