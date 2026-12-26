@@ -1149,7 +1149,16 @@ class UnifiedRetrieval:
         def work_identity(item: dict[str, Any]) -> str:
             record = item.get("record", {})
             raw = _json_object(record.get("raw_json")) if isinstance(record, Mapping) else {}
-            return str(
+            source_path = str(
+                item.get("source_path") or item.get("repository_path")
+                or raw.get("_moc_source_path") or raw.get("_moc_repo_path") or ""
+            ).strip()
+            # Do not collapse synthetic/manual metadata records that have no
+            # source file identity. Real repository files sharing a work ID
+            # are deduplicated to their preferred canonical source record.
+            if not source_path:
+                return "record:" + str(item.get("canonical_id") or "")
+            return "work:" + str(
                 raw.get("_moc_source_id") or raw.get("workId") or raw.get("work_id")
                 or raw.get("id") or str(item.get("canonical_id") or "").rsplit("#", 1)[-1]
             ).strip()
