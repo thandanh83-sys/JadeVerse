@@ -3,7 +3,7 @@
 **Repository:** `thandanh83-sys/JadeVerse`  
 **Branch:** `main`  
 **Audit date:** 2026-12-26  
-**Baseline commit:** `10109a2ddb1f76955ec5fccbc14c1ad88abacc29`
+**Current execution baseline at last document refresh:** `f5ae13a9664373fed37c837f0c9a33b55472d092` (2026-12-26). Earlier commit/run entries below are historical snapshots, not current HEAD.
 
 This document is the execution checklist for completing Mộc. It records verified implementation separately from outstanding acceptance work. A green workflow is evidence only for the checks that workflow actually ran.
 
@@ -31,7 +31,7 @@ This document is the execution checklist for completing Mộc. It records verifi
 - Existing typed graph store and verified-edge traversal are integrated into the Python retrieval path.
 - Retrieval evaluator reports record-level and work-level metrics, strict ID+path matching, evidence accuracy, false-positive rate, abstention and latency.
 - Persistent SQLite conversation memory, feedback audit/rollback and security controls exist in the Python Local Agent; their complete cross-runtime and adversarial acceptance remains open.
-- A reviewed 40-query integration fixture exists at `tests/fixtures/moc-retrieval-realworld-40.jsonl`.
+- A 40-case integration fixture exists at `tests/fixtures/moc-retrieval-realworld-40.jsonl`; its independent human-review status is not established, so it remains a diagnostic/regression seed rather than a reviewed quality benchmark.
 
 ### Latest verified CI at audit time
 
@@ -157,6 +157,35 @@ Record Recall@1 below 100% is not automatically a bug: some labels require multi
 6. Run the complete Python, JS, Browser and Live Browser acceptance set on one final source SHA and publish the final report.
 7. Preserve Store v1.2 and DataHub-on-by-default; do not add speculative ranking parity or train weights without a separately reviewed specification.
 
+## Execution record — 2026-12-26 (supersedes prior HEAD references)
+
+### Source and implementation commits
+
+- Current implementation/CI configuration snapshot before this document refresh: `f5ae13a9664373fed37c837f0c9a33b55472d092`.
+- `3c0dcf71429a2fb73eb623033a0f9de5841526d3`: JavaScript SmartInputParser normalizes canonical snake_case and legacy camelCase option names before InputUnderstanding; invalid entity entries and empty exclusion IDs are filtered consistently with Python.
+- `d2241b1496033fbf83e79fa0cc6244c28f12c836`: adds two JS regression cases for canonical snake_case values, malformed context entries and null options.
+- `f5ae13a9664373fed37c837f0c9a33b55472d092`: Mộc Local Agent workflow adds Node.js 22 syntax and Agentic RAG tests to execute these JavaScript checks alongside the Python suite on the same workflow commit.
+- `moc/CHECKPOINT.md` was refreshed to identify the actual HEAD and record this implementation batch.
+
+### Verification status
+
+- Implementation and test files were committed to `main`; no local execution claim is made.
+- GitHub Actions query for `f5ae13a9664373fed37c837f0c9a33b55472d092` returned no workflow-run entries and no combined status entries at the time of this document update. This is treated as **not yet verified**, not as success or failure.
+- The workflow definition now executes Python tests and the targeted JS Agentic RAG suite together. Separate Browser E2E, Live Browser E2E, Focused RAG/DataHub and Pages runs must still be inspected by exact SHA before final acceptance.
+
+### Acceptance gates still open
+
+1. Full semantic InputUnderstanding parity for correction, abbreviation, dialect, ambiguous references and reviewed JS/Python scenario comparisons. The current patch closes option-name and context-shape normalization only.
+2. Full security adversarial matrix: timeout, cancellation, corrupted input/database, empty corpus and recovery in both runtimes.
+3. Cross-store canonical ID/path audit, content-vs-metadata path accounting, and same-SHA strict data validation.
+4. Semantic provenance review for the 1,016 unverified graph edges recorded by the prior full audit; only verified edges may be traversed.
+5. Claim-level semantic entailment, conflicting-source and disputed-attribution tests; current Claim–Evidence is lexical/structural audit, not semantic proof.
+6. Memory migration, contradiction and browser persistence acceptance; real feedback effectiveness remains unmeasured until actual events exist.
+7. Independently reviewed 1,000-case benchmark; the 40-case set remains a regression seed unless its human-review evidence is supplied and audited.
+8. One final SHA with Python, JS, Browser E2E, Live Browser E2E, data validation, Pages deployment and artifact checks all successful.
+
+No ranking weights, scoring formula, Store v1.2 schema or corpus records were changed in this batch. DataHub remains enabled by default. No synthetic benchmark labels or source text were created.
+
 ## Completion rule
 
 A phase is complete only when implementation, tests, CI evidence and a documented failure/limitation review all exist on the same final commit. This plan is not a claim that all phases are already implemented or accepted.
@@ -178,7 +207,7 @@ This addendum supersedes older baseline numbers above where they conflict. It re
 - Completed Mộc job steps include unit tests, full data ingestion, typed Graph audit, Feedback audit, Chinh Phụ Ngâm source/candidate diagnosis, isolated Git-tracked repository indexing, three labelled retrieval benchmarks, benchmark artifact upload, and Nguyễn Trãi unified-search smoke test.
 - Benchmark artifact: `moc-retrieval-benchmark-reports`, artifact ID `17904141400`, produced by the same commit.
 
-### Same-commit reviewed 40-case baseline
+### Historical same-commit 40-case diagnostic baseline (review status unverified)
 
 DataHub was enabled for all 40 cases. The artifact reports:
 
