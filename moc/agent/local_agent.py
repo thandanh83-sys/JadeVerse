@@ -38,6 +38,7 @@ from .human_cognition import (
     SelfModel, SemanticUnderstanding,
 )
 from .development import DevelopmentLedger
+from .developmental_system import DevelopmentalSystem
 
 
 def normalize(text: str) -> str:
@@ -2132,6 +2133,7 @@ class MocLocalAgent:
         # Development metadata lives in separate, append-only SQLite tables;
         # the Store v1.2 knowledge/retrieval schema and scoring remain untouched.
         self.development = DevelopmentLedger(self.store.db)
+        self.developmental = DevelopmentalSystem(self.store.db)
         self.security_policy = LiteraryOnlyPolicy()
         self.output_attestor = OutputAttestor()
         self.security_skill_registry = SecuritySkillRegistry(attestor=self.output_attestor)
@@ -2183,6 +2185,8 @@ class MocLocalAgent:
         memory_snapshot = MemoryModel.snapshot(self.store)
         learning_snapshot = ControlledLearner.audit(self.store)
         development_snapshot = self.development.report()
+        developmental_snapshot = self.developmental.audit()
+        personality_profile = self.developmental.personality()
         semantic_frame: dict[str, Any] = {}
         discourse_plan: dict[str, Any] = {}
         curiosity_state: dict[str, Any] = {}
@@ -2464,6 +2468,9 @@ class MocLocalAgent:
             "curiosity": curiosity_state,
             "learning": learning_snapshot,
             "development": development_snapshot,
+            "developmental_system": developmental_snapshot,
+            "personality_profile": personality_profile,
+            "research_plan": self.developmental.research_plan(curiosity_state, result.evidence_ids),
             "self_model": SelfModel.describe(),
             "metacognition": reflection,
             "cognitive_cycle": CognitiveCycle.trace(
@@ -2496,6 +2503,7 @@ class MocLocalAgent:
         result.attestation_contract = attestation.to_contract()
         result.verified = True
         result.turn_id = self.store.remember_turn(query, result)
+        self.developmental.record_turn(query, result.intent, reflection.get('status', 'unknown'), result.evidence_ids, result.turn_id)
         return result
 
     def feedback(self, turn_id: int | None, rating: str, note: str = "") -> None:
@@ -2540,6 +2548,23 @@ class MocLocalAgent:
             milestone_id, decision, reviewer=reviewer, note=note,
             evidence_refs=evidence_refs,
         )
+
+    def developmental_report(self) -> dict[str, Any]:
+        return self.developmental.audit()
+
+    def set_personality_profile(self, changes: dict[str, str], *, reviewer: str) -> dict[str, Any]:
+        return self.developmental.set_personality(changes, reviewer=reviewer)
+
+    def propose_learning_change(self, title: str, observation: str,
+                                tests: list[str], rollback: str) -> dict[str, Any]:
+        return self.developmental.propose_learning(title, observation, tests, rollback)
+
+    def review_learning_change(self, proposal_id: int, decision: str, *,
+                               reviewer: str, note: str) -> dict[str, Any]:
+        return self.developmental.review_learning(proposal_id, decision, reviewer=reviewer, note=note)
+
+    def learning_proposals(self) -> list[dict[str, Any]]:
+        return self.developmental.learning_proposals()
 
     def close(self) -> None:
         self.store.close()
