@@ -73,6 +73,9 @@ class VietnameseAlphabetTutor:
     def alphabet(self) -> list[dict[str, str]]:
         return [dict(item) for item in ALPHABET]
 
+    def profile(self) -> dict[str, Any]:
+        return {"version": self.version, "modality": "orthographic_text", "total_letters": len(ALPHABET), "letter_by_letter_lessons": True, "supported_onsets": sorted(BEGINNER_ONSETS), "supported_vowels": sorted(BEGINNER_VOWELS), "supported_tones": list(TONES), "audio_perception": False, "automatic_mastery": False, "curriculum_scope": "Vietnamese alphabet and beginner syllable blending"}
+
     def lesson(self, position: int = 1) -> dict[str, Any]:
         if not isinstance(position, int) or isinstance(position, bool):
             raise ValueError("MOC_LANGUAGE_LESSON_POSITION_INVALID")

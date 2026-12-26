@@ -32,6 +32,17 @@ class MocLocalAgentTests(unittest.TestCase):
         self.agent.close()
         self.temp.cleanup()
 
+    def test_language_learning_is_exposed_and_unified_with_brain(self):
+        self.assertEqual(self.agent.language_profile()["total_letters"], 29)
+        self.assertEqual(self.agent.language_lesson(1)["letter"], "a")
+        self.assertEqual(self.agent.language_identify("m")["name"], "em-mờ")
+        self.assertEqual(self.agent.language_blend("b", "a")["syllable"], "ba")
+        result = self.agent.ask("Bài thơ A")
+        learning = result.reasoning_trace["brain"]["learning_state"]
+        self.assertEqual(learning["language"]["total_letters"], 29)
+        self.assertEqual(learning["speech"]["stage"], "babble")
+        self.assertFalse(learning["learning_is_literary_evidence"])
+
     def test_speech_development_is_exposed_by_local_agent(self):
         profile = self.agent.speech_profile()
         lesson = self.agent.speech_lesson()
