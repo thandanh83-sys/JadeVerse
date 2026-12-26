@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 665,
     "directoryCount": 106,
-    "referenceEdgeCount": 2131,
+    "referenceEdgeCount": 2133,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -1258,8 +1258,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 16555,
-      "sha256": "4aa0ccb819cb52e356748c72f3355be50c5d344fec2f30682f9ec637054b1e29"
+      "bytes": 16932,
+      "sha256": "b5b195c58b576d6a14aa98219a6bdb5d46c47a5088baf457b953876d63453978"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -10906,9 +10906,21 @@
     },
     {
       "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "file:./js/ai/smart-input-parser.js",
+      "relation": "workflow-path-literal",
+      "specifier": "js/ai/smart-input-parser.js"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
       "to": "file:./js/runtime/rag-engine.js",
       "relation": "workflow-path-literal",
       "specifier": "js/runtime/rag-engine.js"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "file:./tests/agentic-rag.test.mjs",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/agentic-rag.test.mjs"
     },
     {
       "from": "file:./.github/workflows/moc-local-agent.yml",
