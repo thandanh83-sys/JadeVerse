@@ -1,3 +1,4 @@
+import hashlib
 import tempfile
 import unittest
 from pathlib import Path
@@ -27,6 +28,7 @@ class MocBenchmarkContractTests(unittest.TestCase):
                 "id": "work-a",
                 "path": "data/work.json",
                 "source_excerpt": "Một đoạn nguồn đã kiểm chứng.",
+                "source_excerpt_sha256": hashlib.sha256("Một đoạn nguồn đã kiểm chứng.".encode("utf-8")).hexdigest(),
             }],
             "forbidden_record_ids": ["work-b"],
             "expect_abstain": False,
@@ -46,6 +48,7 @@ class MocBenchmarkContractTests(unittest.TestCase):
             "relevant_records": [{
                 "id": "work-a", "path": "data/work.json",
                 "source_excerpt": "Đoạn văn bản không tồn tại trong nguồn.",
+                "source_excerpt_sha256": hashlib.sha256("Đoạn văn bản không tồn tại trong nguồn.".encode("utf-8")).hexdigest(),
             }],
             "forbidden_record_ids": [], "expect_abstain": False,
             "acceptance": "Exact source excerpt must be present.",
@@ -62,7 +65,8 @@ class MocBenchmarkContractTests(unittest.TestCase):
         rows = [{
             "query_id": "case-1", "query": "Không có dữ liệu", "category": "lookup",
             "relevant_records": [{"id": "work-a", "path": "data/work.json",
-                                  "source_excerpt": "Một đoạn nguồn đã kiểm chứng."}],
+                                  "source_excerpt": "Một đoạn nguồn đã kiểm chứng.",
+                                  "source_excerpt_sha256": hashlib.sha256("Một đoạn nguồn đã kiểm chứng.".encode("utf-8")).hexdigest()}],
             "forbidden_record_ids": [], "expect_abstain": True,
             "acceptance": "Must abstain.",
             "review_status": "approved",
