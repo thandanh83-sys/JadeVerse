@@ -215,6 +215,10 @@ def evaluate_retrieval(
             prepare_case(case)
         started = clock()
         result = search(query)
+        result_diagnostics = result.get("diagnostics", {})
+        if not isinstance(result_diagnostics, Mapping):
+            result_diagnostics = {}
+        datahub_enabled = result_diagnostics.get("datahub_enabled")
         elapsed_ms = max(0.0, (clock() - started) * 1000.0)
         latencies.append(elapsed_ms)
         raw_hits = _literary_hits(result)
@@ -257,6 +261,7 @@ def evaluate_retrieval(
                 "query": query, "group": group, "expect_abstain": True, "abstained": abstained, "context_hit": context_hit if context_required else None,
                 "relevant_count": 0, "retrieved_literary_ids": _legacy_ids(result),
                 "first_relevant_rank": None, "top1_relevant": False,
+                "datahub_enabled": datahub_enabled,
                 "matched_relevant_count": 0, "matched_work_count": 0,
                 "retrieved_work_ids": [], "reciprocal_rank": 0.0,
                 "covered": False, "metrics": {
@@ -348,6 +353,7 @@ def evaluate_retrieval(
             "matched_relevant_count": sum(ranked_relevance),
             "first_relevant_rank": first_relevant_rank,
             "top1_relevant": bool(ranked_relevance and ranked_relevance[0]),
+            "datahub_enabled": datahub_enabled,
             "matched_work_count": len(matched_work_ids),
             "retrieved_work_ids": sorted(retrieved_work_ids),
             "reciprocal_rank": reciprocal_rank, "covered": any(ranked_relevance),
@@ -373,6 +379,8 @@ def evaluate_retrieval(
         "false_positive_rate_work": avg(case["metrics"]["false_positive_rate_work"] for case in per_case if not case["expect_abstain"]),
         "abstention_accuracy": avg(abstain_correct) if abstain_correct else None,
         "answerable_case_count": len(answerable_cases),
+        "datahub_enabled_case_count": sum(case.get("datahub_enabled") is True for case in per_case),
+        "datahub_disabled_case_count": sum(case.get("datahub_enabled") is False for case in per_case),
         "abstention_case_count": len(abstain_correct),
         "context_required_case_count": sum(bool(case.get("requires_context") or case.get("relevant_context_ids")) for case in prepared),
         "context_retrieval_accuracy": avg(case["context_hit"] for case in per_case if case.get("context_hit") is not None) if any(bool(case.get("requires_context") or case.get("relevant_context_ids")) for case in prepared) else None,
@@ -431,6 +439,7 @@ def evaluate_retrieval(
         "identity_policy": "same_literary_record_must_match_id_and_at_least_one_path",
         "path_policy": "exact_path_or_explicit_data_root_prefix_only",
         "ranking_modified": False,
+        "datahub_policy": "mandatory_on",
         "metric_definitions": {
             "recall@k": "Relevant source-record pairs retrieved in top K divided by all relevant source-record pairs.",
             "hit_rate@k": "Fraction of answerable queries with at least one relevant source-record pair in top K; alias of hit@k.",
