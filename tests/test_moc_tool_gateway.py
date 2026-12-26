@@ -1,7 +1,10 @@
 import json
 import sqlite3
+import tempfile
 import unittest
+from pathlib import Path
 
+from moc.agent.local_agent import MocLocalAgent
 from moc.agent.tool_gateway import ToolGateway
 
 
@@ -137,6 +140,39 @@ class ToolGatewayTests(unittest.TestCase):
             {"source_id": "a", "source_path": "../outside/file.json"},
         )
         self.assertEqual(traversal["error"]["code"], "invalid_source_identity")
+
+    def test_local_agent_routes_its_retrieval_through_the_gateway(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            data_root = root / "data"
+            source = data_root / "van" / "tac-pham" / "van-ban" / "thi-ca" / "bai-a.json"
+            source.parent.mkdir(parents=True)
+            source.write_text(json.dumps({
+                "id": "bai-a",
+                "title": "Bài A",
+                "author": "Tác giả A",
+                "body": "Toàn văn Bài A.",
+                "textStatus": "complete",
+            }, ensure_ascii=False), encoding="utf-8")
+            agent = MocLocalAgent(db_path=root / "agent.sqlite3")
+            try:
+                stats = agent.ingest_all(data_root)
+                self.assertEqual(stats["records_in_store"], 1)
+                result = agent.ask("Bài A")
+                self.assertTrue(result.evidence_ids)
+                self.assertEqual(
+                    result.evidence_sources[0]["source_id"], "bai-a"
+                )
+                self.assertEqual(
+                    result.reasoning_trace["retrieval"]["literary_matches"][0]["source_path"],
+                    "van/tac-pham/van-ban/thi-ca/bai-a.json",
+                )
+                self.assertEqual(
+                    result.reasoning_trace["steps"][1]["gateway"],
+                    "search_literary_corpus",
+                )
+            finally:
+                agent.close()
 
     def test_unknown_and_write_tools_are_denied(self):
         self.assertEqual(
