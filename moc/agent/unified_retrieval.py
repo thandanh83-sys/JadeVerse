@@ -912,6 +912,19 @@ class UnifiedRetrieval:
             internal_hits.extend(variant_internal)
         literary = UnifiedCandidateMerger.merge(literary_hits)
         internal = UnifiedCandidateMerger.merge(internal_hits)
+        work_lookup_query = bool(re.search(r"\btac pham\b", normalize_text(raw_query)))
+        def is_author_profile(item: dict[str, Any]) -> bool:
+            record = item.get("record", {})
+            kind = str(record.get("record_kind") or "").casefold() if isinstance(record, Mapping) else ""
+            path = str(
+                item.get("source_path") or item.get("repository_path")
+                or item.get("canonical_id") or ""
+            ).replace("\\", "/").casefold()
+            return (
+                kind in {"author", "author_profile", "tac_gia", "tac-gia"}
+                or "/tac-gia/" in ("/" + path.lstrip("/"))
+            )
+
         literary = [
             item for item in literary
             if self._passes_query_evidence_gate(
@@ -920,6 +933,7 @@ class UnifiedRetrieval:
             )
             and str(item.get("canonical_id") or "").rsplit("#", 1)[-1]
                 not in excluded_prior_work_ids
+            and not (work_lookup_query and is_author_profile(item))
         ]
         literary.sort(key=lambda item: (item["tier"], -q10(item["score"], 6), item["canonical_id"]))
         internal.sort(key=lambda item: (item["tier"], -q10(item["score"], 6), item["canonical_id"]))
