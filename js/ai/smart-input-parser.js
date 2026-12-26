@@ -88,13 +88,15 @@ export const SmartInputParser = {
    */
   parse(rawInput, options = {}) {
     const sourceText = String(rawInput ?? '');
-    const boundedSource = sourceText.slice(0, 5000);
+    if (Array.from(sourceText).length > 5000) throw new RangeError('MOC_INPUT_TOO_LONG: maximum 5000 Unicode code points.');
+    const boundedSource = sourceText;
     const cleanText = boundedSource.trim();
     if (!cleanText) {
       return { 
         raw: '', normalized: '', coreKeyword: '', 
         intent: 'search', mood: null, isDeepQuery: false, isFactoid: false,
-        understanding: InputUnderstanding.analyze('', options)
+        understanding: InputUnderstanding.analyze('', options),
+        requestContract: { version: 'moc.input.v1', originalQuery: sourceText, normalizedQuery: '', retrievalQuery: '', intent: 'search', coreKeyword: '', facetQuery: '', queryVariants: [] }
       };
     }
 
@@ -249,7 +251,12 @@ export const SmartInputParser = {
       
       // Các cờ (flags) tiện ích cho MasterAI
       isDeepQuery: ['analyze', 'compare', 'recommend'].includes(detectedIntent),
-      isFactoid: ['factoid', 'list-author-works', 'find-authors-by-nationality', 'find-authors-by-style'].includes(detectedIntent)
+      isFactoid: ['factoid', 'list-author-works', 'find-authors-by-nationality', 'find-authors-by-style'].includes(detectedIntent),
+      requestContract: {
+        version: 'moc.input.v1', originalQuery: sourceText, normalizedQuery: normText,
+        retrievalQuery: cleanText, intent: detectedIntent, coreKeyword, facetQuery,
+        queryVariants: [...new Set([cleanText, coreKeyword, facetQuery].filter(Boolean))].slice(0, 3)
+      }
     };
   }
 };

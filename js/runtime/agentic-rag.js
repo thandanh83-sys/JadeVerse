@@ -90,13 +90,14 @@ function intentFromInput(value, fallback) {
 
 export class AgenticRagPlanner {
     static plan(question, context = {}) {
-        const input = typeof question === 'string' ? question.trim().slice(0, 5000) : '';
-        const intent = intentFromInput(context?.inputIntent, classifyIntent(input));
+        const input = typeof question === 'string' ? question.trim() : '';
+        if (Array.from(input).length > 5000) throw new RangeError('MOC_INPUT_TOO_LONG');
+        const contract = context?.requestContract && typeof context.requestContract === 'object' ? context.requestContract : {};
+        const intent = intentFromInput(context?.inputIntent || contract.intent, classifyIntent(input));
         const targetEntity = safeEntity(context?.targetEntity)
             || safeEntity(context?.activeEntity);
-        const retrievalQuery = typeof context?.retrievalQuery === 'string' && context.retrievalQuery.trim()
-            ? context.retrievalQuery.trim().slice(0, 5000)
-            : input;
+        const retrievalCandidate = context?.retrievalQuery || contract.retrievalQuery;
+        const retrievalQuery = typeof retrievalCandidate === 'string' && retrievalCandidate.trim() ? retrievalCandidate.trim() : input;
         const inputEntities = Array.isArray(context?.inputEntities) ? context.inputEntities : [];
         const contextEntities = Array.isArray(context?.entities) ? context.entities : [];
         const entityNames = [
@@ -104,9 +105,12 @@ export class AgenticRagPlanner {
             ...inputEntities.map(safeEntity).filter(Boolean).map(entity => entity.name),
             ...contextEntities.map(safeEntity).filter(Boolean).map(entity => entity.name)
         ].filter((name, index, list) => name && list.indexOf(name) === index);
-        const coreKeyword = typeof context?.coreKeyword === 'string' ? context.coreKeyword.trim() : '';
-        const facetQuery = typeof context?.facetQuery === 'string' ? context.facetQuery.trim() : '';
-        const normalizedQuery = typeof context?.normalizedQuery === 'string' ? context.normalizedQuery.trim() : '';
+        const coreCandidate = context?.coreKeyword ?? contract.coreKeyword;
+        const facetCandidate = context?.facetQuery ?? contract.facetQuery;
+        const normalizedCandidate = context?.normalizedQuery ?? contract.normalizedQuery;
+        const coreKeyword = typeof coreCandidate === 'string' ? coreCandidate.trim() : '';
+        const facetQuery = typeof facetCandidate === 'string' ? facetCandidate.trim() : '';
+        const normalizedQuery = typeof normalizedCandidate === 'string' ? normalizedCandidate.trim() : '';
         const inputFocus = typeof context?.inputFocus === 'string'
             ? context.inputFocus.trim().toLocaleLowerCase('vi')
             : '';
@@ -136,7 +140,7 @@ export class AgenticRagPlanner {
             retrievalQuery,
             queryVariants: Object.freeze(queries.filter(query => normalizeRouteText(query) !== normalizeRouteText(retrievalQuery)).slice(0, MAX_SEARCH_QUERIES - 1)),
             input: Object.freeze({
-                intent: typeof context?.inputIntent === 'string' ? context.inputIntent : '',
+                intent: typeof (context?.inputIntent || contract.intent) === 'string' ? (context?.inputIntent || contract.intent) : '',
                 focus: typeof context?.inputFocus === 'string' ? context.inputFocus : '',
                 normalizedQuery: normalizedQuery.slice(0, 1000),
                 coreKeyword: coreKeyword.slice(0, 500),

@@ -1350,11 +1350,20 @@ class IntentEngine:
         retrieval_query = re.sub(pattern, "", raw, count=1, flags=re.IGNORECASE).strip(" \t,;:-") if pattern else raw
         if not retrieval_query:
             retrieval_query = raw
-        return {
-            "raw": raw,
-            "normalized": normalize(raw),
+        normalized = normalize(raw)
+        request_contract = {
+            "version": "moc.input.v1",
+            "originalQuery": str(query or ""),
+            "normalizedQuery": normalized,
+            "retrievalQuery": retrieval_query,
             "intent": intent,
-            "retrieval_query": retrieval_query,
+            "coreKeyword": retrieval_query,
+            "facetQuery": retrieval_query,
+            "queryVariants": list(dict.fromkeys(value for value in (retrieval_query, raw) if value))[:3],
+        }
+        return {
+            "raw": raw, "normalized": normalized, "intent": intent,
+            "retrieval_query": retrieval_query, "request_contract": request_contract,
         }
 
 
@@ -1530,7 +1539,10 @@ class MocLocalAgent:
         return self.store.ingest_repository(repository_root)
 
     def ask(self, query: str) -> AgentResult:
-        query = str(query or "").strip()
+        original_query = str(query or "")
+        if len(original_query) > 5000:
+            raise ValueError("MOC_INPUT_TOO_LONG: maximum 5000 Unicode code points")
+        query = original_query.strip()
         if not query:
             raise ValueError("Câu hỏi không được để trống")
         query_inspection = self.untrusted_content_scanner.inspect(query)
@@ -1559,7 +1571,7 @@ class MocLocalAgent:
             # contract as the website runtime. Intent classification remains
             # deterministic; UnifiedRetrieval owns candidate generation,
             # metadata constraints, ID/path matching, deduplication and ranking.
-            input_request = IntentEngine.prepare(query)
+            input_request = IntentEngine.prepare(original_query)
             intent = input_request["intent"]
             gateway_result = self.invoke_tool(
                 "search_literary_corpus",

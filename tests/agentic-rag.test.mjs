@@ -8,6 +8,7 @@ import {
     preservesEvidenceCitations
 } from '../js/runtime/agentic-rag.js';
 import { RagEngine } from '../js/runtime/rag-engine.js';
+import { SmartInputParser } from '../js/ai/smart-input-parser.js';
 
 test('Agentic RAG plans bounded queries from the actual input and resolved entity', () => {
     const plan = AgenticRagPlanner.plan('So sánh nghệ thuật của tác phẩm này', {
@@ -321,4 +322,29 @@ test('Agentic RAG retains lexical intent classification when no Input Parser int
     assert.equal(AgenticRagPlanner.plan('So sánh hai tác phẩm').intent, 'comparison');
     assert.equal(AgenticRagPlanner.plan('Nêu nội dung chính của tác phẩm').intent, 'summary');
     assert.equal(AgenticRagPlanner.plan('Phân tích nghệ thuật Truyện Kiều').intent, 'analysis');
+});
+
+
+test('SmartInputParser emits the canonical cross-runtime request contract without truncation', () => {
+    const original = '  Phân tích Truyện Kiều  ';
+    const parsed = SmartInputParser.parse(original);
+    assert.equal(parsed.requestContract.version, 'moc.input.v1');
+    assert.equal(parsed.requestContract.originalQuery, original);
+    assert.equal(parsed.requestContract.retrievalQuery, original.trim());
+    assert.equal(parsed.requestContract.intent, parsed.intent);
+    assert.ok(parsed.requestContract.queryVariants.length <= 3);
+    assert.throws(() => SmartInputParser.parse('x'.repeat(5001)), /MOC_INPUT_TOO_LONG/);
+});
+
+test('AgenticRagPlanner consumes canonical request-contract fields', () => {
+    const contract = {
+        version: 'moc.input.v1', originalQuery: 'Tóm tắt Truyện Kiều',
+        normalizedQuery: 'tom tat truyen kieu', retrievalQuery: 'Truyện Kiều',
+        intent: 'summary', coreKeyword: 'truyen kieu', facetQuery: 'truyen kieu',
+        queryVariants: ['Truyện Kiều', 'truyen kieu']
+    };
+    const plan = AgenticRagPlanner.plan(contract.originalQuery, { requestContract: contract });
+    assert.equal(plan.intent, 'summary');
+    assert.equal(plan.retrievalQuery, 'Truyện Kiều');
+    assert.equal(plan.input.normalizedQuery, contract.normalizedQuery);
 });

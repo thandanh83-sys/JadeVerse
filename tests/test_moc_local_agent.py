@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from moc.agent.local_agent import MocLocalAgent
+from moc.agent.local_agent import IntentEngine, MocLocalAgent
 from moc.agent.security import (OutputAttestor, ToolInvocationPolicy, UntrustedContentScanner)
 
 
@@ -949,3 +949,24 @@ class OutputAttestorTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class UnifiedInputContractTests(unittest.TestCase):
+    def test_python_input_contract_matches_canonical_shape_and_preserves_original(self):
+        original = "  Phân tích Truyện Kiều  "
+        prepared = IntentEngine.prepare(original)
+        contract = prepared["request_contract"]
+        self.assertEqual(contract["version"], "moc.input.v1")
+        self.assertEqual(contract["originalQuery"], original)
+        self.assertEqual(contract["retrievalQuery"], "Truyện Kiều")
+        self.assertEqual(contract["intent"], "analysis")
+        self.assertLessEqual(len(contract["queryVariants"]), 3)
+
+    def test_local_agent_rejects_overlong_input_instead_of_silently_truncating(self):
+        with tempfile.TemporaryDirectory() as directory:
+            agent = MocLocalAgent(Path(directory) / "input.sqlite3")
+            try:
+                with self.assertRaisesRegex(ValueError, "MOC_INPUT_TOO_LONG"):
+                    agent.ask("x" * 5001)
+            finally:
+                agent.close()

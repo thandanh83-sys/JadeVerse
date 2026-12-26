@@ -274,12 +274,22 @@ export class RagEngine {
     }
 
     async ask(question, { onProgress, onToken, resolveConversationContext, signal, invokeCapability, requestContext } = {}) {
-        const text = typeof question === 'string' ? question.trim().slice(0, 5000) : '';
+        const text = typeof question === 'string' ? question.trim() : '';
         if (!text) return { answer: 'Hãy nhập câu hỏi trước khi tra cứu.', source: 'empty', meta: [] };
+        if (Array.from(text).length > 5000) return { answer: 'Câu hỏi vượt giới hạn 5000 ký tự Unicode; Mộc không xử lý truy vấn bị cắt cụt.', source: 'moc-input-invalid', meta: [], error: 'MOC_INPUT_TOO_LONG' };
         try {
             const context = typeof resolveConversationContext === 'function' ? await resolveConversationContext() : {};
             if (signal?.aborted) throw Object.assign(new Error('RAG request was aborted.'), { name: 'AbortError' });
-            const plan = AgenticRagPlanner.plan(text, context);
+            const parsedInput = requestContext?.parsedInput || SmartInputParser.parse(text);
+            const planningContext = {
+                ...context,
+                requestContract: context?.requestContract || parsedInput.requestContract,
+                inputIntent: context?.inputIntent || parsedInput.intent,
+                coreKeyword: context?.coreKeyword || parsedInput.coreKeyword,
+                facetQuery: context?.facetQuery || parsedInput.facetQuery,
+                normalizedQuery: context?.normalizedQuery || parsedInput.normalized
+            };
+            const plan = AgenticRagPlanner.plan(text, planningContext);
             if (requestContext && typeof requestContext === 'object') requestContext.agenticPlan = plan;
             const retrievalQuery = plan.retrievalQuery;
             requestContext?.trace?.push?.({
