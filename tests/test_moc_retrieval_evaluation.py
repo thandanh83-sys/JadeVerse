@@ -382,6 +382,32 @@ class RetrievalEvaluationTests(unittest.TestCase):
         self.assertEqual(metrics["work_recall@1"], 1.0)
         self.assertEqual(metrics["answer_evidence_accuracy@1"], 1.0)
 
+    def test_false_positive_rate_uses_declared_work_granularity(self):
+        report = evaluate_retrieval(
+            lambda _query: {
+                "literary_evidence": [
+                    {"canonical_id": "work-a", "record": {
+                        "id": "work-a", "raw_json": '{"_moc_source_path":"works/a-review.json"}',
+                    }},
+                    {"canonical_id": "work-a", "record": {
+                        "id": "work-a", "raw_json": '{"_moc_source_path":"works/a-text.json"}',
+                    }},
+                ],
+            },
+            [{
+                "query": "identify work a",
+                "evidence_mode": "work",
+                "relevant_records": [{
+                    "id": "work-a", "work_id": "work-a", "path": "data/works/a-catalog.json",
+                }],
+            }],
+            k_values=(1, 3),
+        )
+        metrics = report["metrics"]
+        self.assertEqual(metrics["false_positive_rate_record"], 1.0)
+        self.assertEqual(metrics["false_positive_rate_work"], 0.0)
+        self.assertEqual(metrics["false_positive_rate"], 0.0)
+
 
 if __name__ == "__main__":
     unittest.main()
