@@ -6872,8 +6872,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 10177,
-      "sha256": "778d9c1d8d9547d77779d47d7493a1ad59ae232f02d4b2bdf466acb380557bdc"
+      "bytes": 10750,
+      "sha256": "a5c107bd1f2c7616692079b69524152351ebc298d983752aa21dd996d3fcd8b2"
     },
     {
       "id": "file:./docs/ai-collaboration-protocol.md",
@@ -8525,8 +8525,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 109448,
-      "sha256": "32531a7be89458c12f632421d886802bc86d2c0583ef11a33b8f0fc7919a059b"
+      "bytes": 112318,
+      "sha256": "0f1cf68e61ca2a15028a985bcd9619868fb429e85871ebf9ef0653c3ca98c678"
     },
     {
       "id": "file:./moc/agent/ranking.py",
@@ -10107,8 +10107,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 54932,
-      "sha256": "fa4ac02c9f5dd6000ed0d6f8e4200e163eb1eb5f0b0e02b1934070bdccfe9b54"
+      "bytes": 55877,
+      "sha256": "194537308ddb4270eb843f16ddee7e65ab81a703d9b8a32eebf30696118390e0"
     },
     {
       "id": "file:./tests/test_moc_retrieval.py",
