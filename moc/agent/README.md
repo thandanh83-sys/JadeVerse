@@ -110,3 +110,29 @@ finally:
 - Ranh giới nguồn vẫn bắt buộc: tệp nội bộ và hội thoại không được biến thành bằng chứng văn học. `ask()` tiếp tục tuân thủ `LiteraryOnlyPolicy`; chỉ lớp truy xuất hợp nhất trả về mọi loại kết quả đã gắn nhãn.
 - DataHub chỉ enrich metadata và đường dẫn; không thêm ranker/BM25 thứ hai.
 - CLI: `python -m moc.agent --unified-search "Nguyễn Trãi"`; phiên tương tác: `/unified-search Nguyễn Trãi` hoặc `/search-all Nguyễn Trãi`. Kết quả JSON có `results` là luồng chuẩn và các projection tương thích ngược.
+
+
+## Human-like Cognitive Architecture — deterministic, inspectable
+
+    Perception → Semantic Understanding → Memory Recall → Cognitive Planning
+              → Curiosity / Gap Detection → Existing Unified Retrieval
+              → Evidence + Rights + Conflict Validation → Discourse / Expression
+              → Metacognitive Reflection → Persistent Turn Memory
+
+human_cognition.py adds a bounded cognitive layer around the existing Local Agent; it does not create a second runtime.
+
+- **Perception and language understanding:** records text modality, a probabilistic language hint, discourse cues, intent, entities, reference resolution and requested literary facets. Image, audio and video perception are not implemented.
+- **Memory:** uses the existing SQLite turn history and exact evidence-linked entities as episodic context. Prior answers are never promoted to literary evidence.
+- **Reasoning and decision:** reuses CognitiveCore, Unified Retrieval, evidence contracts and rights/security gates. It reports unresolved identity, content, rights, ambiguity and source conflicts.
+- **Curiosity:** converts observable gaps into at most five research questions. It does not browse autonomously, infer missing text or edit source records.
+- **Natural-language expression:** a Vietnamese presentation pass normalizes layout without altering claims. DiscourseManager selects a rhetorical order by intent and tracks follow-up continuity; it is not a general-purpose language model.
+- **Metacognition and self-model:** records structural consistency, unmatched evidence IDs, unmapped claims and conflicts. Semantic entailment remains not_proven.
+- **Controlled learning:** feedback remains an audited, bounded ranking signal. It does not train weights, alter source text, approve Graph edges or rewrite code.
+
+Internal diagnostics:
+
+    python -m moc.agent --self-model
+    python -m moc.agent --memory-audit
+    python -m moc.agent --learning-audit
+
+Interactive commands: /self, /memory, /learning. These diagnostics are not part of the public literary-answer surface.

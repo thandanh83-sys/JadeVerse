@@ -32,6 +32,11 @@ from .tool_gateway import ToolGateway
 from .evidence_validation import audit_claim_evidence_contract, audit_evidence_contract_v2, detect_source_conflicts
 from .rights import classify_record_rights, permits_full_text_output, protected_source_text_leaks
 from .input_contract import InputContractError, validate_input_contract
+from .human_cognition import (
+    CognitiveCycle, ControlledLearner, CuriosityEngine, DiscourseManager,
+    MemoryModel, Metacognition, NaturalLanguageEngine, PerceptionEngine,
+    SelfModel, SemanticUnderstanding,
+)
 
 
 def normalize(text: str) -> str:
@@ -1245,6 +1250,30 @@ class LocalStore:
         self.db.commit()
         return int(cursor.lastrowid)
 
+    def recent_turns(self, limit: int = 5) -> list[dict[str, Any]]:
+        """Return minimal episodic context; never reuse old answers as facts."""
+        if isinstance(limit, bool) or not isinstance(limit, int) or limit < 1:
+            return []
+        rows = self.db.execute(
+            "SELECT id,query,intent,evidence_ids,created_at FROM turns ORDER BY id DESC LIMIT ?",
+            (min(limit, 10),),
+        ).fetchall()
+        output = []
+        for row in rows:
+            try:
+                evidence_ids = json.loads(row["evidence_ids"] or "[]")
+            except (TypeError, json.JSONDecodeError):
+                evidence_ids = []
+            output.append({
+                "turn_id": int(row["id"]),
+                "query_sha256": hashlib.sha256(str(row["query"] or "").encode("utf-8")).hexdigest(),
+                "intent": str(row["intent"] or ""),
+                "evidence_ids": [x for x in evidence_ids if isinstance(x, str) and x][:8]
+                    if isinstance(evidence_ids, list) else [],
+                "created_at": str(row["created_at"] or ""),
+            })
+        return output
+
     def record_security_event(self, event_type: str, source_ref: str,
                               content_digest: str, decision: str,
                               indicators: str = "") -> None:
@@ -2082,6 +2111,7 @@ class TextComposer:
             answer_lines = answer.splitlines()
             if len(answer_lines) > 7:
                 answer = "\n".join(answer_lines[:6] + [answer_lines[-1]])
+        answer = NaturalLanguageEngine.render(answer, intent=intent, style=response_style)
         return AgentResult(answer=answer, intent=intent, evidence_ids=ids,
                            source_urls=urls, confidence=0.95 if best["body"] else 0.65)
 
@@ -2145,6 +2175,14 @@ class MocLocalAgent:
             raise ValueError("MOC_INPUT_TOO_LONG: maximum 5000 Unicode code points")
         query = original_query.strip()
         evidence_records: list[dict[str, Any]] = []
+        perception_frame = PerceptionEngine.observe(original_query)
+        memory_snapshot = MemoryModel.snapshot(self.store)
+        learning_snapshot = ControlledLearner.audit(self.store)
+        semantic_frame: dict[str, Any] = {}
+        discourse_plan: dict[str, Any] = {}
+        curiosity_state: dict[str, Any] = {}
+        cognitive_plan: dict[str, Any] = {}
+        cognitive_evidence_state: dict[str, Any] = {"status": "empty"}
         if not query:
             raise ValueError("Câu hỏi không được để trống")
         query_inspection = self.untrusted_content_scanner.inspect(query)
@@ -2197,6 +2235,11 @@ class MocLocalAgent:
                 if validated_contract["retrieval_query"].strip():
                     input_request["retrieval_query"] = validated_contract["retrieval_query"].strip()
             intent = input_request["intent"]
+            semantic_frame = SemanticUnderstanding.interpret(input_request.get("request_contract"))
+            discourse_plan = DiscourseManager.plan(
+                intent, semantic_frame, memory_snapshot,
+                self.store.get_preference("response_style", "balanced"),
+            )
             cognitive_plan = CognitiveCore.plan(
                 input_request["retrieval_query"], intent, max_evidence=8
             )
@@ -2248,6 +2291,7 @@ class MocLocalAgent:
                     records.append(record)
             evidence_records = records
             cognitive_evidence_state = CognitiveCore.assess_evidence(records)
+            curiosity_state = CuriosityEngine.explore(semantic_frame, cognitive_evidence_state, records)
             result = TextComposer.compose(
                 query, intent, records,
                 response_style=self.store.get_preference("response_style", "balanced"),
@@ -2392,12 +2436,48 @@ class MocLocalAgent:
             "source_conflicts": source_conflicts,
             "semantic_entailment": "not_proven",
         }
+        curiosity_state = CuriosityEngine.explore(
+            semantic_frame, cognitive_evidence_state, evidence_records, source_conflicts
+        )
+        reflection = Metacognition.reflect(
+            result.answer, result.evidence_ids, evidence_records,
+            cognitive_evidence_state, evidence_validation, claim_validation, source_conflicts,
+        )
+        validation_bundle["metacognition"] = reflection
         # The validation bundle is embedded before HMAC attestation below.
         result.claim_evidence_contract["validation"] = validation_bundle
         if result.reasoning_trace:
             result.reasoning_trace["claim_evidence_contract"] = result.claim_evidence_contract
             result.reasoning_trace["evidence_validation"] = validation_bundle
 
+        result.reasoning_trace = result.reasoning_trace if isinstance(result.reasoning_trace, dict) else {}
+        result.reasoning_trace["human_cognition"] = {
+            "perception": perception_frame,
+            "semantic_frame": semantic_frame,
+            "memory": memory_snapshot,
+            "discourse_plan": discourse_plan,
+            "curiosity": curiosity_state,
+            "learning": learning_snapshot,
+            "self_model": SelfModel.describe(),
+            "metacognition": reflection,
+            "cognitive_cycle": CognitiveCycle.trace(
+                perception_frame, semantic_frame, memory_snapshot, cognitive_plan,
+                cognitive_evidence_state, curiosity_state, reflection, result.answer,
+            ),
+            "safety_boundary": {
+                "memory_is_not_literary_evidence": True,
+                "feedback_does_not_change_source_or_graph": True,
+                "semantic_entailment": "not_proven",
+            },
+        }
+        result.reasoning_trace.setdefault("steps", [])
+        if isinstance(result.reasoning_trace["steps"], list):
+            result.reasoning_trace["steps"].extend([
+                {"stage": "curiosity_and_gap_detection", "status": "completed",
+                 "gap_count": len(curiosity_state.get("knowledge_gaps", []))},
+                {"stage": "metacognitive_reflection", "status": reflection.get("status", "not_checked"),
+                 "semantic_entailment": "not_proven"},
+            ])
         request_id = secrets.token_urlsafe(12)
         attestation = self.output_attestor.issue_and_verify(
             result.answer,
@@ -2430,6 +2510,15 @@ class MocLocalAgent:
 
     def stats(self) -> dict[str, int]:
         return self.store.stats()
+
+    def self_model_report(self) -> dict[str, Any]:
+        return SelfModel.describe()
+
+    def memory_audit_report(self) -> dict[str, Any]:
+        return MemoryModel.audit(self.store)
+
+    def learning_audit_report(self) -> dict[str, Any]:
+        return ControlledLearner.audit(self.store)
 
     def close(self) -> None:
         self.store.close()

@@ -26,6 +26,9 @@ def main() -> int:
     parser.add_argument("--repository-root", default=".",
                         help="Thư mục repository gốc, mặc định: .")
     parser.add_argument("--stats", action="store_true", help="Hiển thị thống kê local")
+    parser.add_argument("--self-model", action="store_true", help="Hiển thị mô hình năng lực/giới hạn của Mộc")
+    parser.add_argument("--memory-audit", action="store_true", help="Kiểm toán bộ nhớ hội thoại local")
+    parser.add_argument("--learning-audit", action="store_true", help="Kiểm toán học có kiểm soát từ feedback")
     parser.add_argument("--graph-audit", action="store_true", help="Kiểm tra tính toàn vẹn Graph đã nạp")
     parser.add_argument("--graph-export-unverified", type=Path,
                         help="Xuất toàn bộ cạnh Graph chưa xác minh thành JSON để duyệt thủ công; không thay đổi trạng thái cạnh")
@@ -80,6 +83,7 @@ def main() -> int:
         explicit_action = (
             args.ingest or args.ingest_all or args.ingest_repository or args.stats
             or args.evaluate_retrieval or args.evaluate_datahub_ablation
+            or args.self_model or args.memory_audit or args.learning_audit
             or args.graph_audit or args.graph_export_unverified is not None or args.feedback_audit
             or args.source_conflict_audit or args.serve
         )
@@ -99,6 +103,12 @@ def main() -> int:
                              ensure_ascii=False, indent=2))
         if args.stats:
             print(json.dumps(agent.stats(), ensure_ascii=False, indent=2))
+        if args.self_model:
+            print(json.dumps(agent.self_model_report(), ensure_ascii=False, indent=2))
+        if args.memory_audit:
+            print(json.dumps(agent.memory_audit_report(), ensure_ascii=False, indent=2))
+        if args.learning_audit:
+            print(json.dumps(agent.learning_audit_report(), ensure_ascii=False, indent=2))
         if args.graph_audit:
             print(json.dumps(agent.store.index.graph_integrity_report(), ensure_ascii=False, indent=2))
         if args.graph_export_unverified is not None:
@@ -124,7 +134,8 @@ def main() -> int:
         if args.source_conflict_audit:
             print(json.dumps(agent.store.source_conflict_audit_report(), ensure_ascii=False, indent=2))
         if (args.graph_audit or args.graph_export_unverified is not None
-                or args.feedback_audit or args.source_conflict_audit):
+                or args.feedback_audit or args.source_conflict_audit
+                or args.self_model or args.memory_audit or args.learning_audit):
             return 0
         if args.evaluate_datahub_ablation:
             from .evaluation import evaluate_retrieval
@@ -267,7 +278,7 @@ def main() -> int:
         if args.once is not None:
             print(json.dumps(agent.ask(args.once).to_public_dict(), ensure_ascii=False, indent=2))
             return 0
-        if not args.ingest and not args.ingest_all and not args.ingest_repository and not args.stats:
+        if not args.ingest and not args.ingest_all and not args.ingest_repository and not args.stats and not args.self_model and not args.memory_audit and not args.learning_audit:
             print("Mộc Local Agent — nhập câu hỏi; /exit để thoát.")
             for line in sys.stdin:
                 query = line.strip()
@@ -323,6 +334,15 @@ def main() -> int:
                         continue
                     if command[0].lower() == "/stats":
                         print(json.dumps(agent.stats(), ensure_ascii=False))
+                        continue
+                    if command[0].lower() == "/self":
+                        print(json.dumps(agent.self_model_report(), ensure_ascii=False, indent=2))
+                        continue
+                    if command[0].lower() == "/memory":
+                        print(json.dumps(agent.memory_audit_report(), ensure_ascii=False, indent=2))
+                        continue
+                    if command[0].lower() == "/learning":
+                        print(json.dumps(agent.learning_audit_report(), ensure_ascii=False, indent=2))
                         continue
                     print(json.dumps(agent.ask(query).to_public_dict(), ensure_ascii=False))
                 except (ValueError, OSError) as exc:
