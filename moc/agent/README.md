@@ -86,43 +86,27 @@ Bộ xác minh chạy trong Runtime, dùng khóa ngẫu nhiên trong bộ nhớ 
 ## Ranh giới an toàn dữ liệu
 
 Không phục dựng phần văn bản bị khuyết. Không bỏ metadata nguồn/quyền. Không dùng corpus cho huấn luyện trọng số. Câu trả lời phải giữ ID và URL bằng chứng để có thể kiểm tra.
-## Unified Retrieval — ba luồng bằng chứng
+## Unified Retrieval — một luồng kết quả duy nhất
 
 ~~~python
 from moc.agent import MocLocalAgent
 
 agent = MocLocalAgent()
 try:
-    evidence = agent.unified_search('Bài thơ cần tra cứu')
-    literary = evidence['literary_evidence']
-    internal = evidence['internal_references']
-    context = evidence['conversation_context']
+    evidence = agent.unified_search('Nguyễn Trãi')
+    results = evidence['results']  # Luồng kết quả hợp nhất duy nhất
+    for item in results:
+        print(item['evidence_type'], item['canonical_id'], item['score'])
 finally:
     agent.close()
 ~~~
 
-- moc/agent/unified_retrieval.py là lớp hợp nhất; store.py và retrieval.py vẫn là nguồn duy nhất cho công thức xếp hạng văn học v1.2.
-- literary_evidence chỉ chứa bản ghi từ bảng knowledge. Truy xuất exact ID/nhan đề/đường dẫn thuộc tier 1; BM25-MML, partial title, alias và graph đã xác minh thuộc tier 2; Levenshtein fallback thuộc tier 3.
-- Đường dẫn chính thức của bản ghi văn học được chuẩn hóa và lập chỉ mục riêng cho source/content/metadata. Exact path được dùng làm exact anchor 5.0; không áp dụng điểm này cho file nội bộ.
-- internal_references chỉ chứa internal_files. Thứ tự riêng: exact path, exact filename, symbol/BM25, partial/Levenshtein. Nó không bao giờ được nhập vào literary_evidence hoặc dùng làm nguồn trả lời văn học.
-- conversation_context chỉ chứa lượt hội thoại phù hợp theo token overlap; không trộn với bản ghi văn học.
-- Khóa chống trùng là cặp (source_store, canonical_id); mỗi kết quả giữ matched_branches và provenance.
-- DataHub.search() tiếp tục ủy quyền xếp hạng cho Search adapter hiện có; DataHub chỉ bổ sung sourcePath, contentPath, metadataPath, sourceUrl, recordKind, aliases và sha256. Không thêm BM25 hoặc ranker thứ hai.
-- diagnostics báo branch hits, branch hit rate, dedup ratio, DataHub enrichment, số lượng từng lane và zero-evidence rate. recall_gain_from_datahub hiện là 0 vì DataHub chỉ hydrate metadata, không tự sinh candidate.
-- Các trường path chuẩn hóa là khóa tra cứu không phân biệt hoa/thường; đường dẫn gốc luôn được giữ để truy vết. Không tự resolve .. hoặc thay đổi đường dẫn gốc.
-- Bộ API hợp nhất không thay đổi ask() và không nới LiteraryOnlyPolicy. Giao diện hỏi đáp văn học hiện hữu chỉ sử dụng bằng chứng văn học; các lane nội bộ/ngữ cảnh được trả riêng để runtime có thể kiểm soát quyền sử dụng.
-### Hợp nhất nhiều truy vấn và chỉ mục đường dẫn
-
-- Query router tạo tối đa 3 biến thể xác định cho truy vấn so sánh hoặc chuỗi truy vấn phân tách; mỗi nhánh gọi lại pipeline văn học v1.2 và lane tệp nội bộ, sau đó UnifiedCandidateMerger hợp nhất theo cặp (source_store, canonical_id).
-- Mỗi candidate giữ provenance theo nhánh và biến thể truy vấn. Tier là thứ tự ưu tiên hiển thị, không sửa công thức S_final.
-- Metadata Jaccard chỉ được ghi nhận như nhánh/provenance, không cộng điểm vào công thức đóng băng. Alias cũng không tự tạo bonus điểm; chúng chỉ tạo nhánh ứng viên tier 2.
-- SimHash64 trả tối đa 3 lexical-neighbour suggestions trong diagnostics với relationship_claimed=false. Gợi ý SimHash không tự tạo cạnh variant_of hoặc khẳng định hai tác phẩm là dị bản.
-- Path columns được đồng bộ bằng SQLite triggers khi knowledge.raw_json hoặc internal_files.path được thêm/cập nhật; index không chỉ backfill lúc khởi tạo.
-- DataHub file field được nhận diện như official metadata/source path cùng với sourcePath/sourceFile; contentFile và metadataFile vẫn là hai trường độc lập.
-### Gọi Unified Retrieval từ CLI
-
-~~~powershell
-python -m moc.agent --unified-search "data/van/tac-pham/danh-gia/thi-ca/ten-tac-pham.json"
-~~~
-
-Trong phiên tương tác, dùng `/unified-search <truy vấn>` để xem EvidencePack JSON gồm ba lane. Lệnh này chỉ truy xuất và hiển thị kết quả; nó không biến internal_references thành bằng chứng cho câu trả lời văn học. `--once` vẫn là đường hỏi đáp văn học và không dùng đồng thời với `--unified-search`.
+- `moc/agent/unified_retrieval.py` điều phối toàn bộ truy xuất trong một pipeline và trả về một danh sách chuẩn `results`.
+- Các bộ truy xuất con vẫn giữ đúng chuyên môn: exact ID/title/path, FTS5 candidate generation, BM25-MML, alias, metadata Jaccard, Graph đã xác minh, Levenshtein, SimHash suggestions, internal-file search và conversation context.
+- Tất cả candidate bằng chứng được hợp nhất theo khóa `(source_store, canonical_id)`; không gộp nhầm hai bản ghi khác kho. Mỗi kết quả có `evidence_type`, `matched_branches` và `provenance`.
+- Thứ tự kết quả thống nhất: tier tăng dần, Q10(score, 6) giảm dần, source_store và canonical_id tăng dần. Đây là chính sách điều phối/hiển thị; không thay đổi công thức Store v1.2-FINAL-MASTER và không tuyên bố điểm thô giữa các loại nguồn là cùng một thang đo xác suất.
+- SimHash vẫn là gợi ý tương đồng trong diagnostics, không phải bằng chứng và không tự tạo quan hệ `variant_of`.
+- `literary_evidence`, `internal_references` và `conversation_context` được giữ như các projection tương thích ngược từ cùng kết quả chuẩn. Chúng không còn là ba engine hoặc ba pipeline độc lập.
+- Ranh giới nguồn vẫn bắt buộc: tệp nội bộ và hội thoại không được biến thành bằng chứng văn học. `ask()` tiếp tục tuân thủ `LiteraryOnlyPolicy`; chỉ lớp truy xuất hợp nhất trả về mọi loại kết quả đã gắn nhãn.
+- DataHub chỉ enrich metadata và đường dẫn; không thêm ranker/BM25 thứ hai.
+- CLI: `python -m moc.agent --unified-search "Nguyễn Trãi"`; phiên tương tác: `/unified-search Nguyễn Trãi` hoặc `/search-all Nguyễn Trãi`. Kết quả JSON có `results` là luồng chuẩn và các projection tương thích ngược.
