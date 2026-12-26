@@ -46,6 +46,14 @@ class MocLocalAgentTests(unittest.TestCase):
         self.assertEqual(result["status"], "review_required")
         self.assertEqual(self.agent.speech_profile()["stage"], "babble")
 
+    def test_speech_stage_advances_only_after_explicit_review(self):
+        result = self.agent.advance_speech_stage(
+            "first_words", reviewer="mentor", note="Đã kiểm tra bài luyện.", approved=True
+        )
+        self.assertEqual(result["status"], "advanced")
+        self.assertEqual(self.agent.speech_profile()["stage"], "first_words")
+        self.assertEqual(self.agent.self_model_report()["speech_profile"]["stage"], "first_words")
+
     def test_poem_and_collection_are_distinct_records(self):
         self.agent.ingest(self.corpus, source_root=self.root)
         collection_corpus = self.root / "collection.jsonl"

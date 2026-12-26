@@ -10677,8 +10677,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 2573,
-      "sha256": "da824323b75d327048ed0114a3884085e40151aab08655bc4d7579fcf875eeaf"
+      "bytes": 2999,
+      "sha256": "c90bf94f10edd0a5ed44bfbb3dc1afc3676f908463163b76861a80aaaf989fef"
     },
     {
       "id": "file:./tests/test_moc_cli.py",
@@ -10859,8 +10859,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 62879,
-      "sha256": "241866fd8ad6eb7029def871189eb9ac196fca4e167a30dabe1597e14c7e10a1"
+      "bytes": 62973,
+      "sha256": "d69971f6ac73a0106ab468b082264dcb7eee09be93179a416a26152140bfc771"
     },
     {
       "id": "file:./tests/test_moc_local_server.py",
