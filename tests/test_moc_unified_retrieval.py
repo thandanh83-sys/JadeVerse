@@ -146,8 +146,8 @@ class UnifiedRetrievalTests(unittest.TestCase):
     def test_one_unified_result_stream_contains_typed_evidence_from_all_sources(self):
         class FakeIndex:
             def run_pipeline(self, query):
-                return {"score_data": {"corpus_rows": [], "exact_scores": {}, "bm25_scores": {}, "lev_scores": {}},
-                        "breakdowns": {}, "graph_hits": []}
+                return {"score_data": {"exact_scores": {"work-a": 5.0}, "bm25_scores": {}, "lev_scores": {}},
+                        "breakdowns": {"work-a": {"total": 5.0}}, "graph_hits": []}
         result = UnifiedRetrieval(self.db, FakeIndex()).retrieve("Bài thơ A")
         unified = result["results"]
         self.assertTrue(unified)
