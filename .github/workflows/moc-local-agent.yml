@@ -58,6 +58,22 @@ jobs:
           print({"tracked_files": tracked, "internal_files_indexed": indexed,
                  "read_errors": skipped})
           PY
+      # Run a small, explicit seed benchmark against the freshly ingested corpus.
+      # Labels are verified catalog IDs; this is a smoke baseline, not a human-reviewed
+      # representative ground-truth set for final quality acceptance.
+      - name: Measure labelled retrieval benchmark
+        run: |
+          python -m moc.agent --ingest-all --data-root data --db /tmp/moc-retrieval-benchmark.sqlite3
+          python -m moc.agent --db /tmp/moc-retrieval-benchmark.sqlite3 --evaluate-retrieval --benchmark tests/fixtures/moc-retrieval-benchmark.jsonl > moc-retrieval-benchmark-report.json
+          cat moc-retrieval-benchmark-report.json
+      - name: Upload retrieval benchmark report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: moc-retrieval-benchmark-report
+          path: moc-retrieval-benchmark-report.json
+          if-no-files-found: ignore
+          retention-days: 30
       # Execute a real unified retrieval query against the freshly ingested corpus.
       - name: Run Mộc unified retrieval for Nguyễn Trãi
         run: |
