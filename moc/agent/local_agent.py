@@ -42,6 +42,7 @@ from .developmental_system import DevelopmentalSystem
 from .brain import BrainEngine
 from .developmental_cognition import DevelopmentalCognitionEngine
 from .language_development import VietnameseAlphabetTutor
+from .speech_development import SpeechDevelopmentEngine
 
 
 def normalize(text: str) -> str:
@@ -1221,6 +1222,26 @@ class LocalStore:
                         return True
         return False
 
+    def speech_profile(self) -> dict[str, Any]:
+        """Return Mộc's current, human-reviewed speech-development stage."""
+        return self.speech_development.profile()
+
+    def speech_lesson(self) -> dict[str, Any]:
+        """Return one small practice lesson for Mộc's current stage."""
+        return self.speech_development.lesson()
+
+    def check_speech_practice(self, expected: str, submitted: str) -> dict[str, Any]:
+        """Check a text practice attempt without persisting the submitted text."""
+        return self.speech_development.check_practice(expected, submitted)
+
+    def advance_speech_stage(
+        self, target_stage: str, *, reviewer: str, note: str, approved: bool = False
+    ) -> dict[str, Any]:
+        """Advance exactly one speech stage after explicit mentor review."""
+        return self.speech_development.advance_stage(
+            target_stage, reviewer=reviewer, note=note, approved=approved
+        )
+
     def unified_search(self, query: str) -> dict[str, Any]:
         """Return one ranked result stream with typed, backward-compatible projections."""
         return self.unified_retrieval.retrieve(query)
@@ -2137,6 +2158,8 @@ class MocLocalAgent:
         self.developmental = DevelopmentalSystem(self.store.db)
         # Conversational literacy tutor is separate from literary evidence and Store v1.2.
         self.language_tutor = VietnameseAlphabetTutor()
+        # Mộc's own staged text-expression curriculum; separate from literary evidence.
+        self.speech_development = SpeechDevelopmentEngine(self.store.db)
         self.security_policy = LiteraryOnlyPolicy()
         self.output_attestor = OutputAttestor()
         self.security_skill_registry = SecuritySkillRegistry(attestor=self.output_attestor)
