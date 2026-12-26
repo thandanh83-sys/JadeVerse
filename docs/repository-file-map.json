@@ -8721,8 +8721,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 83034,
-      "sha256": "2ff7f268b0527aa021c1672fd66cb890325fd7a322af715c6be34c28a83cba9d"
+      "bytes": 83547,
+      "sha256": "04abdde34776904cada7da05e0dba2fdbd3185ad30342783c5869da881960790"
     },
     {
       "id": "file:./moc/knowledge/README.md",
@@ -10093,8 +10093,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 20351,
-      "sha256": "d738f170ffa95106ecd59973c6773a05bbe5d1d27d75c5ad57cf973f3d10d846"
+      "bytes": 22500,
+      "sha256": "9b0a0218081522014ae6caddd96e899f6d44914985a97932864256b9cba7b708"
     },
     {
       "id": "file:./tests/test_moc_schema_adapter.py",
