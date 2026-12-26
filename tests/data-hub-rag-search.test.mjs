@@ -727,3 +727,55 @@ test('DataHub resolves work-side disputed, unverified, collective, collection an
         DataHub.clearCache();
     }
 });
+
+
+test('DataHub resolves exact source, metadata and content paths through one canonical record ID', () => {
+    const originalRecords = STATE.GLOBAL_RECORDS;
+    const originalIndex = STATE.GLOBAL_INDEX;
+    const id = 'work-exact-path-resolution';
+    const record = {
+        id,
+        group: 'tinh-hoa',
+        data: {
+            title: 'Tác phẩm định tuyến theo đường dẫn',
+            file: `van/tac-pham/danh-gia/thi-ca/${id}.json`,
+            metadataFile: `van/tac-pham/danh-gia/thi-ca/${id}.json`,
+            contentFile: `van/tac-pham/van-ban/thi-ca/${id}.json`
+        }
+    };
+    try {
+        STATE.GLOBAL_RECORDS = [record];
+        STATE.GLOBAL_INDEX = new Map([[id, record]]);
+        DataHub.clearCache();
+
+        assert.deepEqual(DataHub.resolveIdFromPath(`data/${record.data.file}`), {
+            id,
+            group: 'tinh-hoa',
+            matchedPath: record.data.file,
+            pathKind: 'source'
+        });
+        assert.deepEqual(DataHub.resolveIdFromPath(record.data.contentFile.replaceAll('/', '\\\\')), {
+            id,
+            group: 'tinh-hoa',
+            matchedPath: record.data.contentFile,
+            pathKind: 'content'
+        });
+        assert.equal(DataHub.resolveIdFromPath(`${id}.json`), null, 'basename-only matches are not exact paths');
+        assert.equal(DataHub.resolveIdFromPath('../' + record.data.file), null, 'path traversal is rejected');
+        assert.equal(DataHub.resolveIdFromPath('/' + record.data.file), null, 'absolute paths are rejected');
+
+        const duplicate = {
+            id: 'work-exact-path-duplicate',
+            group: 'tinh-hoa',
+            data: { title: 'Bản ghi trùng đường dẫn', file: record.data.file }
+        };
+        STATE.GLOBAL_RECORDS = [record, duplicate];
+        STATE.GLOBAL_INDEX = new Map([[id, record], [duplicate.id, duplicate]]);
+        DataHub.clearCache();
+        assert.equal(DataHub.resolveIdFromPath(record.data.file), null, 'ambiguous paths remain unresolved');
+    } finally {
+        STATE.GLOBAL_RECORDS = originalRecords;
+        STATE.GLOBAL_INDEX = originalIndex;
+        DataHub.clearCache();
+    }
+});
