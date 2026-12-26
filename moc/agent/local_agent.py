@@ -100,6 +100,15 @@ def _record_kind(item: dict[str, Any]) -> str:
     return "literary_work"
 
 
+def _moc_system_version() -> str | None:
+    version_file = Path(__file__).resolve().parents[2] / "VERSION"
+    try:
+        value = version_file.read_text(encoding="utf-8").strip()
+    except OSError:
+        return None
+    return value or None
+
+
 def _record_body(item: dict[str, Any]) -> str:
     """Index every non-internal field, including nested metadata and text."""
     parts = []
@@ -176,6 +185,7 @@ class LocalStore:
         self.db.row_factory = sqlite3.Row
         self.db.execute("PRAGMA journal_mode=WAL")
         self.db.execute("PRAGMA synchronous=NORMAL")
+        self.system_version = _moc_system_version()
         self.db.executescript("""
             CREATE TABLE IF NOT EXISTS knowledge (
                 id TEXT PRIMARY KEY, title TEXT NOT NULL, author TEXT,
@@ -186,16 +196,20 @@ class LocalStore:
             CREATE TABLE IF NOT EXISTS turns (
                 id INTEGER PRIMARY KEY AUTOINCREMENT, query TEXT NOT NULL,
                 answer TEXT NOT NULL, intent TEXT NOT NULL, evidence_ids TEXT NOT NULL,
+                system_version TEXT,
+                result_snapshot_json TEXT NOT NULL DEFAULT '{}',
                 created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
             );
             CREATE TABLE IF NOT EXISTS feedback (
                 id INTEGER PRIMARY KEY AUTOINCREMENT, turn_id INTEGER,
                 rating TEXT NOT NULL, note TEXT NOT NULL DEFAULT '',
+                query_id TEXT, system_version TEXT, result_snapshot_sha256 TEXT,
                 created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
             );
             CREATE TABLE IF NOT EXISTS feedback_targets (
                 turn_id INTEGER NOT NULL, record_id TEXT NOT NULL,
                 rating TEXT NOT NULL, note TEXT NOT NULL DEFAULT '',
+                query_id TEXT, system_version TEXT, result_snapshot_sha256 TEXT,
                 created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
                 UNIQUE(turn_id, record_id)
             );
@@ -224,6 +238,7 @@ class LocalStore:
                 "ALTER TABLE knowledge ADD COLUMN record_kind TEXT NOT NULL DEFAULT 'literary_work'"
             )
         self._init_v12_metadata_schema()
+        self._ensure_feedback_provenance_schema()
         self._migrate_feedback_targets()
         self._refresh_all_feedback_flags()
         self.db.commit()
