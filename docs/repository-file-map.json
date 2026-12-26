@@ -8525,8 +8525,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 83719,
-      "sha256": "89d0bf835e597443de9facbf83c0b91e2f87603b7273cb2a4ca08d4f8e3d4a54"
+      "bytes": 84457,
+      "sha256": "6badab12b38af41de58049d82f56d6c44a5ac4664ab4c064963a8c4fef8a7328"
     },
     {
       "id": "file:./moc/agent/ranking.py",
@@ -8581,8 +8581,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 21973,
-      "sha256": "67707d95642aee35458fdbc4d6c53a37c66d3dd03d4064e788499f68eb52aefb"
+      "bytes": 21982,
+      "sha256": "3d77358e235505d755b5a1082b97160c1f4cac6e0f35e4166e6aee3f361d740f"
     },
     {
       "id": "file:./moc/agent/security_skills/LICENSE-APACHE-2.0",
