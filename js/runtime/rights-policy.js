@@ -50,12 +50,12 @@ export function canExportFullText(recordOrStatus) {
 function normalizeForProtectedMatch(value) {
     return String(value || '')
         .normalize('NFD')
-        .replace(/[\\u0300-\\u036f]/g, '')
+        .replace(/[\u0300-\u036f]/g, '')
         .toLowerCase()
         .replace(/đ/g, 'd')
         .replace(/[^a-z0-9]+/g, ' ')
         .trim()
-        .replace(/\\s+/g, ' ');
+        .replace(/\s+/g, ' ');
 }
 
 /** Deterministic fail-closed check for verbatim echoes from non-exportable sources. */

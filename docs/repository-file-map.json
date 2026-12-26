@@ -29,9 +29,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 705,
+    "fileCount": 706,
     "directoryCount": 107,
-    "referenceEdgeCount": 2220,
+    "referenceEdgeCount": 2222,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -45,7 +45,7 @@
       "native-model-runtime": 11,
       "root-or-configuration": 51,
       "styles": 6,
-      "tests": 104
+      "tests": 105
     },
     "filesByMocRole": {
       "application-organ": 6,
@@ -67,10 +67,10 @@
       "shared-capability-semantics": 1,
       "system-configuration": 49,
       "system-maintenance": 14,
-      "verification": 104,
+      "verification": 105,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 705
+    "filesWithMocFootprint": 706
   },
   "directories": [
     {
@@ -1268,8 +1268,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 20940,
-      "sha256": "0de27e89e470833024ddc0b69a5abec46bb55d23e04606894f97924de4528a6f"
+      "bytes": 21026,
+      "sha256": "78d8b0e50d044c1b991725056f7c0a8c0507b604c7170d62346abcfa534cb716"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -8563,8 +8563,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 30132,
-      "sha256": "aedc9c95eeda43f6192480722dd1aaee043ac0aa98d768282a91a86a6cb9fa90"
+      "bytes": 30637,
+      "sha256": "e05c8f5372153270a642c838270226de677e4eb5cca86f54f74e5c12d938ec47"
     },
     {
       "id": "file:./js/runtime/rag-engine.js",
@@ -8591,8 +8591,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 2294,
-      "sha256": "4f534da48e8a0bf5a6c9043a9b1ed9be2ad17912af9e39cb716603a25722d4a2"
+      "bytes": 3747,
+      "sha256": "4a1346a7cc7194ace302116f921fdfd52687a93952f2ba207d6a41df008948da"
     },
     {
       "id": "file:./js/search.js",
@@ -8801,8 +8801,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 19122,
-      "sha256": "3bb50818927c4e3f217e7d7ae0598f300e0aa50330675e349f866f210f021feb"
+      "bytes": 19393,
+      "sha256": "1f22f7fbe4abba47623d4316551062bcd26fc3a08198a1dbccd32c2272f53a05"
     },
     {
       "id": "file:./moc/agent/evaluation.py",
@@ -9911,6 +9911,20 @@
       "sha256": "67c2d9466d4bba047b4237cb7e8806bbe2407834b54bcd2e753aae1e8cbd0f02"
     },
     {
+      "id": "file:./tests/moc-rights-policy.test.mjs",
+      "path": "./tests/moc-rights-policy.test.mjs",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "mjs",
+      "bytes": 1948,
+      "sha256": "1706653570048fcd7a8809833109c8aecdf78ce10c300b31d506dba0917bd765"
+    },
+    {
       "id": "file:./tests/moc-style-prompt.test.mjs",
       "path": "./tests/moc-style-prompt.test.mjs",
       "category": "tests",
@@ -10551,8 +10565,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 6276,
-      "sha256": "9ae16f379febfd8a0362866321cf5101c9f3a33fa0ef4470054a5ccddeeca91e"
+      "bytes": 6750,
+      "sha256": "30ff33fafad69db49b41157851fbd823a316539669ed51c3775db9f488c8f89f"
     },
     {
       "id": "file:./tests/test_moc_evidence_validation.py",
@@ -11659,6 +11673,12 @@
       "to": "file:./tests/moc-ledger-and-cancellation.test.mjs",
       "relation": "workflow-path-literal",
       "specifier": "tests/moc-ledger-and-cancellation.test.mjs"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "file:./tests/moc-rights-policy.test.mjs",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/moc-rights-policy.test.mjs"
     },
     {
       "from": "file:./.github/workflows/moc-local-agent.yml",
@@ -23671,6 +23691,12 @@
       "to": "file:./js/network/data-hub.js",
       "relation": "module-import",
       "specifier": "../js/network/data-hub.js"
+    },
+    {
+      "from": "file:./tests/moc-rights-policy.test.mjs",
+      "to": "file:./js/runtime/rights-policy.js",
+      "relation": "module-import",
+      "specifier": "../js/runtime/rights-policy.js"
     },
     {
       "from": "file:./tests/moc-style-prompt.test.mjs",
