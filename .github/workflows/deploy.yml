@@ -19,7 +19,7 @@
 name: Deploy to GitHub Pages
 
 on:
-  # Publish every accepted source/data/runtime change on main. Live Browser E2E
+  # Publish every accepted source, corpus, or runtime change on main. Live Browser E2E
   # is gated on this workflow_run completing successfully.
   push:
     branches: [main]
