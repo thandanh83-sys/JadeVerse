@@ -8333,8 +8333,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 48573,
-      "sha256": "f3be272f5e872bc070a70c222ea1c028ffe8808287f43e36dd66ab86db846b22"
+      "bytes": 49067,
+      "sha256": "7502048597c41c443ea292819e64b38a83a58928c3e69bc145bde2bee4176f25"
     },
     {
       "id": "file:./moc/CONTINUOUS_COLLABORATION_PROTOCOL.md",
@@ -8375,8 +8375,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 15130,
-      "sha256": "e43318a18fbb07f47ec5bc5641b892a1f258c8a3fcdb6f635654c8a2215fe880"
+      "bytes": 15648,
+      "sha256": "52c1d8556bac44d10b0fe09de9029b8cc836fbcfbcd74bb0d46c0c1ea02b7dc1"
     },
     {
       "id": "file:./moc/agent/__init__.py",
@@ -9929,8 +9929,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 11385,
-      "sha256": "b44bf5df74041e99e09f0e824670873556ca7a94d1b03336b551b87586204b8e"
+      "bytes": 12633,
+      "sha256": "d893d1d12826d57c28d8849a5fab8e5f04c594c157ce1a6ca4c36b8735d91921"
     },
     {
       "id": "file:./tests/test_normalize_all.py",
