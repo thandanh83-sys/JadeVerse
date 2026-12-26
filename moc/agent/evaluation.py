@@ -459,7 +459,7 @@ def evaluate_retrieval(
 
     for k in ks:
         for metric in (
-            "recall", "record_recall", "norm_recall", "hit", "hit_rate", "precision", "precision_actual", "precision_strict_k",
+            "recall", "record_recall", "norm_recall", "hit", "hit_rate", "record_hit_rate", "work_hit_rate", "precision", "precision_actual", "precision_strict_k",
             "work_recall", "work_precision", "ndcg", "answer_evidence_accuracy",
         ):
             key = f"{metric}@{k}"
