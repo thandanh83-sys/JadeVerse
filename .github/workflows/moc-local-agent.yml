@@ -95,6 +95,7 @@ jobs:
                       "repository_path": json.loads(row["raw_json"]).get("_moc_repo_path"),
                   } for row in rows],
               }, ensure_ascii=False, indent=2))
+              diagnostic_cases = []
               for query in (
                   "thuở trời đất nổi cơn gió bụi",
                   "khách má hồng nhiều nỗi truân chuyên",
