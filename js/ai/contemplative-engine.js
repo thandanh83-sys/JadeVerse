@@ -287,7 +287,7 @@ export const ContemplativeEngine = {
                 dimension: 'nhac_dieu',
                 quote: safeQuote,
                 question: `Câu thơ "${safeQuote}" có nhịp dồn dập (nhiều thanh Trắc). ` +
-                          `Ta tự hỏi: nhịp nhanh ấy có đang làm cảm xúc vỡ ra, hay đang làm nó cô đọng lại?`
+                          `Mộc tự hỏi: nhịp nhanh ấy có đang làm cảm xúc vỡ ra, hay đang làm nó cô đọng lại?`
             };
         }
 
@@ -323,7 +323,7 @@ export const ContemplativeEngine = {
             quote: coreLine,
             question: `Bài thơ không có vần rõ ràng. ` +
                       `Đó không phải là điều xấu — thơ tự do có cái hay riêng. ` +
-                      `Ta tự hỏi: cái không vần ấy có đang phục vụ một ý tưởng nào không?`
+                      `Mộc tự hỏi: cái không vần ấy có đang phục vụ một ý tưởng nào không?`
         };
     },
 
@@ -352,7 +352,7 @@ export const ContemplativeEngine = {
                 dimension: 'chuyen_hoa',
                 quote: coreLine,
                 question: `Câu tiếp theo (sau "${coreLine}") mở ra một hướng mới. ` +
-                          `Ta tự hỏi: hướng ấy có đang kéo cảm xúc đi xa quá không?`
+                          `Mộc tự hỏi: hướng ấy có đang kéo cảm xúc đi xa quá không?`
             };
         }
 
