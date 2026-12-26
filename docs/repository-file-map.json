@@ -29,9 +29,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 711,
+    "fileCount": 713,
     "directoryCount": 107,
-    "referenceEdgeCount": 2222,
+    "referenceEdgeCount": 2223,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -43,9 +43,9 @@
       "documentation": 24,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
-      "root-or-configuration": 52,
+      "root-or-configuration": 53,
       "styles": 6,
-      "tests": 106
+      "tests": 107
     },
     "filesByMocRole": {
       "application-organ": 6,
@@ -65,12 +65,12 @@
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
-      "system-configuration": 50,
+      "system-configuration": 51,
       "system-maintenance": 14,
-      "verification": 106,
+      "verification": 107,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 711
+    "filesWithMocFootprint": 713
   },
   "directories": [
     {
@@ -6868,8 +6868,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 4782,
-      "sha256": "18b5c73a9f5311c0130c26410dcfeead90deec55d815f29d971783ee389accc3"
+      "bytes": 5023,
+      "sha256": "d50d703eceb4630bf71b04740d2e4f8b87c6bfe120d5c671492cc040b003c428"
     },
     {
       "id": "file:./docs/MOC-SPACEFLIGHT-PATTERN-ADAPTATION.md",
@@ -6882,8 +6882,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 5412,
-      "sha256": "57ac3705908fd9eb9dc987d97c27eff5dbb461f06fab493409e57500fe4e7146"
+      "bytes": 5456,
+      "sha256": "0e394d660d528542f37cd088166519e2a7f69c1932b1a35b93bad602acb5073f"
     },
     {
       "id": "file:./docs/MOC_SKILL_OWNERSHIP_AND_DEDUP_AUDIT.md",
@@ -9001,6 +9001,20 @@
       "sha256": "300be676951f5b7e520aa6af49551e4aeb5b3e36b8441a083f34832f1f1ffe25"
     },
     {
+      "id": "file:./moc/agent/runtime_lifecycle.py",
+      "path": "./moc/agent/runtime_lifecycle.py",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "py",
+      "bytes": 3807,
+      "sha256": "360144ddd0cf401dcef0e0dfebe52e9eaca0e575e2816d68240d155a23bc2a85"
+    },
+    {
       "id": "file:./moc/agent/security.py",
       "path": "./moc/agent/security.py",
       "category": "root-or-configuration",
@@ -9151,8 +9165,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 7877,
-      "sha256": "a315300d2efc062352446cfbb1aea48dfdf916f40ab3c0225a9e2ad5857419fc"
+      "bytes": 8897,
+      "sha256": "32f036be4232045e842af7296665ba17f926dc376abc88e291a0db21b61ab4f7"
     },
     {
       "id": "file:./moc/agent/store.py",
@@ -10719,8 +10733,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 6031,
-      "sha256": "5b44717ea4cdba87cb6ef900031316db980fbd07fe0bd90e3b8af6016ccf7b2c"
+      "bytes": 6533,
+      "sha256": "51232c83a51b004a0cf90d852da27c2ff1851f71e9ad98ba61a517498a73be08"
     },
     {
       "id": "file:./tests/test_moc_protected_vault.py",
@@ -10763,6 +10777,20 @@
       "format": "py",
       "bytes": 23393,
       "sha256": "b45c7caae1cb536ea89bd10dae64aead5c20eace7c7610f8d3f1d081844c6e88"
+    },
+    {
+      "id": "file:./tests/test_moc_runtime_lifecycle.py",
+      "path": "./tests/test_moc_runtime_lifecycle.py",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 2396,
+      "sha256": "f385e8dd874d7c9fc0415220b0447a1018ce06ee93e910e053e2b34cfefd0c42"
     },
     {
       "id": "file:./tests/test_moc_schema_adapter.py",
@@ -23053,6 +23081,12 @@
       "to": "file:./moc/agent/input_contract.py",
       "relation": "python-import",
       "specifier": "moc/agent/input_contract.py"
+    },
+    {
+      "from": "file:./moc/agent/server.py",
+      "to": "file:./moc/agent/runtime_lifecycle.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/runtime_lifecycle.py"
     },
     {
       "from": "file:./moc/agent/store.py",
