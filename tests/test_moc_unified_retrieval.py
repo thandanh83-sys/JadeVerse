@@ -925,7 +925,7 @@ class UnifiedRetrievalTests(unittest.TestCase):
             json.dumps({
                 "_moc_source_path": "van/tac-pham/danh-muc.json",
                 "_moc_repo_path": "data/van/tac-pham/danh-muc.json",
-                "_moc_source_id": "quoc-am-thi-tap",
+                "id": collection_id,
                 "authorId": "tac-gia-nguyen-trai",
                 "recordType": "collection",
                 "workForm": "poetry_collection",
