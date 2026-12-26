@@ -691,8 +691,12 @@ class MocKnowledgeIndex:
     @staticmethod
     def detect_graph_hops(query: str, seed_count: int) -> int:
         normalized = normalize_vi(query)
+        # Match Unified Retrieval intent vocabulary for deterministic path mode.
         path_mode = bool(
-            re.search(r"\b(?:quan he|relationship|path)\b", normalized)
+            re.search(
+                r"\b(?:quan he|lien he|relationship|path|duong di|ket noi|"
+                r"tac gia|tac pham|the loai|phien ban)\b", normalized
+            )
             or int(seed_count) >= 2
         )
         return GRAPH_SHORTEST_MAX_HOPS if path_mode else GRAPH_MAX_HOPS
