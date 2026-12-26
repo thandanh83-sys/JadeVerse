@@ -75,6 +75,36 @@ jobs:
         run: python tools/audit_moc_architecture.py --repo-root . --output moc-architecture-audit.json > /dev/null
       - name: Test Mộc architecture audit
         run: python -m unittest discover -s tests -p "test_moc_architecture_audit.py" -v
+      - name: Mộc reads and reflects on every Git-tracked repository file
+        run: |
+          python -m moc.agent --db /tmp/moc-repository-reflection.sqlite3 --reflect-repository --repository-root . > moc-repository-reflection-report.json
+          cat moc-repository-reflection-report.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("moc-repository-reflection-report.json").read_text(encoding="utf-8"))
+          reflection = report["reflection"]
+          assert reflection["status"] == "completed", reflection
+          assert reflection["files_seen"] == reflection["files_reflected"], reflection
+          assert reflection["all_files_accounted_for"], reflection
+          assert reflection["unreadable_files"] == 0, reflection
+          assert reflection["reflection_passes"] == ["observe", "understand", "connect", "critique"], reflection
+          print({
+              "status": reflection["status"],
+              "files_reflected": reflection["files_reflected"],
+              "file_kind_counts": reflection["file_kind_counts"],
+              "inventory_sha256": reflection["inventory_sha256"],
+              "policy": reflection["policy"],
+          })
+          PY
+      - name: Preserve Mộc repository reflection summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: moc-repository-reflection-summary
+          path: moc-repository-reflection-report.json
+          if-no-files-found: ignore
+          retention-days: 14
       - name: Validate human-reviewed 1,000-case benchmark when populated
         run: |
           benchmark_dir="tests/fixtures"
