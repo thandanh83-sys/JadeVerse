@@ -478,6 +478,41 @@ class MocLocalAgentTests(unittest.TestCase):
             "bai-tho-a",
         )
 
+    def test_full_store_source_conflict_audit_uses_explicit_work_identity(self):
+        first_raw = {
+            "_moc_source_path": "van/tac-pham/a.json",
+            "_moc_source_id": "record-a",
+            "_moc_repo_path": "data/van/tac-pham/a.json",
+            "_moc_identity_mode": "path_and_id",
+            "canonicalWorkId": "canonical-work-a",
+        }
+        second_raw = {
+            "_moc_source_path": "van/tac-pham/assessment/a.json",
+            "_moc_source_id": "record-b",
+            "_moc_repo_path": "data/van/tac-pham/assessment/a.json",
+            "_moc_identity_mode": "path_and_id",
+            "canonicalWorkId": "canonical-work-a",
+        }
+        self.agent.store.db.executemany(
+            "INSERT INTO knowledge(id,title,author,body,raw_json) VALUES(?,?,?,?,?)",
+            [
+                ("van/tac-pham/a.json#record-a", "Tác phẩm A", "Tác giả A", "Văn bản A",
+                 json.dumps(first_raw, ensure_ascii=False)),
+                ("van/tac-pham/assessment/a.json#record-b", "Tác phẩm A", "Tác giả B", "Đánh giá",
+                 json.dumps(second_raw, ensure_ascii=False)),
+            ],
+        )
+        self.agent.store.db.commit()
+
+        report = self.agent.store.source_conflict_audit_report()
+        self.assertEqual(report["version"], "moc.source-conflicts.v1")
+        self.assertEqual(report["scope"], "full_literary_knowledge_store")
+        self.assertEqual(report["checked_records"], 2)
+        self.assertEqual(report["status"], "review_required")
+        self.assertEqual(report["conflicts"][0]["kind"], "author_field_disagreement")
+        self.assertEqual(report["conflicts"][0]["resolution"], "unresolved_requires_review")
+        self.assertEqual(report["policy"], "read_only_detect_only_never_select_a_winner")
+
     def test_feedback_and_preferences_persist(self):
         self.agent.ingest(self.corpus, source_root=self.root)
         self.agent.ask("Bài thơ A")

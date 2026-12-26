@@ -30,6 +30,8 @@ def main() -> int:
     parser.add_argument("--graph-export-unverified", type=Path,
                         help="Xuất toàn bộ cạnh Graph chưa xác minh thành JSON để duyệt thủ công; không thay đổi trạng thái cạnh")
     parser.add_argument("--feedback-audit", action="store_true", help="Báo cáo vòng đời feedback, không hiển thị ghi chú")
+    parser.add_argument("--source-conflict-audit", action="store_true",
+                        help="Quét xung đột tác giả trên toàn bộ kho văn học; chỉ báo cáo, không tự giải quyết")
     parser.add_argument("--once", help="Xử lý một câu hỏi văn học rồi thoát")
     parser.add_argument("--unified-search", help="Truy xuất hợp nhất và xuất EvidencePack JSON (văn học/tệp nội bộ/hội thoại)")
     parser.add_argument("--evaluate-retrieval", action="store_true",
@@ -58,6 +60,7 @@ def main() -> int:
             args.ingest or args.ingest_all or args.ingest_repository or args.stats
             or args.evaluate_retrieval or args.evaluate_datahub_ablation
             or args.graph_audit or args.graph_export_unverified is not None or args.feedback_audit
+            or args.source_conflict_audit
         )
         if not explicit_action and Path(args.data_root).is_dir():
             print("Mộc đang đồng bộ toàn bộ tệp dữ liệu văn học...")
@@ -97,7 +100,10 @@ def main() -> int:
             }, ensure_ascii=False, indent=2))
         if args.feedback_audit:
             print(json.dumps(agent.store.feedback_audit_report(), ensure_ascii=False, indent=2))
-        if args.graph_audit or args.graph_export_unverified is not None or args.feedback_audit:
+        if args.source_conflict_audit:
+            print(json.dumps(agent.store.source_conflict_audit_report(), ensure_ascii=False, indent=2))
+        if (args.graph_audit or args.graph_export_unverified is not None
+                or args.feedback_audit or args.source_conflict_audit):
             return 0
         if args.evaluate_datahub_ablation:
             from .evaluation import evaluate_retrieval

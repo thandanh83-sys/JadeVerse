@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 669,
     "directoryCount": 106,
-    "referenceEdgeCount": 2160,
+    "referenceEdgeCount": 2161,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -1258,8 +1258,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 18797,
-      "sha256": "610035d5f081c14a8c9122e79eaba44b51913defa6a29c2bd1dc848ccbedd5eb"
+      "bytes": 18903,
+      "sha256": "7e4dc3d2c6b2316c4063a0e7fe815b5b6b1e212f20e5352835af32b799f9fddb"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -11115,6 +11115,12 @@
       "to": "file:./tests/memory-dialogue-literary.test.mjs",
       "relation": "workflow-path-literal",
       "specifier": "tests/memory-dialogue-literary.test.mjs"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "file:./tests/moc-ledger-and-cancellation.test.mjs",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/moc-ledger-and-cancellation.test.mjs"
     },
     {
       "from": "file:./.github/workflows/moc-local-agent.yml",

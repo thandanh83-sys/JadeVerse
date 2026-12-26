@@ -1456,6 +1456,23 @@ class LocalStore:
             ),
         }
 
+    def source_conflict_audit_report(self) -> dict[str, Any]:
+        """Audit source-attribution disagreements across the full literary store.
+
+        Only explicit canonical work IDs are used to associate independent
+        source records. Unlinked records remain separate; this audit does not
+        select an authoritative author or alter any graph/evidence status.
+        """
+        from .evidence_validation import detect_source_conflicts
+
+        rows = self.db.execute(
+            "SELECT id,title,author,body,raw_json FROM knowledge ORDER BY id"
+        ).fetchall()
+        report = detect_source_conflicts([dict(row) for row in rows])
+        report["scope"] = "full_literary_knowledge_store"
+        report["policy"] = "read_only_detect_only_never_select_a_winner"
+        return report
+
     def stats(self) -> dict[str, int]:
         return {
             "knowledge_records": self.db.execute("SELECT COUNT(*) FROM knowledge").fetchone()[0],
