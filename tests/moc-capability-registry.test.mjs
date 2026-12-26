@@ -47,7 +47,7 @@ test('Mỗi năng lực có metadata capability và implementation thống nhấ
 test('Mộc xác thực toàn bộ method và khai báo quan hệ phân tích tổng hợp', () => {
     const validation = MocCapabilityRegistry.validate();
 
-    assert.equal(validation.totalCapabilities, 11);
+    assert.equal(validation.totalCapabilities, 14);
     assert.deepEqual(validation.invalid, [], JSON.stringify(validation.reasons));
     assert.equal(MocCapabilityRegistry.canDelegateWithin('analysis', 'khuc-tan-thuong'), true);
     assert.equal(MocCapabilityRegistry.canDelegateWithin('analysis', 'goi-mo'), true);
@@ -150,3 +150,7 @@ test('Task wrappers treat the dispatcher second argument as context, not title o
     assert.match(read('open-depth'), /analyze\(input, title, context\)/);
     assert.match(read('extract-symbols'), /context\?\.limit/);
 });
+
+test('Programming capability uses bounded architecture and diff review without execution',()=>{const c=MocCapabilityMap.programming;assert.equal(c.designArchitecture({goal:'Build a local service'}).orchestrator,'MocAI');assert.equal(c.reviewDiff({diff:'diff --git a/a.js b/a.js\\n+++ b/a.js\\n+const x = 1;\\n'}).analysisStatus,'PARTIAL');assert.throws(()=>c.reviewDiff({diff:'x'.repeat(500001)}));});
+test('Math simulator safely evaluates whitelisted expressions and samples functions',()=>{const c=MocCapabilityMap['math-simulator'];assert.equal(c.evaluate({expression:'2 + 3 * 4'}).result,14);assert.equal(c.evaluate({expression:'sqrt(81) + pi'}).result,9+Math.PI);assert.deepEqual(c.simulate({expression:'x^2',min:-2,max:2,step:1}).points.map(p=>p.y),[4,1,0,1,4]);assert.throws(()=>c.evaluate({expression:'process.exit()'}));assert.throws(()=>c.evaluate({expression:'1/0'}));assert.throws(()=>c.simulate({expression:'x',min:0,max:1000,step:1}));});
+test('Visualization validates supplied data and builds chart/dashboard specs',()=>{const c=MocCapabilityMap.visualization;const chart=c.createChart({chartType:'line',xKey:'day',series:[{dataKey:'value'}],data:[{day:'D1',value:1},{day:'D2',value:2}]});assert.equal(chart.schemaVersion,'moc.chart.v1');assert.equal(chart.dataPoints,2);const dash=c.createDashboard({panels:[{id:'trend',chart:{chartType:'line',xKey:'x',series:[{dataKey:'y'}],data:[{x:1,y:2}]}}],metrics:{recallAt3:0.85}});assert.equal(dash.panels.length,1);assert.equal(dash.metrics[0].value,0.85);assert.throws(()=>c.createChart({chartType:'pie',series:[],data:[]}));});
