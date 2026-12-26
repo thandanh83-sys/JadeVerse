@@ -520,3 +520,12 @@ The 254-record Quốc Âm Thi Tập corpus is prepared in the repository, but th
 - Bổ sung kiểm thử luồng kết quả hợp nhất, nhãn nguồn, thứ tự, API công khai và CLI.
 - GitHub Actions run 51889937445 trên commit 239cb0b84de9d43c18d46fa0251006769e296292: 88/88 tests SUCCESS; full ingest 618 records từ 314 file đọc được (49 placeholder rỗng); repository index 646/646 tracked files, 0 read errors; truy vấn smoke `Nguyễn Trãi` SUCCESS.
 - Bước CI tiếp theo được mở rộng để xác minh trực tiếp `results` thay vì chỉ in lane văn học. Cần chờ workflow mới sau cập nhật YAML để xác nhận kiểm thử end-to-end trên API một luồng.
+
+### Kiểm chứng luồng chuẩn sau cùng — 2026-12-26
+
+- Mộc Local Agent run 51890107160: **SUCCESS** trên commit `b930ccb75a8615c9a19416116628980d28879994`.
+- 88/88 unit tests SUCCESS; test hợp nhất xác nhận một `results` stream có đủ ba loại `literary`, `internal_file`, `conversation`, giữ ID nguồn và thứ tự ổn định.
+- Smoke test truy vấn `Nguyễn Trãi` đã chuyển sang đọc trực tiếp `result["results"]`, kiểm tra có bằng chứng văn học và xuất danh sách thống nhất kèm `source_store`, `evidence_type`, ID, nhánh match, tier, score, title, author và source path.
+- Full ingest: 618 records từ 314 file đọc được; 49 empty placeholders được phân loại riêng.
+- Internal repository index: 646/646 tracked files; 0 read errors; 0 skipped.
+- Kết quả: API một luồng và smoke query thực tế đều SUCCESS. Không thay đổi Store v1.2-FINAL-MASTER; các projection cũ chỉ giữ để tương thích ngược.
