@@ -40,6 +40,38 @@ function sourceReferences(value) {
         .slice(0, 10);
 }
 
+
+const RIGHTS_STATUSES = new Set(['public_domain', 'licensed', 'authorized', 'restricted', 'unknown']);
+const EXPORTABLE_RIGHTS = new Set(['public_domain', 'licensed', 'authorized']);
+
+function normalizeRightsStatus(value) {
+    const status = typeof value === 'string' ? value.trim().toLowerCase() : '';
+    if (status === 'permission_granted') return 'authorized';
+    if (status === 'public-domain' || status === 'public domain') return 'public_domain';
+    if (['copyright_restricted', 'copyright-restricted', 'full_text_not_mirrored_without_permission',
+        'reading_reference_only_copyright_restricted', 'restricted_read_only'].includes(status)) return 'restricted';
+    return RIGHTS_STATUSES.has(status) ? status : 'unknown';
+}
+
+function resolveRightsStatus(record, data) {
+    const explicit = data.rightsStatus ?? data.rights_status ?? record.rightsStatus ?? record.rights_status;
+    const normalized = normalizeRightsStatus(explicit);
+    if (normalized !== 'unknown') return normalized;
+    const sourceStatus = [
+        record.sourceStatus, record.source_status, record.recordStatus, record.contentReferenceStatus,
+        record.textStatus, data.sourceStatus, data.source_status, data.recordStatus,
+        data.externalTextStatus, data.contentReferenceStatus, data.textStatus
+    ].filter(value => typeof value === 'string').join(' ').toLowerCase();
+    if (/(copyright[_-]restricted|full_text_not_mirrored_without_permission|reading_reference_only_copyright_restricted)/.test(sourceStatus)) {
+        return 'restricted';
+    }
+    return 'unknown';
+}
+
+function canExportFullText(record) {
+    return Boolean(record && EXPORTABLE_RIGHTS.has(record.rightsStatus));
+}
+
 function normalizeRecord(record) {
     if (!record || typeof record !== 'object' || Array.isArray(record)) return null;
     const data = record.data && typeof record.data === 'object' && !Array.isArray(record.data) ? record.data : {};
@@ -78,6 +110,7 @@ function normalizeRecord(record) {
         verificationNote: field(data, ['verificationNote'], 300),
         sourceReferences: sourceReferences(data.sourceReferences || record.sourceReferences),
         referenceStatus: field(data, ['referenceStatus'], 80) || field(record, ['referenceStatus'], 80),
+        rightsStatus: resolveRightsStatus(record, data),
         data
     };
 }
@@ -267,8 +300,12 @@ function describe(record) {
         if (record.nationality) parts.push('Quốc tịch: ' + record.nationality + '.');
         if (record.era) parts.push('Thời kỳ: ' + record.era + '.');
     }
-    if (record.summary) parts.push(shorten(record.summary, 520));
-    else if (record.content) parts.push('Nội dung lưu trong bản ghi: ' + shorten(record.content, 520));
+    if (canExportFullText(record)) {
+        if (record.summary) parts.push(shorten(record.summary, 520));
+        else if (record.content) parts.push('Nội dung lưu trong bản ghi: ' + shorten(record.content, 520));
+    } else if (record.summary || record.content) {
+        parts.push('Văn bản có trạng thái quyền: ' + record.rightsStatus + '; Mộc không xuất nguyên văn hoặc trích đoạn từ bản ghi này.');
+    }
     if (record.genres.length) parts.push('Thể loại ghi nhận: ' + record.genres.join(', ') + '.');
     if (record.tags.length) parts.push('Chủ đề hoặc sắc thái được gắn trong hồ sơ: ' + record.tags.join(', ') + '.');
     if (record.verificationStatus === 'needs-source') {
@@ -287,7 +324,7 @@ function describe(record) {
 }
 
 function literaryObservations(record) {
-    if (!record.content) return [];
+    if (!record.content || !canExportFullText(record)) return [];
     const context = LiteraryEngine.analyzeContext(record.content, record.title);
     const meter = LiteraryEngine.detectPoeticMeter(record.content);
     const parts = [];
@@ -323,7 +360,7 @@ export const SynthesisEngine = {
         const blocks = evidence.map(record => {
             const details = [describe(record)];
             if (['analysis','poetics'].includes(reasoning.intent)) details.push(...literaryObservations(record));
-            return record.title + ' [' + record.id + ']. ' + details.filter(Boolean).join(' ');
+            return record.title + '. ' + details.filter(Boolean).join(' ');
         });
         let comparison = '';
         if (reasoning.intent === 'comparison' && evidence.length > 1) {
@@ -348,10 +385,11 @@ export const VerificationEngine = {
         if (typeof answer !== 'string' || !answer.trim() || !Array.isArray(evidence) || evidence.length === 0) {
             return { ok: false, reason: 'empty-answer-or-evidence' };
         }
-        const allowed = new Set(evidence.map(record => record.id));
-        const cited = [...answer.matchAll(/\[([^\]]+)\]/g)].map(match => match[1]);
-        if (!cited.length || cited.some(id => !allowed.has(id))) return { ok: false, reason: 'invalid-evidence-citation' };
-        return { ok: true, citedIds: [...new Set(cited)] };
+        const citedRecords = evidence.filter(record =>
+            typeof record.title === 'string' && record.title.trim() && answer.includes(record.title)
+        );
+        if (!citedRecords.length) return { ok: false, reason: 'missing-evidence-title-reference' };
+        return { ok: true, citedIds: [...new Set(citedRecords.map(record => record.id))] };
     }
 };
 
@@ -458,13 +496,29 @@ export class NativeMocCore {
         const skillProfile = SkillEngine.getCapabilitySkillProfile(skillCapability);
         return {
             answer: draft,
-            detail: 'Đã đối chiếu ' + validation.citedIds.length + ' ID bản ghi nội bộ.',
+            detail: 'Đã đối chiếu ' + validation.citedIds.length + ' bản ghi bằng chứng.',
             source: 'moc-native-grounded',
-            meta: evidence.map(record => ({ ...record.data, id: record.id, title: record.title, _group: record.type })),
-            // Keep the exact retrieved text available to OutputAI so quoted
-            // passages are checked against source material before display.
-            evidenceText: evidence.map(record => [
-                record.content, record.summary, record.attributionNote, record.traditionalAttribution
+            meta: evidence.map(record => ({
+                id: record.id,
+                title: record.title,
+                name: record.title,
+                _group: record.type,
+                author: record.author,
+                authors: record.authors,
+                authorId: record.authorId,
+                recordType: record.recordType,
+                authorshipStatus: record.authorshipStatus,
+                authorshipStatusPresent: record.authorshipStatusPresent,
+                era: record.era,
+                nationality: record.nationality,
+                genres: record.genres,
+                tags: record.tags,
+                verificationStatus: record.verificationStatus
+            })),
+            // Only explicitly exportable source text may cross into the
+            // display-side quote validator. Internal analysis keeps raw evidence local.
+            evidenceText: evidence.filter(canExportFullText).map(record => [
+                record.content, record.summary
             ].filter(Boolean).join('\n')).filter(Boolean).join('\n\n'),
             evidenceIds: validation.citedIds,
             // Expose the resolved focal entity separately from the complete
