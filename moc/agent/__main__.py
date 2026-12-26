@@ -244,7 +244,7 @@ def main() -> int:
             print(json.dumps(agent.unified_search(args.unified_search), ensure_ascii=False, indent=2))
             return 0
         if args.once is not None:
-            print(json.dumps(agent.ask(args.once).to_dict(), ensure_ascii=False, indent=2))
+            print(json.dumps(agent.ask(args.once).to_public_dict(), ensure_ascii=False, indent=2))
             return 0
         if not args.ingest and not args.ingest_all and not args.ingest_repository and not args.stats:
             print("Mộc Local Agent — nhập câu hỏi; /exit để thoát.")
@@ -303,7 +303,7 @@ def main() -> int:
                     if command[0].lower() == "/stats":
                         print(json.dumps(agent.stats(), ensure_ascii=False))
                         continue
-                    print(json.dumps(agent.ask(query).to_dict(), ensure_ascii=False))
+                    print(json.dumps(agent.ask(query).to_public_dict(), ensure_ascii=False))
                 except (ValueError, OSError) as exc:
                     print(json.dumps({"error": str(exc)}, ensure_ascii=False))
         return 0
