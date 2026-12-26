@@ -30,6 +30,9 @@ import { run as task26 } from './fortune.js';
 import { run as task27 } from './translate-work.js';
 import { run as task28 } from './get-character-info.js';
 import { run as task29 } from './quick-literary-comment.js';
+import { run as task30 } from './program-architecture.js';
+import { run as task31 } from './simulate-math.js';
+import { run as task32 } from './build-chart.js';
 
 const taskAliases = Object.freeze({
     'quick-praise': Object.freeze({ target: 'quick-literary-comment', mode: 'praise' }),
@@ -64,7 +67,10 @@ const tasks = Object.freeze({
     'fortune': Object.freeze({ id: 'fortune', run: task26, capabilityId: 'fortune', methodName: 'getFortune' }),
     'translate-work': Object.freeze({ id: 'translate-work', run: task27, capabilityId: 'translation', methodName: 'translate' }),
     'get-character-info': Object.freeze({ id: 'get-character-info', run: task28, capabilityId: 'character', methodName: 'getCharacterInfo' }),
-    'quick-literary-comment': Object.freeze({ id: 'quick-literary-comment', run: task29, capabilityId: 'literature', methodName: 'quickComment' })
+    'quick-literary-comment': Object.freeze({ id: 'quick-literary-comment', run: task29, capabilityId: 'literature', methodName: 'quickComment' }),
+    'program-architecture': Object.freeze({ id: 'program-architecture', run: task30, capabilityId: 'programming', methodName: 'designArchitecture' }),
+    'simulate-math': Object.freeze({ id: 'simulate-math', run: task31, capabilityId: 'math-simulator', methodName: 'simulate' }),
+    'build-chart': Object.freeze({ id: 'build-chart', run: task32, capabilityId: 'visualization', methodName: 'createChart' })
 });
 
 export const MocTaskRegistry = Object.freeze({
