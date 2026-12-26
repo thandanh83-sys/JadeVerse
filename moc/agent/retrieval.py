@@ -847,6 +847,85 @@ class MocKnowledgeIndex:
             results, key=lambda hit: (-q10(hit.score, 6), hit.hop, hit.record_id)
         )[:related_limit]
 
+    def graph_integrity_report(self, max_violations: int = 100) -> dict[str, Any]:
+        """Audit typed graph endpoints and provenance without mutating graph data."""
+        limit = max(1, min(int(max_violations), 1000))
+        node_rows = self.conn.execute(
+            "SELECT node_id,node_type,display_name FROM graph_nodes ORDER BY node_id"
+        ).fetchall()
+        nodes = {str(row["node_id"]): row for row in node_rows}
+        knowledge_ids = {
+            str(row["id"]) for row in self.conn.execute("SELECT id FROM knowledge")
+        }
+        violations: list[dict[str, str]] = []
+
+        def add(code: str, subject: str, detail: str) -> None:
+            violations.append({"code": code, "subject": subject, "detail": detail})
+
+        for node_id, node in nodes.items():
+            node_type = str(node["node_type"] or "")
+            if node_type not in ALLOWED_NODE_TYPES:
+                add("invalid_node_type", node_id, node_type)
+            if node_type == "record" and node_id not in knowledge_ids:
+                add("orphan_record_node", node_id, "record node has no knowledge row")
+
+        missing_record_nodes = sorted(
+            record_id for record_id in knowledge_ids
+            if record_id not in nodes or str(nodes[record_id]["node_type"]) != "record"
+        )
+        for record_id in missing_record_nodes:
+            add("missing_record_node", record_id, "knowledge row has no typed record node")
+
+        edge_rows = self.conn.execute(
+            """SELECT edge_id,src_type,src_id,dst_type,dst_id,rel_type,
+                      weight,evidence_note,verified
+               FROM graph_edges ORDER BY src_id,rel_type,dst_id"""
+        ).fetchall()
+        unverified = 0
+        for edge in edge_rows:
+            edge_id = str(edge["edge_id"] or "")
+            src, dst = str(edge["src_id"]), str(edge["dst_id"])
+            subject = f"{src} -[{edge['rel_type']}]-> {dst}"
+            if not int(edge["verified"] or 0):
+                unverified += 1
+            src_node, dst_node = nodes.get(src), nodes.get(dst)
+            if src_node is None:
+                add("missing_source_node", subject, "source endpoint is absent")
+            elif str(src_node["node_type"]) != str(edge["src_type"]):
+                add("source_type_mismatch", subject, "edge source type differs from node type")
+            if dst_node is None:
+                add("missing_target_node", subject, "target endpoint is absent")
+            elif str(dst_node["node_type"]) != str(edge["dst_type"]):
+                add("target_type_mismatch", subject, "edge target type differs from node type")
+            if str(edge["rel_type"]) not in ALLOWED_EDGE_TYPES:
+                add("invalid_relationship_type", subject, str(edge["rel_type"]))
+            weight = float(edge["weight"])
+            if not math.isfinite(weight) or not 0.0 <= weight <= 1.0:
+                add("invalid_edge_weight", subject, str(weight))
+            if not str(edge["evidence_note"] or "").strip():
+                add("missing_edge_provenance", subject, "evidence_note is empty")
+            if src == dst:
+                add("self_loop", subject, "self-referential edge is not accepted")
+
+        total_records = len(knowledge_ids)
+        present_records = total_records - len(missing_record_nodes)
+        return {
+            "ok": not violations,
+            "node_count": len(node_rows),
+            "edge_count": len(edge_rows),
+            "knowledge_record_count": total_records,
+            "record_node_count": sum(
+                1 for node in node_rows if str(node["node_type"]) == "record"
+            ),
+            "record_node_coverage": (
+                present_records / total_records if total_records else 1.0
+            ),
+            "unverified_edge_count": unverified,
+            "violation_count": len(violations),
+            "violations": violations[:limit],
+            "violations_truncated": max(0, len(violations) - limit),
+        }
+
     @staticmethod
     def graph_no_path_message() -> str:
         return NO_VERIFIED_RELATIONSHIP
