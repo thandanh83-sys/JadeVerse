@@ -37,7 +37,33 @@ jobs:
               result = agent.ingest_all("data")
               assert result["files_read"] + result["empty_placeholders_skipped"] == result["files_found"], result
               assert result["records_read"] > 0, result
-              print(result)
+              import json
+              import sqlite3
+              from pathlib import Path
+              db = sqlite3.connect("/tmp/moc-full-data.sqlite3")
+              db.row_factory = sqlite3.Row
+              source_rows = db.execute(
+                  "SELECT id,raw_json FROM knowledge WHERE raw_json LIKE '%_moc_source_path%'"
+              ).fetchall()
+              assert source_rows, "No source records carry ID/path provenance"
+              for row in source_rows:
+                  raw = json.loads(row["raw_json"])
+                  source_path = raw.get("_moc_source_path")
+                  source_id = raw.get("_moc_source_id")
+                  repo_path = raw.get("_moc_repo_path")
+                  assert source_path and source_id, {"id": row["id"], "raw": raw}
+                  assert repo_path == "data/" + source_path, {
+                      "id": row["id"], "source_path": source_path, "repo_path": repo_path
+                  }
+                  assert row["id"] == source_path + "#" + source_id, {
+                      "id": row["id"], "source_path": source_path, "source_id": source_id
+                  }
+                  assert Path(repo_path).is_file(), repo_path
+              print({
+                  **result,
+                  "records_with_verified_id_path": len(source_rows),
+                  "identity_policy": "source_path#source_id plus repository-root data/... path",
+              })
           finally:
               agent.close()
           PY
