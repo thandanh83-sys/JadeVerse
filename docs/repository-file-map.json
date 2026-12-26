@@ -29,7 +29,7 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 706,
+    "fileCount": 709,
     "directoryCount": 107,
     "referenceEdgeCount": 2222,
     "unresolvedStaticReferenceCount": 0,
@@ -40,16 +40,16 @@
       "automation": 13,
       "build-and-validation-tools": 14,
       "data": 363,
-      "documentation": 21,
+      "documentation": 22,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
-      "root-or-configuration": 51,
+      "root-or-configuration": 52,
       "styles": 6,
-      "tests": 105
+      "tests": 106
     },
     "filesByMocRole": {
       "application-organ": 6,
-      "architectural-memory": 22,
+      "architectural-memory": 23,
       "capability-registry": 1,
       "central-intelligence": 1,
       "cognitive-engine": 28,
@@ -65,12 +65,12 @@
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
-      "system-configuration": 49,
+      "system-configuration": 50,
       "system-maintenance": 14,
-      "verification": 105,
+      "verification": 106,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 706
+    "filesWithMocFootprint": 709
   },
   "directories": [
     {
@@ -6830,6 +6830,20 @@
       "sha256": "6cf81b1f98b438c7104e4143932f4c6f9b5c5290add99f6aed4e9908d7effae3"
     },
     {
+      "id": "file:./docs/MOC-DETERMINISTIC-ALGORITHMS.md",
+      "path": "./docs/MOC-DETERMINISTIC-ALGORITHMS.md",
+      "category": "documentation",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "architectural-memory",
+        "relation": "system-contracts-and-maintainer-guidance",
+        "runtime": "documentation"
+      },
+      "format": "md",
+      "bytes": 2534,
+      "sha256": "51459613437c20fc959104f150f43f25d5fdc986b58c9f9922878eab1b728f34"
+    },
+    {
       "id": "file:./docs/MOC-MASTER-ARCHITECTURE.md",
       "path": "./docs/MOC-MASTER-ARCHITECTURE.md",
       "category": "documentation",
@@ -8791,6 +8805,20 @@
       "sha256": "feca3d2d19c9941ff86066fba5400896e3035cfdb4d5e0794cc8df47d6fa2309"
     },
     {
+      "id": "file:./moc/agent/deterministic_algorithms.py",
+      "path": "./moc/agent/deterministic_algorithms.py",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "py",
+      "bytes": 8252,
+      "sha256": "c37ee8daa0b5f705736920695777f6e3a204979d89b5754fa3e1c14e29cc5453"
+    },
+    {
       "id": "file:./moc/agent/development.py",
       "path": "./moc/agent/development.py",
       "category": "root-or-configuration",
@@ -10553,6 +10581,20 @@
       "format": "py",
       "bytes": 5911,
       "sha256": "47aec871137badd5b8d9235b89e071ab5b52dbe9d0ba6c5ca7827a1e02c8717e"
+    },
+    {
+      "id": "file:./tests/test_moc_deterministic_algorithms.py",
+      "path": "./tests/test_moc_deterministic_algorithms.py",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 3373,
+      "sha256": "cb855110217455f5ae247907b21c12a5cdb84ecb6d4c9ff7ccf3f38c1b061f82"
     },
     {
       "id": "file:./tests/test_moc_development.py",
