@@ -239,3 +239,38 @@ The current tests already include dedicated checks for B3 (verification not doub
 - Keep the 40-case suite as a regression seed; do not represent it as a 1,000-case benchmark or universal accuracy proof.
 
 No final acceptance is granted by this audit. Any subsequent formula change requires a reproduced defect, an approved specification change, and same-commit regression evidence.
+---
+
+## Execution checkpoint — 2026-12-26 (provenance, graph, DataHub and benchmark gates)
+
+### Implemented on `main`
+
+- Store v1.2 mathematical specification and scoring formulas were not changed.
+- `AgentResult` now carries structured `evidence_sources`: record ID, source ID, source path, repository path, identity status, extracted-body SHA-256 and character count. The same references are copied into `reasoning_trace`.
+- When source ID/path metadata exists but does not satisfy `record_id == source_path + '#' + source_id` or `repository_path == 'data/' + source_path`, the retrieved record is quarantined and a security event is recorded. Missing provenance is marked as missing, not fabricated.
+- Output attestation now signs a canonical digest of both evidence IDs and evidence-source references. A path/hash change invalidates the attestation.
+- Browser RAG now returns explicit DataHub status/failure metadata. Critical detail/original-text/required-graph failures stop answer synthesis and return `moc-rag-degraded`; aborts remain aborts.
+- Typed Graph construction now creates a record node for every knowledge row, including `poetry_collection` metadata. BM25 continues to exclude collection records; this change only repairs Graph identity coverage.
+- Added a source-grounded 1,000-case benchmark contract manifest and validator. It requires unique query IDs, category counts, explicit abstention labels, forbidden IDs, acceptance rules, existing `data/` paths and exact source excerpts. It never generates ground truth from current retrieval output.
+- The 1,000-case benchmark manifest is `planned_not_populated`; no 1,000-case JSONL or human-reviewed ground truth is claimed to exist yet.
+- Feedback already had deterministic tests for ranking changes, one effective vote per turn/record, rollback and reset; those existing behaviors remain in place.
+
+### Verified CI evidence
+
+- Python Local Agent run `51931200665` (run #432): unit tests passed; benchmark-validator syntax/tests passed; full data ingestion passed; Graph integrity audit passed; feedback audit passed; Chinh Phụ Ngâm diagnostic passed; repository file indexing passed. Benchmark stage was still running at checkpoint time.
+- In that run's full ingestion snapshot: 363 data files found, 314 read, 49 empty placeholders skipped; 1,192 records read and 1,192 record IDs/source paths checked. Do not treat empty placeholders as missing text to be auto-filled.
+- Graph audit after collection-node fix passed. Prior failing snapshot had 1 missing record node for `quoc-am-thi-tap.json#quoc-am-thi-tap`; fix includes collection metadata nodes without adding them to BM25.
+- Python Local Agent run `51931279681` (run #437): unit tests, benchmark contract checks, full data ingestion, Graph audit and feedback audit passed; remaining diagnostics/index/benchmark/smoke steps were still running at checkpoint time.
+- Focused RAG/DataHub workflow run `51930975275` passed syntax and focused regression tests after the DataHub degradation handling change.
+- A prior Local Agent run `51931061785` failed Graph audit with the missing collection record node; this was reproduced and corrected, not waived.
+- A prior test run failed because a test expected an explicit uncertain-attribution qualifier to be stripped. The test was corrected to require that any returned attribution is explicitly `disputed` and never `datahub_author`.
+
+### Remaining acceptance gates
+
+- Wait for and inspect the final benchmark artifacts from current Local Agent runs. Existing 8-case and 40-case fixtures remain smoke/regression seeds, not the 1,000-case acceptance benchmark.
+- Complete a manually reviewed 1,000-case JSONL with the exact category distribution in `tests/fixtures/moc-retrieval-1000.manifest.json`; each label must cite a real source excerpt.
+- Re-run Auto Update Manifests after the benchmark workflow path reference was split into safe path components; the previous manifest run still scanned the earlier literal/prefix and failed.
+- Run the new attestation-source test and all Python tests on the latest commit; verify the new runtime workflow on the same commit.
+- Continue the 372/1,016 unverified-edge review by provenance; do not promote any edge to verified solely to raise coverage.
+- Finish claim-to-source-span checks for answer sentences, Memory restart/contradiction acceptance, feedback rollback under ranking regressions, and corpus-expansion rank-stability tests.
+- No final Level 1/2/3 acceptance is granted until all required gates pass on a single reviewed commit. DataHub remains mandatory ON in benchmark runs.
