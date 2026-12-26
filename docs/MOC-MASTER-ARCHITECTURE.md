@@ -11,7 +11,11 @@
 | Shared contracts | moc.input.v2 and moc.evidence.v2 | Implemented on JS and Python sides with parity tests |
 | Output attestation | moc.attestation.v1, HMAC-SHA256 | Versioned contract emitted by Python local agent; key remains process-local |
 
-**Important topology boundary:** the repository currently has two separately launched runtimes. The browser launcher opens the static web application; Start-Moc-Agent.ps1 launches the Python process. The code reviewed on main demonstrates shared input/evidence contracts, but it does not demonstrate a single cross-process orchestrator or a production IPC/RPC bridge joining both runtimes. JavaScript MocAI orchestrates the browser path; MocLocalAgent orchestrates the local Python path. A typed local transport and lifecycle supervisor remain required before describing the pair as one operational master orchestrator.
+**Current topology:** the runtimes remain separate operating-system processes, and an optional loopback bridge connects the browser request path to Python. The Python server exposes only `/v1/session`, `/v1/health` and `/v1/ask` at `127.0.0.1:8765`; it refuses non-loopback binds, requires an exact browser-Origin allowlist, issues a random per-process Bearer token and returns only `AgentResult.to_public_dict()`. Browser `RagEngine` tries this local service first and falls back to its existing DataHub/Native Core path when unavailable. The service bootstraps the literary-data lane and repository-reference lane separately before accepting requests.
+
+Start on Windows with `.\Start-Moc-Agent.ps1 -Serve -AllowedOrigin "https://<exact-origin>"`. The origin must exactly match the actual PWA origin; wildcard origins are not accepted.
+
+**Contract gap:** the current bridge payload is deliberately minimal (`{"query":"..."}`), not the complete `moc.input.v2` object. Python independently validates the query and builds its local input contract. The shared JS/Python schemas and parity tests exist, but full parsed input, entity, exclusion and conversation-context propagation across the process boundary remains pending. There is also no lifecycle supervisor with automatic restart or session rotation. This is an operational optional route, not proof of a single always-on master process.
 
 ## 2. Contracts
 
@@ -24,6 +28,7 @@ Validation requirements:
 - Preserve the original query; never silently replace it with a normalized string.
 - ambiguity_status must distinguish clear, detected, and not_evaluated.
 - Conversation context can resolve a referent, but is not literary evidence.
+- On the loopback wire, only the original query is currently forwarded; full `moc.input.v2` propagation is an explicit remaining integration task.
 
 ### moc.evidence.v2
 
@@ -107,3 +112,10 @@ RECEIVED → INPUT_VALIDATED → RETRIEVING → EVIDENCE_VALIDATED → COMPOSING
 Terminal alternatives: REJECTED, AMBIGUOUS, DEGRADED, ABSTAINED.
 
 Recommended event names: request.accepted, retrieval.started, retrieval.completed, evidence.quarantined, rights.output_blocked, answer.rejected, attestation.issued. Metrics should record duration, counts and decisions only; do not put source text, secrets, internal file paths or full identifiers into telemetry labels. This state/event vocabulary is an architecture target; it must not be mistaken for an already deployed distributed telemetry bus.
+## 8. Implementation boundary and remaining work
+
+- The Python and browser output paths both enforce the five-state rights policy. The internal `moc.evidence.v2` retains source identifiers and paths for audit; public UI/export/logging sinks must continue to use the display-safe projection.
+- The loopback bridge is opt-in, localhost-only, exact-Origin allowlisted and Bearer-token protected. It provides no file retrieval, source-ID lookup, all-lane diagnostic or download endpoint.
+- The HMAC key is process-local. The public attestation exposes a signature but omits nonce, request identifier and context digest. Durable verification requires explicit key management and verifier semantics.
+- CI emits an observational architecture audit for cyclomatic complexity, statically resolved coupling and source-pattern review. This is not full SAST/DAST, penetration testing or proof of ISO/NASA/OWASP conformity.
+- DAST against a deployed target, independent security review, session lifecycle management, complete input-contract transport and a production process supervisor remain separate deliverables.
