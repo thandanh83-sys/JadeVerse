@@ -9127,8 +9127,8 @@
         "runtime": "development"
       },
       "format": "json",
-      "bytes": 1981,
-      "sha256": "a016754a56dde4f0b3ec5f4d8fe6cc72ea124ed3fa505f9968bbe4077aa14172"
+      "bytes": 2017,
+      "sha256": "f75fcaad7e9435b52b50bcc66539b5877728a9cfbe8ddc05a90689c668f0437b"
     },
     {
       "id": "file:./tests/fixtures/moc-retrieval-benchmark.jsonl",
@@ -10037,8 +10037,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 3643,
-      "sha256": "641fb30dce0860e5d5c03bc35080dfb12c1d0325230d2aa3caf3a3cf8a22b31a"
+      "bytes": 3839,
+      "sha256": "14a7298ac00177bc1b1b2f92ab782501082d535a6f2fe91abcbf3f636bfe135e"
     },
     {
       "id": "file:./tests/test_moc_cli.py",
@@ -10359,8 +10359,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 8037,
-      "sha256": "53a0ce0f9a88ea313022d7aa8e7e7f0888cce1cb27faf29e42d3580f1a8e16fa"
+      "bytes": 8340,
+      "sha256": "69e09226b83456094322f36a568af726bcc1c9f0143f7c4cafc8e232d53e91a7"
     }
   ],
   "references": [
