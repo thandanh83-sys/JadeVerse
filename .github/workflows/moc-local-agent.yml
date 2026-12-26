@@ -95,7 +95,16 @@ jobs:
         run: |
           python -m unittest discover -s tests -p "test_validate_data.py" -v
           python -m py_compile tools/validate_data.py
-          python tools/validate_data.py
+          python tools/validate_data.py --json > moc-catalog-integrity-report.json
+          cat moc-catalog-integrity-report.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("moc-catalog-integrity-report.json").read_text(encoding="utf-8"))
+          assert report["schema_version"] == "jadeverse.catalog-integrity.v1", report
+          assert report["ok"], report
+          assert report["counts"]["errors"] == 0, report
+          PY
       - name: Audit typed graph after full data ingestion
         run: |
           python -m moc.agent --db /tmp/moc-full-data.sqlite3 --graph-audit > moc-graph-integrity-report.json
@@ -252,6 +261,7 @@ jobs:
           path: |
             moc-retrieval-*-report.json
             moc-datahub-ablation-report.json
+            moc-catalog-integrity-report.json
             moc-data-integrity-report.json
             moc-graph-integrity-report.json
             moc-feedback-audit-report.json

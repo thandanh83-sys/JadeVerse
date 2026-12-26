@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """Read-only structural and cross-reference validator for Ngọc Thanh data."""
 from __future__ import annotations
-import hashlib, json, re, unicodedata
+import argparse, hashlib, json, re, unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -686,7 +686,14 @@ def validate_precise_cross_references(works, authors, categories, genres):
                     ERRORS.append(f"Author {aid}.{section}.{wid}: original-text path mismatch")
 
 
-def main():
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Read-only catalogue and cross-reference validator.")
+    parser.add_argument(
+        "--json",
+        action="store_true",
+        help="Emit a machine-readable JSON report instead of human-readable console output.",
+    )
+    args = parser.parse_args(argv)
     print("Ngọc Thanh — data integrity validation (read-only)")
     works, work_ids = catalog("Works", DATA / "van/tac-pham/danh-muc.json", DATA / "van" / "tac-pham" / "danh-gia", ("id", "title", "file"))
     authors, author_ids = catalog("Authors", DATA / "van/tac-gia/danh-muc.json", DATA / "van" / "tac-gia", ("id", "title", "file"))
@@ -707,11 +714,29 @@ def main():
     validate_manifests(authors, works, genres, theory)
     validate_offline_versions()
     validate_auxiliary()
-    print(f"Active records: {len(works)} works, {len(authors)} authors, {len(genres)} genres, {len(theory)} theory volumes")
-    print(f"Errors: {len(ERRORS)} | Warnings: {len(WARNINGS)}")
-    for message in ERRORS: print("ERROR:", message)
-    for message in WARNINGS[:30]: print("WARN:", message)
-    if len(WARNINGS) > 30: print(f"WARN: ... {len(WARNINGS)-30} additional warnings")
+    report = {
+        "schema_version": "jadeverse.catalog-integrity.v1",
+        "ok": not ERRORS,
+        "scope": "read_only_catalogue_author_genre_content_and_manifest_validation",
+        "counts": {
+            "works": len(works),
+            "authors": len(authors),
+            "genres": len(genres),
+            "theory_volumes": len(theory),
+            "errors": len(ERRORS),
+            "warnings": len(WARNINGS),
+        },
+        "errors": list(ERRORS),
+        "warnings": list(WARNINGS),
+    }
+    if args.json:
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+    else:
+        print(f"Active records: {len(works)} works, {len(authors)} authors, {len(genres)} genres, {len(theory)} theory volumes")
+        print(f"Errors: {len(ERRORS)} | Warnings: {len(WARNINGS)}")
+        for message in ERRORS: print("ERROR:", message)
+        for message in WARNINGS[:30]: print("WARN:", message)
+        if len(WARNINGS) > 30: print(f"WARN: ... {len(WARNINGS)-30} additional warnings")
     return 1 if ERRORS else 0
 
 if __name__ == "__main__":
