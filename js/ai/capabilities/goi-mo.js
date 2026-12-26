@@ -213,7 +213,7 @@ export const GoiMoCapability = {
         if (!commentary || typeof commentary !== 'string') {
             return {
                 valid: false,
-                commentary: 'Cần có nội dung cụ thể để ta cùng chiêm nghiệm.',
+                commentary: 'Cần có nội dung cụ thể để Mộc cùng chiêm nghiệm.',
                 reason: 'empty_commentary'
             };
         }
@@ -255,14 +255,14 @@ export const GoiMoCapability = {
             if (normalizedOriginal && normalizedCoreLine && normalizedOriginal.includes(normalizedCoreLine)) {
                 return {
                     valid: true,
-                    commentary: cleaned + ' Nhìn lại câu **"' + escapeHTML(coreLine) + '"**, ta tự hỏi...',
+                    commentary: cleaned + ' Nhìn lại câu **"' + escapeHTML(coreLine) + '"**, Mộc tự hỏi...',
                     reason: 'quote_reinserted_after_filter'
                 };
             }
 
             return {
                 valid: false,
-                commentary: 'Ta chưa thể giữ lại dẫn chứng đã xác minh sau khi lọc nội dung không phù hợp. Mời Bạn kiểm tra lại văn bản.',
+                commentary: 'Mộc chưa thể giữ lại dẫn chứng đã xác minh sau khi lọc nội dung không phù hợp. Mời Bạn kiểm tra lại văn bản.',
                 reason: 'evidence_removed_with_judgment'
             };
         }
@@ -289,13 +289,13 @@ export const GoiMoCapability = {
             if (normalizedOriginal && normalizedCoreLine && normalizedOriginal.includes(normalizedCoreLine)) {
                 return {
                     valid: true,
-                    commentary: commentary + ` Nhìn lại câu **"${safeCoreLine}"**, ta tự hỏi...`,
+                    commentary: commentary + ` Nhìn lại câu **"${safeCoreLine}"**, Mộc tự hỏi...`,
                     reason: 'quote_injected'
                 };
             }
             return {
                 valid: false,
-                commentary: 'Ta chưa thể xác nhận câu thơ trung tâm trong văn bản gốc, nên sẽ không dùng câu đó làm dẫn chứng. Mời Bạn kiểm tra lại văn bản.',
+                commentary: 'Mộc chưa thể xác nhận câu thơ trung tâm trong văn bản gốc, nên sẽ không dùng câu đó làm dẫn chứng. Mời Bạn kiểm tra lại văn bản.',
                 reason: 'missing_source_evidence'
             };
         }
@@ -303,7 +303,7 @@ export const GoiMoCapability = {
         // Có trích dẫn nhưng không có trích dẫn nào khớp nguồn: từ chối.
         return {
             valid: false,
-            commentary: 'Ta chưa thể xác nhận câu trích dẫn trong văn bản gốc, nên không dùng nó làm căn cứ. Mời Bạn kiểm tra lại đoạn văn bản.',
+            commentary: 'Mộc chưa thể xác nhận câu trích dẫn trong văn bản gốc, nên không dùng nó làm căn cứ. Mời Bạn kiểm tra lại đoạn văn bản.',
             reason: 'quote_not_in_source'
         };
 
@@ -324,12 +324,12 @@ export const GoiMoCapability = {
         const safeLine = escapeHTML(coreLine);
 
         const openings = [
-            `Ta có một gợi mở nho nhỏ cho ${workName}.`,
-            `Đọc ${workName}, ta tự hỏi một điều...`,
-            `Có một chiều sâu ta muốn cùng Bạn đào thêm ở ${workName}.`,
-            `Đứng trước câu **"${safeLine}"**, ta thấy có một hướng khác để ngắm.`,
-            `Có một điều ta chưa chắc — và ta muốn cùng Bạn nghĩ tiếp.`,
-            `Ta không dám nói mình đúng. Nhưng có một gợi mở...`
+            `Mộc có một gợi mở nho nhỏ cho ${workName}.`,
+            `Đọc ${workName}, Mộc tự hỏi một điều...`,
+            `Có một chiều sâu Mộc muốn cùng Bạn đào thêm ở ${workName}.`,
+            `Đứng trước câu **"${safeLine}"**, Mộc nhận thấy có một hướng khác để ngắm.`,
+            `Có một điều Mộc chưa chắc — và Mộc muốn cùng Bạn nghĩ tiếp.`,
+            `Mộc không dám nói mình đúng. Nhưng có một gợi mở...`
         ];
 
         return pickRandom(openings);
@@ -349,7 +349,7 @@ export const GoiMoCapability = {
         if (prosody.rhythmType === 'gentle') {
             return pickRandom([
                 `Câu thơ **"${safeLine}"** có nhiều thanh Bằng — tạo cảm giác êm đềm. ` +
-                `Ta tự hỏi: cái êm ấy có đang nuôi dưỡng cảm xúc, hay đang làm nó chìm đi?`,
+                `Mộc tự hỏi: cái êm ấy có đang nuôi dưỡng cảm xúc, hay đang làm nó chìm đi?`,
 
                 `Nhịp thơ nhẹ như hơi thở. ` +
                 `Bạn thử đọc to lên — cái nhẹ ấy có làm cảm xúc bay đi, hay đọng lại?`
@@ -362,13 +362,13 @@ export const GoiMoCapability = {
                 `Bạn thử đọc chậm lại: cái dồn dập ấy có phải là điều Bạn muốn gửi gắm?`,
 
                 `Nhịp thơ mạnh, như sóng vỗ. ` +
-                `Ta tự hỏi: nếu nhịp chậm lại một chút, cảm xúc có lắng sâu hơn không?`
+                `Mộc tự hỏi: nếu nhịp chậm lại một chút, cảm xúc có lắng sâu hơn không?`
             ]);
         }
 
         return pickRandom([
             `Câu thơ **"${safeLine}"** có sự đan xen Bằng/Trắc hài hòa. ` +
-            `Ta tự hỏi: sự hài hòa ấy có đang làm phẳng đi một cảm xúc nào không?`,
+            `Mộc tự hỏi: sự hài hòa ấy có đang làm phẳng đi một cảm xúc nào không?`,
 
             `Nhịp thơ cân bằng. ` +
             `Có những cái đẹp không cần phải ồn ào — chỉ cần hiện diện. ` +
@@ -395,19 +395,19 @@ export const GoiMoCapability = {
                 `Bạn thử xem: nếu đảo thứ tự hai câu, mạch thơ có đổi không?`,
 
                 `Ba câu thơ liền nhau tạo thành một cụm. ` +
-                `Ta tự hỏi: cụm này có đang phục vụ một ý lớn hơn không?`
+                `Mộc tự hỏi: cụm này có đang phục vụ một ý lớn hơn không?`
             ]);
         }
 
         if (hasNext) {
             const safeNext = escapeHTML(context.nextLine);
             return `Câu tiếp theo — **"${safeNext}"** — mở ra một hướng mới. ` +
-                   `Ta tự hỏi: hướng ấy có đang kéo cảm xúc đi xa quá không?`;
+                   `Mộc tự hỏi: hướng ấy có đang kéo cảm xúc đi xa quá không?`;
         }
 
         if (hasPrev) {
             const safePrev = escapeHTML(context.prevLine);
-            return `Đặt câu này sau **"${safePrev}"**, ta thấy mạch thơ như được mở ra. ` +
+            return `Đặt câu này sau **"${safePrev}"**, Mộc nhận thấy mạch thơ như được mở ra. ` +
                    `Bạn thử xem: câu này có đang gánh vác quá nhiều ý không?`;
         }
 
@@ -424,7 +424,7 @@ export const GoiMoCapability = {
         if (structure?.repetitions?.length) {
             const rep = structure.repetitions[0];
             extraPrompts.push(
-                `Ta tự hỏi: việc chữ "${escapeHTML(rep.word)}" trở đi trở lại qua ${rep.lineCount} dòng `
+                `Mộc tự hỏi: việc chữ "${escapeHTML(rep.word)}" trở đi trở lại qua ${rep.lineCount} dòng `
                 + `là một nhịp ngân tự nhiên hay một nỗi niềm được nhấn mạnh lại?`
             );
         }
@@ -443,10 +443,10 @@ export const GoiMoCapability = {
             `Bạn thử thay nó bằng một từ đồng nghĩa — cảm xúc có đổi không? ` +
             `Nếu có, thì từ ấy đang gánh một trọng lượng riêng.`,
 
-            `Ta tự hỏi: nếu câu **"${safeLine}"** được viết lại với một trật tự khác, ` +
+            `Mộc tự hỏi: nếu câu **"${safeLine}"** được viết lại với một trật tự khác, ` +
             `cảm xúc có đổi không? Đôi khi, sự đảo lộn lại làm sáng tỏ một điều gì.`,
 
-            `Có một chữ trong câu **"${safeLine}"** làm ta dừng lại. ` +
+            `Có một chữ trong câu **"${safeLine}"** làm Mộc dừng lại. ` +
             `Bạn thử bỏ chữ ấy đi — câu thơ có mất một cái gì không?`
         ]);
     },
@@ -465,7 +465,7 @@ export const GoiMoCapability = {
                 `Bạn thử xem: vần ấy có đang hỗ trợ cảm xúc, hay chỉ là kỹ thuật?`,
 
                 `Sự gieo vần ${safeDetails} tạo nên một dư âm. ` +
-                `Ta tự hỏi: dư âm ấy có đang làm mờ đi một chi tiết nào không?`
+                `Mộc tự hỏi: dư âm ấy có đang làm mờ đi một chi tiết nào không?`
             ]);
         }
 
@@ -475,7 +475,7 @@ export const GoiMoCapability = {
             `Bạn thử xem: cái không vần ấy có đang phục vụ một ý tưởng nào không?`,
 
             `Không có vần điệu cố định. ` +
-            `Ta tự hỏi: nếu thêm một vần nhẹ ở cuối câu, cảm xúc có đổi không?`
+            `Mộc tự hỏi: nếu thêm một vần nhẹ ở cuối câu, cảm xúc có đổi không?`
         ]);
     },
 
@@ -488,10 +488,10 @@ export const GoiMoCapability = {
             `Đây chỉ là gợi mở. Bạn có thể giữ nguyên — vì đôi khi cái mơ hồ lại là cái hay.`,
             `Không có khuôn mẫu cố định nào. Chỉ là một phép thử để thấy rõ hơn điều Bạn đã viết.`,
             `Bạn thử ngẫm xem. Nếu thấy không cần đổi, thì đó cũng là một câu trả lời.`,
-            `Ta không dám nói mình đúng. Mỗi người đọc có một cách cảm riêng.`,
-            `Đôi khi, cái hay nằm ở chỗ ta không ngờ tới. Bạn có thể thấy khác ta.`,
+            `Mộc không dám nói mình đúng. Mỗi người đọc có một cách cảm riêng.`,
+            `Đôi khi, cái hay nằm ở chỗ Mộc không ngờ tới. Bạn có thể thấy khác Mộc.`,
             `Hãy để thời gian trả lời. Có những câu thơ chỉ chín sau nhiều năm.`,
-            `Bạn là người viết. Bạn là người quyết định. Ta chỉ ở đây để cùng ngắm.`
+            `Bạn là người viết. Bạn là người quyết định. Mộc chỉ ở đây để cùng ngắm.`
         ];
         return pickRandom(endings);
     },
@@ -508,8 +508,8 @@ export const GoiMoCapability = {
         return {
             theme: title ? `bài thơ "${escapeHTML(title)}"` : 'bài thơ',
             symbol: '',
-            commentary: 'Cần có nội dung cụ thể để ta cùng chiêm nghiệm. ' +
-                        'Mời Bạn nhập một bài thơ, và ta sẽ cùng đào sâu.',
+            commentary: 'Cần có nội dung cụ thể để Mộc cùng chiêm nghiệm. ' +
+                        'Mời Bạn nhập một bài thơ, và Mộc sẽ cùng đào sâu.',
             isValid: false,
             evidence: { coreLine: '', quote: '', positionText: '', hasRhyme: false, rhythmType: 'unknown' }
         };
@@ -523,7 +523,7 @@ export const GoiMoCapability = {
         return {
             theme: title ? `bài thơ "${escapeHTML(title)}"` : 'bài thơ',
             symbol: '',
-            commentary: 'Bài thơ quá ngắn để ta có thể gợi mở trọn vẹn. ' +
+            commentary: 'Bài thơ quá ngắn để Mộc có thể gợi mở trọn vẹn. ' +
                         'Nhưng đôi khi, một câu thơ cũng đủ để mở ra cả một trời.',
             isValid: false,
             evidence: { coreLine: '', quote: '', positionText: '', hasRhyme: false, rhythmType: 'unknown' }
@@ -538,8 +538,8 @@ export const GoiMoCapability = {
         return {
             theme: title ? `bài thơ "${escapeHTML(title)}"` : 'bài thơ',
             symbol: '',
-            commentary: 'Ta chưa thể phân tích được bài thơ này. ' +
-                        'Có thể văn bản chưa đủ rõ, hoặc chưa đủ để ta dừng lại. ' +
+            commentary: 'Mộc chưa thể phân tích được bài thơ này. ' +
+                        'Có thể văn bản chưa đủ rõ, hoặc chưa đủ để Mộc dừng lại. ' +
                         'Mời Bạn thử lại với một bài thơ khác.',
             isValid: false,
             evidence: { coreLine: '', quote: '', positionText: '', hasRhyme: false, rhythmType: 'unknown' }

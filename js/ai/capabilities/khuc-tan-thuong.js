@@ -218,7 +218,7 @@ export const KhucTanThuongCapability = {
         if (!commentary || typeof commentary !== 'string') {
             return {
                 valid: false,
-                commentary: 'Cần có nội dung cụ thể để ta cùng cảm nhận.',
+                commentary: 'Cần có nội dung cụ thể để Mộc cùng cảm nhận.',
                 reason: 'empty_commentary'
             };
         }
@@ -259,14 +259,14 @@ export const KhucTanThuongCapability = {
             if (normalizedOriginal && normalizedCoreLine && normalizedOriginal.includes(normalizedCoreLine)) {
                 return {
                     valid: true,
-                    commentary: cleaned + ' Câu thơ **"' + escapeHTML(coreLine) + '"** đã chạm vào ta.',
+                    commentary: cleaned + ' Câu thơ **"' + escapeHTML(coreLine) + '"** gợi cảm xúc đáng chú ý.',
                     reason: 'quote_reinserted_after_filter'
                 };
             }
 
             return {
                 valid: false,
-                commentary: 'Ta chưa thể giữ lại dẫn chứng đã xác minh sau khi lọc nội dung không phù hợp. Mời Bạn kiểm tra lại văn bản.',
+                commentary: 'Mộc chưa thể giữ lại dẫn chứng đã xác minh sau khi lọc nội dung không phù hợp. Mời Bạn kiểm tra lại văn bản.',
                 reason: 'evidence_removed_with_judgment'
             };
         }
@@ -290,13 +290,13 @@ export const KhucTanThuongCapability = {
             if (normalizedOriginal && normalizedCoreLine && normalizedOriginal.includes(normalizedCoreLine)) {
                 return {
                     valid: true,
-                    commentary: commentary + ' Câu thơ **"' + safeCoreLine + '"** đã chạm vào ta.',
+                    commentary: commentary + ' Câu thơ **"' + safeCoreLine + '"** gợi cảm xúc đáng chú ý.',
                     reason: 'quote_injected'
                 };
             }
             return {
                 valid: false,
-                commentary: 'Ta chưa thể xác nhận câu thơ trung tâm trong văn bản gốc, nên sẽ không dùng câu đó làm dẫn chứng. Mời Bạn kiểm tra lại văn bản.',
+                commentary: 'Mộc chưa thể xác nhận câu thơ trung tâm trong văn bản gốc, nên sẽ không dùng câu đó làm dẫn chứng. Mời Bạn kiểm tra lại văn bản.',
                 reason: 'missing_source_evidence'
             };
         }
@@ -304,7 +304,7 @@ export const KhucTanThuongCapability = {
         // Có trích dẫn nhưng không trích dẫn nào khớp nguồn: từ chối thay vì chỉ cảnh báo.
         return {
             valid: false,
-            commentary: 'Ta chưa thể xác nhận câu trích dẫn trong văn bản gốc, nên không dùng nó làm căn cứ. Mời Bạn kiểm tra lại đoạn văn bản.',
+            commentary: 'Mộc chưa thể xác nhận câu trích dẫn trong văn bản gốc, nên không dùng nó làm căn cứ. Mời Bạn kiểm tra lại đoạn văn bản.',
             reason: 'quote_not_in_source'
         };
     },
@@ -321,11 +321,11 @@ export const KhucTanThuongCapability = {
         const safeLine = escapeHTML(coreLine);
 
         const openings = [
-            `Khi đọc ${workName}, ta dừng lại ở câu **"${safeLine}"**.`,
-            `Ta bị chạm ở câu **"${safeLine}"** trong ${workName}.`,
+            `Khi đọc ${workName}, Mộc dừng lại ở câu **"${safeLine}"**.`,
+            `Câu thơ gợi cảm xúc tại câu **"${safeLine}"** trong ${workName}.`,
             `Có một nét đẹp rất riêng ở câu **"${safeLine}"**.`,
-            `Đọc đến câu **"${safeLine}"**, ta thấy lòng mình lắng lại.`,
-            `Câu **"${safeLine}"** khiến ta phải đọc lại lần thứ hai.`,
+            `Đọc đến câu **"${safeLine}"**, Mộc nhận thấy lòng mình lắng lại.`,
+            `Câu **"${safeLine}"** khiến Mộc phải đọc lại lần thứ hai.`,
             `Có một khoảnh khắc dừng lại ở câu **"${safeLine}"** — khoảnh khắc của sự nhận ra.`
         ];
 
@@ -346,10 +346,10 @@ export const KhucTanThuongCapability = {
         if (prosody.rhythmType === 'gentle') {
             return pickRandom([
                 `Câu thơ có nhiều thanh Bằng, tạo cảm giác êm đềm như một lời ru. ` +
-                `Ta tự hỏi: cái êm ấy có đang ru cả tâm hồn người đọc?`,
+                `Mộc tự hỏi: cái êm ấy có đang ru cả tâm hồn người đọc?`,
 
                 `Nhịp thơ nhẹ như hơi thở. ` +
-                `Đọc lên, ta thấy câu thơ không chỉ có âm thanh — nó có một sự tĩnh tại riêng.`,
+                `Đọc lên, Mộc nhận thấy câu thơ không chỉ có âm thanh — nó có một sự tĩnh tại riêng.`,
 
                 `Sự phối hợp Bằng/Trắc ở câu **"${safeLine}"** tạo nên một nhạc điệu dịu dàng. ` +
                 `Đôi khi, cái dịu dàng lại là cái ở lại lâu nhất.`
@@ -359,10 +359,10 @@ export const KhucTanThuongCapability = {
         if (prosody.rhythmType === 'intense') {
             return pickRandom([
                 `Câu thơ có nhiều thanh Trắc, tạo nên những đợt sóng lòng cuộn xiết. ` +
-                `Đọc lên, ta cảm nhận được cái dồn nén của cảm xúc.`,
+                `Đọc lên, Mộc nhận thấy cái dồn nén của cảm xúc.`,
 
                 `Nhịp thơ dồn dập, như sóng vỗ vào bờ đá. ` +
-                `Ta nghe được trong đó một điều gì muốn bật ra mà không thể.`,
+                `Mộc nhận thấy trong đó một điều gì muốn bật ra mà không thể.`,
 
                 `Sự phối hợp Bằng/Trắc ở câu **"${safeLine}"** tạo nên một nhịp điệu mạnh mẽ. ` +
                 `Có những cảm xúc chỉ có thể nói bằng nhịp điệu, không bằng lời.`
@@ -371,13 +371,13 @@ export const KhucTanThuongCapability = {
 
         return pickRandom([
             `Sự đan xen Bằng/Trắc ở câu **"${safeLine}"** tạo nên một nhạc điệu uyển chuyển. ` +
-            `Đọc lên, ta thấy câu thơ có một nhịp điệu riêng — nhịp của tâm hồn.`,
+            `Đọc lên, Mộc nhận thấy câu thơ có một nhịp điệu riêng — nhịp của tâm hồn.`,
 
             `Nhịp thơ cân bằng, như mặt hồ thu không gợn sóng. ` +
             `Có những cái đẹp không cần phải ồn ào — chỉ cần hiện diện.`,
 
             `Câu thơ có sự hòa phối Bằng/Trắc rất nhịp nhàng. ` +
-            `Ta tự hỏi: sự cân bằng ấy có phải là điều tác giả muốn gửi gắm?`
+            `Mộc tự hỏi: sự cân bằng ấy có phải là điều tác giả muốn gửi gắm?`
         ]);
     },
 
@@ -411,7 +411,7 @@ export const KhucTanThuongCapability = {
 
         if (hasPrev) {
             const safePrev = escapeHTML(context.prevLine);
-            return `Đặt câu này sau **"${safePrev}"**, ta thấy mạch thơ như được mở ra ` +
+            return `Đặt câu này sau **"${safePrev}"**, Mộc nhận thấy mạch thơ như được mở ra ` +
                    `một cách tự nhiên — như dòng suối chảy qua ghềnh đá.`;
         }
 
@@ -435,7 +435,7 @@ export const KhucTanThuongCapability = {
             `Sự gieo vần này không chỉ là kỹ thuật — nó làm cho câu thơ ngân vang, ` +
             `như tiếng chuông buông trong đêm tĩnh.`,
 
-            `Ta chú ý đến cách gieo vần: ${safeDetails}. ` +
+            `Mộc chú ý đến cách gieo vần: ${safeDetails}. ` +
             `Vần điệu ấy làm câu thơ có một dư âm riêng, đọc lên thấy lòng mình lắng lại.`
         ]);
     },
@@ -466,7 +466,7 @@ export const KhucTanThuongCapability = {
                 `Đó là dấu hiệu của một người viết biết mình đang làm gì.`,
 
                 `Sự hòa hợp giữa bằng trắc và vần điệu cho thấy một sự chăm chút tỉ mỉ. ` +
-                `Có những cái đẹp chỉ hiện ra khi ta nhìn kỹ.`
+                `Có những cái đẹp chỉ hiện ra khi Mộc nhìn kỹ.`
             ]));
         }
 
@@ -479,25 +479,25 @@ export const KhucTanThuongCapability = {
      */
     _buildEnding() {
         const endings = [
-            `Những gì ta vừa nói chỉ là một góc nhìn. ` +
+            `Những gì Mộc vừa nói chỉ là một góc nhìn. ` +
             `Mỗi người đọc sẽ thấy một vẻ đẹp khác — và đó chính là điều kỳ diệu của thơ.`,
 
-            `Ta không dám nói đây là câu thơ hay nhất. ` +
-            `Chỉ dám nói: nó đã chạm vào ta.`,
+            `Mộc không dám nói đây là câu thơ hay nhất. ` +
+            `Chỉ dám nói: nó gợi cảm xúc đáng chú ý.`,
 
             `Có những câu thơ không cần phải hiểu hết. ` +
             `Chỉ cần đọc lên, và để nó ngân vang.`,
 
-            `Đôi khi ta tự hỏi: liệu tác giả có biết mình đã tạo ra một nét đẹp như thế không? ` +
+            `Đôi khi Mộc tự hỏi: liệu tác giả có biết mình đã tạo ra một nét đẹp như thế không? ` +
             `Có lẽ là không. Và đó lại càng làm cho nét đẹp ấy thêm quý.`,
 
-            `Ta dừng lại ở đây. Nhưng bài thơ thì vẫn tiếp tục — trong lòng Bạn, ` +
+            `Mộc dừng lại ở đây. Nhưng bài thơ thì vẫn tiếp tục — trong lòng Bạn, ` +
             `trong những lần đọc sau, trong những người đọc khác.`,
 
             `Không có gì để thêm, không có gì để bớt. ` +
-            `Chỉ là một khoảnh khắc đẹp, và ta muốn chia sẻ lại cùng Bạn.`,
+            `Chỉ là một khoảnh khắc đẹp, và Mộc muốn chia sẻ lại cùng Bạn.`,
 
-            `Bạn có thể thấy khác ta. Đó là điều tốt — vì thơ không có chân lý duy nhất.`
+            `Bạn có thể thấy khác Mộc. Đó là điều tốt — vì thơ không có chân lý duy nhất.`
         ];
         return pickRandom(endings);
     },
@@ -514,8 +514,8 @@ export const KhucTanThuongCapability = {
         return {
             theme: title ? `bài thơ "${escapeHTML(title)}"` : 'bài thơ',
             symbol: '',
-            commentary: 'Cần có nội dung cụ thể để ta cùng cảm nhận. ' +
-                        'Mời Bạn nhập một bài thơ, và ta sẽ cùng ngắm.',
+            commentary: 'Cần có nội dung cụ thể để Mộc cùng cảm nhận. ' +
+                        'Mời Bạn nhập một bài thơ, và Mộc sẽ cùng ngắm.',
             isValid: false,
             evidence: { coreLine: '', quote: '', positionText: '', hasRhyme: false, rhythmType: 'unknown' }
         };
@@ -529,7 +529,7 @@ export const KhucTanThuongCapability = {
         return {
             theme: title ? `bài thơ "${escapeHTML(title)}"` : 'bài thơ',
             symbol: '',
-            commentary: 'Bài thơ quá ngắn để ta có thể cảm nhận trọn vẹn. ' +
+            commentary: 'Bài thơ quá ngắn để Mộc có thể cảm nhận trọn vẹn. ' +
                         'Nhưng đôi khi, một câu thơ cũng đủ để mở ra cả một trời.',
             isValid: false,
             evidence: { coreLine: '', quote: '', positionText: '', hasRhyme: false, rhythmType: 'unknown' }
@@ -544,8 +544,8 @@ export const KhucTanThuongCapability = {
         return {
             theme: title ? `bài thơ "${escapeHTML(title)}"` : 'bài thơ',
             symbol: '',
-            commentary: 'Ta chưa thể cảm nhận được bài thơ này. ' +
-                        'Có thể văn bản chưa đủ rõ, hoặc chưa đủ để ta dừng lại. ' +
+            commentary: 'Mộc chưa thể cảm nhận được bài thơ này. ' +
+                        'Có thể văn bản chưa đủ rõ, hoặc chưa đủ để Mộc dừng lại. ' +
                         'Mời Bạn thử lại với một bài thơ khác.',
             isValid: false,
             evidence: { coreLine: '', quote: '', positionText: '', hasRhyme: false, rhythmType: 'unknown' }
