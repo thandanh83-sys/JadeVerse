@@ -145,9 +145,17 @@ class UnifiedCandidateMerger:
 class UnifiedRetrieval:
     """Combines Mộc's existing literary pipeline with isolated local-file/context lanes."""
 
-    def __init__(self, connection: sqlite3.Connection, literary_index: Any):
+    def __init__(
+        self,
+        connection: sqlite3.Connection,
+        literary_index: Any,
+        feedback_counts_provider: Any = None,
+        now_provider: Any = None,
+    ):
         self.db = connection
         self.index = literary_index
+        self.feedback_counts_provider = feedback_counts_provider
+        self.now_provider = now_provider
         self._ensure_schema()
 
     def _ensure_schema(self) -> None:
@@ -641,9 +649,32 @@ class UnifiedRetrieval:
         route = self.route_query(raw_query)
         literary_hits: list[dict[str, Any]] = []
         internal_hits: list[dict[str, Any]] = []
+        feedback_counts = (
+            self.feedback_counts_provider()
+            if callable(self.feedback_counts_provider) else {}
+        )
+        if callable(self.now_provider):
+            ranking_now = self.now_provider()
+        else:
+            from datetime import datetime, timezone
+            ranking_now = datetime.now(timezone.utc)
         for variant in route["query_variants"]:
             branch_started = perf_counter()
-            pipeline = self.index.run_pipeline(variant)
+            # Keep feedback/time decay inside the frozen Store v1.2 scorer.
+            # Older injected test/adaptor indexes remain supported if they only
+            # expose run_pipeline(query).
+            import inspect
+            parameters = inspect.signature(self.index.run_pipeline).parameters
+            supports_kwargs = any(
+                parameter.kind == inspect.Parameter.VAR_KEYWORD
+                for parameter in parameters.values()
+            )
+            pipeline_kwargs = {}
+            if supports_kwargs or "feedback_counts" in parameters:
+                pipeline_kwargs["feedback_counts"] = feedback_counts
+            if supports_kwargs or "now" in parameters:
+                pipeline_kwargs["now"] = ranking_now
+            pipeline = self.index.run_pipeline(variant, **pipeline_kwargs)
             variant_literary = self._literary_lane(variant, pipeline)
             branch_latency["literary_pipeline_ms"] += (perf_counter() - branch_started) * 1000.0
             branch_started = perf_counter()
