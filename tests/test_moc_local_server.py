@@ -113,7 +113,7 @@ class LocalMocServerTests(unittest.TestCase):
                          token=token, origin=self.ORIGIN)
         self.assertEqual(caught.exception.code, 413)
 
-    def test_server_rejects_wrong_contract_version_and_contract_mismatch(self):
+    def test_server_rejects_wrong_version_and_inconsistent_alias_fields(self):
         token = self.session_token()
         invalid = self.contract("Bài thơ A")
         invalid["version"] = "moc.input.v1"
@@ -121,7 +121,8 @@ class LocalMocServerTests(unittest.TestCase):
             self.request("/v1/ask", method="POST", payload={"input_contract": invalid},
                          token=token, origin=self.ORIGIN)
         self.assertEqual(caught.exception.code, 400)
-        mismatch = self.contract("Câu hỏi khác")
+        mismatch = self.contract("Bài thơ A")
+        mismatch["retrievalQuery"] = "Câu hỏi khác"
         with self.assertRaises(HTTPError) as caught:
             self.request("/v1/ask", method="POST", payload={"input_contract": mismatch},
                          token=token, origin=self.ORIGIN)

@@ -15,7 +15,9 @@
 
 Start on Windows with `.\Start-Moc-Agent.ps1 -Serve -AllowedOrigin "https://<exact-origin>"`. The origin must exactly match the actual PWA origin; wildcard origins are not accepted. Then explicitly opt in on the browser by opening the PWA with `?mocLocalAgent=1` (or setting `globalThis.MOC_LOCAL_AGENT_ENABLED = true` in an approved app configuration). Without that opt-in, the browser does not probe localhost.
 
-**Contract gap:** the current bridge payload is deliberately minimal (`{"query":"..."}`), not the complete `moc.input.v2` object. Python independently validates the query and builds its local input contract. The shared JS/Python schemas and parity tests exist, but full parsed input, entity, exclusion and conversation-context propagation across the process boundary remains pending. There is also no lifecycle supervisor with automatic restart or session rotation. This is an operational optional route, not proof of a single always-on master process.
+**Cross-runtime input contract:** the browser now forwards the complete parsed `moc.input.v2` object in the `input_contract` envelope. The Python bridge validates the version, required/canonical fields, allowed transitional aliases, string lengths, entity shapes, ambiguity status and bounded arrays before calling the agent. Python rechecks that `original_query` matches the submitted query and locally resolves catalogue/context entities; browser-supplied entity/context references do not become literary evidence. Python consumes the normalized intent and retrieval query, then executes its own local retrieval and evidence validation.
+
+The runtimes are still separate processes. There is not yet a lifecycle supervisor with automatic restart, health-driven recovery or session rotation. This is an operational optional route, not proof of a single always-on master process.
 
 ## 2. Contracts
 
@@ -28,7 +30,7 @@ Validation requirements:
 - Preserve the original query; never silently replace it with a normalized string.
 - ambiguity_status must distinguish clear, detected, and not_evaluated.
 - Conversation context can resolve a referent, but is not literary evidence.
-- On the loopback wire, only the original query is currently forwarded; full `moc.input.v2` propagation is an explicit remaining integration task.
+- On the loopback wire, the browser forwards the versioned `moc.input.v2` object. Python validates the contract and independently re-resolves evidence and conversation references locally.
 
 ### moc.evidence.v2
 
