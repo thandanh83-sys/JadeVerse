@@ -69,16 +69,22 @@ jobs:
               ingestion = agent.ingest_all("data")
               result = agent.unified_search("Nguyễn Trãi")
               literary = result["literary_evidence"]
+              unified = result["results"]
               assert literary, {
                   "query": result["query"],
                   "ingestion": ingestion,
                   "diagnostics": result["diagnostics"],
               }
+              assert unified, {"query": result["query"], "diagnostics": result["diagnostics"]}
+              assert any(item["evidence_type"] == "literary" for item in unified), unified
               print(json.dumps({
                   "query": result["query"],
                   "route": result["route"],
-                  "literary_evidence": [
+                  "ranking_policy": result["ranking_policy"],
+                  "unified_results": [
                       {
+                          "source_store": item["source_store"],
+                          "evidence_type": item["evidence_type"],
                           "id": item["canonical_id"],
                           "match_type": item["match_type"],
                           "tier": item["tier"],
@@ -87,8 +93,9 @@ jobs:
                           "author": item["record"].get("author"),
                           "source_path": item.get("source_path"),
                       }
-                      for item in literary
+                      for item in unified
                   ],
+                  "legacy_literary_count": len(literary),
                   "diagnostics": result["diagnostics"],
               }, ensure_ascii=False, indent=2))
           finally:
