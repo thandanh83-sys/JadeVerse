@@ -455,3 +455,31 @@ A first runnable foundation now exists at `moc/agent/`:
 - Tests: `tests/test_moc_local_agent.py`; CI workflow: `.github/workflows/moc-local-agent.yml`.
 
 The 254-record Quốc Âm Thi Tập corpus is prepared in the repository, but the agent does not ingest it until the user runs `--ingest` locally. No claim is made that it has been loaded into the user's local machine. The current implementation is a deterministic agent foundation, not general-purpose natural-language intelligence; generation is rule/template/evidence based. Feedback is persisted but does not yet autonomously rewrite rules or code. The OM-0 model/trainer prototype is not part of this runtime path.
+---
+
+# CHECKPOINT — Unified Retrieval v1 (2026-12-26)
+
+## Thay đổi đã ghi lên main
+
+- Thêm moc/agent/unified_retrieval.py: bộ hợp nhất ba lane literary_evidence, internal_references, conversation_context.
+- Nối LocalStore.unified_search() và MocLocalAgent.unified_search() vào lớp mới; không thay đổi công thức trong moc/agent/store.py.
+- Giữ knowledge là kho văn học canonical; bổ sung chỉ mục đường dẫn chuẩn hóa tại chỗ, không tạo bảng knowledge thứ hai.
+- source_path_norm, content_path_norm, metadata_path_norm được backfill từ metadata JSON; internal_files được bổ sung path_norm, filename_norm, directory_norm cùng các index.
+- Literary exact path ánh xạ về exact anchor 5.0 và chỉ áp dụng với đường dẫn chính thức đã gắn vào bản ghi văn học. Internal file có lane/xếp hạng riêng, không tham gia S_final văn học.
+- Candidate giữ source_store, canonical_id, tier, match_type, score, matched_branches, provenance và bản ghi nguồn. Thứ tự hiển thị theo tier trước, sau đó (-Q10(score,6), canonical_id).
+- Thêm router xác định: query có slash/backslash đánh dấu internal-file intent; query quan hệ đánh dấu path mode/H=3. Pipeline graph v1.2 vẫn là nơi thực thi BFS và kiểm soát cạnh verified.
+- DataHub search result được làm giàu metadata đường dẫn, URL, record kind, aliases và SHA-256; không thêm ranker/BM25 thứ hai.
+- Diagnostics gồm branch hit rate, branch hit map, dedup ratio, DataHub enrichment count, recall gain (0 khi chỉ hydrate metadata), zero-evidence rate và số candidate mỗi lane.
+- Thêm tests/test_moc_unified_retrieval.py và mở rộng tests/data-hub-rag-search.test.mjs.
+- CI ban đầu bắt được hai lỗi kiểm thử mới (alias fixture và conversation provenance). Conversation provenance đã được sửa; lần chạy Mộc Local Agent trên commit 4ca4808daebf372e5d05e7640e48fcb0e2877af7 báo test, smoke ingest và repository indexing đều SUCCESS. Một test tích hợp API công khai được bổ sung sau đó; phải chờ CI của commit mới nhất để xác nhận.
+- Trạng thái nghiệm thu: IMPLEMENTATION IN PROGRESS — chưa tuyên bố hoàn tất cho đến khi CI mới nhất và các kiểm thử DataHub/Validate Data trên cùng HEAD kết thúc SUCCESS.
+
+## Ranh giới không được phá vỡ
+
+1. store.py v1.2-FINAL-MASTER là công thức xếp hạng văn học đóng băng.
+2. Dedup key là (source_store, canonical_id), không dedup chỉ bằng ID toàn cục.
+3. Internal files và conversation context không được đưa vào literary_evidence.
+4. Exact path anchor 5.0 chỉ dành cho official literary source/content/metadata path; không dùng cho file nội bộ.
+5. DataHub chỉ enrich metadata; không tạo ranker hoặc BM25 riêng.
+6. Feedback không sửa văn bản nguồn và không thay đổi E_rel/R².
+7. Không tự suy đoán đường dẫn, nguồn, quan hệ hoặc nội dung văn học còn khuyết.
