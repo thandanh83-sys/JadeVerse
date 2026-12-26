@@ -223,6 +223,71 @@ class UnifiedRetrievalTests(unittest.TestCase):
         self.assertEqual(set(literary["matched_branches"]), {"bm25_mml", "exact_path"})
         self.assertEqual(set(literary["provenance"]), {"query:a", "query:b"})
 
+    def test_datahub_metadata_retrieval_covers_author_genre_edition_and_status(self):
+        self.db.execute(
+            "UPDATE knowledge SET raw_json=? WHERE id='work-a'",
+            (json.dumps({
+                "_moc_source_path": "data/van/tac-pham/danh-gia/thi-ca/work-a.json",
+                "contentFile": "van/tac-pham/van-ban/thi-ca/work-a.json",
+                "metadataFile": "van/tac-pham/danh-gia/thi-ca/work-a.json",
+                "aliases": ["Ức Trai thi tập"],
+                "genreIds": ["thi-ca"],
+                "edition": "ban-chuan",
+                "referenceStatus": "verified",
+            }, ensure_ascii=False),),
+        )
+        self.db.commit()
+
+        class FakeIndex:
+            def run_pipeline(self, query):
+                return {
+                    "score_data": {
+                        "corpus_rows": [], "exact_scores": {},
+                        "bm25_scores": {}, "lev_scores": {},
+                    },
+                    "breakdowns": {}, "graph_hits": [],
+                }
+
+        engine = UnifiedRetrieval(self.db, FakeIndex())
+        for query, branch in (
+            ("Nguyễn Trãi", "datahub_author"),
+            ("thi ca", "datahub_genre"),
+            ("ban chuan", "datahub_edition"),
+            ("verified", "datahub_status"),
+        ):
+            with self.subTest(query=query):
+                result = engine.retrieve(query)
+                hit = next(
+                    item for item in result["literary_evidence"]
+                    if item["canonical_id"] == "work-a"
+                )
+                self.assertIn(branch, hit["matched_branches"])
+                self.assertTrue(any(
+                    value.startswith("datahub_metadata:")
+                    for value in hit["provenance"]
+                ))
+                self.assertTrue(result["diagnostics"]["branch_hits"]["datahub_metadata"])
+                # Metadata lookup must not invent a Store v1.2 relevance bonus.
+                self.assertEqual(hit["score"], 0.0)
+
+    def test_datahub_normalized_exact_id_keeps_exact_anchor(self):
+        class FakeIndex:
+            def run_pipeline(self, query):
+                return {
+                    "score_data": {
+                        "corpus_rows": [], "exact_scores": {},
+                        "bm25_scores": {}, "lev_scores": {},
+                    },
+                    "breakdowns": {}, "graph_hits": [],
+                }
+
+        result = UnifiedRetrieval(self.db, FakeIndex()).retrieve("WORK-A")
+        hit = result["literary_evidence"][0]
+        self.assertEqual(hit["canonical_id"], "work-a")
+        self.assertEqual(hit["tier"], 1)
+        self.assertEqual(hit["score"], 5.0)
+        self.assertIn("datahub_exact_id", hit["matched_branches"])
+
     def test_simhash_results_are_suggestions_not_verified_relationships(self):
         from moc.agent.store import simhash64
         self.db.execute("ALTER TABLE knowledge ADD COLUMN simhash64 INTEGER")
