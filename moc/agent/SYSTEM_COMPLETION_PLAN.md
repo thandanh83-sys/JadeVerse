@@ -274,3 +274,56 @@ No final acceptance is granted by this audit. Any subsequent formula change requ
 - Continue the 372/1,016 unverified-edge review by provenance; do not promote any edge to verified solely to raise coverage.
 - Finish claim-to-source-span checks for answer sentences, Memory restart/contradiction acceptance, feedback rollback under ranking regressions, and corpus-expansion rank-stability tests.
 - No final Level 1/2/3 acceptance is granted until all required gates pass on a single reviewed commit. DataHub remains mandatory ON in benchmark runs.
+---
+
+## Benchmark and Graph acceptance checkpoint — 2026-12-26
+
+### Verified on run #472 (`51933515831`, commit `c4a7c54d51cdcd0adf150c9f6a83b7a55af12107`)
+
+**40-case real-world regression seed** (DataHub enabled 40/40; disabled 0):
+- MRR 1.000; top-1 hit rate 1.000.
+- Primary Recall@1 91.67%; Recall@3 and Recall@8 100%.
+- Primary Precision@1/@3/@8 100%; FPR 0%; abstention accuracy 100%.
+- Record-mode answerable cases: 25; work-mode answerable cases: 7.
+- Record Recall@1/@3/@8: 100% / 100% / 100%. Work Recall@1: 61.90%; Work Recall@3/@8: 100%. The lower work Recall@1 reflects multi-target author/comparison queries; it is not interchangeable with top-1 hit rate.
+- Mean latency approximately 1.13 s; maximum approximately 3.48 s.
+
+**8-case real-world scenario seed** (DataHub enabled 8/8; disabled 0):
+- MRR 1.000; top-1 hit rate 1.000.
+- Primary Recall@1 73.81%; Recall@3 and Recall@8 100%.
+- Primary Precision@1/@3/@8 100%; FPR 0%; abstention accuracy 100%.
+- Work Recall@1 80.56%; Work Recall@3/@8 100%. Record-mode Recall@1 33.33%, Recall@3/@8 100%; the record-mode case explicitly requests multiple source records for one work.
+- Mean latency approximately 1.56 s; maximum approximately 3.23 s.
+
+Metrics are now aggregated according to each case's declared `evidence_mode` (`record` or `work`). Record and work metrics remain separately visible. A Recall@1 below 100% on multi-target queries is mathematically expected when K=1 can return only one item; do not relabel top-1 hit rate as Recall@1.
+
+### Graph audit
+
+- 1,191 knowledge records; 1,191 typed record nodes; node coverage 100%.
+- 1,414 total nodes; 42,951 edges; 0 structural violations.
+- 1,016 edges remain unverified, grouped as: `author_of` 155, `written_by` 155, `has_edition` 280, `has_status` 418, `in_genre` 8.
+- Unverified edges are reported by type and sample, remain `verified=0`, and are excluded from verified Graph traversal. No automatic promotion was performed.
+
+### Feedback audit
+
+- Audit entries: 0; feedback targets: 0; orphan targets: 0.
+- This confirms a clean store, not an active user feedback history. Ranking-change, deduplication, rollback and reset behavior is covered by unit tests; live feedback effectiveness cannot be inferred without actual ratings.
+
+### Benchmark contract
+
+- `tools/validate_moc_benchmark.py` enforces 1,000 cases with the exact eight-category distribution, unique query IDs, explicit `record`/`work` evidence mode, work IDs, relevant and forbidden IDs, abstention labels, acceptance rules, human approval status/timestamp, existing data paths, exact source excerpts and excerpt SHA-256.
+- The 1,000-case JSONL remains unpopulated. The workflow explicitly skips it rather than inventing labels. The existing 8-case and 40-case fixtures are regression seeds only.
+
+### New full-corpus source audit
+
+- Added `tools/audit_moc_data_integrity.py` to compare every ingested record against its original source JSON: ID, source path, repository path, title, author and extracted body hash.
+- Run #475 showed the audit step itself could not start because the script lacked the repository root on `sys.path`; this was fixed. Run #478 now passes the audit step in report-only mode. Its detailed JSON report must be inspected before switching the workflow to strict mode.
+- Current ingestion snapshot: 363 data files found, 314 read, 49 empty placeholders skipped; 1,191 records ingested and 1,191 ID/path identities checked. The separate content audit is the next gate; do not claim content integrity 100% until its error count is zero.
+
+### Remaining work
+
+- Inspect the full data integrity audit JSON and resolve every source-object, metadata or body mismatch before enabling strict mode.
+- Complete the manually reviewed 1,000-case benchmark; no synthetic or self-labelled ground truth is accepted.
+- Review and verify or quarantine the 1,016 unverified Graph edges by source provenance; keep them excluded from factual traversal.
+- Continue stress, memory contradiction and multi-session isolation checks; the concurrent test now uses a separate SQLite connection per worker thread.
+- Do not grant Level 1/2/3 final acceptance until all gates pass on one reviewed commit.
