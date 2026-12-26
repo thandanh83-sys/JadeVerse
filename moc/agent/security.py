@@ -7,6 +7,7 @@ within the lifetime of one runtime process.
 from __future__ import annotations
 
 import hashlib
+import json
 import hmac
 import secrets
 import time
@@ -107,12 +108,27 @@ class OutputAttestor:
         self._ttl = ttl_seconds
         self._used_nonces: set[str] = set()
 
+    @staticmethod
+    def _context_digest(
+        evidence_ids: tuple[str, ...] | list[str] = (),
+        evidence_sources: list[dict[str, object]] | tuple[dict[str, object], ...] = (),
+    ) -> str:
+        context = {
+            "evidence_ids": list(evidence_ids),
+            "evidence_sources": list(evidence_sources),
+        }
+        canonical = json.dumps(
+            context, ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+        )
+        return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
     def issue(self, answer: str, request_id: str,
-              evidence_ids: tuple[str, ...] | list[str] = ()) -> Attestation:
+              evidence_ids: tuple[str, ...] | list[str] = (),
+              evidence_sources: list[dict[str, object]] | tuple[dict[str, object], ...] = ()) -> Attestation:
         nonce = secrets.token_urlsafe(24)
         issued_at = time.time()
         digest = hashlib.sha256(answer.encode("utf-8")).hexdigest()
-        context_digest = hashlib.sha256("\n".join(evidence_ids).encode("utf-8")).hexdigest()
+        context_digest = self._context_digest(evidence_ids, evidence_sources)
         message = (
             f"{request_id}\n{nonce}\n{issued_at:.6f}\n{digest}\n{context_digest}"
         ).encode("utf-8")
@@ -123,14 +139,16 @@ class OutputAttestor:
         )
 
     def issue_and_verify(self, answer: str, request_id: str,
-                         evidence_ids: tuple[str, ...] | list[str] = ()) -> Attestation:
-        attestation = self.issue(answer, request_id, evidence_ids)
-        if not self.verify(answer, request_id, attestation, evidence_ids):
+                         evidence_ids: tuple[str, ...] | list[str] = (),
+                         evidence_sources: list[dict[str, object]] | tuple[dict[str, object], ...] = ()) -> Attestation:
+        attestation = self.issue(answer, request_id, evidence_ids, evidence_sources)
+        if not self.verify(answer, request_id, attestation, evidence_ids, evidence_sources):
             raise RuntimeError("Mộc không thể xác minh tính toàn vẹn đầu ra")
         return attestation
 
     def verify(self, answer: str, request_id: str, attestation: Attestation,
-               evidence_ids: tuple[str, ...] | list[str] = ()) -> bool:
+               evidence_ids: tuple[str, ...] | list[str] = (),
+               evidence_sources: list[dict[str, object]] | tuple[dict[str, object], ...] = ()) -> bool:
         now = time.time()
         if attestation.nonce in self._used_nonces:
             return False
@@ -139,7 +157,7 @@ class OutputAttestor:
         digest = hashlib.sha256(answer.encode("utf-8")).hexdigest()
         if not hmac.compare_digest(digest, attestation.digest):
             return False
-        context_digest = hashlib.sha256("\n".join(evidence_ids).encode("utf-8")).hexdigest()
+        context_digest = self._context_digest(evidence_ids, evidence_sources)
         if not hmac.compare_digest(context_digest, attestation.context_digest):
             return False
         message = (
