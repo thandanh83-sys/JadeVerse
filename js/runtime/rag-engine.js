@@ -15,9 +15,63 @@ export function buildEvidenceContract(records = [], status = 'available') {
   const refs = data.sourceReferences || row.sourceReferences;
   const sourceReferences = Array.isArray(refs) ? [...new Set(refs.filter(value => typeof value === 'string' && value.startsWith('https://') && !value.includes(' ')))].slice(0, 10) : [];
   const contentAvailable = typeof row.content === 'string' && Boolean(row.content.trim());
-  return { id: row.id, sourceId: row.sourceId || row.id, sourcePath: row.sourcePath || data.file || data.sourcePath || data.source_path || null, repositoryPath: row.repositoryPath || null, identityStatus: row.identityStatus || 'unverified', referenceStatus: row.referenceStatus || data.referenceStatus || 'unknown', contentReferenceStatus: row.contentReferenceStatus || data.contentReferenceStatus || 'unknown', contentAvailable, contentVerified: contentAvailable && Boolean(row.contentSourcePath) && row.contentSourceType === 'original-text', contentSourcePath: row.contentSourcePath || null, sourceReferences };
+  const rawStatus = [row.sourceStatus, row.source_status, row.recordStatus, data.sourceStatus, data.source_status, data.recordStatus, data.externalTextStatus, data.contentReferenceStatus, data.textStatus].filter(value => typeof value === 'string').join(' ').toLowerCase();
+  const sourceStatus = /copyright[_-]restricted/.test(rawStatus) ? 'restricted'
+   : /catalog[_-]reference[_-]only/.test(rawStatus) ? 'metadata_only'
+   : contentAvailable ? 'available'
+   : (data.excerpt ? 'excerpt_only' : 'unknown');
+  const rightsNote = row.rightsNote || row.rights_note || data.rightsNote || data.rights_note || data.license || null;
+  const explicitRightsStatus = String(row.rightsStatus || row.rights_status || data.rightsStatus || data.rights_status || '').toLowerCase();
+  const rightsStatus = ['restricted', 'public_domain', 'licensed', 'permission_granted', 'unknown'].includes(explicitRightsStatus)
+   ? explicitRightsStatus
+   : (/copyright[_-]restricted/.test(rawStatus) ? 'restricted' : (rightsNote ? 'declared' : 'unknown'));
+  const sourceId = row.sourceId || data.id || row.id;
+  const sourcePath = row.sourcePath || data.file || data.sourcePath || data.source_path || null;
+  const repositoryPath = row.repositoryPath || data.repositoryPath || data.repository_path || null;
+  const identityStatus = row.identityStatus || data.identityStatus || data.identity_status || 'unverified';
+  const contentReferenceStatus = row.contentReferenceStatus || data.contentReferenceStatus || data.content_reference_status || 'unknown';
+  const contentSourcePath = row.contentSourcePath || null;
+  const contentVerified = contentAvailable && Boolean(contentSourcePath) && row.contentSourceType === 'original-text';
+  const provenance = {
+   source_id: sourceId,
+   source_path: sourcePath,
+   repository_path: repositoryPath,
+   content_source_path: contentSourcePath,
+   content_source_type: row.contentSourceType || null
+  };
+  return {
+   source_store: 'datahub',
+   canonical_id: row.id,
+   source_id: sourceId,
+   source_path: sourcePath,
+   repository_path: repositoryPath,
+   evidence_lane: 'literary_evidence',
+   identity_status: identityStatus,
+   source_status: sourceStatus,
+   rights_status: rightsStatus,
+   rights_note: rightsNote,
+   reference_status: row.referenceStatus || data.referenceStatus || 'unknown',
+   content_reference_status: contentReferenceStatus,
+   content_available: contentAvailable,
+   content_verified: contentVerified,
+   content_source_path: contentSourcePath,
+   source_references: sourceReferences,
+   provenance,
+   // Compatibility aliases for existing v1 consumers.
+   id: row.id, sourceId, sourcePath, repositoryPath, identityStatus,
+   referenceStatus: row.referenceStatus || data.referenceStatus || 'unknown',
+   contentReferenceStatus, contentAvailable, contentVerified,
+   contentSourcePath, sourceReferences
+  };
  });
- return Object.freeze({version:'moc.evidence.v1',status:['available','empty','degraded'].includes(status)?status:'degraded',selectedIds:Object.freeze(items.map(item=>item.id)),items:Object.freeze(items.map(item=>Object.freeze(item)))});
+ const selectedIds = Object.freeze(items.map(item => item.canonical_id));
+ return Object.freeze({
+  version: 'moc.evidence.v2',
+  status: ['available','empty','degraded'].includes(status) ? status : 'degraded',
+  selected_ids: selectedIds,
+  items: Object.freeze(items.map(item => Object.freeze(item))),
+  selectedIds
+ });
 }
 
 export class RagEngine {
