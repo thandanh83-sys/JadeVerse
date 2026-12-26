@@ -1156,6 +1156,57 @@ class UnifiedRetrieval:
             internal_hits.extend(variant_internal)
         literary = UnifiedCandidateMerger.merge(literary_hits)
         internal = UnifiedCandidateMerger.merge(internal_hits)
+
+        def is_verified_author_record(item: dict[str, Any]) -> bool:
+            record = item.get("record", {})
+            if not isinstance(record, Mapping):
+                return True
+            raw = _json_object(record.get("raw_json"))
+            attribution_status = " ".join(
+                str(raw.get(key) or "") for key in ("authorshipStatus", "attributionStatus")
+            ).casefold()
+            author_text = normalize_text(str(record.get("author") or ""))
+            disputed = any(marker in attribution_status for marker in (
+                "disputed", "uncertain", "contested",
+            )) or any(marker in author_text for marker in (
+                "quy thuoc", "tranh luan", "chua xac dinh", "nghi van",
+            ))
+            return not disputed
+
+        # A true title typo should be resolved by the Store's title/ID
+        # Levenshtein candidate, not by unrelated BM25 documents that happen
+        # to mention the same words in their body text.
+        has_exact_t1_candidate = any(
+            int(item.get("tier", 99)) == 1
+            and set(item.get("matched_branches", [])) & {
+                "exact", "exact_path", "datahub_exact_id", "datahub_exact_title"
+            }
+            for item in literary
+        )
+        if not has_exact_t1_candidate:
+            lev_anchor_ids: set[str] = set()
+            for item in literary:
+                if "levenshtein" not in item.get("matched_branches", []):
+                    continue
+                record = item.get("record", {})
+                if not isinstance(record, Mapping):
+                    continue
+                title_norm = normalize_text(str(record.get("title") or ""))
+                id_norm = normalize_text(
+                    str(item.get("canonical_id") or "").rsplit("#", 1)[-1].replace("-", " ")
+                )
+                if any(
+                    levenshtein_similarity(normalize_text(variant), candidate) >= 0.80
+                    for variant in route["query_variants"]
+                    for candidate in (title_norm, id_norm) if candidate
+                ):
+                    lev_anchor_ids.add(str(item.get("canonical_id") or ""))
+            if lev_anchor_ids:
+                literary = [
+                    item for item in literary
+                    if str(item.get("canonical_id") or "") in lev_anchor_ids
+                ]
+
         work_lookup_query = bool(re.search(r"\btac pham\b", normalize_text(raw_query)))
         def is_author_profile(item: dict[str, Any]) -> bool:
             record = item.get("record", {})
@@ -1195,9 +1246,16 @@ class UnifiedRetrieval:
             )
             and (
                 not author_scope_query
-                or normalize_text(
-                    str(item.get("record", {}).get("author") or "").split(";", 1)[0].split("(", 1)[0]
-                ) == author_scope_query
+                or (
+                    normalize_text(
+                        str(item.get("record", {}).get("author") or "").split(";", 1)[0].split("(", 1)[0]
+                    ) == author_scope_query
+                    and is_verified_author_record(item)
+                )
+            )
+            and (
+                not contextual_author_constraint
+                or is_verified_author_record(item)
             )
             and not (work_lookup_query and is_author_profile(item))
         ]
