@@ -30,13 +30,13 @@ class RetrievalEvaluationTests(unittest.TestCase):
         metrics = report["metrics"]
         self.assertEqual(metrics["mrr"], 1.0)
         self.assertEqual(metrics["work_mrr"], 1.0)
-        self.assertEqual(metrics["record_mrr"], 0.0)
+        self.assertIsNone(metrics["record_mrr"])
         self.assertEqual(metrics["hit_rate@1"], 1.0)
-        self.assertEqual(metrics["record_hit_rate@1"], 0.0)
+        self.assertIsNone(metrics["record_hit_rate@1"])
         self.assertEqual(metrics["work_hit_rate@1"], 1.0)
         self.assertEqual(metrics["work_recall@1"], 1.0)
         self.assertEqual(metrics["recall@1"], 1.0)
-        self.assertEqual(metrics["record_recall@1"], 0.0)
+        self.assertIsNone(metrics["record_recall@1"])
         self.assertEqual(metrics["precision@1"], 1.0)
         self.assertEqual(metrics["work_precision@1"], 1.0)
         self.assertEqual(report["cases"][0]["first_relevant_work_rank"], 1)
@@ -443,6 +443,7 @@ class RetrievalEvaluationTests(unittest.TestCase):
             },
             [{
                 "query": "find any file for work a",
+                "evidence_mode": "work",
                 "relevant_records": [{
                     "id": "text-file-record",
                     "work_id": "work-a",
@@ -451,7 +452,7 @@ class RetrievalEvaluationTests(unittest.TestCase):
             }],
             k_values=(1,),
         )
-        self.assertEqual(report["metrics"]["record_recall@1"], 0.0)
+        self.assertIsNone(report["metrics"]["record_recall@1"])
         self.assertEqual(report["metrics"]["work_recall@1"], 1.0)
         self.assertEqual(report["metrics"]["work_precision@1"], 1.0)
 
@@ -497,7 +498,7 @@ class RetrievalEvaluationTests(unittest.TestCase):
             k_values=(1,),
         )
         metrics = report["metrics"]
-        self.assertEqual(metrics["record_recall@1"], 0.0)
+        self.assertIsNone(metrics["record_recall@1"])
         self.assertEqual(metrics["work_recall@1"], 1.0)
         self.assertEqual(metrics["answer_evidence_accuracy@1"], 1.0)
 
@@ -523,9 +524,12 @@ class RetrievalEvaluationTests(unittest.TestCase):
             k_values=(1, 3),
         )
         metrics = report["metrics"]
-        self.assertEqual(metrics["false_positive_rate_record"], 1.0)
+        self.assertIsNone(metrics["false_positive_rate_record"])
         self.assertEqual(metrics["false_positive_rate_work"], 0.0)
         self.assertEqual(metrics["false_positive_rate"], 0.0)
+        self.assertEqual(
+            report["cases"][0]["metrics"]["false_positive_rate_record"], 1.0
+        )
 
     def test_duplicate_retrieved_pairs_are_counted_once(self):
         duplicate = {
