@@ -12,7 +12,7 @@
 {"query":"trăm năm trong cõi người ta","group":"natural_verse","relevant_records":[{"id":"truyen-kieu","path":"data/van/tac-pham/van-ban/thi-ca/truyen-kieu.json","work_id":"truyen-kieu"}],"evidence_mode":"record","query_id":"rw-12"}
 {"query":"chữ tài chữ mệnh khéo là ghét nhau","group":"natural_verse","relevant_records":[{"id":"truyen-kieu","path":"data/van/tac-pham/van-ban/thi-ca/truyen-kieu.json","work_id":"truyen-kieu"}],"evidence_mode":"record","query_id":"rw-13"}
 {"query":"tích nhân dĩ thừa hoàng hạc khứ","group":"natural_verse","relevant_records":[{"id":"hoang-hac-lau","path":"data/van/tac-pham/van-ban/thi-ca/hoang-hac-lau.json","work_id":"hoang-hac-lau"}],"evidence_mode":"record","query_id":"rw-14"}
-{"query":"thuở trời đất nổi cơn gió bụi","group":"natural_verse","relevant_records":[{"id":"chinh-phu-ngam-khuc","path":"data/van/tac-pham/van-ban/thi-ca/chinh-phu-ngam-khuc.json","work_id":"chinh-phu-ngam-khuc"}],"evidence_mode":"record","query_id":"rw-15"}
+{"query":"Nhẽ trời đất thường khi gió bụi","group":"natural_verse","relevant_records":[{"id":"chinh-phu-ngam-khuc","path":"data/van/tac-pham/van-ban/thi-ca/chinh-phu-ngam-khuc.json","work_id":"chinh-phu-ngam-khuc"}],"evidence_mode":"record","query_id":"rw-15"}
 {"query":"khách má hồng nhiều nỗi truân chuyên","group":"natural_verse","relevant_records":[{"id":"chinh-phu-ngam-khuc","path":"data/van/tac-pham/van-ban/thi-ca/chinh-phu-ngam-khuc.json","work_id":"chinh-phu-ngam-khuc"}],"evidence_mode":"record","query_id":"rw-16"}
 {"query":"thân em vừa trăng lại vừa tròn","group":"diacritic_collision","expect_abstain":true,"query_id":"rw-17"}
 {"query":"ánh trắng soi mặt nước","group":"diacritic_collision","expect_abstain":true,"query_id":"rw-18"}
