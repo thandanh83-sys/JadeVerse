@@ -64,18 +64,25 @@ ground-truth dataset. The runtime reports DataHub recall gain as
 `null / not_measured_without_ground_truth`; it must not fabricate a zero or
 a positive gain.
 
-## First GitHub benchmark run — seed set only
+## GitHub benchmark — strict ID + file-path matching
 
-Run: https://github.com/thandanh83-sys/JadeVerse/actions/runs/51892796081  
-Commit under test: `6bf12a673e20a003a96e644d9886444703c6682a`  
+Run: https://github.com/thandanh83-sys/JadeVerse/actions/runs/51893140482  
+Commit under test: `8b18607918e5e1d3ea9bea8af13455d7dfd24853`  
 Artifact: `moc-retrieval-benchmark-report` (30-day retention).
 
-The workflow ingested 618 literary records (314 files read; 49 empty
-placeholders skipped) and evaluated 8 exact-title queries. The benchmark labels
-use full source-specific canonical IDs (`path#id`), so multiple catalog,
-analysis and text representations of the same work are separately relevant.
+The evaluator now requires a retrieved literary evidence item to match both
+the source record ID and at least one exact repository path on that same
+record. Path comparison tolerates a repository data-root prefix and Windows
+separators, but does not accept basename-only matches. The benchmark has 8
+exact-title queries and 22 distinct ID/path pairs across catalog, metadata
+and text files. Multiple source-file records for the same work remain distinct
+relevant pairs; the ID alone cannot satisfy a path-specific label.
 
-Observed seed metrics:
+CI result: SUCCESS; 102 tests passed. Ingestion read 618 literary records
+from 314 files (49 empty placeholders skipped); repository indexing and the
+Nguyễn Trãi smoke query also succeeded.
+
+Observed strict-ID/path seed metrics:
 
 | Metric | Result |
 |---|---:|
@@ -89,15 +96,15 @@ Observed seed metrics:
 | Precision@5 | 0.550 |
 | Precision@8 | 0.344 |
 | NDCG@1 / @3 / @5 / @8 | 1.000 |
-| Mean latency | 308.29 ms |
-| Median latency | 339.70 ms |
-| Maximum latency | 371.03 ms |
+| Mean latency | 295.00 ms |
+| Median latency | 323.91 ms |
+| Maximum latency | 341.99 ms |
 
-These results are an exact-title smoke baseline, not a representative quality
-claim. The labels are source-record-level and deliberately count each
-source-specific representation; the 8 queries do not test paraphrase, typo,
-long-tail, graph, cross-turn or adversarial retrieval. DataHub recall gain
-remains unmeasured because a no-DataHub paired baseline has not yet been run.
+This remains an 8-query exact-title smoke baseline, not representative corpus
+quality evidence. It does now verify the ID and source path together for every
+labelled source record. It does not yet test paraphrase, typo, long-tail,
+graph, cross-turn or adversarial queries. DataHub recall gain still requires
+a paired no-DataHub baseline on the same reviewed labels.
 
 ## Store v1.2 freeze
 
