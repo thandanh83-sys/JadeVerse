@@ -8315,8 +8315,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 21930,
-      "sha256": "3dcd285fc02b28d2dbaee7a76378a8a6656d2a8d361fc9e068065e17add46907"
+      "bytes": 24438,
+      "sha256": "899a1c8de553499dde4d3e203fc5f27f4c24365bd02a20298197873862e9123a"
     },
     {
       "id": "file:./js/search.js",
@@ -8525,8 +8525,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 86516,
-      "sha256": "2552e9b2845a2a4c2cdf58f2272391acec82b5392eed2588c7527601d5521f93"
+      "bytes": 87794,
+      "sha256": "adfd43c45d95947320a29692802c25ac12b06c399d7336bf4066a5a5a4dbdef9"
     },
     {
       "id": "file:./moc/agent/ranking.py",
@@ -9015,8 +9015,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 17478,
-      "sha256": "11b8dd875afb5b4b761cb17ee991bd97b5901137ec1bc8bf4e6f6b7cc9b22ce5"
+      "bytes": 18379,
+      "sha256": "c1505637aa3a145fe3600a227ffd7d0ced0f9411c5e98d339c7f272526ed88b5"
     },
     {
       "id": "file:./tests/answer-format.test.mjs",
@@ -10107,8 +10107,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 47480,
-      "sha256": "869021c99f4985e77e04743b1858a1f9039ab858ee5cc324f5a6c9f27f1af63c"
+      "bytes": 48136,
+      "sha256": "b64955ad2395bfd4089f87261599cdfd91807d445be0408db38523fbd4fefd83"
     },
     {
       "id": "file:./tests/test_moc_retrieval.py",
