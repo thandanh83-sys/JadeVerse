@@ -847,6 +847,69 @@ class UnifiedRetrievalTests(unittest.TestCase):
         self.assertFalse(any("tac-gia/" in value for value in ids))
 
 
+
+    def test_collection_query_prefers_verified_collection_over_author_profile(self):
+        collection_id = "van/tac-pham/danh-muc.json#quoc-am-thi-tap"
+        author_id = "van/tac-gia/tac-gia-nguyen-trai.json#tac-gia-nguyen-trai"
+        self.db.execute("""
+            INSERT INTO knowledge(
+                id,title,author,body,text_status,raw_json,record_kind
+            ) VALUES(?,?,?,?,?,?,?)
+        """, (
+            collection_id,
+            "Quốc Âm Thi Tập",
+            "Nguyễn Trãi",
+            "Tập thơ Nôm gồm các bài thơ được lưu truyền.",
+            "complete",
+            json.dumps({
+                "_moc_source_path": "van/tac-pham/danh-muc.json",
+                "_moc_repo_path": "data/van/tac-pham/danh-muc.json",
+                "_moc_source_id": "quoc-am-thi-tap",
+                "authorId": "tac-gia-nguyen-trai",
+                "recordType": "collection",
+                "workForm": "poetry_collection",
+                "the_loai": ["Thơ Nôm"],
+            }, ensure_ascii=False),
+            "poetry_collection",
+        ))
+        self.db.execute("""
+            INSERT INTO knowledge(
+                id,title,author,body,text_status,raw_json,record_kind
+            ) VALUES(?,?,?,?,?,?,?)
+        """, (
+            author_id,
+            "Tác giả Nguyễn Trãi",
+            "Nguyễn Trãi",
+            "",
+            "complete",
+            json.dumps({
+                "_moc_source_path": "van/tac-gia/tac-gia-nguyen-trai.json",
+                "_moc_repo_path": "data/van/tac-gia/tac-gia-nguyen-trai.json",
+                "_moc_source_id": "tac-gia-nguyen-trai",
+            }, ensure_ascii=False),
+            "author",
+        ))
+        self.db.commit()
+
+        class FakeIndex:
+            def run_pipeline(self, query):
+                return {
+                    "score_data": {
+                        "corpus_rows": [], "exact_scores": {},
+                        "bm25_scores": {}, "lev_scores": {},
+                    },
+                    "breakdowns": {}, "graph_hits": [],
+                }
+
+        result = UnifiedRetrieval(self.db, FakeIndex()).retrieve(
+            "tập thơ Nôm còn lưu truyền với quy mô đáng kể của Nguyễn Trãi"
+        )
+        ids = [item["canonical_id"] for item in result["literary_evidence"]]
+        self.assertIn(collection_id, ids, msg=json.dumps(result, ensure_ascii=False))
+        self.assertEqual(ids[0], collection_id, msg=json.dumps(result, ensure_ascii=False))
+        self.assertNotIn(author_id, ids)
+
+
     def test_unified_lane_does_not_label_lev_when_bm25_is_positive(self):
         engine = UnifiedRetrieval(self.db, object())
         pipeline = {
