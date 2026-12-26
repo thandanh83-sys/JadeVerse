@@ -168,7 +168,17 @@ test('DataHub delegates production ranking to the request-scoped Mộc Search ad
     const record = {
         id: 'moc-search-adapter-fixture',
         group: 'tinh-hoa',
-        data: { title: 'Tìm kiếm qua Mộc', desc: 'Bản ghi kiểm tra adapter.' }
+        data: {
+            title: 'Tìm kiếm qua Mộc',
+            desc: 'Bản ghi kiểm tra adapter.',
+            file: 'van/tac-pham/danh-gia/thi-ca/moc-search-adapter-fixture.json',
+            contentFile: 'van/tac-pham/van-ban/thi-ca/moc-search-adapter-fixture.json',
+            metadataFile: 'van/tac-pham/danh-gia/thi-ca/moc-search-adapter-fixture.json',
+            aliases: ['Tên gọi khác'],
+            recordKind: 'poem',
+            sha256: 'fixture-sha256',
+            sourceUrl: 'https://example.org/source'
+        }
     };
     const calls = [];
     const mocServices = {
@@ -188,6 +198,13 @@ test('DataHub delegates production ranking to the request-scoped Mộc Search ad
         assert.equal(results.length, 1);
         assert.equal(results[0].id, record.id);
         assert.equal(results[0].score, 777);
+        assert.equal(results[0].sourcePath, record.data.file);
+        assert.equal(results[0].contentPath, record.data.contentFile);
+        assert.equal(results[0].metadataPath, record.data.metadataFile);
+        assert.equal(results[0].recordKind, 'poem');
+        assert.deepEqual(results[0].aliases, ['Tên gọi khác']);
+        assert.equal(results[0].sha256, 'fixture-sha256');
+        assert.equal(results[0].sourceUrl, 'https://example.org/source');
     } finally {
         STATE.GLOBAL_RECORDS = originalRecords;
         STATE.GLOBAL_INDEX = originalIndex;
