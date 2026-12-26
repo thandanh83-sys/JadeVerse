@@ -215,9 +215,9 @@ test('MemoryEngine excludes the current persisted turn when requested', () => {
     });
 });
 
-test('DialogueEngine produces a contextual intro and suppresses error follow-ups', () => {
+test('DialogueEngine avoids scripted intros and suppresses error follow-ups', () => {
     const intro = DialogueEngine.generateIntro('moc-native-grounded', true);
-    assert.match(intro, /đàm đạo|suy tưởng|chiêm nghiệm|mạch văn/i);
+    assert.equal(intro, '');
     assert.equal(DialogueEngine.generateFollowUp({source:'error',answer:''}), '');
 });
 
