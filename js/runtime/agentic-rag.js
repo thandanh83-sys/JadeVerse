@@ -98,9 +98,9 @@ export class AgenticRagPlanner {
             : null;
         const queries = uniqueQueries([
             retrievalQuery,
+            entityFocus,
             facetQuery,
             coreKeyword,
-            entityFocus,
             ...entityNames,
             input
         ]);
