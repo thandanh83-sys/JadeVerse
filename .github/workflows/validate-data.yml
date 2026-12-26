@@ -15,6 +15,7 @@ on:
       - "tests/test_update_manifests.py"
       - "tests/test_moc_*.py"
       - ".github/workflows/validate-data.yml"
+      - ".github/workflows/moc-local-agent.yml"
   # Run the read-only data audit on the same main commit as Mộc code changes;
   # Auto Update Manifests may also dispatch a second audit after generated maps.
   pull_request:
