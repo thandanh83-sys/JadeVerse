@@ -1,8 +1,11 @@
+import io
 import json
 import sqlite3
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
+from unittest.mock import patch
 
 from moc.agent.local_agent import LocalStore
 from moc.agent.unified_retrieval import normalize_path, path_parts, UnifiedRetrieval
@@ -210,6 +213,34 @@ class UnifiedRetrievalTests(unittest.TestCase):
         )
         self.assertEqual(result["literary_evidence"][0]["canonical_id"], "work-file-path")
         self.assertEqual(result["literary_evidence"][0]["match_type"], "exact_path")
+
+    def test_cli_exposes_unified_search_json(self):
+        import moc.agent.__main__ as moc_cli
+        class FakeAgent:
+            def __init__(self, db_path=None):
+                self.db_path = db_path
+            def unified_search(self, query):
+                return {
+                    "query": query,
+                    "literary_evidence": [],
+                    "internal_references": [],
+                    "conversation_context": [],
+                }
+            def close(self):
+                return None
+        output = io.StringIO()
+        with patch("moc.agent.__main__.MocLocalAgent", FakeAgent), \
+             patch("sys.argv", [
+                 "moc-agent", "--db", "unused.sqlite3",
+                 "--data-root", "missing-data-root",
+                 "--repository-root", "missing-repository-root",
+                 "--unified-search", "find this path"
+             ]), redirect_stdout(output):
+            status = moc_cli.main()
+        self.assertEqual(status, 0)
+        payload = json.loads(output.getvalue())
+        self.assertEqual(payload["query"], "find this path")
+        self.assertIn("internal_references", payload)
 
 
 if __name__ == "__main__":
