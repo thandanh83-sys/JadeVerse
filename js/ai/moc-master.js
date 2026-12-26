@@ -2381,17 +2381,30 @@ export const MocAI = {
         return mocInputService;
     },
 
-    // Skills đã được chuyển thành mã JavaScript nội tại, thuộc quyền sở hữu của Mộc.
-    listNativeSkills() {
+    // Single Mộc-owned entrypoint for the native cross-domain skill registry.
+    listSkills() {
         return SkillEngine.listNativeSkills();
     },
 
-    getNativeSkillInfo(skillId) {
+    getSkillInfo(skillId) {
         return getNativeSkillInfo(skillId);
     },
 
-    runNativeSkill(skillId, input = {}) {
+    invokeSkill(skillId, input = {}) {
         return runNativeSkill(skillId, input);
+    },
+
+    // Backward-compatible names; all routes terminate at the same Mộc registry.
+    listNativeSkills() {
+        return this.listSkills();
+    },
+
+    getNativeSkillInfo(skillId) {
+        return this.getSkillInfo(skillId);
+    },
+
+    runNativeSkill(skillId, input = {}) {
+        return this.invokeSkill(skillId, input);
     },
 
     listCoreCapabilities() {

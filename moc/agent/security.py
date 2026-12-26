@@ -15,6 +15,7 @@ import unicodedata
 import re
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any, Mapping
 from html import unescape
 
 
@@ -236,7 +237,11 @@ class UntrustedContentScanner:
 
 
 class SecuritySkillRegistry:
-    """Loads Markdown security guidance as inert text; never executes skill content."""
+    """Mộc-owned dispatcher for deterministic defensive security capabilities.
+
+    Markdown playbooks remain inert reference material. Runtime behavior is
+    implemented here and delegates only to reviewed local controls.
+    """
 
     REQUIRED_HEADINGS = (
         "# ",
@@ -245,9 +250,24 @@ class SecuritySkillRegistry:
         "## Verification",
         "## Safety boundary",
     )
+    MAX_TEXT_CHARS = 200_000
+    _SECRET_PATH = re.compile(r"(?i)(^|/)(\.env(?:\..*)?|secrets?|credentials?|private[-_]?keys?)(/|$)")
+    _PRIVATE_KEY = re.compile(
+        r"-----BEGIN [A-Z ]*PRIVATE KEY-----.*?-----END [A-Z ]*PRIVATE KEY-----",
+        re.DOTALL,
+    )
+    _SECRET_ASSIGNMENT = re.compile(
+        r"(?i)(\b(?:api[_-]?key|client[_-]?secret|access[_-]?token|refresh[_-]?token|"
+        r"auth[_-]?token|password|passwd|secret[_-]?key)\b\s*[:=]\s*)"
+        r"([\"']?)([^\s,;\"']+)([\"']?)"
+    )
+    _BEARER = re.compile(r"(?i)(authorization\s*:\s*bearer\s+)[A-Za-z0-9._~+/-]+=*")
+    _TOKEN = re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16})\b")
 
-    def __init__(self, root: str | Path | None = None):
+    def __init__(self, root: str | Path | None = None, attestor: OutputAttestor | None = None):
         self.root = Path(root) if root else Path(__file__).with_name("security_skills")
+        self.attestor = attestor or OutputAttestor()
+        self.scanner = UntrustedContentScanner()
 
     def load_all(self) -> dict[str, str]:
         if not self.root.is_dir():
@@ -270,6 +290,146 @@ class SecuritySkillRegistry:
         if not loaded:
             raise ValueError("No internal defensive security skills were loaded")
         return loaded
+
+    @staticmethod
+    def list_capabilities() -> list[dict[str, str]]:
+        return [
+            {"id": "detecting-indirect-prompt-injection", "owner": "MocAI", "runtime": "native-python"},
+            {"id": "securing-agent-tool-boundary", "owner": "MocAI", "runtime": "native-python"},
+            {"id": "protecting-secrets-and-sensitive-data", "owner": "MocAI", "runtime": "native-python"},
+            {"id": "hardening-ci-cd-supply-chain", "owner": "MocAI", "runtime": "native-python"},
+            {"id": "verifying-output-and-audit-integrity", "owner": "MocAI", "runtime": "native-python"},
+            {"id": "responding-to-security-incidents", "owner": "MocAI", "runtime": "native-python"},
+        ]
+
+    @classmethod
+    def _bounded_text(cls, value: Any, field: str = "content") -> str:
+        if not isinstance(value, str) or len(value) > cls.MAX_TEXT_CHARS:
+            raise ValueError(f"{field} must be a string of at most {cls.MAX_TEXT_CHARS} characters")
+        return value
+
+    @classmethod
+    def _redact_text(cls, content: str, path: str = "") -> tuple[str, int]:
+        normalized_path = path.replace("\\", "/").strip()
+        if cls._SECRET_PATH.search(normalized_path):
+            return "[SENSITIVE FILE REDACTED]", 1
+        redactions = 0
+        content, count = cls._PRIVATE_KEY.subn("[REDACTED_PRIVATE_KEY]", content)
+        redactions += count
+        content, count = cls._SECRET_ASSIGNMENT.subn(r"\1[REDACTED]", content)
+        redactions += count
+        content, count = cls._BEARER.subn(r"\1[REDACTED]", content)
+        redactions += count
+        content, count = cls._TOKEN.subn("[REDACTED_SECRET]", content)
+        redactions += count
+        return content, redactions
+
+    @classmethod
+    def _audit_ci_cd(cls, content: str) -> list[dict[str, str]]:
+        findings: list[dict[str, str]] = []
+        if not re.search(r"(?m)^\s*permissions\s*:", content):
+            findings.append({"id": "workflow-permissions-not-explicit", "severity": "review", "message": "Workflow chưa khai báo permissions rõ ràng."})
+        if re.search(r"(?m)^\s*pull_request_target\s*:", content):
+            findings.append({"id": "privileged-pull-request-trigger", "severity": "review", "message": "Cần rà soát ranh giới quyền của pull_request_target."})
+        for match in re.finditer(r"(?m)^\s*uses:\s*([^\s#]+)", content):
+            reference = match.group(1)
+            revision = reference.rsplit("@", 1)[-1] if "@" in reference else ""
+            if not re.fullmatch(r"[0-9a-fA-F]{40}", revision):
+                findings.append({"id": "action-not-pinned-to-commit", "severity": "review", "message": "Action chưa được ghim bằng commit SHA bất biến: " + reference})
+        if re.search(r"(?m)^\s*run\s*:\s*.*\$\{\{\s*github\.event\.", content):
+            findings.append({"id": "untrusted-event-interpolation-in-run", "severity": "review", "message": "Cần kiểm tra dữ liệu event không tin cậy được nội suy trực tiếp vào shell."})
+        return findings
+
+    def run(self, skill_id: str, input: Mapping[str, Any] | None = None) -> dict[str, Any]:
+        if not isinstance(skill_id, str) or not skill_id.strip():
+            return {"ok": False, "status": "invalid-request", "code": "MOC_SECURITY_SKILL_ID_REQUIRED"}
+        if input is None:
+            input = {}
+        if not isinstance(input, Mapping):
+            return {"ok": False, "status": "invalid-request", "code": "MOC_SECURITY_SKILL_INPUT_INVALID"}
+        key = skill_id.strip()
+
+        if key == "detecting-indirect-prompt-injection":
+            content = self._bounded_text(input.get("content"))
+            result = self.scanner.inspect(content)
+            return {"ok": True, "skill": key, "owner": "MocAI", "suspicious": result.suspicious,
+                    "indicators": list(result.indicators), "sha256": result.digest,
+                    "original_preserved": True, "content_quarantined": result.suspicious}
+
+        if key == "securing-agent-tool-boundary":
+            tool_name = input.get("tool_name")
+            impact = input.get("impact", "read")
+            if not isinstance(tool_name, str) or not isinstance(impact, str):
+                return {"ok": False, "status": "invalid-request", "code": "MOC_SECURITY_TOOL_ARGUMENT_INVALID"}
+            allowed = ToolInvocationPolicy.authorize(tool_name, impact)
+            return {"ok": True, "skill": key, "owner": "MocAI", "authorized": allowed,
+                    "decision": "allow" if allowed else "deny", "default": "deny"}
+
+        if key == "protecting-secrets-and-sensitive-data":
+            content = self._bounded_text(input.get("content"))
+            path = input.get("path", "")
+            if not isinstance(path, str):
+                return {"ok": False, "status": "invalid-request", "code": "MOC_SECURITY_PATH_INVALID"}
+            redacted, count = self._redact_text(content, path)
+            return {"ok": True, "skill": key, "owner": "MocAI", "content": redacted,
+                    "redaction_count": count, "raw_secret_values_returned": False}
+
+        if key == "hardening-ci-cd-supply-chain":
+            content = self._bounded_text(input.get("content"))
+            findings = self._audit_ci_cd(content)
+            return {"ok": True, "skill": key, "owner": "MocAI", "findings": findings,
+                    "review_required": bool(findings), "scope": "static-text-review-only"}
+
+        if key == "verifying-output-and-audit-integrity":
+            action = input.get("action", "issue")
+            answer = input.get("answer")
+            request_id = input.get("request_id")
+            if not isinstance(answer, str) or not isinstance(request_id, str) or not request_id.strip():
+                return {"ok": False, "status": "invalid-request", "code": "MOC_ATTESTATION_INPUT_INVALID"}
+            if not LiteraryOnlyPolicy.output_is_safe(answer):
+                return {"ok": False, "status": "blocked", "code": "MOC_OUTPUT_POLICY_REJECTED"}
+            evidence_ids = input.get("evidence_ids", [])
+            evidence_sources = input.get("evidence_sources", [])
+            if not isinstance(evidence_ids, (list, tuple)) or not isinstance(evidence_sources, (list, tuple)):
+                return {"ok": False, "status": "invalid-request", "code": "MOC_ATTESTATION_EVIDENCE_INVALID"}
+            if action == "issue":
+                attestation = self.attestor.issue(answer, request_id, evidence_ids, evidence_sources)
+                return {"ok": True, "skill": key, "owner": "MocAI", "status": "issued", "attestation": attestation}
+            if action == "verify":
+                attestation = input.get("attestation")
+                valid = isinstance(attestation, Attestation) and self.attestor.verify(
+                    answer, request_id, attestation, evidence_ids, evidence_sources
+                )
+                return {"ok": True, "skill": key, "owner": "MocAI", "status": "verified" if valid else "rejected", "valid": valid}
+            return {"ok": False, "status": "invalid-request", "code": "MOC_ATTESTATION_ACTION_INVALID"}
+
+        if key == "responding-to-security-incidents":
+            facts = input.get("facts", [])
+            unknowns = input.get("unknowns", [])
+            if not isinstance(facts, list) or not isinstance(unknowns, list):
+                return {"ok": False, "status": "invalid-request", "code": "MOC_INCIDENT_CONTEXT_INVALID"}
+            if len(facts) > 100 or len(unknowns) > 100 or any(not isinstance(x, str) for x in facts + unknowns):
+                return {"ok": False, "status": "invalid-request", "code": "MOC_INCIDENT_CONTEXT_INVALID"}
+            return {
+                "ok": True, "skill": key, "owner": "MocAI", "mode": "plan-only",
+                "event": str(input.get("event", "unspecified"))[:200],
+                "impact": str(input.get("impact", "unclassified"))[:100],
+                "facts": list(facts), "unknowns": list(unknowns),
+                "steps": [
+                    "Ghi nhận thời điểm, thành phần, nguồn và hash liên quan.",
+                    "Bảo toàn log và hiện vật gốc trong vùng được cấp quyền.",
+                    "Phân biệt dữ kiện đã xác minh với giả thuyết và điểm chưa rõ.",
+                    "Khoanh vùng tác động; chỉ chủ sở hữu được ủy quyền mới thực hiện containment.",
+                    "Xác định phạm vi thời gian, tài khoản, dữ liệu, commit và artifact liên quan.",
+                    "Khôi phục từ revision đã rà soát và xác minh.",
+                    "Chạy regression, integrity và policy tests trước khi bật lại.",
+                    "Ghi nguyên nhân gốc, rủi ro còn lại và hành động khắc phục.",
+                ],
+                "actions_executed": [],
+                "requires_authorized_operator": True,
+            }
+
+        return {"ok": False, "status": "unavailable", "code": "MOC_SECURITY_SKILL_NOT_FOUND"}
 
 
 class ToolInvocationPolicy:

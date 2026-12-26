@@ -1477,7 +1477,7 @@ class MocLocalAgent:
         self.store = LocalStore(db_path or os.environ.get("MOC_AGENT_DB", default_db))
         self.security_policy = LiteraryOnlyPolicy()
         self.output_attestor = OutputAttestor()
-        self.security_skill_registry = SecuritySkillRegistry()
+        self.security_skill_registry = SecuritySkillRegistry(attestor=self.output_attestor)
         self.security_skills = self.security_skill_registry.load_all()
         self.untrusted_content_scanner = UntrustedContentScanner()
         self.tool_invocation_policy = ToolInvocationPolicy()
@@ -1488,6 +1488,16 @@ class MocLocalAgent:
     ) -> dict[str, Any]:
         """Invoke one allowlisted local tool through the deny-by-default gateway."""
         return self.tool_gateway.invoke(tool_name, arguments, impact)
+
+    def list_security_skills(self) -> list[dict[str, str]]:
+        """List Mộc-owned internal defensive capabilities."""
+        return self.security_skill_registry.list_capabilities()
+
+    def run_security_skill(
+        self, skill_id: str, input: dict[str, Any] | None = None
+    ) -> dict[str, Any]:
+        """Run one bounded defensive capability under Mộc's local policy."""
+        return self.security_skill_registry.run(skill_id, input)
 
     def unified_search(self, query: str) -> dict[str, Any]:
         """Federated retrieval with strict evidence-lane separation."""

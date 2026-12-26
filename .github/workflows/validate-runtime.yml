@@ -5,6 +5,12 @@ on:
     branches: [main]
     paths:
       - "js/runtime/**"
+      - "js/ai/**"
+      - "data/ai/capability-catalog.json"
+      - "data/ai/claude-skills-index.json"
+      - "tests/moc-claude-skills-import.test.mjs"
+      - "tests/moc-capability-registry.test.mjs"
+      - "tests/master-skill-registry.test.mjs"
       - "js/network/data-hub.js"
       - "tests/agentic-rag.test.mjs"
       - "tests/data-hub-rag-search.test.mjs"
@@ -39,6 +45,8 @@ jobs:
           node --experimental-default-type=module --check js/runtime/agentic-rag.js
           node --experimental-default-type=module --check js/runtime/rag-engine.js
           node --experimental-default-type=module --check js/ai/moc-master.js
+          node --experimental-default-type=module --check js/ai/skills-engine.js
+          node --experimental-default-type=module --check js/ai/capabilities/index.js
           node --experimental-default-type=module --check moc/native/om0/assistant.mjs
           node --experimental-default-type=module --check js/network/data-hub.js
           python -m py_compile moc/native/om0/model/om0_worker.py
@@ -51,3 +59,9 @@ jobs:
             tests/rag-context-forwarding.test.mjs \
             tests/rag-optional-moc.test.mjs \
             tests/om0/assistant.test.mjs
+      - name: Run Mộc-owned capability and skill registry checks
+        run: |
+          node --experimental-default-type=module --test \
+            tests/moc-claude-skills-import.test.mjs \
+            tests/moc-capability-registry.test.mjs \
+            tests/master-skill-registry.test.mjs
