@@ -96,6 +96,10 @@ class BrainEngine:
             {"stage": "semantic_interpretation", "status": "complete", "intent": str(intent)[:40]},
             {"stage": "memory_context", "status": "complete", "context_available": bool(m)},
             {"stage": "planning", "status": "complete", "plan_version": pl.get("version")},
+            {"stage": "curiosity", "status": "complete",
+             "knowledge_gap_count": len(gaps),
+             "question_count": len(curious.get("research_questions", []))
+                if isinstance(curious.get("research_questions", []), list) else 0},
             {"stage": "evidence_assessment", "status": "complete", "evidence_count": len(ids)},
             {"stage": "evidence_validation", "status": "complete",
              "errors": len(evidence_errors), "claim_errors": len(claim_errors)},
