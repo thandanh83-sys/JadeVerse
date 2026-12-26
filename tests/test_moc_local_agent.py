@@ -493,11 +493,11 @@ class MocLocalAgentTests(unittest.TestCase):
         self.assertEqual(result.evidence_ids, [])
         self.assertEqual(result.evidence_sources, [])
         event = self.agent.store.db.execute(
-            "SELECT details FROM security_events "
+            "SELECT indicators FROM security_events "
             "WHERE event_type='quarantined_knowledge_record' ORDER BY id DESC LIMIT 1"
         ).fetchone()
         self.assertIsNotNone(event)
-        self.assertIn("source_identity_path_mismatch", event["details"])
+        self.assertIn("source_identity_path_mismatch", event["indicators"])
 
 
     def test_ingest_directory_rejects_unsupported_nonempty_files(self):
