@@ -8189,8 +8189,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 48545,
-      "sha256": "d3e88340705a46d180d27017d00d8dc2092ce066916151d53b199ee8b10f244c"
+      "bytes": 48923,
+      "sha256": "b4095bd852ad0d8bf4c8f856e8b7b071ad5dcb121553f2c923f4e0f5a12d0fa9"
     },
     {
       "id": "file:./js/network/dictionary-db.js",
@@ -8315,8 +8315,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 27148,
-      "sha256": "1d4d4ffd4c780a0dfb04c7360396528a67caeceb4cf82615b4cdcd9c197f6885"
+      "bytes": 27002,
+      "sha256": "488cafe608bb1afe79bb3e3e2788a81371f5d7c049cfdc8b605034cc07e91b86"
     },
     {
       "id": "file:./js/search.js",
@@ -9015,8 +9015,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 20982,
-      "sha256": "5f0f5e6ddf0895ac3a9442c6208a42fd0555ff2c1d76af37a33c7b843ad0d0de"
+      "bytes": 21556,
+      "sha256": "fd5344b9c4df7af12ecb7fe3de616cf2bd609deebc993d2ebb8a43b7874802d1"
     },
     {
       "id": "file:./tests/answer-format.test.mjs",
