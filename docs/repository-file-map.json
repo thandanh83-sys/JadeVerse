@@ -29,7 +29,7 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 709,
+    "fileCount": 710,
     "directoryCount": 107,
     "referenceEdgeCount": 2222,
     "unresolvedStaticReferenceCount": 0,
@@ -40,7 +40,7 @@
       "automation": 13,
       "build-and-validation-tools": 14,
       "data": 363,
-      "documentation": 22,
+      "documentation": 23,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
       "root-or-configuration": 52,
@@ -49,7 +49,7 @@
     },
     "filesByMocRole": {
       "application-organ": 6,
-      "architectural-memory": 23,
+      "architectural-memory": 24,
       "capability-registry": 1,
       "central-intelligence": 1,
       "cognitive-engine": 28,
@@ -70,7 +70,7 @@
       "verification": 106,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 709
+    "filesWithMocFootprint": 710
   },
   "directories": [
     {
@@ -6856,6 +6856,20 @@
       "format": "md",
       "bytes": 11433,
       "sha256": "35c15d3531745dcfec395d30f180cfc04da80810114ae9bef8961c4eeb9446ad"
+    },
+    {
+      "id": "file:./docs/MOC-SPACEFLIGHT-PATTERN-ADAPTATION.md",
+      "path": "./docs/MOC-SPACEFLIGHT-PATTERN-ADAPTATION.md",
+      "category": "documentation",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "architectural-memory",
+        "relation": "system-contracts-and-maintainer-guidance",
+        "runtime": "documentation"
+      },
+      "format": "md",
+      "bytes": 5412,
+      "sha256": "57ac3705908fd9eb9dc987d97c27eff5dbb461f06fab493409e57500fe4e7146"
     },
     {
       "id": "file:./docs/MOC_SKILL_OWNERSHIP_AND_DEDUP_AUDIT.md",
