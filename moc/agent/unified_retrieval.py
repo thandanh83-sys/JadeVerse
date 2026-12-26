@@ -526,6 +526,11 @@ class UnifiedRetrieval:
         """Return lexical-neighbour suggestions only; never assert variant_of."""
         if not tokenize_text(query):
             return []
+        columns = {
+            row["name"] for row in self.db.execute("PRAGMA table_info(knowledge)")
+        }
+        if "simhash64" not in columns:
+            return []
         query_hash = simhash64(query)
         rows = self.db.execute("""
             SELECT id,title,simhash64 FROM knowledge
