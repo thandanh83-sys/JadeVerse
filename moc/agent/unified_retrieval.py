@@ -31,6 +31,15 @@ RELATIONSHIP_QUERY = re.compile(
     r"tac gia|tac pham|the loai|phien ban)\b"
 )
 IDENTIFIER = re.compile(r"\b[A-Za-z_][A-Za-z0-9_]{2,}\b")
+FOLLOW_UP_QUERY = re.compile(
+    r"\b(con|ba|ong|ay|do|nua|them|tiep|another|those|that|them|it)\b"
+)
+GENERIC_RETRIEVAL_TERMS = frozenset({
+    "tac", "pham", "bai", "tho", "van", "noi", "dung", "tim",
+    "thong", "tin", "danh", "gia", "toan", "lay", "xuat", "ban",
+    "nguoi", "hinh", "anh", "qua", "so", "sanh", "tap", "the",
+    "loai", "con", "voi", "nua", "khac", "mot", "nhung", "cac",
+})
 
 
 def normalize_path(value: Any) -> str:
@@ -301,6 +310,49 @@ class UnifiedRetrieval:
             "query_variants": unique,
             "max_query_variants": MAX_QUERY_VARIANTS,
         }
+
+    @staticmethod
+    def _passes_query_evidence_gate(
+        item: dict[str, Any],
+        query_variants: list[str],
+        *,
+        relationship_mode: bool = False,
+    ) -> bool:
+        """Reject lexical noise without changing Store v1.2 scores or order.
+
+        Exact anchors and aliases remain admissible. Graph-only neighbours are
+        admitted only for explicit relationship queries; typo fallback remains
+        available as a lower tier. Other candidates must match at least one
+        specific query term (two when the query has three or more specific terms).
+        """
+        branches = set(item.get("matched_branches", []))
+        if branches & {
+            "exact", "exact_path", "exact_alias", "datahub_exact_id",
+            "datahub_exact_title",
+        }:
+            return True
+        if "verified_graph" in branches:
+            return relationship_mode
+        if "levenshtein" in branches:
+            return True
+
+        record = item.get("record", {})
+        if not isinstance(record, Mapping):
+            record = {}
+        record_text = " ".join(
+            str(record.get(key) or "") for key in ("title", "author", "body")
+        )
+        record_tokens = set(tokenize_text(record_text))
+        for variant in query_variants:
+            query_tokens = set(tokenize_text(variant))
+            specific = query_tokens - GENERIC_RETRIEVAL_TERMS
+            if not specific:
+                continue
+            overlap = len(specific & record_tokens)
+            required = 2 if len(specific) >= 3 else 1
+            if overlap >= required:
+                return True
+        return False
 
     def _literary_lane(self, query: str, pipeline: dict[str, Any]) -> list[dict[str, Any]]:
         data = pipeline.get("score_data", {})
@@ -659,6 +711,29 @@ class UnifiedRetrieval:
         route = self.route_query(raw_query)
         literary_hits: list[dict[str, Any]] = []
         internal_hits: list[dict[str, Any]] = []
+        branch_started = perf_counter()
+        conversation = self._conversation_lane(raw_query)
+        branch_latency["conversation_context_ms"] += (perf_counter() - branch_started) * 1000.0
+        contextual_query_used = False
+        contextual_query_source_turn = None
+        if conversation and FOLLOW_UP_QUERY.search(normalize_text(raw_query)):
+            context_record = conversation[0].get("record", {})
+            if isinstance(context_record, Mapping):
+                context_text = " ".join((
+                    str(context_record.get("query") or ""),
+                    str(context_record.get("answer") or ""),
+                )).strip()
+                if context_text:
+                    contextual_variant = (raw_query + " " + context_text).strip()
+                    if normalize_text(contextual_variant) not in {
+                        normalize_text(value) for value in route["query_variants"]
+                    }:
+                        route["query_variants"] = (
+                            route["query_variants"][:max(0, MAX_QUERY_VARIANTS - 1)]
+                            + [contextual_variant]
+                        )
+                        contextual_query_used = True
+                        contextual_query_source_turn = conversation[0]["canonical_id"]
         feedback_counts = (
             self.feedback_counts_provider()
             if callable(self.feedback_counts_provider) else {}
@@ -701,14 +776,17 @@ class UnifiedRetrieval:
             internal_hits.extend(variant_internal)
         literary = UnifiedCandidateMerger.merge(literary_hits)
         internal = UnifiedCandidateMerger.merge(internal_hits)
+        literary = [
+            item for item in literary
+            if self._passes_query_evidence_gate(
+                item, route["query_variants"],
+                relationship_mode=route["relationship_mode"],
+            )
+        ]
         literary.sort(key=lambda item: (item["tier"], -q10(item["score"], 6), item["canonical_id"]))
         internal.sort(key=lambda item: (item["tier"], -q10(item["score"], 6), item["canonical_id"]))
         literary = literary[:MAX_LITERARY]
         internal = internal[:MAX_INTERNAL]
-        branch_started = perf_counter()
-        conversation = self._conversation_lane(raw_query)
-        branch_latency["conversation_context_ms"] += (perf_counter() - branch_started) * 1000.0
-
         # One canonical result stream. The legacy evidence lanes remain as
         # typed projections for callers that still enforce source-specific policy.
         for hit in literary:
@@ -791,6 +869,8 @@ class UnifiedRetrieval:
                     name: 1.0 if hit else 0.0 for name, hit in branches.items()
                 },
                 "multi_query_count": len(route["query_variants"]),
+                "contextual_query_used": contextual_query_used,
+                "contextual_query_source_turn": contextual_query_source_turn,
                 "dedup_ratio": duplicates / branch_observations if branch_observations else 0.0,
                 # DataHub is a metadata/content hydrator, not a second candidate ranker.
                 # Recall gain requires a labelled baseline/ground-truth evaluation;
