@@ -109,7 +109,7 @@ Run: https://github.com/thandanh83-sys/JadeVerse/actions/runs/51897563890
 Commit under test: `1a2c19439548bfbaf248eb6cf4fb90aa4433ce4b`  
 Artifact: `moc-retrieval-benchmark-report` (artifact ID `17891913830`, expires 2027-01-25).
 
-- Every ingested data record now retains its original source ID, data-root-relative source path, and explicit repository-root path (`data/...`). The stable record key remains `source_path#source_id` for backwards compatibility.
+- Every ingested data record now retains its original source ID, data-root-relative source path, and explicit repository-root path prefixed by the data directory. The stable record key remains `source_path#source_id` for backwards compatibility.
 - Both the legacy source path and repository-root path are indexed for path lookup; unified literary evidence exposes `repository_path` separately.
 - CI validates all 618 ingested source records: source ID and source path compose the stored key, repository path equals `data/` + source path, and every repository path resolves to an existing file.
 - Full data ingestion: 363 files found; 314 read; 49 empty placeholders skipped; 618 records read and 618 source records passed the ID/path check.
