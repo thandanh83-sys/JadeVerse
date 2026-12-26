@@ -55,6 +55,20 @@ class Attestation:
     digest: str
     issued_at: float
     context_digest: str = ""
+    request_id: str = ""
+
+    def to_contract(self, ttl_seconds: int = 120) -> dict[str, Any]:
+        return {
+            "version": "moc.attestation.v1",
+            "algorithm": "HMAC-SHA256",
+            "request_id": self.request_id,
+            "nonce": self.nonce,
+            "issued_at": self.issued_at,
+            "expires_at": self.issued_at + max(1, int(ttl_seconds)),
+            "answer_sha256": self.digest,
+            "context_sha256": self.context_digest,
+            "signature": self.code,
+        }
 
 
 class LiteraryOnlyPolicy:
@@ -94,6 +108,7 @@ class LiteraryOnlyPolicy:
             r"(?m)^\s*(?:def |class |import |from .+ import |const |function |export default)",
             r"(?m)^\s*(?:moc/agent/|\.github/workflows/|[a-z]:\\)",
             r"(?i)(?:gh[pousr]_[A-Za-z0-9]{20,}|-----BEGIN (?:RSA |EC )?PRIVATE KEY-----)",
+            r"(?i)\b(?:[a-z0-9_.-]+/){2,}[a-z0-9_.-]+\.(?:jsonl?|md|py|js|ya?ml)(?:#[a-z0-9_.-]+)?\b",
         )
         import re
         return not any(re.search(pattern, answer) for pattern in code_patterns)
@@ -143,6 +158,7 @@ class OutputAttestor:
         return Attestation(
             code=f"MOC-{nonce}.{signature}", nonce=nonce,
             digest=digest, issued_at=issued_at, context_digest=context_digest,
+            request_id=request_id,
         )
 
     def issue_and_verify(self, answer: str, request_id: str,

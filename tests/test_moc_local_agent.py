@@ -65,7 +65,8 @@ class MocLocalAgentTests(unittest.TestCase):
         stats = self.agent.ingest(self.corpus, source_root=self.root)
         self.assertEqual(stats["records_read"], 2)
         result = self.agent.ask("Bài thơ A")
-        self.assertIn("Câu thứ nhất", result.answer)
+        self.assertNotIn("Câu thứ nhất", result.answer)
+        self.assertIn("trạng thái quyền: unknown", result.answer)
         self.assertEqual(result.evidence_ids[0], "bai-tho-a")
         self.assertEqual(result.source_urls, ["https://example.org/a"])
         self.assertIsNotNone(result.turn_id)
@@ -882,12 +883,13 @@ class MocLocalAgentTests(unittest.TestCase):
         self.assertFalse(item["contentVerified"])
         self.assertEqual(result.reasoning_trace["evidence_contract"], contract)
 
-    def test_analysis_uses_moc_voice_and_quotes_stored_evidence(self):
+    def test_analysis_uses_moc_voice_without_exporting_unknown_rights_text(self):
         self.agent.ingest(self.corpus, source_root=self.root)
         result = self.agent.ask("Phân tích Bài thơ A")
         self.assertEqual(result.intent, "analysis")
         self.assertIn("Tôi là Mộc", result.answer)
-        self.assertIn("Câu thứ nhất", result.answer)
+        self.assertNotIn("Câu thứ nhất", result.answer)
+        self.assertIn("trạng thái quyền: unknown", result.answer)
         self.assertIn("cần đối chiếu thêm nguồn", result.answer)
 
     def test_duplicate_id_is_rejected(self):

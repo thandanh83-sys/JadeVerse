@@ -29,6 +29,7 @@ from .store import (
 from .reasoning import ReasoningTrace
 from .tool_gateway import ToolGateway
 from .evidence_validation import audit_claim_evidence_contract, audit_evidence_contract_v2, detect_source_conflicts
+from .rights import classify_record_rights, permits_full_text_output, protected_source_text_leaks
 
 
 def normalize(text: str) -> str:
@@ -171,15 +172,7 @@ def _evidence_source_ref(record: dict[str, Any]) -> dict[str, Any]:
     )
     rights_note = str(raw.get("rightsNote") or raw.get("rights_note")
                       or raw.get("license") or record.get("rights_note") or "").strip()
-    explicit_rights_status = str(raw.get("rightsStatus") or raw.get("rights_status") or "").strip().lower()
-    if explicit_rights_status in {"restricted", "public_domain", "licensed", "permission_granted", "unknown"}:
-        rights_status = explicit_rights_status
-    elif "copyright_restricted" in status_values or "copyright-restricted" in status_values:
-        rights_status = "restricted"
-    elif rights_note:
-        rights_status = "declared"
-    else:
-        rights_status = "unknown"
+    rights_status = classify_record_rights(record)
     content_reference_status = str(
         raw.get("contentReferenceStatus") or raw.get("content_reference_status") or "unknown"
     )
@@ -230,6 +223,7 @@ class AgentResult:
     reasoning_trace: dict[str, Any] = field(default_factory=dict)
     evidence_sources: list[dict[str, Any]] = field(default_factory=list)
     evidence_contract: dict[str, Any] = field(default_factory=lambda: {"version":"moc.evidence.v1","status":"empty","selectedIds":[],"items":[]})
+    attestation_contract: dict[str, Any] = field(default_factory=dict)
     claim_evidence_contract: dict[str, Any] = field(default_factory=lambda: {
         "version": "moc.claim-evidence.v1",
         "status": "empty",
@@ -240,7 +234,31 @@ class AgentResult:
     })
 
     def to_dict(self) -> dict[str, Any]:
+        """Return the full local audit record; do not use for public responses."""
         return asdict(self)
+
+    def to_public_dict(self) -> dict[str, Any]:
+        """Return a display-safe response without internal IDs, paths, or traces."""
+        attestation = self.attestation_contract
+        public_attestation = None
+        if isinstance(attestation, dict) and attestation:
+            public_attestation = {
+                key: attestation[key]
+                for key in ("version", "algorithm", "issued_at", "expires_at",
+                            "answer_sha256", "signature")
+                if key in attestation
+            }
+        return {
+            "answer": self.answer,
+            "intent": self.intent,
+            "confidence": self.confidence,
+            "verified": self.verified,
+            "attestation": public_attestation,
+            "sources": [
+                url for url in self.source_urls
+                if isinstance(url, str) and url.startswith("https://")
+            ],
+        }
 
 
 class LocalStore:
@@ -1951,12 +1969,11 @@ class TextComposer:
         if best["record_kind"] == "poetry_collection":
             answer = (
                 f"**{best['title']}** là một **tập thơ**, không phải một bài thơ riêng lẻ.\n"
-                f"ID tập thơ: {best['id']}\n"
                 "Các bài thơ thành phần được lưu thành bản ghi độc lập và liên kết bằng collectionId. "
                 "Bản ghi tập hiện chỉ chứa metadata, không đại diện cho toàn văn của từng bài."
             )
         elif intent == "list":
-            lines = [f"- {r['poem_number'] + '. ' if r['poem_number'] else ''}{r['title']} (ID: {r['id']})"
+            lines = [f"- {r['poem_number'] + '. ' if r['poem_number'] else ''}{r['title']}"
                      for r in records]
             answer = "Các bản ghi phù hợp trong kho tri thức:\n" + "\n".join(lines)
         elif intent == "comparison":
@@ -1982,8 +1999,8 @@ class TextComposer:
                     ("Trạng thái văn bản", "text_status"),
                 )
                 lines = [f"So sánh hai bản ghi trong kho tri thức:",
-                         f"1. {left['title']} (ID: {left['id']})",
-                         f"2. {right['title']} (ID: {right['id']})"]
+                         f"1. {left['title']}",
+                         f"2. {right['title']}"]
                 for label, field in fields:
                     a = left[field] or "Chưa ghi"
                     b = right[field] or "Chưa ghi"
@@ -1999,9 +2016,7 @@ class TextComposer:
             if best["body"]:
                 plain = _plain_text(best["body"])
                 lines = [line.strip() for line in best["body"].splitlines() if line.strip()]
-                words = tokens(plain)
-                frequent = [word for word, count in Counter(words).most_common(5) if count > 1]
-                excerpts = [line[:180] for line in lines[:2]]
+                can_export = permits_full_text_output(best)
                 answer_lines = [
                     "Tôi là Mộc. Tôi sẽ phân biệt điều văn bản cho thấy với điều tôi mới chỉ suy luận.",
                     f"Đối tượng: **{best['title']}**.",
@@ -2009,11 +2024,17 @@ class TextComposer:
                     f"Trạng thái nguồn: {status}.",
                     f"Bằng chứng hiện có: {len(lines)} đoạn/dòng dữ liệu; {len(plain)} ký tự văn bản sau khi làm sạch định dạng."
                 ]
-                if frequent:
-                    answer_lines.append("Một số từ xuất hiện lặp trong dữ liệu: " + ", ".join(frequent) + ". Đây chỉ là dấu hiệu từ vựng, chưa tự nó chứng minh chủ đề.")
-                if excerpts:
-                    answer_lines.append("Trích đoạn làm căn cứ:\\n" + "\n".join(f"- {part}" for part in excerpts))
-                answer_lines.append("Nhận định của Mộc: tôi có thể bắt đầu phân tích từ cấu trúc và từ ngữ quan sát được; để kết luận về bối cảnh lịch sử, dụng ý tác giả hoặc giá trị nghệ thuật, cần đối chiếu thêm nguồn đáng tin cậy.")
+                if can_export:
+                    words = tokens(plain)
+                    frequent = [word for word, count in Counter(words).most_common(5) if count > 1]
+                    if frequent:
+                        answer_lines.append("Một số từ xuất hiện lặp trong dữ liệu: " + ", ".join(frequent) + ". Đây chỉ là dấu hiệu từ vựng, chưa tự nó chứng minh chủ đề.")
+                    excerpts = [line[:180] for line in lines[:2]]
+                    if excerpts:
+                        answer_lines.append("Trích đoạn làm căn cứ:\n" + "\n".join(f"- {part}" for part in excerpts))
+                else:
+                    answer_lines.append("Văn bản nguồn có trạng thái quyền " + classify_record_rights(best) + "; Mộc không xuất nguyên văn hoặc trích đoạn từ bản ghi này.")
+                answer_lines.append("Nhận định của Mộc: có thể khảo sát cấu trúc và dấu hiệu hình thức; kết luận về bối cảnh lịch sử, dụng ý tác giả hoặc giá trị nghệ thuật cần đối chiếu nguồn đáng tin cậy.")
                 answer = "\n".join(answer_lines)
             else:
                 answer = (f"Tôi là Mộc. Tôi tìm thấy **{best['title']}**, nhưng bản ghi chưa có phần văn bản để phân tích. "
@@ -2036,7 +2057,6 @@ class TextComposer:
                 metadata = {}
             lines = [
                 f"**{best['title']}**",
-                f"ID: {best['id']}" + (f" · Số thứ tự: {best['poem_number']}" if best["poem_number"] else ""),
                 f"Phân loại: {kind_label}",
                 f"Tác giả/quy thuộc: {best['author'] or 'Chưa ghi rõ'}",
                 f"Trạng thái văn bản: {status}",
@@ -2045,7 +2065,10 @@ class TextComposer:
             if best["record_kind"] == "poem" and collection_title:
                 lines.append(f"Thuộc tập thơ: {collection_title}")
             if best["body"]:
-                lines.extend(["", "**Văn bản đang lưu:**", best["body"]])
+                if permits_full_text_output(best):
+                    lines.extend(["", "**Văn bản:**", best["body"]])
+                else:
+                    lines.append("Toàn văn không được xuất trong câu trả lời này; trạng thái quyền: " + classify_record_rights(best) + ".")
             else:
                 lines.append("Chưa có toàn văn trong bản ghi.")
             if status.startswith("incomplete"):
@@ -2297,7 +2320,8 @@ class MocLocalAgent:
                 result.intent = "source_quarantined"
                 result.confidence = 0.0
 
-        if not self.security_policy.output_is_safe(result.answer):
+        if (not self.security_policy.output_is_safe(result.answer)
+                or protected_source_text_leaks(result.answer, evidence_records)):
             result.answer = LiteraryOnlyPolicy.REFUSAL
             result.intent = "blocked"
             result.evidence_ids = []
@@ -2331,14 +2355,16 @@ class MocLocalAgent:
             result.reasoning_trace["claim_evidence_contract"] = result.claim_evidence_contract
             result.reasoning_trace["evidence_validation"] = validation_bundle
 
+        request_id = secrets.token_urlsafe(12)
         attestation = self.output_attestor.issue_and_verify(
             result.answer,
-            request_id=secrets.token_urlsafe(12),
+            request_id=request_id,
             evidence_ids=result.evidence_ids,
             evidence_sources=result.evidence_sources,
             claim_evidence_contract=result.claim_evidence_contract,
         )
         result.verification_code = attestation.code
+        result.attestation_contract = attestation.to_contract()
         result.verified = True
         result.turn_id = self.store.remember_turn(query, result)
         return result
