@@ -167,7 +167,7 @@ jobs:
         run: |
           ledger="moc/reviews/graph-review.jsonl"
           if [ -s "$ledger" ]; then
-            python tools/validate_moc_graph_review.py \\
+            python tools/validate_moc_graph_review.py \
               --queue moc-graph-unverified-review.json \\
               --ledger "$ledger" \\
               --repo-root .
