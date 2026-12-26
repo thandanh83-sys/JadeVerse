@@ -8151,8 +8151,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 45409,
-      "sha256": "1f0ce20a9444e991db88e31f285b050e9c15a6d2302f8bc4121db5e74aa6b281"
+      "bytes": 45441,
+      "sha256": "68dd7f5d50140743553948c93bc591da623553ab4e4e19ddefae7053890cab86"
     },
     {
       "id": "file:./js/network/dictionary-db.js",
@@ -8641,8 +8641,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 18848,
-      "sha256": "0a6855a35c224f7959e4ef5af6ad262d61e75aa0e0429785d43596d7f66141af"
+      "bytes": 23062,
+      "sha256": "3bff4c603bc6bce7397235ae886d08e14c809450ef1f2c1da63d82aaa68459fe"
     },
     {
       "id": "file:./moc/knowledge/README.md",
@@ -9929,8 +9929,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 6996,
-      "sha256": "4fcaf307a9ea75a500cb6fde90ed7ca1685d4d4477bf9f78b2d40dfdde7dc761"
+      "bytes": 7499,
+      "sha256": "98e83e6e760cbc6e6b8e6e7c7348262cbdfd29775c56b0ddc9a274d868389f62"
     },
     {
       "id": "file:./tests/test_normalize_all.py",
