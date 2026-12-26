@@ -69,6 +69,18 @@ class MocLocalAgentTests(unittest.TestCase):
         self.assertEqual(result.evidence_ids[0], "bai-tho-a")
         self.assertEqual(result.source_urls, ["https://example.org/a"])
         self.assertIsNotNone(result.turn_id)
+        evidence = result.evidence_contract
+        self.assertEqual(evidence["version"], "moc.evidence.v2")
+        self.assertEqual(evidence["selected_ids"], ["bai-tho-a"])
+        item = evidence["items"][0]
+        self.assertEqual(item["source_store"], "sqlite_knowledge")
+        self.assertEqual(item["canonical_id"], "bai-tho-a")
+        self.assertEqual(item["evidence_lane"], "literary_evidence")
+        self.assertEqual(item["source_status"], "available")
+        self.assertEqual(item["rights_status"], "unknown")
+        self.assertEqual(item["provenance"]["source_path"], "sample.jsonl")
+        self.assertFalse(item["content_verified"])
+
 
     def test_v12_metadata_schema_backfill_and_update_triggers(self):
         self.agent.ingest(self.corpus, source_root=self.root)
