@@ -1418,8 +1418,28 @@ class MocLocalAgent:
             # metadata constraints, ID/path matching, deduplication and ranking.
             input_request = IntentEngine.prepare(query)
             intent = input_request["intent"]
-            retrieval = self.store.unified_search(input_request["retrieval_query"])
+            gateway_result = self.invoke_tool(
+                "search_literary_corpus",
+                {"query": input_request["retrieval_query"], "limit": 8},
+            )
+            if gateway_result.get("status") == "success":
+                retrieval = gateway_result.get("data", {})
+            else:
+                retrieval = {
+                    "literary_evidence": [],
+                    "diagnostics": {
+                        "tool_gateway_error": gateway_result.get("error", {}).get("code", "unknown")
+                    },
+                }
             literary_hits = retrieval.get("literary_evidence", [])
+            for rejected in retrieval.get("identity_rejections", []):
+                self.store.record_security_event(
+                    "quarantined_knowledge_record",
+                    str(rejected.get("id") or ""),
+                    str(rejected.get("digest") or ""),
+                    "quarantined",
+                    "source_identity_path_mismatch",
+                )
             retrieved = [
                 hit.get("record")
                 for hit in literary_hits
@@ -1486,6 +1506,8 @@ class MocLocalAgent:
                         "status": "completed",
                         "query": input_request["retrieval_query"],
                         "literary_candidates": len(literary_hits),
+                        "gateway": "search_literary_corpus",
+                        "rejected_identity_records": len(retrieval.get("identity_rejections", [])),
                     },
                     {
                         "stage": "evidence_validation",
