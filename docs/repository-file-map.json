@@ -29,7 +29,7 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 652,
+    "fileCount": 653,
     "directoryCount": 106,
     "referenceEdgeCount": 2086,
     "unresolvedStaticReferenceCount": 0,
@@ -40,7 +40,7 @@
       "automation": 13,
       "build-and-validation-tools": 10,
       "data": 363,
-      "documentation": 16,
+      "documentation": 17,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
       "root-or-configuration": 40,
@@ -49,7 +49,7 @@
     },
     "filesByMocRole": {
       "application-organ": 6,
-      "architectural-memory": 17,
+      "architectural-memory": 18,
       "capability-registry": 1,
       "central-intelligence": 1,
       "cognitive-engine": 27,
@@ -70,7 +70,7 @@
       "verification": 87,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 652
+    "filesWithMocFootprint": 653
   },
   "directories": [
     {
@@ -6846,6 +6846,20 @@
       "format": "md",
       "bytes": 9572,
       "sha256": "fd268f88705dc8a356a076fa214c249846883d9eee38db72aea300cf7442dd19"
+    },
+    {
+      "id": "file:./docs/UNIFIED_RETRIEVAL_CONTRACT.md",
+      "path": "./docs/UNIFIED_RETRIEVAL_CONTRACT.md",
+      "category": "documentation",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "architectural-memory",
+        "relation": "system-contracts-and-maintainer-guidance",
+        "runtime": "documentation"
+      },
+      "format": "md",
+      "bytes": 6758,
+      "sha256": "61e9debaa0f41a4fd4d27ddfc140bb4e4e9982a5b350138a892d2678100cbbe9"
     },
     {
       "id": "file:./docs/ai-collaboration-protocol.md",
