@@ -46,6 +46,13 @@ class MocLocalAgentTests(unittest.TestCase):
             "SELECT record_kind FROM knowledge WHERE id='collection-1'").fetchone()
         self.assertEqual(poem["record_kind"], "poem")
         self.assertEqual(collection["record_kind"], "poetry_collection")
+        collection_node = self.agent.store.db.execute(
+            "SELECT node_type FROM graph_nodes WHERE node_id='collection-1'"
+        ).fetchone()
+        self.assertIsNotNone(collection_node)
+        self.assertEqual(collection_node["node_type"], "record")
+        graph_report = self.agent.store.index.graph_integrity_report()
+        self.assertTrue(graph_report["ok"], graph_report["violations"])
         result = self.agent.ask("Tập thơ mẫu")
         self.assertIn("tập thơ", result.answer.lower())
         poem_result = self.agent.ask("Bài thơ số một")
