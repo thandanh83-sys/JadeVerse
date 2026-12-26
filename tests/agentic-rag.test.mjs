@@ -423,6 +423,33 @@ test('SmartInputParser emits the canonical cross-runtime request contract withou
     assert.throws(() => SmartInputParser.parse('x'.repeat(5001)), /MOC_INPUT_TOO_LONG/);
 });
 
+test('SmartInputParser normalizes canonical snake_case options before InputUnderstanding', () => {
+    const parsed = SmartInputParser.parse('Phân tích Truyện Kiều', {
+        exclude_ids: ['work-a', 'work-a', '   ', 7],
+        context_entities: [
+            { id: 'work-b', name: 'Bài thơ B', type: 'work', ignored: true },
+            null,
+            'not-an-entity',
+            { id: 7, name: 'Tác giả C', type: 'author' }
+        ]
+    });
+
+    assert.deepEqual(parsed.requestContract.exclude_ids, ['work-a']);
+    assert.deepEqual(parsed.requestContract.context_entities, [
+        { id: 'work-b', name: 'Bài thơ B', type: 'work' },
+        { id: null, name: 'Tác giả C', type: 'author' }
+    ]);
+    assert.equal(parsed.requestContract.original_query, 'Phân tích Truyện Kiều');
+    assert.equal(parsed.requestContract.version, 'moc.input.v2');
+});
+
+test('SmartInputParser accepts null options without breaking empty-input contracts', () => {
+    const parsed = SmartInputParser.parse('   ', null);
+    assert.equal(parsed.requestContract.version, 'moc.input.v2');
+    assert.deepEqual(parsed.requestContract.exclude_ids, []);
+    assert.deepEqual(parsed.requestContract.context_entities, []);
+});
+
 test('AgenticRagPlanner consumes canonical request-contract fields', () => {
     const contract = {
         version: 'moc.input.v1', originalQuery: 'Tóm tắt Truyện Kiều',
