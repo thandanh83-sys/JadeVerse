@@ -357,6 +357,7 @@ test('Evidence Contract v2 carries canonical identity, source and rights status'
     assert.equal(item.evidence_lane, 'literary_evidence');
     assert.equal(item.identity_status, 'verified');
     assert.equal(item.source_status, 'available');
+    assert.equal(item.content_status, 'original_text_verified');
     assert.equal(item.rights_status, 'declared');
     assert.equal(item.content_verified, true);
     assert.equal(item.provenance.source_path, 'thi-ca/poem-a.json');
@@ -364,6 +365,8 @@ test('Evidence Contract v2 carries canonical identity, source and rights status'
 
 test('Evidence Contract v2 does not infer public-domain rights from missing metadata', () => {
     const contract = buildEvidenceContract([{ id: 'poem-unknown', content: 'Excerpt' }]);
+    assert.equal(contract.items[0].source_status, 'unknown');
+    assert.equal(contract.items[0].content_status, 'available_unverified');
     assert.equal(contract.items[0].rights_status, 'unknown');
     assert.equal(contract.items[0].content_verified, false);
 });
