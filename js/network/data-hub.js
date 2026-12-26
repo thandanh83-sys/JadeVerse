@@ -174,7 +174,10 @@ const IDRouter = {
                 }
             }
         }
-        const unique = new Map(matches.map(match => [match.id, match]));
+        const unique = new Map();
+        for (const match of matches) {
+            if (!unique.has(match.id)) unique.set(match.id, match);
+        }
         return unique.size === 1 ? [...unique.values()][0] : null;
     },
 
