@@ -352,8 +352,13 @@ class UnifiedRetrieval:
             branches & {"bm25_mml", "metadata_jaccard", "partial_title", "levenshtein", "alias"}
         ):
             return True
-        # DataHub metadata is a candidate constraint, not proof of relevance.
-        # Metadata-only candidates must pass the same evidence gate as BM25.
+        # Exact metadata phrases are valid structured constraints. Partial
+        # title phrases and record-kind labels are not sufficient evidence.
+        if branches & {
+            "datahub_author", "datahub_genre", "datahub_edition",
+            "datahub_status", "datahub_script", "datahub_form",
+        }:
+            return True
         if "levenshtein" in branches:
             return True
         record_text = " ".join(
@@ -462,15 +467,12 @@ class UnifiedRetrieval:
         jaccard = data.get("jaccard_scores", {})
         breakdowns = pipeline.get("breakdowns", {})
         graph_ids = {hit.record_id for hit in pipeline.get("graph_hits", [])}
-        # Candidate maps may be sparse. Keep the complete local corpus visible
-        # to the Store-owned Levenshtein fallback so a typo cannot disappear
-        # merely because another BM25 candidate occupied the initial window.
-        corpus_rows = self.db.execute(
-            "SELECT * FROM knowledge ORDER BY id"
-        ).fetchall()
-        rows_by_id = {
-            str(row["id"]): row for row in corpus_rows
-        }
+        # Preserve any explicit Store candidate rows, then add the remaining
+        # local records solely for Store-owned Levenshtein fallback generation.
+        supplied_rows = list(data.get("corpus_rows") or [])
+        rows_by_id = {str(row["id"]): row for row in supplied_rows}
+        for row in self.db.execute("SELECT * FROM knowledge ORDER BY id").fetchall():
+            rows_by_id.setdefault(str(row["id"]), row)
         candidates: dict[str, dict[str, Any]] = {}
 
         def add(record_id: str, match_type: str, tier: int, score: float,
