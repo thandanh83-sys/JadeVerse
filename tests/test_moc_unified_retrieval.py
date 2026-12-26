@@ -663,6 +663,122 @@ class UnifiedRetrievalTests(unittest.TestCase):
         self.assertFalse(any("tac-gia/" in value for value in ids))
 
 
+
+class UnifiedRetrievalT1FocusRegressionTests(unittest.TestCase):
+    def setUp(self):
+        self.db = sqlite3.connect(":memory:")
+        self.db.row_factory = sqlite3.Row
+        self.db.executescript("""
+            CREATE TABLE knowledge(
+                id TEXT PRIMARY KEY,title TEXT NOT NULL,author TEXT,poem_number TEXT,
+                body TEXT,text_status TEXT,source_url TEXT,source_edition TEXT,
+                rights_note TEXT,raw_json TEXT NOT NULL,record_kind TEXT NOT NULL DEFAULT 'literary_work',
+                aliases TEXT
+            );
+            CREATE TABLE internal_files(
+                path TEXT PRIMARY KEY,extension TEXT NOT NULL,content TEXT NOT NULL,
+                content_sha256 TEXT NOT NULL,byte_size INTEGER NOT NULL,
+                redactions INTEGER NOT NULL DEFAULT 0
+            );
+            CREATE TABLE turns(
+                id INTEGER PRIMARY KEY,query TEXT,answer TEXT,intent TEXT,created_at TEXT
+            );
+        """)
+
+    def tearDown(self):
+        self.db.close()
+
+    def _add_work_records(self, work_id, title):
+        for folder in ("danh-muc", "danh-gia/thi-ca", "van-ban/thi-ca"):
+            path = f"van/tac-pham/{folder}/{work_id}.json"
+            raw = {
+                "id": work_id,
+                "title": title,
+                "author": "Tác giả A",
+                "_moc_source_id": work_id,
+                "_moc_source_path": path,
+                "_moc_repo_path": "data/" + path,
+            }
+            self.db.execute("""
+                INSERT INTO knowledge(id,title,author,body,text_status,raw_json)
+                VALUES(?,?,?,?,?,?)
+            """, (
+                path + "#" + work_id, title, "Tác giả A",
+                title + " có nội dung văn bản", "complete",
+                json.dumps(raw, ensure_ascii=False),
+            ))
+        self.db.commit()
+
+    def test_direct_title_and_id_keep_one_preferred_text_record(self):
+        self._add_work_records("banh-troi-nuoc", "Bánh Trôi Nước")
+
+        class FakeIndex:
+            def run_pipeline(self, query):
+                rows = self.db_rows
+                exact = {row["id"]: 5.0 for row in rows if row["title"] == "Bánh Trôi Nước"}
+                return {
+                    "score_data": {
+                        "corpus_rows": rows, "exact_scores": exact,
+                        "bm25_scores": {}, "lev_scores": {}, "jaccard_scores": {},
+                    },
+                    "breakdowns": {key: {"total": 5.0} for key in exact},
+                    "graph_hits": [],
+                }
+
+        rows = self.db.execute("SELECT * FROM knowledge ORDER BY id").fetchall()
+        index = FakeIndex()
+        index.db_rows = rows
+        engine = UnifiedRetrieval(self.db, index)
+
+        title_result = engine.retrieve("Bánh Trôi Nước")
+        self.assertEqual(len(title_result["literary_evidence"]), 1)
+        self.assertIn("/van-ban/", title_result["literary_evidence"][0]["source_path"])
+
+        id_result = engine.retrieve("banh-troi-nuoc")
+        self.assertEqual(len(id_result["literary_evidence"]), 1)
+        self.assertIn("/van-ban/", id_result["literary_evidence"][0]["source_path"])
+
+    def test_comparison_keeps_one_exact_record_for_each_work(self):
+        self._add_work_records("banh-troi-nuoc", "Bánh Trôi Nước")
+        self._add_work_records("tu-tinh", "Tự Tình")
+
+        class FakeIndex:
+            def __init__(self, rows):
+                self.rows = rows
+
+            def run_pipeline(self, query):
+                exact = {
+                    row["id"]: 5.0 for row in self.rows
+                    if row["title"] == query
+                }
+                return {
+                    "score_data": {
+                        "corpus_rows": self.rows, "exact_scores": exact,
+                        "bm25_scores": {}, "lev_scores": {}, "jaccard_scores": {},
+                    },
+                    "breakdowns": {key: {"total": 5.0} for key in exact},
+                    "graph_hits": [],
+                }
+
+        rows = self.db.execute("SELECT * FROM knowledge ORDER BY id").fetchall()
+        result = UnifiedRetrieval(self.db, FakeIndex(rows)).retrieve(
+            "so sánh Bánh Trôi Nước và Tự Tình"
+        )
+        self.assertEqual(
+            {item["canonical_id"].rsplit("#", 1)[-1] for item in result["literary_evidence"]},
+            {"banh-troi-nuoc", "tu-tinh"},
+        )
+        self.assertEqual(len(result["literary_evidence"]), 2)
+        self.assertTrue(all("/van-ban/" in item["source_path"] for item in result["literary_evidence"]))
+
+    def test_comparison_router_supports_or_and_hoac(self):
+        from moc.agent.unified_retrieval import UnifiedRetrieval
+        for query in ("A or B", "A hoặc B"):
+            with self.subTest(query=query):
+                route = UnifiedRetrieval.route_query("so sánh " + query)
+                self.assertEqual(route["query_variants"][1], "A")
+                self.assertEqual(route["query_variants"][2], "B")
+
 if __name__ == "__main__":
     unittest.main()
 
