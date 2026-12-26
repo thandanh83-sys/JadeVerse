@@ -107,7 +107,7 @@ class MocDataIntegrityAuditTests(unittest.TestCase):
         from tools.audit_moc_data_integrity import load_source
         source = self.root / "data" / "works" / "genre.js"
         source.write_text(
-            'const record = {"id":"genre-a","title":"Thể loại A"};\\nexport default record;\\n',
+            'const record = {"id":"genre-a","title":"Thể loại A"};\nexport default record;\n',
             encoding="utf-8",
         )
         parsed = load_source(source)
