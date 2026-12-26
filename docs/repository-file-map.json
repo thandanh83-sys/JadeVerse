@@ -7881,8 +7881,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 155784,
-      "sha256": "e3554ac97b41fa18e1e84679dd846f81d57390910817298a836eedb062583d06"
+      "bytes": 155677,
+      "sha256": "c4191eff9a10facafb719222a4394a8d32e4b6099e3672101e5683d01dece03e"
     },
     {
       "id": "file:./js/ai/moc-style.js",
@@ -8918,7 +8918,7 @@
       },
       "format": "js",
       "bytes": 28217,
-      "sha256": "ae80c3d705394e4222b43f0734c0ba985f03045e4054c742337f2edb93f91fc4"
+      "sha256": "c512b71c33f855de09d84932f114ac48cba2782f0122a0e6b08b97a59b082c64"
     },
     {
       "id": "file:./tests/accordion-request-race.test.mjs",
@@ -9926,7 +9926,7 @@
       },
       "format": "mjs",
       "bytes": 12722,
-      "sha256": "13fb4e6b97ea0999ac378f65781328f7e613fca9b8f12390d9b51d864efd647f"
+      "sha256": "ea3839e47f9f3d4fc7cdd701c9863f147c01aa431cf9ed191b9afab4ca14e96e"
     },
     {
       "id": "file:./tests/skills-engine.test.mjs",
