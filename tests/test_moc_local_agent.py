@@ -37,6 +37,7 @@ class MocLocalAgentTests(unittest.TestCase):
         lesson = self.agent.speech_lesson()
         self.assertEqual(profile["stage"], "babble")
         self.assertEqual(profile["identity"], "Mộc")
+        self.assertEqual(self.agent.self_model_report()["speech_profile"]["stage"], "babble")
         self.assertIn("ba mẹ", lesson["practice"])
         self.assertFalse(self.agent.check_speech_practice("ba mẹ", "ba ba")["correct"])
         result = self.agent.advance_speech_stage(
