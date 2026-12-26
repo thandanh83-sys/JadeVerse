@@ -450,9 +450,55 @@ class MocLocalAgentTests(unittest.TestCase):
         self.assertIn("Dòng văn bản thứ nhất", result.answer)
         self.assertIn("customMetadata", result.answer)
         self.assertEqual(result.source_urls, ["https://example.org/work-a"])
+        self.assertEqual(result.evidence_sources[0]["record_id"], result.evidence_ids[0])
+        self.assertEqual(result.evidence_sources[0]["source_id"], "work-a")
+        self.assertEqual(result.evidence_sources[0]["source_path"], "tac-pham/work.json")
+        self.assertEqual(result.evidence_sources[0]["repository_path"], "data/tac-pham/work.json")
+        self.assertEqual(result.evidence_sources[0]["identity_status"], "verified")
+        self.assertEqual(len(result.evidence_sources[0]["extracted_body_sha256"]), 64)
+        self.assertEqual(
+            result.reasoning_trace["evidence_sources"],
+            result.evidence_sources,
+        )
         genre = self.agent.ask("Thơ Đường Luật")
         self.assertEqual(genre.evidence_ids[0], "the-loai/tho-duong-luat.js#tho-duong-luat")
         self.assertIn("Niêm luật và đối", genre.answer)
+
+
+    def test_mismatched_record_id_and_source_path_is_quarantined(self):
+        data_root = self.root / "provenance-mismatch"
+        data_root.mkdir()
+        source = data_root / "work.json"
+        source.write_text(json.dumps({
+            "id": "work-source",
+            "title": "Tác phẩm nguồn",
+            "content": ["Một đoạn văn bản có nguồn."],
+            "textStatus": "complete",
+        }, ensure_ascii=False), encoding="utf-8")
+        self.agent.ingest_all(data_root)
+        row = self.agent.store.db.execute(
+            "SELECT raw_json FROM knowledge WHERE id=?",
+            ("work.json#work-source",),
+        ).fetchone()
+        raw = json.loads(row["raw_json"])
+        raw["_moc_source_id"] = "different-source-id"
+        self.agent.store.db.execute(
+            "UPDATE knowledge SET raw_json=? WHERE id=?",
+            (json.dumps(raw, ensure_ascii=False), "work.json#work-source"),
+        )
+        self.agent.store.db.commit()
+
+        result = self.agent.ask("Tác phẩm nguồn")
+        self.assertEqual(result.intent, "source_quarantined")
+        self.assertEqual(result.evidence_ids, [])
+        self.assertEqual(result.evidence_sources, [])
+        event = self.agent.store.db.execute(
+            "SELECT details FROM security_events "
+            "WHERE event_type='quarantined_knowledge_record' ORDER BY id DESC LIMIT 1"
+        ).fetchone()
+        self.assertIsNotNone(event)
+        self.assertIn("source_identity_path_mismatch", event["details"])
+
 
     def test_ingest_directory_rejects_unsupported_nonempty_files(self):
         data_root = self.root / "data"
