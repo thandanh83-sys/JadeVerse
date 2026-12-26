@@ -309,6 +309,31 @@ class RetrievalEvaluationTests(unittest.TestCase):
         self.assertEqual(report["cases"][0]["context_hit"], True)
         self.assertEqual(report["metrics"]["abstention_accuracy"], 1.0)
 
+    def test_work_recall_uses_explicit_work_id_even_when_record_id_differs(self):
+        report = evaluate_retrieval(
+            lambda _query: {
+                "literary_evidence": [{
+                    "canonical_id": "parent-work",
+                    "record": {
+                        "id": "parent-work",
+                        "raw_json": '{"workId":"work-a","_moc_source_path":"works/parent.json"}',
+                    },
+                }],
+            },
+            [{
+                "query": "find any file for work a",
+                "relevant_records": [{
+                    "id": "text-file-record",
+                    "work_id": "work-a",
+                    "path": "data/works/text-file.json",
+                }],
+            }],
+            k_values=(1,),
+        )
+        self.assertEqual(report["metrics"]["record_recall@1"], 0.0)
+        self.assertEqual(report["metrics"]["work_recall@1"], 1.0)
+        self.assertEqual(report["metrics"]["work_precision@1"], 1.0)
+
 
 if __name__ == "__main__":
     unittest.main()
