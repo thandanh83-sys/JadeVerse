@@ -8301,8 +8301,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 18133,
-      "sha256": "9b8487812b589efcbc01fcaf31630ca13cc0973aa47fc03ae3758e4cfa21cce5"
+      "bytes": 20607,
+      "sha256": "b8f8e56fe7e21701f58b29cb27748393150abdac902acbe6f607d66c4ebf16e5"
     },
     {
       "id": "file:./js/search.js",
@@ -8511,8 +8511,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 69951,
-      "sha256": "0a43e5a46c8e84a06201a318d167108ac1333b6e98a5b0c53789d0d8a1c53a89"
+      "bytes": 72513,
+      "sha256": "9b9d0ed52b42676c73f278d7625bd431902f12fbe1e5106456dc808c91939cfa"
     },
     {
       "id": "file:./moc/agent/ranking.py",
@@ -8721,8 +8721,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 77966,
-      "sha256": "b4bac6f634f5b5108e4bbdb7e24d36d6ce80d29432c3d787350259b209dac245"
+      "bytes": 78333,
+      "sha256": "40e1322df0294fad6b185189a89c2ae622b25a8f8de9545108f940104405a76f"
     },
     {
       "id": "file:./moc/knowledge/README.md",
