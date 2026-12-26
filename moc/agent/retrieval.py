@@ -892,12 +892,23 @@ class MocKnowledgeIndex:
                FROM graph_edges ORDER BY src_id,rel_type,dst_id"""
         ).fetchall()
         unverified = 0
+        unverified_by_type: Counter[str] = Counter()
+        unverified_samples: list[dict[str, Any]] = []
         for edge in edge_rows:
             edge_id = str(edge["edge_id"] or "")
             src, dst = str(edge["src_id"]), str(edge["dst_id"])
             subject = f"{src} -[{edge['rel_type']}]-> {dst}"
             if not int(edge["verified"] or 0):
                 unverified += 1
+                unverified_by_type[str(edge["rel_type"])] += 1
+                if len(unverified_samples) < 100:
+                    unverified_samples.append({
+                        "src_id": src,
+                        "rel_type": str(edge["rel_type"]),
+                        "dst_id": dst,
+                        "weight": float(edge["weight"]),
+                        "evidence_note": str(edge["evidence_note"] or ""),
+                    })
             src_node, dst_node = nodes.get(src), nodes.get(dst)
             if src_node is None:
                 add("missing_source_node", subject, "source endpoint is absent")
@@ -931,6 +942,8 @@ class MocKnowledgeIndex:
                 present_records / total_records if total_records else 1.0
             ),
             "unverified_edge_count": unverified,
+            "unverified_edge_counts_by_type": dict(sorted(unverified_by_type.items())),
+            "unverified_edge_samples": unverified_samples,
             "violation_count": len(violations),
             "violations": violations[:limit],
             "violations_truncated": max(0, len(violations) - limit),
