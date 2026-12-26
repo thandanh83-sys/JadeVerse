@@ -112,7 +112,6 @@ class UnifiedRetrievalTests(unittest.TestCase):
                 ("literary_evidence", "internal_references", "conversation_context")
                 for x in result[lane]]
         self.assertEqual(len(keys), len(set(keys)))
-        self.assertEqual(result["conversation_context"][0]["canonical_id"], "2")
         self.assertTrue(result["conversation_context"])
         self.assertIn("conversation_context", result["conversation_context"][0]["provenance"])
 
@@ -564,6 +563,7 @@ class UnifiedRetrievalTests(unittest.TestCase):
         self.assertEqual(result["literary_evidence"][0]["canonical_id"], "work-b")
         self.assertNotIn("work-c", [item["canonical_id"] for item in result["literary_evidence"]])
         self.assertEqual(result["diagnostics"]["excluded_prior_work_ids"], ["work-a"])
+        self.assertEqual(result["conversation_context"][0]["canonical_id"], "2")
         self.assertTrue(result["conversation_context"])
 
     def test_tone_aware_gate_distinguishes_trang_from_trang(self):
