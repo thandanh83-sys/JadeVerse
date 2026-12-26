@@ -72,7 +72,7 @@ def _pick(item: dict[str, Any], *keys: str) -> str:
 def _primary_author(value: Any) -> str:
     """Keep editorial qualification text out of the canonical author field."""
     text = str(value or "").split(";", 1)[0].strip()
-    return re.sub(r"\\s*\\([^()]*\\)\\s*$", "", text).strip()
+    return re.sub(r"\s*\([^()]*\)\s*$", "", text).strip()
 
 
 def _record_kind(item: dict[str, Any]) -> str:
