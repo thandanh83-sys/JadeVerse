@@ -5,6 +5,7 @@ import { NativeMocCore } from '../js/runtime/moc-core.js';
 import { RagEngine } from '../js/runtime/rag-engine.js';
 import { buildStyledSystemPrompt, buildRagStylePrompt, filterStyledOutput } from '../js/ai/moc-style.js';
 import { Identity, MOC_PERSONALITY, resolvePersonalityMode } from '../js/ai/identity.js';
+import { DialogueEngine } from '../js/ai/dialogue-engine.js';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 
@@ -62,4 +63,11 @@ test('Output filter only rejects false human or dependency claims', () => {
     const unsafe = filterStyledOutput('Mộc là một con người và Bạn chỉ cần tin vào Mộc.');
     assert.equal(unsafe.wasFiltered, true);
     assert.match(unsafe.text, /hệ thống AI/);
+});
+
+test('Dialogue behavior is consistent and does not force ornamental follow-ups', () => {
+    assert.match(DialogueEngine.generateIntro('local-data', false), /Theo dữ liệu hiện có/);
+    assert.equal(DialogueEngine.generateFollowUp({ source: 'local-data', answer: 'Kết quả.' }), '');
+    assert.equal(DialogueEngine.generateOutro(), '');
+    assert.match(DialogueEngine.generateFollowUp({ source: 'local-data', answer: 'Kết quả.' }, { includeFollowUp: true }), /Câu hỏi gợi mở/);
 });
