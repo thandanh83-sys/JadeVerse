@@ -381,7 +381,17 @@ class UnifiedRetrieval:
         ):
             return True
         if "levenshtein" in branches:
-            return True
+            title_norm = normalize_text(str(record.get("title") or ""))
+            id_norm = normalize_text(
+                str(item.get("canonical_id") or "").rsplit("#", 1)[-1].replace("-", " ")
+            )
+            typo_similarity = max(
+                levenshtein_similarity(normalize_text(variant), candidate)
+                for variant in query_variants
+                for candidate in (title_norm, id_norm)
+                if candidate
+            ) if any((title_norm, id_norm)) else 0.0
+            return typo_similarity >= 0.80
         record_text = " ".join(
             str(record.get(key) or "") for key in ("title", "author", "body")
         )
@@ -437,6 +447,16 @@ class UnifiedRetrieval:
             else:
                 variant_tokens = specific_ascii
                 record_tokens = set(tokenize_text(record_text))
+                phrase_tokens = tokenize_text(variant)
+                document_phrase_tokens = tokenize_text(record_text)
+                if len(phrase_tokens) >= 4:
+                    query_bigrams = set(zip(phrase_tokens, phrase_tokens[1:]))
+                    document_bigrams = set(zip(
+                        document_phrase_tokens, document_phrase_tokens[1:]
+                    ))
+                    minimum_bigrams = max(2, (len(query_bigrams) + 1) // 2)
+                    if len(query_bigrams & document_bigrams) < minimum_bigrams:
+                        continue
             overlap = len(variant_tokens & record_tokens)
             required = (
                 len(variant_tokens) if len(variant_tokens) <= 3
@@ -1149,6 +1169,16 @@ class UnifiedRetrieval:
                 or "/tac-gia/" in ("/" + path.lstrip("/"))
             )
 
+        known_author_values = {
+            normalize_text(str(row["author"] or "").split(";", 1)[0].split("(", 1)[0])
+            for row in self.db.execute(
+                "SELECT DISTINCT author FROM knowledge WHERE COALESCE(author,'') <> ''"
+            ).fetchall()
+        }
+        author_scope_query = (
+            normalize_text(raw_query)
+            if normalize_text(raw_query) in known_author_values else ""
+        )
         literary = [
             item for item in literary
             if self._passes_query_evidence_gate(
@@ -1163,8 +1193,29 @@ class UnifiedRetrieval:
                     str(item.get("record", {}).get("author") or "").split(";", 1)[0].split("(", 1)[0]
                 ) == normalize_text(contextual_author_constraint)
             )
+            and (
+                not author_scope_query
+                or normalize_text(
+                    str(item.get("record", {}).get("author") or "").split(";", 1)[0].split("(", 1)[0]
+                ) == author_scope_query
+            )
             and not (work_lookup_query and is_author_profile(item))
         ]
+        has_primary_work_source = any(
+            "/tac-pham/" in (
+                "/" + str(item.get("source_path") or item.get("repository_path")
+                            or item.get("canonical_id") or "").replace("\\\\", "/").lstrip("/").casefold()
+            )
+            for item in literary
+        )
+        if has_primary_work_source:
+            literary = [
+                item for item in literary
+                if "/tac-pham/" in (
+                    "/" + str(item.get("source_path") or item.get("repository_path")
+                                or item.get("canonical_id") or "").replace("\\\\", "/").lstrip("/").casefold()
+                )
+            ]
         def work_identity(item: dict[str, Any]) -> str:
             record = item.get("record", {})
             raw = _json_object(record.get("raw_json")) if isinstance(record, Mapping) else {}
