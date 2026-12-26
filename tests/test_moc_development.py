@@ -56,6 +56,16 @@ class DevelopmentLedgerTests(unittest.TestCase):
                 note="Đã tự kiểm tra tiêu chí.", evidence_refs=["abcdef1234567"],
             )
 
+    def test_unauthorized_automation_aliases_are_rejected_after_unicode_normalization(self):
+        for reviewer in ("Mộc", "moc", "MOC-Agent", "system-bootstrap", "assistant"):
+            with self.subTest(reviewer=reviewer):
+                with self.assertRaisesRegex(ValueError, "MOC_GROWTH_SELF_APPROVAL_DENIED"):
+                    self.ledger.review_milestone(
+                        "identity_charter", "approve", reviewer=reviewer,
+                        note="Đã kiểm tra tiêu chí và kết quả kiểm thử.",
+                        evidence_refs=["tests/test_moc_development.py"],
+                    )
+
     def test_unknown_milestone_and_invalid_decision_are_rejected(self):
         with self.assertRaisesRegex(ValueError, "MOC_GROWTH_UNKNOWN_MILESTONE"):
             self.review("invented")

@@ -11,6 +11,7 @@ import hashlib
 import json
 import re
 import sqlite3
+import unicodedata
 from datetime import datetime, timezone
 from typing import Any, Sequence
 
@@ -388,7 +389,9 @@ class DevelopmentLedger:
         reviewer_name = str(reviewer or "").strip()
         if len(reviewer_name) < 2 or len(reviewer_name) > 80:
             raise ValueError("MOC_GROWTH_REVIEWER_REQUIRED")
-        if reviewer_name.casefold() in {"moc", "system", "auto", "automatic", "moc-agent"}:
+        reviewer_key = unicodedata.normalize("NFKD", reviewer_name.casefold())
+        reviewer_key = "".join(ch for ch in reviewer_key if not unicodedata.combining(ch))
+        if reviewer_key in {"moc", "moc-agent", "system", "system-bootstrap", "auto", "automatic", "assistant", "agent"}:
             raise ValueError("MOC_GROWTH_SELF_APPROVAL_DENIED")
         note_text = str(note or "").strip()
         if not 8 <= len(note_text) <= 500:
