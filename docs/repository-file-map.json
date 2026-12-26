@@ -10107,8 +10107,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 5417,
-      "sha256": "4ae966cfbcd30a2dff6f2612b4c51aa8a08f95ff30740934057304d6b3673423"
+      "bytes": 6845,
+      "sha256": "a16cfd556e9554662ba50154c6cb562e959bfb3f5b233b7e29e73e50f9ce1a75"
     },
     {
       "id": "file:./tests/test_moc_cli.py",
@@ -10527,8 +10527,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 9092,
-      "sha256": "bf6f2ad40b9de0b8a51fb0806419718dcf24aa17add83ed84fae59f4666c1240"
+      "bytes": 10359,
+      "sha256": "e4a594d3ab6d7b6f1f630c864386fed51d502795089236bd706dd81e8e7a5e5f"
     },
     {
       "id": "file:./tools/validate_moc_graph_review.py",

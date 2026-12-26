@@ -117,7 +117,6 @@ class MocGraphReviewContractTests(unittest.TestCase):
         document["related"] = {"id": "other-work", "note": "Một tác phẩm khác có nguồn trích dẫn riêng."}
         self.source_path.write_text(json.dumps(document, ensure_ascii=False), encoding="utf-8")
         row = self.review_row()
-        row["source_refs"][0]["record_id"] = "other-work"
         report = validate_graph_review_ledger(self.queue, [row], self.root)
         self.assertIn("source_excerpt_not_in_cited_record", {item["code"] for item in report["errors"]})
 
