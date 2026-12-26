@@ -337,10 +337,17 @@ test('Agentic RAG retains lexical intent classification when no Input Parser int
 test('SmartInputParser emits the canonical cross-runtime request contract without truncation', () => {
     const original = '  Phân tích Truyện Kiều  ';
     const parsed = SmartInputParser.parse(original);
-    assert.equal(parsed.requestContract.version, 'moc.input.v1');
+    assert.equal(parsed.requestContract.version, 'moc.input.v2');
+    assert.equal(parsed.requestContract.original_query, original);
+    assert.equal(parsed.requestContract.analysis_query, parsed.normalized);
+    assert.equal(parsed.requestContract.retrieval_query, original.trim());
+    assert.equal(parsed.requestContract.intent, parsed.intent);
+    assert.ok(Array.isArray(parsed.requestContract.entities));
+    assert.ok(['detected', 'clear', 'not_evaluated'].includes(parsed.requestContract.ambiguity_status));
+    assert.deepEqual(parsed.requestContract.exclude_ids, []);
+    assert.deepEqual(parsed.requestContract.context_entities, []);
     assert.equal(parsed.requestContract.originalQuery, original);
     assert.equal(parsed.requestContract.retrievalQuery, original.trim());
-    assert.equal(parsed.requestContract.intent, parsed.intent);
     assert.ok(parsed.requestContract.queryVariants.length <= 3);
     assert.throws(() => SmartInputParser.parse('x'.repeat(5001)), /MOC_INPUT_TOO_LONG/);
 });
