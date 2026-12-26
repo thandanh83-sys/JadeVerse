@@ -114,7 +114,7 @@ test('RagEngine applies the agentic plan and records bounded retrieval assessmen
     engine.retrieve = async (_query, options) => {
         received = options;
         return {
-            records: [{ id: 'work-a', title: 'Tác phẩm A', type: 'tinh-hoa', sourcePath: 'van/work-a.json', contentSourcePath: 'van/work-a.txt', contentSourceType: 'original-text', content: 'Văn bản gốc.', data: { title: 'Tác phẩm A', referenceStatus: 'verified', contentReferenceStatus: 'verified' } }],
+            records: [{ id: 'work-a', title: 'Tác phẩm A', type: 'tinh-hoa', sourcePath: 'van/work-a.json', identityStatus: 'verified', contentSourcePath: 'van/work-a.txt', contentSourceType: 'original-text', content: 'Văn bản gốc.', data: { title: 'Tác phẩm A', referenceStatus: 'verified', contentReferenceStatus: 'verified' } }],
             assessment: { decision: 'synthesize', recordCount: 1, usefulRecordCount: 1 }
         };
     };
@@ -412,8 +412,10 @@ test('Generic search intent from an upstream parser cannot override a specific p
 
 test('Evidence contract keeps metadata excerpts distinct from verified original text', () => {
  const contract = buildEvidenceContract([{id:'meta-a',content:'metadata excerpt',sourcePath:'catalogue/a.json',data:{referenceStatus:'verified',contentReferenceStatus:'unverified'}}]);
- assert.equal(contract.version,'moc.evidence.v1');
+ assert.equal(contract.version,'moc.evidence.v2');
  assert.equal(contract.items[0].contentAvailable,true);
  assert.equal(contract.items[0].contentVerified,false);
+ assert.equal(contract.items[0].content_status,'available_unverified');
+ assert.equal(contract.items[0].identity_status,'unverified');
  assert.equal(contract.items[0].identityStatus,'unverified');
 });
