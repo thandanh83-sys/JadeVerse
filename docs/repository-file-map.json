@@ -29,7 +29,7 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 647,
+    "fileCount": 648,
     "directoryCount": 105,
     "referenceEdgeCount": 2080,
     "unresolvedStaticReferenceCount": 0,
@@ -43,7 +43,7 @@
       "documentation": 16,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
-      "root-or-configuration": 39,
+      "root-or-configuration": 40,
       "styles": 6,
       "tests": 83
     },
@@ -65,12 +65,12 @@
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
-      "system-configuration": 37,
+      "system-configuration": 38,
       "system-maintenance": 10,
       "verification": 83,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 647
+    "filesWithMocFootprint": 648
   },
   "directories": [
     {
@@ -8379,6 +8379,20 @@
       "sha256": "e19aaf78bf84faf68bc72abe867491ab1bdbfdc80fdd104e55fd8ae39d75dfc3"
     },
     {
+      "id": "file:./moc/agent/UNIFIED_RETRIEVAL_STATUS.md",
+      "path": "./moc/agent/UNIFIED_RETRIEVAL_STATUS.md",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "md",
+      "bytes": 4410,
+      "sha256": "9501b886c9172ed96e43be8f07e5afe1e1be9741c759fe5ab484a5020734cb5d"
+    },
+    {
       "id": "file:./moc/agent/__init__.py",
       "path": "./moc/agent/__init__.py",
       "category": "root-or-configuration",
@@ -8655,8 +8669,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 36290,
-      "sha256": "101bd538ea72d023e365b5acfddcb788f1c37d93f1405b2d09aec290342a6080"
+      "bytes": 36531,
+      "sha256": "48bc1189cf453a709f4655861d8c7ff4fd22024b2c83f2060c612efd629869d1"
     },
     {
       "id": "file:./moc/knowledge/README.md",
@@ -9957,8 +9971,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 18096,
-      "sha256": "2f87d0df95f4e20b962a7e5c8348220ff02f2a2e24b9f14a28dc54da4cbd121a"
+      "bytes": 18257,
+      "sha256": "7aa45ea902c0068e4c699b5376265870f8fe3701ed7a4afea88b712fb5a816c2"
     },
     {
       "id": "file:./tests/test_normalize_all.py",
