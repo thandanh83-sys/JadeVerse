@@ -98,8 +98,6 @@ Observed strict-ID/path seed metrics:
 | Work Recall@1 / @3 / @5 / @8 | 1.000 |
 | Record Precision@1 / @3 / @5 / @8 | 1.000 |
 | Work Precision@1 / @3 / @5 / @8 | 1.000 |
-| Precision@5 | 0.550 |
-| Precision@8 | 0.344 |
 | NDCG@1 / @3 / @5 / @8 | 1.000 |
 | Mean latency | 295.00 ms |
 | Median latency | 323.91 ms |
@@ -124,7 +122,7 @@ Artifact: `moc-retrieval-benchmark-report` (artifact ID `17891913830`, expires 2
 - Full repository index: 650/650 tracked files indexed; 0 read errors.
 - Unit/regression tests: 102 passed. Full-repository ingestion, repository indexing, labelled benchmark, and Nguyễn Trãi unified-search smoke test all succeeded.
 
-Latest 8-query strict ID/path seed benchmark:
+Latest corrected 8-query strict ID/path seed benchmark:
 
 | Metric | Result |
 |---|---:|
@@ -137,9 +135,9 @@ Latest 8-query strict ID/path seed benchmark:
 | Record Precision@1 / @3 / @5 / @8 | 1.000 |
 | Work Precision@1 / @3 / @5 / @8 | 1.000 |
 | NDCG@1 / @3 / @5 / @8 | 1.000 |
-| Mean latency | 487.95 ms |
-| Median latency | 547.43 ms |
-| Maximum latency | 555.84 ms |
+| Mean latency | 491.15 ms |
+| Median latency | 551.05 ms |
+| Maximum latency | 556.72 ms |
 
 This is still a small exact-title seed set; it verifies record identity and path integrity, not broad semantic retrieval quality.
 ## Store v1.2 freeze
@@ -155,11 +153,11 @@ conversation turns are not scored as literary records.
 Implementation commit: `1a2c19439548bfbaf248eb6cf4fb90aa4433ce4b`  
 Workflow run: https://github.com/thandanh83-sys/JadeVerse/actions/runs/51897563890
 
-- Unit/regression tests: 102 passed.
+- Unit/regression tests: 103 passed.
 - Data ingestion: 618 records from 314 files; 49 empty placeholders correctly skipped.
 - ID/path integrity: 618/618 source records passed exact ID, relative-path, repository-root-path, and file-existence checks.
 - Repository index: 650/650 tracked files indexed; 0 read errors.
-- Labelled retrieval benchmark: SUCCESS; 8 exact-title queries; report artifact retained for 30 days.
+- Labelled retrieval benchmark: SUCCESS; 8 exact-title queries; record Precision@3 and work Recall@1/Precision@3 are all 1.000; report artifact ID `17891793813` retained until 2027-01-25.
 - Focused unified query for Nguyễn Trãi: SUCCESS.
 
 Older CI runs are retained as historical measurements. This commit is the latest fully successful Mộc Local Agent workflow verified in this report.
