@@ -11,17 +11,9 @@ const FAILED_SOURCES = new Set([
 ]);
 
 export const DialogueEngine = {
-    generateIntro(source, hasContext) {
-        if (hasContext) return 'Tiếp nối mạch văn đang trao đổi:';
-        const intros = {
-            dictionary: 'Về khái niệm này:',
-            analysis: 'Có thể phân tích vấn đề qua các luận điểm sau:',
-            'master-pipeline': 'Mộc tổng hợp các góc nhìn có căn cứ như sau:',
-            'local-data': 'Theo dữ liệu hiện có:',
-            'moc-native-grounded': 'Dựa trên thông tin đã đối chiếu:',
-            default: 'Mộc trả lời như sau:'
-        };
-        return intros[source] || intros.default;
+    generateIntro() {
+        // Không chèn lời dẫn theo khuôn; để câu trả lời bắt đầu tự nhiên.
+        return '';
     },
 
     generateFollowUp(result, options = {}) {
