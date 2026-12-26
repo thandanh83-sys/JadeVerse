@@ -270,6 +270,22 @@ class UnifiedRetrievalTests(unittest.TestCase):
         self.assertEqual(set(literary["matched_branches"]), {"bm25_mml", "exact_path"})
         self.assertEqual(set(literary["provenance"]), {"query:a", "query:b"})
 
+    def test_cross_turn_retrieval_searches_prior_answer_and_intent(self):
+        class FakeIndex:
+            def run_pipeline(self, query):
+                return {
+                    "score_data": {
+                        "corpus_rows": [], "exact_scores": {},
+                        "bm25_scores": {}, "lev_scores": {},
+                    },
+                    "breakdowns": {}, "graph_hits": [],
+                }
+
+        result = UnifiedRetrieval(self.db, FakeIndex()).retrieve("tra cứu")
+        self.assertTrue(result["conversation_context"])
+        self.assertEqual(result["conversation_context"][0]["canonical_id"], "1")
+        self.assertIn("conversation_context", result["conversation_context"][0]["provenance"])
+
     def test_datahub_metadata_retrieval_covers_author_genre_edition_and_status(self):
         self.db.execute(
             "UPDATE knowledge SET raw_json=? WHERE id='work-a'",
