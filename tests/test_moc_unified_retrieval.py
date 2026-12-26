@@ -461,7 +461,8 @@ class UnifiedRetrievalTests(unittest.TestCase):
         self.assertEqual(result["literary_evidence"][0]["canonical_id"], "work-a")
         tiers = {item["canonical_id"]: item["tier"] for item in result["literary_evidence"]}
         self.assertEqual(tiers["work-a"], 2)
-        self.assertEqual(tiers["work-b"], 3)
+        # A graph-only neighbour is not evidence for an ordinary lexical query.
+        self.assertNotIn("work-b", tiers)
 
     def test_graph_only_candidates_require_explicit_relationship_mode(self):
         graph_only = {
