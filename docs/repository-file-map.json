@@ -29,13 +29,13 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 675,
+    "fileCount": 678,
     "directoryCount": 106,
-    "referenceEdgeCount": 2182,
+    "referenceEdgeCount": 2192,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
-      "application-code": 96,
+      "application-code": 99,
       "assets": 12,
       "automation": 13,
       "build-and-validation-tools": 13,
@@ -61,7 +61,7 @@
       "native-model-runtime": 11,
       "native-runtime-engine": 4,
       "navigation-adapter": 1,
-      "owned-capability": 46,
+      "owned-capability": 49,
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
@@ -70,7 +70,7 @@
       "verification": 97,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 675
+    "filesWithMocFootprint": 678
   },
   "directories": [
     {
@@ -1258,8 +1258,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 20411,
-      "sha256": "27cdd55dcb29c45fbf5898fdcb47cd3817636156f00bf2504d5d54e07e80d555"
+      "bytes": 20460,
+      "sha256": "9f0e0f743f13e17bb86f2a3716a541b1f83e0e9b55a34e9c60ea0b66c51ad4f3"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -1735,7 +1735,7 @@
       },
       "format": "json",
       "bytes": 37117,
-      "sha256": "5ea7991d301236118756d484b447b6889e8171190d6044edbae577af47d6df7c"
+      "sha256": "3a34a5271d8db22be0408a610f88de14669b3004c16368cf1474a08e0fe6c2ab"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1818,8 +1818,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 25186,
-      "sha256": "e58f9e353149dde215c95d21ff70b278ecc02d2be1c2923e853f6f362a5e7609"
+      "bytes": 25502,
+      "sha256": "e5d72fc06dbcdbaedfe61af14e7e5a35a7b7202c6c9de268967dfd379b0f5c9b"
     },
     {
       "id": "file:./data/manifests/system-map.json",
@@ -7181,8 +7181,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 6285,
-      "sha256": "155884fe7d6271cce38a544b2ab659af015c0467b1c11c51c73d6495c27082eb"
+      "bytes": 6603,
+      "sha256": "785beeab190afaff2a035f0577cf623bee70fc2a439b03c5e04f809f7ae61b4e"
     },
     {
       "id": "file:./js/ai/capabilities/khuc-tan-thuong.js",
@@ -7337,6 +7337,20 @@
       "format": "js",
       "bytes": 271,
       "sha256": "fae267768878d45949c0e5b5b31f7ff8a9685126f585e44365690edc7d534c6b"
+    },
+    {
+      "id": "file:./js/ai/capabilities/tasks/build-chart.js",
+      "path": "./js/ai/capabilities/tasks/build-chart.js",
+      "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "owned-capability",
+        "relation": "invoked-through-moc-registry",
+        "runtime": "active"
+      },
+      "format": "js",
+      "bytes": 177,
+      "sha256": "9de76e4d1b8ce4bde6a0611a943c2559ad9096dcd84a8368ca855d8a90099871"
     },
     {
       "id": "file:./js/ai/capabilities/tasks/compare-entities.js",
@@ -7615,8 +7629,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 8479,
-      "sha256": "7881ee92b3980ae29eb7c679c841a0f4e392093f3b9f15ca7fd6fc2af2988f90"
+      "bytes": 9049,
+      "sha256": "34a408cec37e7222ceb906fcc6e6754e24723eac028b2445d8ddc5143f370bd3"
     },
     {
       "id": "file:./js/ai/capabilities/tasks/list-author-works.js",
@@ -7661,6 +7675,20 @@
       "sha256": "73b92a7e006d52c5960ced6f93c9bc521f254686d7f37daa95f1155134afffeb"
     },
     {
+      "id": "file:./js/ai/capabilities/tasks/program-architecture.js",
+      "path": "./js/ai/capabilities/tasks/program-architecture.js",
+      "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "owned-capability",
+        "relation": "invoked-through-moc-registry",
+        "runtime": "active"
+      },
+      "format": "js",
+      "bytes": 207,
+      "sha256": "9e09813cedf8ff3395923a80cb40a6b47b5af229195e284509e16c3317e4ed2d"
+    },
+    {
       "id": "file:./js/ai/capabilities/tasks/quick-literary-comment.js",
       "path": "./js/ai/capabilities/tasks/quick-literary-comment.js",
       "category": "application-code",
@@ -7701,6 +7729,20 @@
       "format": "js",
       "bytes": 264,
       "sha256": "2b7eaf3ea2d1b96f1d89227f7fc6290fef93ae762e2763bc0e7675bb4094b8bb"
+    },
+    {
+      "id": "file:./js/ai/capabilities/tasks/simulate-math.js",
+      "path": "./js/ai/capabilities/tasks/simulate-math.js",
+      "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "owned-capability",
+        "relation": "invoked-through-moc-registry",
+        "runtime": "active"
+      },
+      "format": "js",
+      "bytes": 177,
+      "sha256": "cc1f81025f1f77b29a114994772accbbce57abe3dd132f05af4fe3b01edf5fc0"
     },
     {
       "id": "file:./js/ai/capabilities/tasks/summarize-work.js",
@@ -9449,8 +9491,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 7872,
-      "sha256": "3fee78656972fc36c0b24b0fd54eca604f7165598c080d38a0ba4c288070bb3e"
+      "bytes": 9462,
+      "sha256": "07033b64c640ea87f67ace8493ee06d3f958c566c4ad3cdc4bf723179483e600"
     },
     {
       "id": "file:./tests/moc-claude-skills-import.test.mjs",
@@ -11223,6 +11265,12 @@
       "to": "file:./tests/memory-dialogue-literary.test.mjs",
       "relation": "workflow-path-literal",
       "specifier": "tests/memory-dialogue-literary.test.mjs"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "file:./tests/moc-capability-registry.test.mjs",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/moc-capability-registry.test.mjs"
     },
     {
       "from": "file:./.github/workflows/moc-local-agent.yml",
@@ -20790,9 +20838,21 @@
     },
     {
       "from": "file:./js/ai/capabilities/index.js",
+      "to": "file:./js/ai/capabilities/math-simulator.js",
+      "relation": "module-import",
+      "specifier": "./math-simulator.js"
+    },
+    {
+      "from": "file:./js/ai/capabilities/index.js",
       "to": "file:./js/ai/capabilities/poetics.js",
       "relation": "module-import",
       "specifier": "./poetics.js"
+    },
+    {
+      "from": "file:./js/ai/capabilities/index.js",
+      "to": "file:./js/ai/capabilities/programming.js",
+      "relation": "module-import",
+      "specifier": "./programming.js"
     },
     {
       "from": "file:./js/ai/capabilities/index.js",
@@ -20805,6 +20865,12 @@
       "to": "file:./js/ai/capabilities/translation.js",
       "relation": "module-import",
       "specifier": "./translation.js"
+    },
+    {
+      "from": "file:./js/ai/capabilities/index.js",
+      "to": "file:./js/ai/capabilities/visualization.js",
+      "relation": "module-import",
+      "specifier": "./visualization.js"
     },
     {
       "from": "file:./js/ai/capabilities/khuc-tan-thuong.js",
@@ -20975,6 +21041,12 @@
       "specifier": "../analysis.js"
     },
     {
+      "from": "file:./js/ai/capabilities/tasks/build-chart.js",
+      "to": "file:./js/ai/capabilities/visualization.js",
+      "relation": "module-import",
+      "specifier": "../visualization.js"
+    },
+    {
       "from": "file:./js/ai/capabilities/tasks/compare-entities.js",
       "to": "file:./js/ai/capabilities/comparison.js",
       "relation": "module-import",
@@ -21093,6 +21165,12 @@
       "to": "file:./js/ai/capabilities/tasks/analyze-work.js",
       "relation": "module-import",
       "specifier": "./analyze-work.js"
+    },
+    {
+      "from": "file:./js/ai/capabilities/tasks/index.js",
+      "to": "file:./js/ai/capabilities/tasks/build-chart.js",
+      "relation": "module-import",
+      "specifier": "./build-chart.js"
     },
     {
       "from": "file:./js/ai/capabilities/tasks/index.js",
@@ -21228,6 +21306,12 @@
     },
     {
       "from": "file:./js/ai/capabilities/tasks/index.js",
+      "to": "file:./js/ai/capabilities/tasks/program-architecture.js",
+      "relation": "module-import",
+      "specifier": "./program-architecture.js"
+    },
+    {
+      "from": "file:./js/ai/capabilities/tasks/index.js",
       "to": "file:./js/ai/capabilities/tasks/quick-literary-comment.js",
       "relation": "module-import",
       "specifier": "./quick-literary-comment.js"
@@ -21243,6 +21327,12 @@
       "to": "file:./js/ai/capabilities/tasks/search.js",
       "relation": "module-import",
       "specifier": "./search.js"
+    },
+    {
+      "from": "file:./js/ai/capabilities/tasks/index.js",
+      "to": "file:./js/ai/capabilities/tasks/simulate-math.js",
+      "relation": "module-import",
+      "specifier": "./simulate-math.js"
     },
     {
       "from": "file:./js/ai/capabilities/tasks/index.js",
@@ -21275,6 +21365,12 @@
       "specifier": "../khuc-tan-thuong.js"
     },
     {
+      "from": "file:./js/ai/capabilities/tasks/program-architecture.js",
+      "to": "file:./js/ai/capabilities/programming.js",
+      "relation": "module-import",
+      "specifier": "../programming.js"
+    },
+    {
       "from": "file:./js/ai/capabilities/tasks/quick-literary-comment.js",
       "to": "file:./js/ai/capabilities/literature.js",
       "relation": "module-import",
@@ -21291,6 +21387,12 @@
       "to": "file:./js/ai/capabilities/literature.js",
       "relation": "module-import",
       "specifier": "../literature.js"
+    },
+    {
+      "from": "file:./js/ai/capabilities/tasks/simulate-math.js",
+      "to": "file:./js/ai/capabilities/math-simulator.js",
+      "relation": "module-import",
+      "specifier": "../math-simulator.js"
     },
     {
       "from": "file:./js/ai/capabilities/tasks/summarize-work.js",
