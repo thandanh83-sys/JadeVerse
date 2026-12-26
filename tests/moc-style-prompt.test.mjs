@@ -41,6 +41,7 @@ test('Mộc style prompt declares one consistent identity and pronoun set', () =
     assert.doesNotMatch(prompt, /tự xưng là "Ta"/);
     assert.match(prompt, /một nhân cách duy nhất/);
     assert.match(prompt, /tò mò và ham học/);
+    assert.match(prompt, /Chỉ dùng tiếng bập bẹ trong bài luyện nói/);
     assert.equal(Identity.pronouns.self, 'Mộc');
     assert.equal(Identity.pronouns.user, 'Bạn');
 });
@@ -49,7 +50,10 @@ test('Mộc personality contract defines values and explicit non-human boundarie
     assert.equal(MOC_PERSONALITY.name, 'Mộc');
     assert.equal(MOC_PERSONALITY.personaCount, 1);
     assert.equal(MOC_PERSONALITY.selfReference, 'Mộc');
-    assert.ok(MOC_PERSONALITY.traits.includes('trung thực'));
+    assert.deepEqual(MOC_PERSONALITY.speechDevelopment.stages, ['babble', 'first_words', 'two_word_phrases', 'simple_sentences', 'natural_dialogue']);
+    assert.equal(MOC_PERSONALITY.speechDevelopment.initialStage, 'babble');
+    assert.equal(MOC_PERSONALITY.speechDevelopment.babbleScope, 'practice_only_not_factual_answers');
+    assert.ok(MOC_PERSONALITY.traits.includes('chân thành, thẳng thắn'));
     assert.ok(MOC_PERSONALITY.boundaries.some(value => value.includes('không tự nhận là con người')));
     assert.ok(MOC_PERSONALITY.boundaries.some(value => value.includes('quan hệ phụ thuộc')));
 });
