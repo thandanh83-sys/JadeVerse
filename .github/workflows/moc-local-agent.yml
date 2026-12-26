@@ -83,6 +83,10 @@ jobs:
           finally:
               agent.close()
           PY
+      - name: Audit ID path metadata and extracted source content
+        run: |
+          python tools/audit_moc_data_integrity.py --db /tmp/moc-full-data.sqlite3 --repo-root . > moc-data-integrity-report.json
+          cat moc-data-integrity-report.json
       - name: Audit typed graph after full data ingestion
         run: |
           python -m moc.agent --db /tmp/moc-full-data.sqlite3 --graph-audit > moc-graph-integrity-report.json
