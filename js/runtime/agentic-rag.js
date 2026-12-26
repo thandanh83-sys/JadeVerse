@@ -16,6 +16,17 @@ const FOCUS_TERMS = Object.freeze({
     lookup: []
 });
 
+const INPUT_FOCUS_TERMS = Object.freeze({
+    title: ['nhan đề', 'tên tác phẩm'],
+    ending: ['đoạn kết', 'kết thúc'],
+    opening: ['mở đầu'],
+    stanza: ['bố cục', 'cấu trúc'],
+    psychology: ['tâm lý', 'nội tâm'],
+    rhetoric: ['nghệ thuật', 'tu từ', 'hình ảnh'],
+    context: ['bối cảnh', 'lịch sử'],
+    theme: ['chủ đề', 'thông điệp']
+});
+
 function safeEntity(value) {
     if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
     const id = typeof value.id === 'string' && value.id.trim() ? value.id.trim().slice(0, 128) : null;
@@ -64,7 +75,6 @@ function intentFromInput(value, fallback) {
         comparison_argument: 'comparison',
         literary_analysis: 'analysis',
         poetics_analysis: 'analysis',
-        factoid: 'lookup',
         context_followup: fallback,
         'get-historical-context': 'history_context',
         'find-works-by-era': 'history_context',
@@ -97,7 +107,10 @@ export class AgenticRagPlanner {
         const coreKeyword = typeof context?.coreKeyword === 'string' ? context.coreKeyword.trim() : '';
         const facetQuery = typeof context?.facetQuery === 'string' ? context.facetQuery.trim() : '';
         const normalizedQuery = typeof context?.normalizedQuery === 'string' ? context.normalizedQuery.trim() : '';
-        const focus = FOCUS_TERMS[intent] || [];
+        const inputFocus = typeof context?.inputFocus === 'string'
+            ? context.inputFocus.trim().toLocaleLowerCase('vi')
+            : '';
+        const focus = INPUT_FOCUS_TERMS[inputFocus] || FOCUS_TERMS[intent] || [];
         const entityFocus = entityNames[0] && focus.length
             ? entityNames[0] + ' ' + focus.join(' ')
             : null;
