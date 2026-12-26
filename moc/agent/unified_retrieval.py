@@ -56,6 +56,18 @@ def _body_phrase_matches(query: str, document: str) -> bool:
     )
 
 
+def _character_ngram_jaccard(left: str, right: str, n: int = 3) -> float:
+    """Candidate-only title similarity; never contributes a Store ranking score."""
+    left_text = normalize_text(left).replace(" ", "")
+    right_text = normalize_text(right).replace(" ", "")
+    if not left_text or not right_text or len(left_text) < n or len(right_text) < n:
+        return 0.0
+    left_grams = {left_text[index:index + n] for index in range(len(left_text) - n + 1)}
+    right_grams = {right_text[index:index + n] for index in range(len(right_text) - n + 1)}
+    union = left_grams | right_grams
+    return len(left_grams & right_grams) / max(len(union), 1)
+
+
 RELATIONSHIP_QUERY = re.compile(
     r"\b(lien he|quan he|relationship|path|duong di|ket noi|graph|do thi)\b"
 )
@@ -438,6 +450,18 @@ class UnifiedRetrieval:
                 if candidate
             ) if any((title_norm, id_norm)) else 0.0
             return typo_similarity >= 0.80
+        if "bm25_mml" in branches and not (
+            branches & {"exact", "exact_path", "exact_alias", "datahub_exact_id", "datahub_exact_title"}
+        ):
+            # A partial lexical hit can contain one typo in an otherwise exact
+            # short title. Admit it only when character trigrams strongly match
+            # the title; this is candidate validation, not a score or Lev bonus.
+            for variant in query_variants:
+                specific_tokens = set(tokenize_text(variant)) - GENERIC_RETRIEVAL_TERMS
+                if 2 <= len(specific_tokens) <= 3 and _character_ngram_jaccard(
+                    variant, str(record.get("title") or "")
+                ) >= 0.60:
+                    return True
         record_text = " ".join(
             str(record.get(key) or "") for key in ("title", "author", "body")
         )
