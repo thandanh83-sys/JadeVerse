@@ -7,7 +7,7 @@ import {
     claimSingleGeneration,
     preservesEvidenceCitations
 } from '../js/runtime/agentic-rag.js';
-import { RagEngine, buildEvidenceContract } from '../js/runtime/rag-engine.js';
+import { RagEngine, buildEvidenceContract, buildLocalAgentInputContract } from '../js/runtime/rag-engine.js';
 import { SmartInputParser } from '../js/ai/smart-input-parser.js';
 
 test('Agentic RAG plans bounded queries from the actual input and resolved entity', () => {
@@ -519,4 +519,38 @@ test('Evidence Contract v2 normalizes legacy permission_granted status', () => {
         content: 'Văn bản được cho phép sử dụng.'
     }]);
     assert.equal(contract.items[0].rights_status, 'authorized');
+});
+
+
+test('dual-runtime request contract carries referents without promoting conversation context to evidence', () => {
+    const parsed = SmartInputParser.parse('Còn nghệ thuật thì sao?');
+    const original = structuredClone(parsed.requestContract);
+    const contract = buildLocalAgentInputContract(parsed, {
+        targetEntity: { id: 'work-truyen-kieu', name: 'Truyện Kiều', group: 'tinh-hoa' },
+        inputEntities: [{ id: 'facet-nghe-thuat', name: 'nghệ thuật', type: 'facet' }],
+        entities: [{ id: 'author-nguyen-du', name: 'Nguyễn Du', group: 'ky-tai' }],
+        inputAmbiguity: { detected: false }
+    });
+
+    assert.equal(contract.version, 'moc.input.v2');
+    assert.equal(contract.original_query, 'Còn nghệ thuật thì sao?');
+    assert.match(contract.retrieval_query, /^Truyện Kiều /);
+    assert.equal(contract.retrievalQuery, contract.retrieval_query);
+    assert.equal(contract.subject_query, contract.retrieval_query);
+    assert.ok(contract.entities.some(entity => entity.id === 'facet-nghe-thuat'));
+    assert.ok(contract.context_entities.some(entity => entity.id === 'work-truyen-kieu'));
+    assert.ok(contract.context_entities.some(entity => entity.id === 'author-nguyen-du'));
+    assert.ok(contract.query_variants.includes(contract.retrieval_query));
+    assert.deepEqual(parsed.requestContract, original, 'building a transport contract must not mutate parser output');
+    assert.equal(Object.hasOwn(contract, 'literary_evidence'), false);
+});
+
+test('dual-runtime request contract does not force a target when the reference is ambiguous', () => {
+    const parsed = SmartInputParser.parse('Còn nghệ thuật thì sao?');
+    const contract = buildLocalAgentInputContract(parsed, {
+        targetEntity: { id: 'work-ambiguous', name: 'Tác phẩm mơ hồ', group: 'tinh-hoa' },
+        inputAmbiguity: { detected: true }
+    });
+    assert.equal(contract.retrieval_query, parsed.requestContract.retrieval_query);
+    assert.deepEqual(contract.context_entities, parsed.requestContract.context_entities);
 });

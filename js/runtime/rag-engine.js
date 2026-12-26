@@ -77,6 +77,93 @@ export function buildEvidenceContract(records = [], status = 'available') {
  });
 }
 
+
+function contractEntity(value) {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+    const id = typeof value.id === 'string' && value.id.length <= 500 ? value.id : null;
+    const rawName = value.name ?? value.title;
+    const name = typeof rawName === 'string' && rawName.length <= 500 ? rawName : null;
+    const rawType = value.type ?? value.group;
+    const type = typeof rawType === 'string' && rawType.length <= 64 ? rawType : null;
+    return id || name ? { id, name, type } : null;
+}
+
+function contractEntityKey(entity) {
+    if (entity.id) return 'id:' + entity.id;
+    return 'name:' + (entity.name || '').toLocaleLowerCase('vi');
+}
+
+/**
+ * Extend the canonical request envelope with referent metadata from the
+ * conversation resolver. Context entities locate a referent only; they are
+ * never promoted to literary evidence by this transport adapter.
+ */
+export function buildLocalAgentInputContract(parsedInput, context = {}) {
+    const source = context?.requestContract || parsedInput?.requestContract;
+    if (!source || typeof source !== 'object' || Array.isArray(source)
+        || source.version !== 'moc.input.v2'
+        || typeof source.original_query !== 'string'
+        || typeof source.retrieval_query !== 'string'
+        || Array.from(source.original_query).length > 5000) return null;
+
+    const collect = (values, seed = []) => {
+        const result = [];
+        const seen = new Set();
+        for (const value of [...seed, ...(Array.isArray(values) ? values : [])]) {
+            const entity = contractEntity(value);
+            if (!entity) continue;
+            const key = contractEntityKey(entity);
+            if (seen.has(key)) continue;
+            seen.add(key);
+            result.push(entity);
+            if (result.length >= 64) break;
+        }
+        return result;
+    };
+
+    const currentEntities = collect(context?.inputEntities, source.entities);
+    const contextEntities = collect(
+        [
+            ...(Array.isArray(context?.entities) ? context.entities : []),
+            ...(context?.targetEntity ? [context.targetEntity] : [])
+        ],
+        source.context_entities
+    );
+
+    const ambiguous = context?.inputAmbiguity?.detected === true
+        || context?.inputReference?.ambiguous === true;
+    const target = ambiguous ? null : contractEntity(context?.targetEntity);
+    const targetName = target?.name || '';
+    let retrievalQuery = source.retrieval_query.trim() || source.original_query.trim();
+    if (targetName && !retrievalQuery.toLocaleLowerCase('vi').includes(targetName.toLocaleLowerCase('vi'))) {
+        retrievalQuery = (targetName + ' ' + retrievalQuery).trim();
+    }
+    if (Array.from(retrievalQuery).length > 5000) return null;
+
+    const variants = [...new Set([
+        ...(Array.isArray(source.query_variants) ? source.query_variants : []),
+        ...(targetName ? [retrievalQuery] : [])
+    ].filter(value => typeof value === 'string' && value.trim() && value.length <= 1000))].slice(0, 8);
+    const excludeIds = [...new Set([
+        ...(Array.isArray(source.exclude_ids) ? source.exclude_ids : []),
+        ...(Array.isArray(context?.exclude_ids) ? context.exclude_ids : []),
+        ...(Array.isArray(context?.excludeIds) ? context.excludeIds : [])
+    ].filter(value => typeof value === 'string' && value.trim() && value.length <= 500))].slice(0, 128);
+
+    return {
+        ...source,
+        entities: currentEntities,
+        context_entities: contextEntities,
+        retrieval_query: retrievalQuery,
+        subject_query: retrievalQuery,
+        query_variants: variants,
+        exclude_ids: excludeIds,
+        retrievalQuery,
+        queryVariants: variants
+    };
+}
+
+
 export class RagEngine {
     constructor() {
         this.moc = getNativeMocCore();
@@ -343,21 +430,27 @@ export class RagEngine {
         if (!text) return { answer: 'Hãy nhập câu hỏi trước khi tra cứu.', source: 'empty', meta: [] };
         if (Array.from(text).length > 5000) return { answer: 'Câu hỏi vượt giới hạn 5000 ký tự Unicode; Mộc không xử lý truy vấn bị cắt cụt.', source: 'moc-input-invalid', meta: [], error: 'MOC_INPUT_TOO_LONG' };
         const parsedInput = requestContext?.parsedInput || SmartInputParser.parse(text);
-        const localResult = await LocalAgentClient.ask(text, {
-            signal,
-            inputContract: parsedInput.requestContract
-        });
-        if (localResult) {
-            requestContext?.trace?.push?.({
-                stage: 'python-local-agent', status: 'completed', owner: 'moc-master-orchestrator'
-            });
-            onProgress?.({ stage: 'local-agent', message: 'Mộc đã xử lý bằng Python local runtime.' });
-            onToken?.(localResult.answer);
-            return localResult;
-        }
         try {
-            const context = typeof resolveConversationContext === 'function' ? await resolveConversationContext() : {};
+            // Resolve conversational references before choosing either runtime.
+            // The resolved entity is transported as context metadata, never as proof.
+            const context = typeof resolveConversationContext === 'function'
+                ? await resolveConversationContext()
+                : {};
             if (signal?.aborted) throw Object.assign(new Error('RAG request was aborted.'), { name: 'AbortError' });
+            const inputContract = buildLocalAgentInputContract(parsedInput, context);
+            const localResult = await LocalAgentClient.ask(text, {
+                signal,
+                inputContract
+            });
+            if (localResult) {
+                requestContext?.trace?.push?.({
+                    stage: 'python-local-agent', status: 'completed', owner: 'moc-master-orchestrator',
+                    contextEntityCount: inputContract?.context_entities?.length || 0
+                });
+                onProgress?.({ stage: 'local-agent', message: 'Mộc đã xử lý bằng Python local runtime.' });
+                onToken?.(localResult.answer);
+                return localResult;
+            }
             const planningContext = {
                 ...context,
                 requestContract: context?.requestContract || parsedInput.requestContract,
