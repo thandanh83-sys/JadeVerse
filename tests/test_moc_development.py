@@ -101,6 +101,15 @@ class DevelopmentLedgerTests(unittest.TestCase):
             self.db.execute("UPDATE moc_development_profile SET profile_json='{}'")
         self.db.rollback()
 
+    def test_missing_append_only_triggers_blocks_new_reviews(self):
+        self.db.execute("DROP TRIGGER moc_development_events_no_update")
+        self.db.commit()
+        report = self.ledger.report()
+        self.assertEqual(report["integrity"]["status"], "tampered")
+        self.assertFalse(report["integrity"]["append_only_triggers_present"])
+        with self.assertRaisesRegex(ValueError, "MOC_GROWTH_LEDGER_TAMPERED"):
+            self.review("identity_charter")
+
     def test_hash_chain_detects_manual_database_tampering(self):
         self.db.execute("DROP TRIGGER moc_development_events_no_update")
         self.db.execute(
