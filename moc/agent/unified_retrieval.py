@@ -207,6 +207,97 @@ class UnifiedCandidateMerger:
         return list(merged.values())
 
 
+def _requested_source_types(query: str) -> tuple[str, ...]:
+    """Detect explicitly requested source facets without changing retrieval scores."""
+    normalized = normalize_text(query)
+    patterns = {
+        "assessment": ("danh gia", "nhan xet"),
+        "text": ("toan van", "van ban", "nguyen van", "noi dung day du"),
+        "catalog": ("danh muc", "muc luc"),
+    }
+    found: list[tuple[int, str]] = []
+    for source_type, phrases in patterns.items():
+        positions = [normalized.find(phrase) for phrase in phrases if normalized.find(phrase) >= 0]
+        if positions:
+            found.append((min(positions), source_type))
+    return tuple(source_type for _, source_type in sorted(found))
+
+
+def _literary_source_type(item: Mapping[str, Any]) -> str:
+    path = str(
+        item.get("source_path") or item.get("repository_path")
+        or item.get("canonical_id") or ""
+    ).replace("\\", "/").casefold()
+    path = "/" + path.lstrip("/")
+    if "/phan-loai/" in path:
+        return "classification"
+    if "/van-ban/" in path:
+        return "text"
+    if "/danh-gia/" in path:
+        return "assessment"
+    if "/danh-muc" in path:
+        return "catalog"
+    return "other"
+
+
+def _source_record_priority(
+    item: Mapping[str, Any], requested_source_types: tuple[str, ...] = ()
+) -> int:
+    source_type = _literary_source_type(item)
+    if source_type in requested_source_types:
+        return requested_source_types.index(source_type)
+    default_priority = {
+        "text": 0, "assessment": 1, "catalog": 2,
+        "classification": 3, "other": 4,
+    }
+    return len(requested_source_types) + default_priority[source_type]
+
+
+def _collapse_literary_records(
+    items: list[dict[str, Any]],
+    work_identity: Any,
+    requested_source_types: tuple[str, ...] = (),
+) -> list[dict[str, Any]]:
+    """Deduplicate by work normally; preserve requested source facets when explicit."""
+    def candidate_key(item: Mapping[str, Any]) -> tuple[Any, ...]:
+        return (
+            0 if "exact_path" in item.get("matched_branches", []) else 1,
+            _source_record_priority(item, requested_source_types),
+            int(item.get("tier", 99)),
+            -q10(float(item.get("score", 0.0)), 6),
+            str(item.get("canonical_id") or ""),
+        )
+
+    def keep_best(target: dict[Any, dict[str, Any]], key: Any, item: dict[str, Any]) -> None:
+        current = target.get(key)
+        if current is None or candidate_key(item) < candidate_key(current):
+            target[key] = item
+
+    if len(requested_source_types) >= 2:
+        allowed_types = set(requested_source_types)
+        # The canonical catalogue entry anchors identity/metadata when a user
+        # explicitly asks for both the assessment and the full text.
+        if {"assessment", "text"}.issubset(allowed_types):
+            allowed_types.add("catalog")
+        best_by_work_source: dict[tuple[str, str], dict[str, Any]] = {}
+        for item in items:
+            source_type = _literary_source_type(item)
+            exact_path = "exact_path" in item.get("matched_branches", [])
+            if source_type in allowed_types:
+                key = (work_identity(item), source_type)
+            elif exact_path:
+                key = (work_identity(item), "exact:" + str(item.get("canonical_id") or ""))
+            else:
+                continue
+            keep_best(best_by_work_source, key, item)
+        return list(best_by_work_source.values())
+
+    best_by_work: dict[str, dict[str, Any]] = {}
+    for item in items:
+        keep_best(best_by_work, work_identity(item), item)
+    return list(best_by_work.values())
+
+
 class UnifiedRetrieval:
     """Combines Mộc's existing literary pipeline with isolated local-file/context lanes."""
 
@@ -1495,49 +1586,14 @@ class UnifiedRetrieval:
                 ).strip()
             return "record:" + canonical_id
 
-        def source_record_priority(item: dict[str, Any]) -> int:
-            path = str(
-                item.get("source_path") or item.get("repository_path")
-                or item.get("canonical_id") or ""
-            ).replace("\\", "/").casefold()
-            if "/phan-loai/" in ("/" + path.lstrip("/")):
-                return 3
-            if "/van-ban/" in ("/" + path.lstrip("/")):
-                return 0
-            if "/danh-gia/" in ("/" + path.lstrip("/")):
-                return 1
-            if "/danh-muc" in ("/" + path.lstrip("/")):
-                return 2
-            return 4
-
-        # Collapse catalogue/evaluation/text copies into one canonical
-        # source record per work for every query mode, not only T1. The
-        # repository text record is preferred; explicit exact paths remain
-        # authoritative and are never replaced by a linked content path.
-        best_by_work: dict[str, dict[str, Any]] = {}
-        for item in literary:
-            key = work_identity(item)
-            current = best_by_work.get(key)
-            candidate_key = (
-                0 if "exact_path" in item.get("matched_branches", []) else 1,
-                source_record_priority(item),
-                int(item.get("tier", 99)),
-                -q10(float(item.get("score", 0.0)), 6),
-                str(item.get("canonical_id") or ""),
-            )
-            if current is None or candidate_key < (
-                0 if "exact_path" in current.get("matched_branches", []) else 1,
-                source_record_priority(current),
-                int(current.get("tier", 99)),
-                -q10(float(current.get("score", 0.0)), 6),
-                str(current.get("canonical_id") or ""),
-            ):
-                best_by_work[key] = item
-        literary = list(best_by_work.values())
+        requested_source_types = _requested_source_types(raw_query)
+        literary = _collapse_literary_records(
+            literary, work_identity, requested_source_types
+        )
 
         literary.sort(key=lambda item: (
             0 if "exact_path" in item.get("matched_branches", []) else 1,
-            source_record_priority(item),
+            _source_record_priority(item, requested_source_types),
             item["tier"],
             -q10(item["score"], 6),
             item["canonical_id"],
@@ -1563,7 +1619,7 @@ class UnifiedRetrieval:
         unified_results.sort(key=lambda item: (
             evidence_order.get(str(item.get("evidence_type") or ""), 99),
             0 if "exact_path" in item.get("matched_branches", []) else 1,
-            source_record_priority(item) if item.get("evidence_type") == "literary" else 3,
+            _source_record_priority(item, requested_source_types) if item.get("evidence_type") == "literary" else 3,
             int(item.get("tier", 99)),
             -q10(float(item.get("score", 0.0)), 6),
             str(item.get("canonical_id") or ""),
