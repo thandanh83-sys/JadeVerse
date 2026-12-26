@@ -174,7 +174,10 @@ class UnifiedCandidateMerger:
                 current["provenance"] = list(dict.fromkeys(
                     current.get("provenance", []) + candidate.get("provenance", [])
                 ))
-                for field in ("source_path", "repository_path", "content_path", "metadata_path"):
+                for field in (
+                    "source_path", "repository_path", "content_path", "metadata_path",
+                    "matched_author", "attribution_status", "answer_qualification",
+                ):
                     if not current.get(field) and candidate.get(field):
                         current[field] = candidate[field]
         return list(merged.values())
@@ -1331,6 +1334,14 @@ class UnifiedRetrieval:
             normalize_text(raw_query)
             if normalize_text(raw_query) in known_author_values else ""
         )
+        if author_scope_query:
+            for item in literary:
+                if "datahub_disputed_author" in item.get("matched_branches", []):
+                    # A disputed traditional attribution remains discoverable,
+                    # but it must rank below confirmed author matches.
+                    item["tier"] = max(3, int(item.get("tier", 99)))
+                    item["attribution_status"] = "disputed"
+                    item["answer_qualification"] = "traditional_attribution_disputed"
         literary = [
             item for item in literary
             if self._passes_query_evidence_gate(
