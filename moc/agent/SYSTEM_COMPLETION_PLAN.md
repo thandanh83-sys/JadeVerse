@@ -91,12 +91,14 @@ Record Recall@1 below 100% is not automatically a bug: some labels require multi
 - [ ] Ensure graph-derived candidates retain original source ID/path and never become unsupported literary facts.
 
 ### P4 — Reasoning and evidence validation
-**Status: Bounded reasoning traces and template composition exist; end-to-end claim validation remains open.**
+**Status: Claim-to-evidence audit projection implemented; semantic entailment validation remains open.**
 
-- [ ] Define claim-to-evidence output schema.
-- [ ] Validate every factual claim against one or more retrieved source spans/records.
-- [ ] Detect conflicting sources and disputed attributions.
-- [ ] Add explicit insufficient-evidence and abstention paths.
+- [x] Define the `moc.claim-evidence.v1` output schema with stable line IDs and supported/derived/non-factual/unmapped states.
+- [x] Attach exact source-field references, verbatim body spans and deterministic transformation labels where available.
+- [x] Bind the answer, evidence IDs, source references and claim-evidence contract into the HMAC output attestation.
+- [x] Preserve explicit no-evidence and abstention responses; unsupported lines are not silently upgraded to verified claims.
+- [ ] Validate semantic entailment of every factual claim; lexical/source-field matching is not a proof of interpretation.
+- [ ] Detect conflicting sources and disputed attributions at claim level.
 - [ ] Test multi-document comparison and analysis without introducing remote LLM dependencies.
 
 ### P5 — Memory and feedback

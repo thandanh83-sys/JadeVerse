@@ -84,6 +84,19 @@ The runtimes may use language-specific field names internally, but evidence cros
 
 Do not discard identity or path provenance during deduplication, hydration, evidence selection or answer composition.
 
+
+
+## 4A. Claim-to-evidence mapping
+
+Python Local Agent emits `moc.claim-evidence.v1` alongside `moc.evidence.v2`. Each non-empty answer line is represented with a stable line ID and one of four states:
+
+- `supported`: an exact retrieved source field or verbatim source-body span is attached.
+- `derived`: a deterministic observation (for example, body presence, character count, or listed term occurrence) is attached with its transformation name.
+- `non_factual`: the line describes method, uncertainty, or a limitation rather than asserting a corpus fact.
+- `unmapped`: no exact source or declared deterministic transformation was found; it is not marked verified.
+
+The mapping is an audit aid, not a semantic entailment proof. It does not decide whether a literary interpretation is logically entailed by a passage. The HMAC output attestation binds the answer, evidence IDs, source references and the complete claim-evidence contract, so changing the map after signing invalidates verification. A `complete` map means every line is categorized; it does not mean every interpretation is objectively proven.
+
 ## 5. Ranking parity — explicit outstanding gap
 
 The ranking implementations are materially different today:
