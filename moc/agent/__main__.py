@@ -23,6 +23,8 @@ def main() -> int:
     parser.add_argument("--repository-root", default=".",
                         help="Thư mục repository gốc, mặc định: .")
     parser.add_argument("--stats", action="store_true", help="Hiển thị thống kê local")
+    parser.add_argument("--graph-audit", action="store_true", help="Kiểm tra tính toàn vẹn Graph đã nạp")
+    parser.add_argument("--feedback-audit", action="store_true", help="Báo cáo vòng đời feedback, không hiển thị ghi chú")
     parser.add_argument("--once", help="Xử lý một câu hỏi văn học rồi thoát")
     parser.add_argument("--unified-search", help="Truy xuất hợp nhất và xuất EvidencePack JSON (văn học/tệp nội bộ/hội thoại)")
     parser.add_argument("--evaluate-retrieval", action="store_true",
@@ -47,7 +49,7 @@ def main() -> int:
     try:
         explicit_action = (
             args.ingest or args.ingest_all or args.ingest_repository or args.stats
-            or args.evaluate_retrieval
+            or args.evaluate_retrieval or args.graph_audit or args.feedback_audit
         )
         if not explicit_action and Path(args.data_root).is_dir():
             print("Mộc đang đồng bộ toàn bộ tệp dữ liệu văn học...")
@@ -65,6 +67,10 @@ def main() -> int:
                              ensure_ascii=False, indent=2))
         if args.stats:
             print(json.dumps(agent.stats(), ensure_ascii=False, indent=2))
+        if args.graph_audit:
+            print(json.dumps(agent.index.graph_integrity_report(), ensure_ascii=False, indent=2))
+        if args.feedback_audit:
+            print(json.dumps(agent.store.feedback_audit_report(), ensure_ascii=False, indent=2))
         if args.evaluate_retrieval:
             from .evaluation import evaluate_retrieval
             cases = []
