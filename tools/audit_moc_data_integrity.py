@@ -35,13 +35,13 @@ def load_source(path: Path) -> Any:
     if path.suffix.lower() == ".jsonl":
         return [json.loads(line) for line in text.splitlines() if line.strip()]
     if path.suffix.lower() == ".js":
-        source = "\\n".join(
+        source = "\n".join(
             line for line in text.splitlines()
             if not line.lstrip().startswith("//")
         )
         import re
         match = re.search(
-            r"const\\s+record\\s*=\\s*(\\{.*\\})\\s*;\\s*export\\s+default",
+            r"const\s+record\s*=\s*(\{.*\})\s*;\s*export\s+default",
             source, flags=re.DOTALL,
         )
         if not match:
@@ -49,7 +49,7 @@ def load_source(path: Path) -> Any:
         return json.loads(match.group(1))
     if path.suffix.lower() == ".md":
         import re
-        heading = re.search(r"^#\\s+(.+)$", text, flags=re.MULTILINE)
+        heading = re.search(r"^#\s+(.+)$", text, flags=re.MULTILINE)
         return {
             "id": path.as_posix(),
             "title": heading.group(1).strip() if heading else path.stem,
