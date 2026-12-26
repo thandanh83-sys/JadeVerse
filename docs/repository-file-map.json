@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 665,
     "directoryCount": 106,
-    "referenceEdgeCount": 2128,
+    "referenceEdgeCount": 2130,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -1258,8 +1258,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 15613,
-      "sha256": "a2279c170e647c0ea3168272d165809bf0d138c21a0d50b66e4e150986465d30"
+      "bytes": 16007,
+      "sha256": "a4d71199b500ec4583bf0aeb44b8781e4f92068a57beaf1fbe65cdbeaedb8603"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -8441,8 +8441,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 27541,
-      "sha256": "6ab7f6340ea3929074633d243f7d54c712f6ea0a6e011ec090f47756730944d3"
+      "bytes": 29474,
+      "sha256": "723e5b44352e49f3efad69ad53c711f95b4c36e041f39debff70c578730eb2dd"
     },
     {
       "id": "file:./moc/agent/UNIFIED_RETRIEVAL_STATUS.md",
@@ -10939,6 +10939,12 @@
       "to": "file:./tools/audit_moc_data_integrity.py",
       "relation": "workflow-path-literal",
       "specifier": "tools/audit_moc_data_integrity.py"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "file:./tools/validate_data.py",
+      "relation": "workflow-path-literal",
+      "specifier": "tools/validate_data.py"
     },
     {
       "from": "file:./.github/workflows/moc-local-agent.yml",
@@ -21745,6 +21751,12 @@
       "to": "file:./tools/validate_data.py",
       "relation": "markdown-code-path",
       "specifier": "tools/validate_data.py"
+    },
+    {
+      "from": "file:./moc/agent/SYSTEM_COMPLETION_PLAN.md",
+      "to": "file:./js/main.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/main.js"
     },
     {
       "from": "file:./moc/agent/SYSTEM_COMPLETION_PLAN.md",
