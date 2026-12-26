@@ -42,11 +42,11 @@ function uniqueQueries(values) {
 
 function classifyIntent(question) {
     const normalized = normalizeRouteText(question);
-    if (/\\b(so sanh|doi chieu|khac nhau|giong nhau|tuong dong|khac biet)\\b/.test(normalized)) return 'comparison';
-    if (/\\b(nguon nao|nguon goc|xuat xu|kiem chung|kiem tra|quy thuoc|bang chung)\\b/.test(normalized)) return 'source';
-    if (/\\b(phan tich|cam nhan|binh giang|y nghia|nghe thuat|dac sac|gia tri|thi phap)\\b/.test(normalized)) return 'analysis';
-    if (/\\b(tom tat|noi dung|dai y|thong diep|ke lai)\\b/.test(normalized)) return 'summary';
-    if (/\\b(thoi ky|thoi dai|hoan canh|nam sang tac|lich su|xuat than)\\b/.test(normalized)) return 'history_context';
+    if (/\b(so sanh|doi chieu|khac nhau|giong nhau|tuong dong|khac biet)\b/.test(normalized)) return 'comparison';
+    if (/\b(nguon nao|nguon goc|xuat xu|kiem chung|kiem tra|quy thuoc|bang chung)\b/.test(normalized)) return 'source';
+    if (/\b(phan tich|cam nhan|binh giang|y nghia|nghe thuat|dac sac|gia tri|thi phap)\b/.test(normalized)) return 'analysis';
+    if (/\b(tom tat|noi dung|dai y|thong diep|ke lai)\b/.test(normalized)) return 'summary';
+    if (/\b(thoi ky|thoi dai|hoan canh|nam sang tac|lich su|xuat than)\b/.test(normalized)) return 'history_context';
     return 'lookup';
 }
 
