@@ -97,6 +97,40 @@ def _record_body(item: dict[str, Any]) -> str:
             parts.append(f"{key}: {value}")
     return "\n".join(parts)
 
+def _evidence_source_ref(record: dict[str, Any]) -> dict[str, Any]:
+    """Build an auditable source reference without inventing missing provenance."""
+    raw_value = record.get("raw_json")
+    try:
+        raw = json.loads(raw_value) if isinstance(raw_value, str) else {}
+    except (TypeError, json.JSONDecodeError):
+        raw = {}
+    if not isinstance(raw, dict):
+        raw = {}
+    source_path = str(raw.get("_moc_source_path") or "").strip().replace("\\", "/")
+    source_id = str(raw.get("_moc_source_id") or "").strip()
+    repository_path = str(raw.get("_moc_repo_path") or "").strip().replace("\\", "/")
+    record_id = str(record.get("id") or "")
+    if source_path and source_id:
+        identity_status = (
+            "verified"
+            if record_id == f"{source_path}#{source_id}"
+            and repository_path == f"data/{source_path}"
+            else "mismatch"
+        )
+    else:
+        identity_status = "missing_provenance"
+    body = str(record.get("body") or "")
+    return {
+        "record_id": record_id,
+        "source_id": source_id or None,
+        "source_path": source_path or None,
+        "repository_path": repository_path or None,
+        "identity_status": identity_status,
+        "extracted_body_sha256": hashlib.sha256(body.encode("utf-8")).hexdigest(),
+        "extracted_body_chars": len(body),
+    }
+
+
 @dataclass
 class AgentResult:
     answer: str
@@ -109,6 +143,7 @@ class AgentResult:
     verification_code: str = ""
     verified: bool = False
     reasoning_trace: dict[str, Any] = field(default_factory=dict)
+    evidence_sources: list[dict[str, Any]] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -1270,12 +1305,15 @@ class MocLocalAgent:
                 inspection = self.untrusted_content_scanner.inspect(
                     (record.get("body") or "") + "\n" + (record.get("raw_json") or "")
                 )
-                if inspection.suspicious:
+                provenance = _evidence_source_ref(record)
+                if inspection.suspicious or provenance["identity_status"] == "mismatch":
                     quarantined += 1
+                    indicators = list(inspection.indicators)
+                    if provenance["identity_status"] == "mismatch":
+                        indicators.append("source_identity_path_mismatch")
                     self.store.record_security_event(
                         "quarantined_knowledge_record", str(record.get("id") or ""),
-                        inspection.digest, "quarantined",
-                        ",".join(inspection.indicators),
+                        inspection.digest, "quarantined", ",".join(indicators),
                     )
                 else:
                     records.append(record)
@@ -1283,6 +1321,12 @@ class MocLocalAgent:
                 query, intent, records,
                 response_style=self.store.get_preference("response_style", "balanced"),
             )
+            accepted_ids = set(result.evidence_ids)
+            result.evidence_sources = [
+                _evidence_source_ref(record)
+                for record in records
+                if str(record.get("id") or "") in accepted_ids
+            ]
             # Keep the public response grounded only in Literary Evidence.
             # Internal repository files and conversation turns remain isolated
             # in their own lanes and are never passed to TextComposer.
@@ -1292,6 +1336,7 @@ class MocLocalAgent:
                     **input_request,
                 },
                 "evidence_ids": list(result.evidence_ids),
+                "evidence_sources": list(result.evidence_sources),
                 "retrieval": {
                     "ranking_policy": retrieval.get("ranking_policy"),
                     "graph_status": retrieval.get("graph_status"),
