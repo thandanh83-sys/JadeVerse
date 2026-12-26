@@ -29,7 +29,7 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 670,
+    "fileCount": 672,
     "directoryCount": 106,
     "referenceEdgeCount": 2162,
     "unresolvedStaticReferenceCount": 0,
@@ -38,14 +38,14 @@
       "application-code": 93,
       "assets": 12,
       "automation": 13,
-      "build-and-validation-tools": 12,
+      "build-and-validation-tools": 13,
       "data": 363,
       "documentation": 18,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
       "root-or-configuration": 45,
       "styles": 6,
-      "tests": 96
+      "tests": 97
     },
     "filesByMocRole": {
       "application-organ": 6,
@@ -66,11 +66,11 @@
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
       "system-configuration": 43,
-      "system-maintenance": 12,
-      "verification": 96,
+      "system-maintenance": 13,
+      "verification": 97,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 670
+    "filesWithMocFootprint": 672
   },
   "directories": [
     {
@@ -10153,6 +10153,20 @@
       "sha256": "de733f8f8c52d68f5e698e093c0f11698ce71666723be8eafccdb7d8057efabc"
     },
     {
+      "id": "file:./tests/test_moc_graph_review_contract.py",
+      "path": "./tests/test_moc_graph_review_contract.py",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 6403,
+      "sha256": "72306a9faa061efd576559d6485581a889b1336c1ced4f111effdca5e487a987"
+    },
+    {
       "id": "file:./tests/test_moc_input_contract_parity.py",
       "path": "./tests/test_moc_input_contract_parity.py",
       "category": "tests",
@@ -10515,6 +10529,20 @@
       "format": "py",
       "bytes": 9092,
       "sha256": "bf6f2ad40b9de0b8a51fb0806419718dcf24aa17add83ed84fae59f4666c1240"
+    },
+    {
+      "id": "file:./tools/validate_moc_graph_review.py",
+      "path": "./tools/validate_moc_graph_review.py",
+      "category": "build-and-validation-tools",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-maintenance",
+        "relation": "build-audit-and-integrity-tools",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 10160,
+      "sha256": "4d56ef20dcf8b59c85d346024c020ca3735ff7d618a68ba7ad163ef6f01f8f44"
     }
   ],
   "references": [
