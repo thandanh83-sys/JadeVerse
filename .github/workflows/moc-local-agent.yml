@@ -24,6 +24,7 @@ on:
       - "tests/rag-context-forwarding.test.mjs"
       - "tests/rag-optional-moc.test.mjs"
       - ".github/workflows/validate-runtime.yml"
+      - ".github/workflows/validate-data.yml"
       - ".github/workflows/browser-e2e.yml"
       - ".github/workflows/live-browser-e2e.yml"
       - ".github/workflows/deploy.yml"
