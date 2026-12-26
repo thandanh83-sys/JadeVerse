@@ -593,6 +593,36 @@ class UnifiedRetrievalTests(unittest.TestCase):
         self.assertEqual(route["query_variants"][1], "Quốc Âm Thi Tập")
         self.assertEqual(route["query_variants"][2], "Lưu Hương Ký")
 
+    def test_work_query_does_not_return_author_profile_records(self):
+        self.db.execute(
+            "UPDATE knowledge SET title=?,author=?,body=? WHERE id=?",
+            ("Bánh trôi nước", "Hồ Xuân Hương", "Thân em vừa trắng lại vừa tròn", "work-a"),
+        )
+        self.db.execute("""
+            INSERT INTO knowledge(id,title,author,body,text_status,raw_json)
+            VALUES(?,?,?,?,?,?)
+        """, ("van/tac-gia/tac-gia-xuan-quynh.json#tac-gia-xuan-quynh",
+              "Tác giả Xuân Quỳnh", "Hồ Xuân Hương", "", "complete",
+              '{"id":"tac-gia-xuan-quynh"}'))
+        self.db.commit()
+
+        class FakeIndex:
+            def run_pipeline(self, query):
+                return {
+                    "score_data": {
+                        "corpus_rows": [], "exact_scores": {},
+                        "bm25_scores": {}, "lev_scores": {},
+                    },
+                    "breakdowns": {}, "graph_hits": [],
+                }
+
+        result = UnifiedRetrieval(self.db, FakeIndex()).retrieve(
+            "tác phẩm của Hồ Xuân Hương"
+        )
+        ids = [item["canonical_id"] for item in result["literary_evidence"]]
+        self.assertIn("work-a", ids)
+        self.assertFalse(any("tac-gia/" in value for value in ids))
+
 
 if __name__ == "__main__":
     unittest.main()
