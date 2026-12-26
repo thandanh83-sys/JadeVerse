@@ -187,6 +187,20 @@ jobs:
           cat moc-retrieval-realworld-report.json
           python -m moc.agent --db /tmp/moc-retrieval-benchmark.sqlite3 --evaluate-retrieval --benchmark tests/fixtures/moc-retrieval-realworld-40.jsonl > moc-retrieval-realworld-40-report.json
           cat moc-retrieval-realworld-40-report.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          for name in (
+              "moc-retrieval-benchmark-report.json",
+              "moc-retrieval-realworld-report.json",
+              "moc-retrieval-realworld-40-report.json",
+          ):
+              report = json.loads(Path(name).read_text(encoding="utf-8"))
+              metrics = report["metrics"]
+              assert metrics["datahub_policy"] == "mandatory_on", (name, metrics)
+              assert metrics["datahub_enabled_case_count"] == report["case_count"], (name, metrics)
+              assert metrics["datahub_disabled_case_count"] == 0, (name, metrics)
+          PY
       - name: Upload retrieval benchmark report
         if: always()
         uses: actions/upload-artifact@v4
