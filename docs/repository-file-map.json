@@ -8385,8 +8385,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 5276,
-      "sha256": "c1c026b8dc11f159699b8d5db4538e361a02beaab82ceee32e712c2ac08d1601"
+      "bytes": 5691,
+      "sha256": "ec0c2fcfe974b3f1aba4a8b65988a557ad387371aef6c821f8cba45bb0f5ef46"
     },
     {
       "id": "file:./moc/agent/MATHEMATICAL_SPEC.md",
@@ -8483,8 +8483,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 25369,
-      "sha256": "7412ab249f72468e480f90c70ef7329a70264248ede599711bcb9e7d3e9a5887"
+      "bytes": 25405,
+      "sha256": "fe2a640131a70262f5e0d996cf83c6b8ad51a0c99075da02d1e4eab3982a3f7b"
     },
     {
       "id": "file:./moc/agent/language.py",
