@@ -10,6 +10,7 @@ on:
       - "tests/fixtures/moc-retrieval-realworld.jsonl"
       - "tests/fixtures/moc-retrieval-realworld-40.jsonl"
       - "tools/validate_moc_benchmark.py"
+      - "tools/validate_moc_graph_review.py"
       - "tools/validate_data.py"
       - "tools/audit_moc_data_integrity.py"
       - "js/ai/**"
@@ -32,7 +33,9 @@ on:
   pull_request:
     paths:
       - "moc/agent/**"
-      - "tests/test_moc_local_agent.py"
+      - "tools/validate_moc_graph_review.py"
+      - "tools/validate_moc_benchmark.py"
+      - "tests/test_moc_*.py"
       - ".github/workflows/moc-local-agent.yml"
   workflow_dispatch:
 
