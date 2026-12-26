@@ -1,8 +1,8 @@
-{"query":"Bánh Trôi Nước","relevant_ids":["banh-troi-nuoc"]}
-{"query":"Cô Tô","relevant_ids":["co-to"]}
-{"query":"Nhật Ký Trong Tù","relevant_ids":["nhat-ky-trong-tu"]}
-{"query":"Đồng Chí","relevant_ids":["dong-chi"]}
-{"query":"Nam Quốc Sơn Hà","relevant_ids":["nam-quoc-son-ha"]}
-{"query":"Quốc Âm Thi Tập","relevant_ids":["quoc-am-thi-tap"]}
-{"query":"Tây Tiến","relevant_ids":["tay-tien"]}
-{"query":"Hamlet","relevant_ids":["hamlet"]}
+{"query":"Bánh Trôi Nước","relevant_ids":["van/tac-pham/danh-muc.json#banh-troi-nuoc","van/tac-pham/danh-gia/thi-ca/banh-troi-nuoc.json#banh-troi-nuoc","van/tac-pham/van-ban/thi-ca/banh-troi-nuoc.json#banh-troi-nuoc"]}
+{"query":"Cô Tô","relevant_ids":["van/tac-pham/danh-gia/ky-khao-cuu/co-to.json#co-to","van/tac-pham/danh-muc.json#co-to"]}
+{"query":"Nhật Ký Trong Tù","relevant_ids":["van/tac-pham/danh-muc.json#nhat-ky-trong-tu","van/tac-pham/danh-gia/ky-khao-cuu/nhat-ky-trong-tu.json#nhat-ky-trong-tu","van/tac-pham/van-ban/ky-khao-cuu/nhat-ky-trong-tu.json#nhat-ky-trong-tu"]}
+{"query":"Đồng Chí","relevant_ids":["van/tac-pham/danh-muc.json#dong-chi","van/tac-pham/danh-gia/thi-ca/dong-chi.json#dong-chi","van/tac-pham/van-ban/thi-ca/dong-chi.json#dong-chi"]}
+{"query":"Nam Quốc Sơn Hà","relevant_ids":["van/tac-pham/danh-muc.json#nam-quoc-son-ha","van/tac-pham/van-ban/thi-ca/nam-quoc-son-ha.json#nam-quoc-son-ha","van/tac-pham/danh-gia/thi-ca/nam-quoc-son-ha.json#nam-quoc-son-ha"]}
+{"query":"Quốc Âm Thi Tập","relevant_ids":["van/tac-pham/danh-muc.json#quoc-am-thi-tap","van/tac-pham/danh-gia/thi-ca/quoc-am-thi-tap.json#quoc-am-thi-tap","van/tac-pham/van-ban/thi-ca/quoc-am-thi-tap.json#quoc-am-thi-tap"]}
+{"query":"Tây Tiến","relevant_ids":["van/tac-pham/van-ban/thi-ca/tay-tien.json#tay-tien","van/tac-pham/danh-gia/thi-ca/tay-tien.json#tay-tien","van/tac-pham/danh-muc.json#tay-tien"]}
+{"query":"Hamlet","relevant_ids":["van/tac-pham/danh-gia/kich-san-khau/hamlet.json#hamlet","van/tac-pham/danh-muc.json#hamlet"]}
