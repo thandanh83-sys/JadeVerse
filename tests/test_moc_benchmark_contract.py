@@ -31,6 +31,8 @@ class MocBenchmarkContractTests(unittest.TestCase):
             "forbidden_record_ids": ["work-b"],
             "expect_abstain": False,
             "acceptance": "work-a must be returned with its source path.",
+            "review_status": "approved",
+            "reviewed_at": "2026-12-26",
         }]
         report = validate_benchmark_rows(
             rows, self.root, expected_total=1, expected_distribution={"lookup": 1}
@@ -47,6 +49,8 @@ class MocBenchmarkContractTests(unittest.TestCase):
             }],
             "forbidden_record_ids": [], "expect_abstain": False,
             "acceptance": "Exact source excerpt must be present.",
+            "review_status": "approved",
+            "reviewed_at": "2026-12-26",
         }]
         report = validate_benchmark_rows(
             rows, self.root, expected_total=1, expected_distribution={"lookup": 1}
@@ -61,6 +65,8 @@ class MocBenchmarkContractTests(unittest.TestCase):
                                   "source_excerpt": "Một đoạn nguồn đã kiểm chứng."}],
             "forbidden_record_ids": [], "expect_abstain": True,
             "acceptance": "Must abstain.",
+            "review_status": "approved",
+            "reviewed_at": "2026-12-26",
         }]
         report = validate_benchmark_rows(
             rows, self.root, expected_total=1, expected_distribution={"lookup": 1}
