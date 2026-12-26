@@ -1,0 +1,121 @@
+"""Deterministic cognitive orchestration for Mộc.
+
+This module exposes an auditable operational summary, not private chain-of-thought,
+consciousness, semantic proof, or a learned neural model.
+"""
+from __future__ import annotations
+
+from typing import Any, Mapping, Sequence
+
+
+class BrainEngine:
+    VERSION = "moc.brain.v1"
+    MAX_EVIDENCE = 8
+    MAX_RESEARCH_GAPS = 5
+
+    @staticmethod
+    def _mapping(value: Any) -> Mapping[str, Any]:
+        return value if isinstance(value, Mapping) else {}
+
+    @classmethod
+    def think(
+        cls,
+        *,
+        intent: str,
+        perception: Mapping[str, Any] | None,
+        semantic_frame: Mapping[str, Any] | None,
+        memory: Mapping[str, Any] | None,
+        plan: Mapping[str, Any] | None,
+        evidence_state: Mapping[str, Any] | None,
+        evidence_validation: Mapping[str, Any] | None,
+        claim_validation: Mapping[str, Any] | None,
+        source_conflicts: Mapping[str, Any] | Sequence[Any] | None,
+        curiosity: Mapping[str, Any] | None,
+        reflection: Mapping[str, Any] | None,
+        evidence_ids: Sequence[str] = (),
+    ) -> dict[str, Any]:
+        """Return a compact, deterministic cognitive state and next-step policy."""
+        p = cls._mapping(perception)
+        s = cls._mapping(semantic_frame)
+        m = cls._mapping(memory)
+        pl = cls._mapping(plan)
+        ev = cls._mapping(evidence_state)
+        validation = cls._mapping(evidence_validation)
+        claims = cls._mapping(claim_validation)
+        curious = cls._mapping(curiosity)
+        review = cls._mapping(reflection)
+
+        ids = [str(x) for x in evidence_ids if isinstance(x, str)][:cls.MAX_EVIDENCE]
+        evidence_errors = validation.get("errors", [])
+        claim_errors = claims.get("errors", [])
+        evidence_errors = evidence_errors if isinstance(evidence_errors, list) else []
+        claim_errors = claim_errors if isinstance(claim_errors, list) else []
+        conflicts = source_conflicts
+        if isinstance(conflicts, Mapping):
+            conflict_count = int(conflicts.get("conflict_count", len(conflicts.get("conflicts", [])) or 0))
+        elif isinstance(conflicts, Sequence) and not isinstance(conflicts, (str, bytes)):
+            conflict_count = len(conflicts)
+        else:
+            conflict_count = 0
+        gaps = curious.get("knowledge_gaps", [])
+        gaps = [str(x) for x in gaps if isinstance(x, str)][:cls.MAX_RESEARCH_GAPS] if isinstance(gaps, list) else []
+
+        if str(intent) == "blocked":
+            posture = "blocked"
+            next_action = "refuse"
+        elif not ids:
+            posture = "insufficient_evidence"
+            next_action = "request_or_retrieve_more_evidence"
+        elif evidence_errors or claim_errors:
+            posture = "validation_failed"
+            next_action = "withhold_unvalidated_claims"
+        elif conflict_count:
+            posture = "qualified"
+            next_action = "surface_source_conflicts"
+        elif str(ev.get("truth_status", "")).lower() in {"unknown", "unsupported", "insufficient"}:
+            posture = "qualified"
+            next_action = "limit_claim_scope"
+        else:
+            posture = "evidence_bounded"
+            next_action = "answer_with_citations"
+
+        stages = [
+            {"stage": "perception", "status": "complete", "input_observed": bool(p)},
+            {"stage": "semantic_interpretation", "status": "complete", "intent": str(intent)[:40]},
+            {"stage": "memory_context", "status": "complete", "context_available": bool(m)},
+            {"stage": "planning", "status": "complete", "plan_version": pl.get("version")},
+            {"stage": "evidence_assessment", "status": "complete", "evidence_count": len(ids)},
+            {"stage": "evidence_validation", "status": "complete",
+             "errors": len(evidence_errors), "claim_errors": len(claim_errors)},
+            {"stage": "metacognitive_review", "status": "complete",
+             "review_status": str(review.get("status", "not_checked"))[:40]},
+            {"stage": "response_policy", "status": "complete", "posture": posture},
+        ]
+        return {
+            "version": cls.VERSION,
+            "architecture": "deterministic_symbolic_orchestration",
+            "model_weights": False,
+            "semantic_entailment_proven": False,
+            "private_chain_of_thought_exposed": False,
+            "state": {
+                "intent": str(intent)[:40],
+                "posture": posture,
+                "next_action": next_action,
+                "evidence_ids": ids,
+                "evidence_count": len(ids),
+                "knowledge_gap_count": len(gaps),
+                "source_conflict_count": conflict_count,
+                "evidence_validation_error_count": len(evidence_errors),
+                "claim_validation_error_count": len(claim_errors),
+            },
+            "next_research_gaps": gaps,
+            "stages": stages,
+            "safety_invariants": {
+                "conversation_is_not_literary_evidence": True,
+                "internal_repository_files_are_not_literary_evidence": True,
+                "unverified_graph_edges_are_not_evidence": True,
+                "no_automatic_source_or_graph_mutation": True,
+                "no_automatic_learning_or_code_execution": True,
+                "answer_scope_remains_literature_only": True,
+            },
+        }

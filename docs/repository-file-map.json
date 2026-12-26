@@ -29,9 +29,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 713,
+    "fileCount": 715,
     "directoryCount": 107,
-    "referenceEdgeCount": 2223,
+    "referenceEdgeCount": 2224,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -43,9 +43,9 @@
       "documentation": 24,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
-      "root-or-configuration": 53,
+      "root-or-configuration": 54,
       "styles": 6,
-      "tests": 107
+      "tests": 108
     },
     "filesByMocRole": {
       "application-organ": 6,
@@ -65,12 +65,12 @@
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
-      "system-configuration": 51,
+      "system-configuration": 52,
       "system-maintenance": 14,
-      "verification": 107,
+      "verification": 108,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 713
+    "filesWithMocFootprint": 715
   },
   "directories": [
     {
@@ -8861,6 +8861,20 @@
       "sha256": "1f22f7fbe4abba47623d4316551062bcd26fc3a08198a1dbccd32c2272f53a05"
     },
     {
+      "id": "file:./moc/agent/developmental_system.py",
+      "path": "./moc/agent/developmental_system.py",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "py",
+      "bytes": 10151,
+      "sha256": "919aa47b76cf4ec38e0b462d01951d8b5ef1d43c0c4a98dfd733d8cbdc6c2994"
+    },
+    {
       "id": "file:./moc/agent/evaluation.py",
       "path": "./moc/agent/evaluation.py",
       "category": "root-or-configuration",
@@ -8941,8 +8955,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 123328,
-      "sha256": "4c74b79805ed779d8b2141882aeff68eb2cbbe4391a02f6d037e8a6c040351b8"
+      "bytes": 124805,
+      "sha256": "ffb2b7f67005fbacaa468796042da6ea72bebd62dddb5eb795b139df21559b7c"
     },
     {
       "id": "file:./moc/agent/ranking.py",
@@ -10651,6 +10665,20 @@
       "format": "py",
       "bytes": 6750,
       "sha256": "30ff33fafad69db49b41157851fbd823a316539669ed51c3775db9f488c8f89f"
+    },
+    {
+      "id": "file:./tests/test_moc_developmental_system.py",
+      "path": "./tests/test_moc_developmental_system.py",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 2274,
+      "sha256": "246ee8166e0024956dcdcfd6e22a1882be8d74daa3eee928b0d3bfcbc258622c"
     },
     {
       "id": "file:./tests/test_moc_evidence_validation.py",
@@ -22997,6 +23025,12 @@
       "to": "file:./moc/agent/development.py",
       "relation": "python-import",
       "specifier": "moc/agent/development.py"
+    },
+    {
+      "from": "file:./moc/agent/local_agent.py",
+      "to": "file:./moc/agent/developmental_system.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/developmental_system.py"
     },
     {
       "from": "file:./moc/agent/local_agent.py",

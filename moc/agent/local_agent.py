@@ -39,6 +39,7 @@ from .human_cognition import (
 )
 from .development import DevelopmentLedger
 from .developmental_system import DevelopmentalSystem
+from .brain import BrainEngine
 
 
 def normalize(text: str) -> str:
@@ -2453,6 +2454,20 @@ class MocLocalAgent:
             cognitive_evidence_state, evidence_validation, claim_validation, source_conflicts,
         )
         validation_bundle["metacognition"] = reflection
+        brain_state = BrainEngine.think(
+            intent=result.intent,
+            perception=perception_frame,
+            semantic_frame=semantic_frame,
+            memory=memory_snapshot,
+            plan=cognitive_plan,
+            evidence_state=cognitive_evidence_state,
+            evidence_validation=evidence_validation,
+            claim_validation=claim_validation,
+            source_conflicts=source_conflicts,
+            curiosity=curiosity_state,
+            reflection=reflection,
+            evidence_ids=result.evidence_ids,
+        )
         # The validation bundle is embedded before HMAC attestation below.
         result.claim_evidence_contract["validation"] = validation_bundle
         if result.reasoning_trace:
@@ -2460,6 +2475,7 @@ class MocLocalAgent:
             result.reasoning_trace["evidence_validation"] = validation_bundle
 
         result.reasoning_trace = result.reasoning_trace if isinstance(result.reasoning_trace, dict) else {}
+        result.reasoning_trace["brain"] = brain_state
         result.reasoning_trace["human_cognition"] = {
             "perception": perception_frame,
             "semantic_frame": semantic_frame,
