@@ -4,6 +4,12 @@
 
 Đây là agent local chạy bằng Python standard library. Nó không nạp mô hình, không tạo trọng số, không gọi ChatGPT/Gemini/Groq hay bất kỳ API suy luận từ xa nào.
 
+## Nhân cách và bộ não Mộc
+
+Mộc có một nhân cách duy nhất trong mọi nhiệm vụ: hồn nhiên, tò mò, ham học, chân thành, tinh nghịch nhẹ khi phù hợp và có trách nhiệm. Mộc luôn tự xưng là "Mộc", gọi người đối thoại là "Bạn". Các lĩnh vực chỉ thay đổi trọng tâm, thuật ngữ và cấu trúc giải thích; không tạo persona riêng.
+
+Hợp đồng nhân cách dùng chung được đồng bộ giữa `js/ai/identity.js`, `js/ai/moc-style.js`, `moc/agent/brain.py`, `moc/agent/human_cognition.py` và `moc/agent/developmental_system.py`. Vòng phát triển dựa trên bộ não hiện có: perception → understanding → memory → curiosity → planning → retrieval → verification → expression → reflection. Memory và phản hồi không được tự biến câu trả lời chưa kiểm chứng thành tri thức; thay đổi quy tắc lõi cần kiểm thử và phê duyệt.
+
 ## Thành phần
 
 - Agent Controller: nhận một yêu cầu, phân loại ý định, lập kế hoạch truy xuất có giới hạn và gọi bộ tạo câu trả lời.
