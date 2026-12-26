@@ -264,7 +264,7 @@ class UnifiedRetrieval:
             ))
             content = _first_string(raw, (
                 "content_path", "contentPath", "contentFile", "textFile",
-                "text_path", "textPath",
+                "text_path", "textPath", "textRecordFile", "text_record_file",
             ))
             metadata = _first_string(raw, (
                 "metadata_path", "metadataPath", "metadataFile",
@@ -793,7 +793,7 @@ class UnifiedRetrieval:
         output.sort(key=lambda item: (
             item["tier"], -q10(item["score"], 6), item["canonical_id"]
         ))
-        return output[:MAX_LITERARY]
+        return output
 
     def _internal_lane(self, query: str) -> list[dict[str, Any]]:
         rows = self.db.execute("""
