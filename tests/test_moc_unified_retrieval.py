@@ -79,6 +79,83 @@ class UnifiedRetrievalTests(unittest.TestCase):
         self.assertEqual(result["literary_evidence"][0]["score"], 5.0)
         self.assertEqual(result["literary_evidence"][0]["match_type"], "exact_path")
 
+    def test_same_work_prefers_text_record_over_catalog_and_evaluation(self):
+        class FakeIndex:
+            def run_pipeline(self, query):
+                ids = [
+                    "van/tac-pham/danh-muc.json#shared-work",
+                    "van/tac-pham/danh-gia/thi-ca/shared-work.json#shared-work",
+                    "van/tac-pham/van-ban/thi-ca/shared-work.json#shared-work",
+                ]
+                return {
+                    "score_data": {
+                        "corpus_rows": [], "exact_scores": {value: 5.0 for value in ids},
+                        "bm25_scores": {}, "lev_scores": {}, "jaccard_scores": {},
+                    },
+                    "breakdowns": {value: {"total": 5.0} for value in ids},
+                    "graph_hits": [],
+                }
+
+        rows = [
+            ("van/tac-pham/danh-muc.json#shared-work", "van/tac-pham/danh-muc.json", "data/van/tac-pham/danh-muc.json"),
+            ("van/tac-pham/danh-gia/thi-ca/shared-work.json#shared-work", "van/tac-pham/danh-gia/thi-ca/shared-work.json", "data/van/tac-pham/danh-gia/thi-ca/shared-work.json"),
+            ("van/tac-pham/van-ban/thi-ca/shared-work.json#shared-work", "van/tac-pham/van-ban/thi-ca/shared-work.json", "data/van/tac-pham/van-ban/thi-ca/shared-work.json"),
+        ]
+        for record_id, source_path, repo_path in rows:
+            raw = {
+                "id": "shared-work", "_moc_source_id": "shared-work",
+                "_moc_source_path": source_path, "_moc_repo_path": repo_path,
+            }
+            self.db.execute(
+                "INSERT INTO knowledge(id,title,author,body,text_status,raw_json) VALUES(?,?,?,?,?,?)",
+                (record_id, "Tác phẩm kiểm thử", "Tác giả A", "Nội dung", "complete",
+                 json.dumps(raw, ensure_ascii=False)),
+            )
+        self.db.commit()
+
+        result = UnifiedRetrieval(self.db, FakeIndex()).retrieve("shared-work")
+        self.assertEqual(len(result["literary_evidence"]), 1)
+        self.assertEqual(
+            result["literary_evidence"][0]["canonical_id"],
+            "van/tac-pham/van-ban/thi-ca/shared-work.json#shared-work",
+        )
+
+    def test_exact_body_phrase_is_admitted_without_store_score_bonus(self):
+        record_id = "van/tac-pham/van-ban/thi-ca/phrase-work.json#phrase-work"
+        raw = {
+            "id": "phrase-work", "_moc_source_id": "phrase-work",
+            "_moc_source_path": "van/tac-pham/van-ban/thi-ca/phrase-work.json",
+            "_moc_repo_path": "data/van/tac-pham/van-ban/thi-ca/phrase-work.json",
+        }
+        self.db.execute(
+            "INSERT INTO knowledge(id,title,author,body,text_status,raw_json) VALUES(?,?,?,?,?,?)",
+            (record_id, "Bài thơ thử nghiệm", "Tác giả A",
+             "Khách má hồng nhiều nỗi truân chuyên.", "complete",
+             json.dumps(raw, ensure_ascii=False)),
+        )
+        self.db.commit()
+
+        class FakeIndex:
+            def run_pipeline(self, query):
+                return {
+                    "score_data": {
+                        "corpus_rows": [], "exact_scores": {}, "bm25_scores": {},
+                        "lev_scores": {}, "jaccard_scores": {},
+                        "body_phrase_ids": {record_id},
+                    },
+                    "breakdowns": {record_id: {"total": 0.0}},
+                    "graph_hits": [],
+                }
+
+        result = UnifiedRetrieval(self.db, FakeIndex()).retrieve(
+            "khách má hồng nhiều nỗi truân chuyên"
+        )
+        self.assertEqual(len(result["literary_evidence"]), 1)
+        hit = result["literary_evidence"][0]
+        self.assertEqual(hit["canonical_id"], record_id)
+        self.assertIn("body_phrase", hit["matched_branches"])
+        self.assertEqual(hit["score"], 0.0)
+
     def test_internal_files_never_enter_literary_evidence(self):
         class FakeIndex:
             def run_pipeline(self, query):
