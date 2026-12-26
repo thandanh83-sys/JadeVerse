@@ -524,10 +524,15 @@ class UnifiedRetrieval:
 
         # A query that explicitly names both author and genre must satisfy both
         # constraints. A comparison naming two titles may match either title.
+        # Follow-up pronouns resolve through context; they must not turn a title
+        # mentioned in the previous answer into a mandatory title constraint.
+        follow_up = bool(FOLLOW_UP_QUERY.search(normalize_text(query)))
         query_constraints: set[str] = set()
         for row in rows:
             raw = _json_object(row["raw_json"] if "raw_json" in columns else "{}")
             for field_name, values in values_for_row(row, raw):
+                if follow_up and field_name == "title":
+                    continue
                 if any(phrase_in_query(value) for value in values if value not in (None, "")):
                     query_constraints.add(field_name)
 
@@ -546,6 +551,8 @@ class UnifiedRetrieval:
 
             matched_fields: set[str] = set()
             for field_name, values in values_for_row(row, raw):
+                if follow_up and field_name == "title":
+                    continue
                 if any(phrase_in_query(value) for value in values if value not in (None, "")):
                     matched_fields.add(field_name)
                     matches.append(("datahub_" + field_name, 1, 0.0))
