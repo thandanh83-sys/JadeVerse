@@ -489,7 +489,9 @@ class LocalStore:
                     status = _pick(item, "textStatus", "verificationStatus",
                                    "referenceStatus", "contentReferenceStatus", "recordStatus")
                     stored = dict(item)
+                    # Preserve legacy data-relative provenance and add full repository path.
                     stored["_moc_source_path"] = relative
+                    stored["_moc_repo_path"] = f"data/{relative}"
                     stored["_moc_source_id"] = source_id
                     stored["_moc_record_index"] = index
                     record_kind = _record_kind(item)
