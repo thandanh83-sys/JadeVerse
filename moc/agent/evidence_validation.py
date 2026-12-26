@@ -148,14 +148,16 @@ def detect_source_conflicts(records: list[Mapping[str,Any]]) -> dict[str,Any]:
     groups=defaultdict(list)
     for record in records:
         ident=_identity(record); raw=ident["raw"]
-        # Only explicit stable work identity may group different source records.
-        # A per-file source_id is not globally unique and cannot imply sameness.
+        # Only explicit stable work identity may associate distinct source records.
+        # Otherwise report this source record alone; never label its ID as a work ID.
         work_id=str(raw.get("workId") or raw.get("work_id") or raw.get("canonicalWorkId") or raw.get("canonical_work_id") or "").strip()
-        if not work_id:
-            work_id=f"record:{record.get('id') or ident['source_path'] or 'unknown'}"
-        groups[work_id].append((record,ident))
+        if work_id:
+            group_key=("explicit_work_id",work_id)
+        else:
+            group_key=("source_record_only",str(record.get("id") or ident["source_path"] or "unknown"))
+        groups[group_key].append((record,ident))
     conflicts=[]
-    for work_id,rows in sorted(groups.items()):
+    for (grouping_basis,group_value),rows in sorted(groups.items()):
         authors={}; disputed=[]; sources=[]
         for record,ident in rows:
             author=str(record.get("author") or "").strip()
@@ -165,11 +167,17 @@ def detect_source_conflicts(records: list[Mapping[str,Any]]) -> dict[str,Any]:
             sources.append({"record_id":record.get("id"),"source_path":ident["source_path"],"author":author or None})
             if any(x in state for x in ("disputed","conflict","uncertain")):
                 disputed.append({"record_id":record.get("id"),"source_path":ident["source_path"],"status":state[:160]})
-        if len(authors)>1:
-            conflicts.append({"kind":"author_field_disagreement","work_id":work_id,"values":sorted(authors.values(),key=str.casefold),
+        identity = {
+            "work_id": group_value if grouping_basis == "explicit_work_id" else None,
+            "record_id": group_value if grouping_basis == "source_record_only" else None,
+            "grouping_basis": grouping_basis,
+        }
+        if grouping_basis == "explicit_work_id" and len(authors)>1:
+            conflicts.append({"kind":"author_field_disagreement",**identity,"values":sorted(authors.values(),key=str.casefold),
                               "sources":sources,"resolution":"unresolved_requires_review"})
-        if disputed:
-            conflicts.append({"kind":"disputed_attribution_marker","work_id":work_id,"sources":disputed,
+        for item in disputed:
+            conflicts.append({"kind":"disputed_attribution_marker",**identity,"sources":[item],
                               "resolution":"unresolved_requires_review"})
     return {"version":"moc.source-conflicts.v1","status":"review_required" if conflicts else "no_conflict_detected",
-            "conflicts":conflicts,"checked_records":len(records),"scope":"retrieved_evidence_records_only","policy":"detect_only_never_select_a_winner"}
+            "conflicts":conflicts,"checked_records":len(records),"scope":"retrieved_evidence_records_only",
+            "policy":"detect_only_never_select_a_winner"}

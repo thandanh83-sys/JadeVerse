@@ -1,9 +1,22 @@
 # CHECKPOINT — Mộc Native Cognitive Agent (nguồn sự thật hiện hành)
 
+## Verified update — 2026-12-26, source conflict scan and latest CI
+
+- Current branch HEAD at documentation refresh: `4cfd3084efa91175124b473c5527d40d6fdde4a9` (manifest-generated commit).
+- Full-store source attribution audit is wired into `moc/agent/__main__.py` as `--source-conflict-audit`, after full ingestion. Its workflow step is `Audit source attribution conflicts across the full literary store`; output is uploaded as `moc-source-conflicts-report.json`.
+- On 944 ingested records, this read-only scan returned `review_required` with six explicit disputed-attribution markers (including records for Lưu Hương Ký, Nam Quốc Sơn Hà and Tây Du Ký). All entries remain `unresolved_requires_review`; no author or version is selected automatically. These are source-metadata flags, not adjudicated authorship conclusions.
+- The conflict detector groups records only by explicit `workId/canonicalWorkId`. Without such a key, it reports a record-level marker, not a work-level disagreement. The audit is read-only and does not mutate source records, graph edges or rights.
+- Manual review protocol: `moc/agent/REVIEW_PROTOCOL.md` defines the evidence ledger and reviewer gates for all 1,016 unverified Graph edges and the 1,000-case acceptance benchmark. The protocol itself does not approve any edge or label.
+- Latest fully successful Mộc Local Agent run at this point: [#51969973604](https://github.com/thandanh83-sys/JadeVerse/actions/runs/51969973604), source SHA `13a3305fc6d02c639b0ad8f7706e68458316d297`; 225 Python Mộc tests, 9 defensive-skill tests and 9 benchmark/data-validator tests passed. The run also completed full ingestion/integrity, catalogue, graph, feedback, source-conflict audit, retrieval benchmark, paired DataHub ablation, artifact upload and Nguyễn Trãi unified-search smoke test.
+- Artifact: [moc-retrieval-benchmark-reports #17920850757](https://github.com/thandanh83-sys/JadeVerse/actions/runs/51969973604/artifacts/17920850757).
+- Browser E2E [#51969973531](https://github.com/thandanh83-sys/JadeVerse/actions/runs/51969973531), Live Pages E2E [#51969973540](https://github.com/thandanh83-sys/JadeVerse/actions/runs/51969973540), Focused RAG/DataHub [#51969973551](https://github.com/thandanh83-sys/JadeVerse/actions/runs/51969973551) and deploy [#51969973508](https://github.com/thandanh83-sys/JadeVerse/actions/runs/51969973508) passed on the same source commit `13a3305...`.
+- Latest manifest SHA is newer than the fully tested source SHA. A single-SHA end-to-end acceptance gate is still open.
+- Remaining human gates: 1,016 Graph edges require source-backed decisions; 1,000 independently reviewed benchmark cases are not populated; feedback store had zero real audit events/targets; semantic claim entailment and contradiction adjudication remain unproven. Keep Store v1.2 and ranking weights frozen.
+
 ## Latest implementation and acceptance update — 2026-12-26
 
 ### Repository state
-- Current `main` HEAD at this refresh: `dece5abdae0a230e58fce30ff0740e1ceeba3a79` (automated manifest update).
+- Current `main` HEAD at this refresh: `4cfd3084efa91175124b473c5527d40d6fdde4a9` (automated manifest update).
 - Latest functional source change: `a2f04054ae476c99ad9d9d75880db64505951dd8` (browser memory migration and ambiguous-context guard); regression commit: `7b0ed5469b4046041a698f57873005293ff2a3b9`.
 - Evidence validation source hardening: `7f541cf3cc8cc6b47c59f2bce3a8c16f21047b47`; regression coverage: `c1ac7d37703b1d5a9043aed949899f30a9292f0e`.
 - Earlier integration commit `2ef83b4a131923019f724b89a6b6e9bcc359cbc0` added runtime integration of evidence/claim audits and persistence assertions. This is the latest full Mộc Local Agent run in this audit set that is confirmed green; later hardening and browser-memory commits have newer runs in progress and must be checked independently.
@@ -13,7 +26,7 @@
 - Evidence checks cover selected IDs, source ID/path/repository path, evidence lane, content-reference status, content availability/verification prerequisites and rights-status consistency. Exact body spans reject malformed objects, boolean offsets, mismatched slices and out-of-range offsets.
 - Rights metadata remains conservative: unknown rights are never promoted to Public Domain. Source-level declared rights may not be overridden by the output contract.
 - Claim validator checks allowed source fields, record identity/path pointers, exact body spans and a bounded set of deterministic derivations. It explicitly reports `semantic_entailment: not_proven`; this is mechanical traceability validation, not semantic truth verification.
-- Conflict detection is limited to retrieved evidence records and requires an explicit stable `workId/canonicalWorkId` to group different records. It flags author-field disagreement and explicit disputed/conflict/uncertain markers without choosing an attribution. An ordinary “attributed” marker is not treated as a dispute.
+- Query-time conflict detection uses retrieved evidence; a separate `--source-conflict-audit` scans the full literary SQLite store. Both require explicit stable `workId/canonicalWorkId` to compare records, report record-only markers separately, and never select an attribution. Only explicit disputed/conflict/uncertain markers are flagged; ordinary “attributed” is not a dispute.
 - JS and Python now share `tests/fixtures/moc-input-contract-parity.json`: eight golden regression cases for empty input, accented/unaccented text, intent prefixes, comparison, preserved original whitespace and context/exclusion passthrough. Fixture status is explicitly `regression_only_not_independently_human_reviewed`; this is not full semantic parity.
 - Browser memory now migrates legacy array storage `vandao_ai_memory` into `vandao_memory_v2`. The legacy key is deleted only after successful v2 persistence; migration preserves history if storage writes fail. Context resolution no longer falls back to the first result when multiple entities exist and no unique target was stored.
 - Memory migration tests cover legacy conversion, ambiguous multi-result non-resolution and failed-write preservation. Existing Python tests cover SQLite restart persistence, feedback migration/rollback, injection quarantine, zero-width normalization, empty-corpus abstention and corrupt-ingestion rollback.
