@@ -483,6 +483,7 @@ class UnifiedRetrievalTests(unittest.TestCase):
 
     def test_follow_up_query_uses_retrieved_conversation_context(self):
         self.db.execute("DELETE FROM turns")
+        self.db.execute("ALTER TABLE turns ADD COLUMN evidence_ids TEXT NOT NULL DEFAULT '[]'")
         self.db.execute(
             "INSERT INTO turns(id,query,answer,intent,created_at) VALUES(?,?,?,?,?)",
             (2, "Hồ Xuân Hương", "Tự Tình đã được nhắc đến; Bánh trôi nước là một tác phẩm thơ của Hồ Xuân Hương.",
