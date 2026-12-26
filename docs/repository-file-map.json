@@ -8525,8 +8525,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 92358,
-      "sha256": "20abea1aacb1eb2ef5319fdd2b9314e284ace574883af0da0eb5135491fd1136"
+      "bytes": 92392,
+      "sha256": "7b990113faf6ee8e3d76702afee65fa2c3b6d48631d9a34ad50d751b750b89a1"
     },
     {
       "id": "file:./moc/agent/ranking.py",
