@@ -45,6 +45,7 @@ class BrainEngineTests(unittest.TestCase):
         self.assertEqual(result["identity"]["persona_count"], 1)
         self.assertEqual(result["identity"]["self_reference"], "Mộc")
         self.assertTrue(result["safety_invariants"]["one_stable_personality"])
+        self.assertIn("curiosity", [stage["stage"] for stage in result["stages"]])
 
 
 if __name__ == "__main__":
