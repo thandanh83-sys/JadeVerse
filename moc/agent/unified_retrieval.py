@@ -755,8 +755,12 @@ class UnifiedRetrieval:
         query_tokens = set(tokenize_text(query))
         if not query_tokens:
             return []
-        rows = self.db.execute("""
-            SELECT id,query,answer,intent,evidence_ids,created_at FROM turns
+        turn_columns = {
+            row["name"] for row in self.db.execute("PRAGMA table_info(turns)")
+        }
+        evidence_projection = "evidence_ids" if "evidence_ids" in turn_columns else "'[]' AS evidence_ids"
+        rows = self.db.execute(f"""
+            SELECT id,query,answer,intent,{evidence_projection},created_at FROM turns
             ORDER BY id DESC LIMIT 100
         """).fetchall()
         candidates = []
