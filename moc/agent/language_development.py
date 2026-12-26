@@ -46,11 +46,11 @@ BEGINNER_ONSETS = frozenset({"b", "m"})
 BEGINNER_VOWELS = frozenset({"a", "e", "i", "o", "u"})
 TONES = {
     "ngang": "",
-    "sắc": "\\u0301",
-    "huyền": "\\u0300",
-    "hỏi": "\\u0309",
-    "ngã": "\\u0303",
-    "nặng": "\\u0323",
+    "sắc": "\u0301",
+    "huyền": "\u0300",
+    "hỏi": "\u0309",
+    "ngã": "\u0303",
+    "nặng": "\u0323",
 }
 TONE_ALIASES = {
     "ngang": "ngang", "sắc": "sắc", "sac": "sắc",

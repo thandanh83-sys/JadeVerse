@@ -29,9 +29,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 720,
+    "fileCount": 722,
     "directoryCount": 107,
-    "referenceEdgeCount": 2231,
+    "referenceEdgeCount": 2232,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -43,9 +43,9 @@
       "documentation": 25,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
-      "root-or-configuration": 56,
+      "root-or-configuration": 57,
       "styles": 6,
-      "tests": 110
+      "tests": 111
     },
     "filesByMocRole": {
       "application-organ": 6,
@@ -65,12 +65,12 @@
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
-      "system-configuration": 54,
+      "system-configuration": 55,
       "system-maintenance": 14,
-      "verification": 110,
+      "verification": 111,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 720
+    "filesWithMocFootprint": 722
   },
   "directories": [
     {
@@ -8987,6 +8987,20 @@
       "sha256": "5d94bcf0a58083ec98bb713c1d21a70db975a920e347c4487ef95f38b8f22c5b"
     },
     {
+      "id": "file:./moc/agent/language_development.py",
+      "path": "./moc/agent/language_development.py",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "py",
+      "bytes": 5736,
+      "sha256": "5c56dc6193c88ca1703fd5245194e6916cbc33f8c7f065cd862114af7ca60723"
+    },
+    {
       "id": "file:./moc/agent/local_agent.py",
       "path": "./moc/agent/local_agent.py",
       "category": "root-or-configuration",
@@ -8997,8 +9011,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 126435,
-      "sha256": "9af4d811c38d3bba77afa7d276a33c6a2d1bacf614ced2d977b2213cd006f40c"
+      "bytes": 126640,
+      "sha256": "c878e20174a5496cea383f343d77752e5d246c195f011f3dfd4068026b0503b3"
     },
     {
       "id": "file:./moc/agent/ranking.py",
@@ -10805,6 +10819,20 @@
       "format": "py",
       "bytes": 1245,
       "sha256": "da9cc079fc9797a1373452cb030d976ad795b87100ec65ce82ca30920025ae37"
+    },
+    {
+      "id": "file:./tests/test_moc_language_development.py",
+      "path": "./tests/test_moc_language_development.py",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 2419,
+      "sha256": "d72d8016f12f821af31a5e22ef3584d3df89d87961f6a8a0394e7debec684a58"
     },
     {
       "id": "file:./tests/test_moc_local_agent.py",
@@ -23149,6 +23177,12 @@
       "to": "file:./moc/agent/input_contract.py",
       "relation": "python-import",
       "specifier": "moc/agent/input_contract.py"
+    },
+    {
+      "from": "file:./moc/agent/local_agent.py",
+      "to": "file:./moc/agent/language_development.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/language_development.py"
     },
     {
       "from": "file:./moc/agent/local_agent.py",
