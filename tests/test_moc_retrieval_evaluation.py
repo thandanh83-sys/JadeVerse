@@ -56,6 +56,41 @@ class RetrievalEvaluationTests(unittest.TestCase):
         self.assertEqual(report["cases"][0]["retrieved_literary_ids"], ["work-a"])
         self.assertEqual(report["metrics"]["recall@1"], 1.0)
 
+    def test_cli_loads_jsonl_ground_truth_and_runs_benchmark(self):
+        import contextlib
+        import io
+        import json
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        import moc.agent.__main__ as moc_cli
+
+        class FakeAgent:
+            def __init__(self, db_path=None):
+                self.db_path = db_path
+            def unified_search(self, query):
+                return {"literary_evidence": [{"canonical_id": "work-a"}]}
+            def close(self):
+                return None
+
+        with tempfile.TemporaryDirectory() as temp:
+            benchmark = Path(temp) / "labels.jsonl"
+            benchmark.write_text(
+                json.dumps({"query": "find work", "relevant_ids": ["work-a"]}) + "\\n",
+                encoding="utf-8",
+            )
+            output = io.StringIO()
+            with patch("moc.agent.__main__.MocLocalAgent", FakeAgent), \\
+                 patch("sys.argv", ["moc-agent", "--evaluate-retrieval", "--benchmark", str(benchmark)]), \\
+                 contextlib.redirect_stdout(output):
+                status = moc_cli.main()
+
+        report = json.loads(output.getvalue())
+        self.assertEqual(status, 0)
+        self.assertEqual(report["case_count"], 1)
+        self.assertEqual(report["metrics"]["recall@1"], 1.0)
+        self.assertEqual(report["metrics"]["mrr"], 1.0)
+
     def test_requires_labelled_cases(self):
         with self.assertRaises(ValueError):
             evaluate_retrieval(lambda _query: {}, [])
