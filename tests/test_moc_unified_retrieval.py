@@ -291,7 +291,8 @@ class UnifiedRetrievalTests(unittest.TestCase):
         self.db.execute(
             "UPDATE knowledge SET raw_json=? WHERE id='work-a'",
             (json.dumps({
-                "_moc_source_path": "data/van/tac-pham/danh-gia/thi-ca/work-a.json",
+                "_moc_source_path": "van/tac-pham/danh-gia/thi-ca/work-a.json",
+                "_moc_repo_path": "data/van/tac-pham/danh-gia/thi-ca/work-a.json",
                 "contentFile": "van/tac-pham/van-ban/thi-ca/work-a.json",
                 "metadataFile": "van/tac-pham/danh-gia/thi-ca/work-a.json",
                 "aliases": ["Ức Trai thi tập"],
