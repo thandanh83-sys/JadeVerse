@@ -143,3 +143,66 @@ Record Recall@1 below 100% is not automatically a bug: some labels require multi
 ## Completion rule
 
 A phase is complete only when implementation, tests, CI evidence and a documented failure/limitation review all exist on the same final commit. This plan is not a claim that all phases are already implemented or accepted.
+
+
+---
+
+## Live execution baseline — 2026-12-26 (commit 976a71c)
+
+This addendum supersedes older baseline numbers above where they conflict. It records the same-commit GitHub Actions evidence inspected before the next implementation batch.
+
+### Verified workflow evidence
+
+- Repository: `thandanh83-sys/JadeVerse`
+- Branch: `main`
+- Commit: `976a71c058b2aa85dd54e8b6f6290b34fd25db32`
+- Mộc Local Agent workflow run: `51926279795` — SUCCESS.
+- Auto Update Manifests run: `51926279695` — SUCCESS.
+- Completed Mộc job steps include unit tests, full data ingestion, typed Graph audit, Feedback audit, Chinh Phụ Ngâm source/candidate diagnosis, isolated Git-tracked repository indexing, three labelled retrieval benchmarks, benchmark artifact upload, and Nguyễn Trãi unified-search smoke test.
+- Benchmark artifact: `moc-retrieval-benchmark-reports`, artifact ID `17904141400`, produced by the same commit.
+
+### Same-commit reviewed 40-case baseline
+
+DataHub was enabled for all 40 cases. The artifact reports:
+
+| Metric | Result |
+|---|---:|
+| Top-1 Hit Rate | 100% |
+| MRR | 100% |
+| Record Recall@1 | 92.1875% |
+| Record Recall@3 / @8 | 100% |
+| Work Recall@1 | 92.1875% |
+| Work Recall@3 / @8 | 100% |
+| Precision@1 | 100% |
+| Precision@3 / @8 | 98.9583% |
+| Exact ID accuracy@1 | 100% |
+| Source path accuracy@1 | 100% |
+| False-positive rate | 1.0417% |
+| Abstention accuracy | 100% |
+| Answer-evidence accuracy@1 | 100% |
+| Mean latency | 996.332 ms |
+| Maximum latency | 2926.122 ms |
+
+Interpretation: Top-1 success and MRR do not mean every relevant record was returned at rank 1. Multi-record author/comparison cases explain why record/work Recall@1 can be below 100% while the first result is relevant. Precision below 100% at larger K and the measured false-positive rate remain genuine review items; do not change evaluator definitions to conceal them.
+
+### Current Graph and Feedback audit
+
+- Graph: 766 nodes, 24,899 edges, 618 knowledge records, 618 record nodes, record-node coverage 100%, 0 structural violations.
+- Unverified Graph edges: 372. They remain audit-only and are not promoted into verified relationship evidence.
+- Feedback: 0 audit entries, 0 active targets, 0 orphan targets. The audit is structurally valid, but there is no live feedback sample from which to claim measured ranking improvement.
+
+### Source-data diagnosis
+
+The same-commit Chinh Phụ Ngâm diagnostic found three distinct records for the same work: catalogue/assessment/text source. The canonical text record has 14,726 body characters and 423 lines and contains the second queried source line; the assessment and catalogue records do not. For the query “khách má hồng nhiều nỗi truân chuyên”, the canonical text record enters C0 and the candidate set, and the contiguous body phrase branch admits it. For “thuở trời đất nổi cơn gió bụi”, the target enters C0/candidates with BM25 score 25.5755 but is not admitted by the body-phrase branch. This is an evidence-branch distinction, not proof that the source text is absent.
+
+### Next execution gates
+
+1. Inspect every per-case false positive and candidate-stage trace from the 40-case artifact; classify candidate generation, evidence gate, deduplication, or label defects before changing ranking.
+2. Complete the full data audit across catalogue, assessment, text, author, genre, and cross-file references. Preserve missing/uncertain source text; never auto-reconstruct.
+3. Review the 372 unverified Graph edges by provenance and relationship type; retain them as unverified until supported by source evidence.
+4. Extend reviewed benchmark coverage for paraphrase, ambiguous identity, incomplete text, multi-hop relationship, multi-file works, and adversarial/hard-negative cases. Keep tuning and holdout labels separate.
+5. Complete claim-to-source-span validation, memory restart/contradiction tests, and browser/Python runtime security acceptance.
+6. Keep DataHub mandatory ON for all normal tests and acceptance. Any OFF run is an isolated ablation control only.
+7. Keep Store v1.2 frozen. All changes must be justified by a reproduced defect and pass the existing frozen-formula regression suite.
+
+No final acceptance is granted by this addendum. The 40-case fixture remains a reviewed regression seed, not proof of universal 100% retrieval.
