@@ -1118,12 +1118,19 @@ class LocalStore:
         if rating not in {"good", "bad", "neutral"}:
             raise ValueError("rating phải là good, bad hoặc neutral")
         evidence_ids: list[str] = []
+        query_id: str | None = None
+        system_version: str | None = None
+        snapshot_hash: str | None = None
         if turn_id is not None:
             turn = self.db.execute(
-                "SELECT evidence_ids FROM turns WHERE id=?", (turn_id,)
+                """SELECT evidence_ids,system_version,result_snapshot_json
+                   FROM turns WHERE id=?""",
+                (turn_id,),
             ).fetchone()
             if not turn:
                 raise ValueError(f"Không tìm thấy lượt hội thoại: {turn_id}")
+            query_id = str(turn_id)
+            system_version = str(turn["system_version"]) if turn["system_version"] else None
             try:
                 parsed = json.loads(turn["evidence_ids"] or "[]")
                 evidence_ids = list(dict.fromkeys(
@@ -1131,17 +1138,32 @@ class LocalStore:
                 )) if isinstance(parsed, list) else []
             except (TypeError, json.JSONDecodeError):
                 evidence_ids = []
-        self.db.execute("INSERT INTO feedback(turn_id,rating,note) VALUES(?,?,?)",
-                        (turn_id, rating, note[:1000]))
+            snapshot_json = str(turn["result_snapshot_json"] or "{}")
+            if snapshot_json != "{}":
+                snapshot_hash = hashlib.sha256(snapshot_json.encode("utf-8")).hexdigest()
+        self.db.execute(
+            """INSERT INTO feedback(
+                   turn_id,rating,note,query_id,system_version,result_snapshot_sha256
+               ) VALUES(?,?,?,?,?,?)""",
+            (turn_id, rating, note[:1000], query_id, system_version, snapshot_hash),
+        )
         if turn_id is not None:
             for record_id in evidence_ids:
                 self.db.execute(
-                    """INSERT INTO feedback_targets(turn_id,record_id,rating,note)
-                       VALUES(?,?,?,?)
+                    """INSERT INTO feedback_targets(
+                           turn_id,record_id,rating,note,query_id,system_version,result_snapshot_sha256
+                       ) VALUES(?,?,?,?,?,?,?)
                        ON CONFLICT(turn_id,record_id) DO UPDATE SET
-                         rating=excluded.rating,note=excluded.note,
-                         created_at=CURRENT_TIMESTAMP""",
-                    (turn_id, record_id, rating, note[:1000]),
+                         rating=excluded.rating,
+                         note=excluded.note,
+                         created_at=CURRENT_TIMESTAMP,
+                         query_id=excluded.query_id,
+                         system_version=excluded.system_version,
+                         result_snapshot_sha256=excluded.result_snapshot_sha256""",
+                    (
+                        turn_id, record_id, rating, note[:1000], query_id,
+                        system_version, snapshot_hash,
+                    ),
                 )
         for record_id in evidence_ids:
             self.db.execute(
