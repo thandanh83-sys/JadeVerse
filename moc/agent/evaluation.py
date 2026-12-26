@@ -51,13 +51,13 @@ def _hit_identity(hit: Mapping[str, Any]) -> dict[str, set[str]]:
             if value is not None and str(value).strip():
                 work_ids.add(str(value).strip())
     paths: set[str] = set()
+    # Only the retrieved record's own source path identifies that record.
+    # content_path/metadata_path are outgoing references to other files and
+    # must never let one catalogue record impersonate those separate records.
     path_keys = (
         "source_path", "source_path_norm", "repository_path", "repo_path",
-        "content_path", "metadata_path", "sourcePath", "sourceFile",
-        "filePath", "file", "path", "contentPath", "contentFile",
-        "textFile", "text_path", "textPath", "metadataPath",
-        "metadataFile", "metadata_file", "_moc_repo_path",
-        "_moc_source_path",
+        "sourcePath", "sourceFile", "filePath", "file", "path",
+        "_moc_repo_path", "_moc_source_path",
     )
     for source in (hit, record, raw):
         for key in path_keys:
