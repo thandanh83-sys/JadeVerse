@@ -82,6 +82,10 @@ Workflow run: https://github.com/thandanh83-sys/JadeVerse/actions/runs/518922518
 - Data files: 314 read; 49 empty placeholders correctly reported; 363 files found.
 - Repository index: 649/649 tracked files indexed; 0 read errors.
 - Focused unified query for Nguyễn Trãi: SUCCESS.
+- That single CI smoke query reported 546.804 ms total: 523.211 ms literary
+  pipeline, 22.862 ms DataHub metadata scan, 0.059 ms internal-file lane and
+  0.032 ms conversation lane. This is one observation, not a latency benchmark
+  or a percentile claim.
 - Offline benchmark CLI test: SUCCESS; real corpus metrics remain unmeasured until
   a reviewed ground-truth label set is supplied.
 
