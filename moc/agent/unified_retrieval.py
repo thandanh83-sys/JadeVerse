@@ -293,7 +293,7 @@ class UnifiedRetrieval:
             comparison_parts = re.split(r"\s+(?:and|và)\s+", raw, flags=re.IGNORECASE)
             if len(comparison_parts) > 1 and re.search(r"so sanh|doi chieu|compare", normalize_text(raw)):
                 comparison_parts[0] = re.sub(
-                    r"^\s*(?:so\s+sánh|đối\s+chiếu|compare)\s+",
+                    r"^\s*(?:so\s+s(?:á|a)nh|đối\s+chiếu|doi\s+chieu|compare)\s+",
                     "", comparison_parts[0], flags=re.IGNORECASE,
                 )
                 variants.extend(part.strip() for part in comparison_parts if part.strip())
