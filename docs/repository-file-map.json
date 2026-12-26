@@ -9851,8 +9851,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 12155,
-      "sha256": "0da375bbe1e168e8ded9465e4de8f714adb9931bff7ab87a44ec34e8fdbf4d18"
+      "bytes": 12096,
+      "sha256": "5c403b1ac0a1f4ebd91b5e1332c9df9d4a8977cb3957c419397fff089ff8d345"
     },
     {
       "id": "file:./tests/moc-ai-ecosystem.test.mjs",
