@@ -44,7 +44,7 @@ def normalize_path(value: Any) -> str:
 def path_parts(value: Any) -> tuple[str, str, str, str]:
     normalized = normalize_path(value)
     if not normalized:
-        return "", "", ""
+        return "", "", "", ""
     path = PurePosixPath(normalized)
     filename = path.name
     extension = path.suffix.casefold()
