@@ -31,6 +31,7 @@ from .reasoning import ReasoningTrace
 from .tool_gateway import ToolGateway
 from .evidence_validation import audit_claim_evidence_contract, audit_evidence_contract_v2, detect_source_conflicts
 from .rights import classify_record_rights, permits_full_text_output, protected_source_text_leaks
+from .input_contract import InputContractError, validate_input_contract
 
 
 def normalize(text: str) -> str:
@@ -2136,7 +2137,9 @@ class MocLocalAgent:
     def ingest_repository(self, repository_root: str | Path = ".") -> dict[str, int]:
         return self.store.ingest_repository(repository_root)
 
-    def ask(self, query: str) -> AgentResult:
+    def ask(
+        self, query: str, input_contract: dict[str, Any] | None = None
+    ) -> AgentResult:
         original_query = str(query or "")
         if len(original_query) > 5000:
             raise ValueError("MOC_INPUT_TOO_LONG: maximum 5000 Unicode code points")
@@ -2175,6 +2178,24 @@ class MocLocalAgent:
                 store=self.store,
                 options={"context_entities": self.store.latest_context_entities()},
             )
+            if input_contract is not None:
+                validated_contract = validate_input_contract(
+                    input_contract, expected_query=original_query
+                )
+                # The browser owns its normalized query/intent contract. Python
+                # re-resolves catalogue and context entities locally before retrieval.
+                input_request["request_contract"] = validated_contract
+                mapped_intent = {
+                    "search": "lookup",
+                    "analyze": "analysis",
+                    "compare": "comparison",
+                    "summary": "summary",
+                    "list": "list",
+                }.get(validated_contract["intent"])
+                if mapped_intent:
+                    input_request["intent"] = mapped_intent
+                if validated_contract["retrieval_query"].strip():
+                    input_request["retrieval_query"] = validated_contract["retrieval_query"].strip()
             intent = input_request["intent"]
             cognitive_plan = CognitiveCore.plan(
                 input_request["retrieval_query"], intent, max_evidence=8
