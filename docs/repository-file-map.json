@@ -10093,8 +10093,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 4422,
-      "sha256": "a0acee55774a55317fe0c26f680717a404f39a00d09d8efeb021ade1b5bb7701"
+      "bytes": 5911,
+      "sha256": "47aec871137badd5b8d9235b89e071ab5b52dbe9d0ba6c5ca7827a1e02c8717e"
     },
     {
       "id": "file:./tests/test_moc_local_agent.py",
@@ -10289,8 +10289,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 8756,
-      "sha256": "4d9f8f2c0748a91b094dbe4bb7150116dda309c9bc6bf31878400557a5e3bac5"
+      "bytes": 10785,
+      "sha256": "ac31ab06eee910d434fa8d912e4288148ecef7402b475d48944241cc732fd109"
     },
     {
       "id": "file:./tools/auto_fill_content.py",
