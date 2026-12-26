@@ -29,7 +29,7 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 654,
+    "fileCount": 655,
     "directoryCount": 106,
     "referenceEdgeCount": 2090,
     "unresolvedStaticReferenceCount": 0,
@@ -45,7 +45,7 @@
       "native-model-runtime": 11,
       "root-or-configuration": 41,
       "styles": 6,
-      "tests": 87
+      "tests": 88
     },
     "filesByMocRole": {
       "application-organ": 6,
@@ -67,10 +67,10 @@
       "shared-capability-semantics": 1,
       "system-configuration": 39,
       "system-maintenance": 10,
-      "verification": 87,
+      "verification": 88,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 654
+    "filesWithMocFootprint": 655
   },
   "directories": [
     {
@@ -1258,8 +1258,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 14440,
-      "sha256": "7ce6b4cd14cff15076e6dbe3d692a1106bbd1171ae43fd94aaf5380b45227f84"
+      "bytes": 15355,
+      "sha256": "fd09b6abcf16656828c2112a2d121c815502c1325e1d6b4c1edc9b7bcdafad63"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -8455,8 +8455,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 10936,
-      "sha256": "3b5c7f8abf076bbda11c74ebd49ff7428736bfa620d2cdc3fd2b8bf584aa930d"
+      "bytes": 11009,
+      "sha256": "fa3fa32e59a8d2241235ace5caeb4583ca9f4268211b4acb4ac48a5f49d217b7"
     },
     {
       "id": "file:./moc/agent/evaluation.py",
@@ -9997,6 +9997,20 @@
       "format": "py",
       "bytes": 2562,
       "sha256": "626fce9f583918e5dcb6670d706ac6b0de8125b0bc1d6139271c75086a972af3"
+    },
+    {
+      "id": "file:./tests/test_moc_cli.py",
+      "path": "./tests/test_moc_cli.py",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 1821,
+      "sha256": "f49b6658a55f93605764af6123d0c3c6a7b3204fdd72ada64422d40cdc327b0f"
     },
     {
       "id": "file:./tests/test_moc_local_agent.py",
