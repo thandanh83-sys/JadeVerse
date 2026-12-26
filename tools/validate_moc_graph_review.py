@@ -36,27 +36,32 @@ def _timestamp_error(value: Any) -> str | None:
 
 
 def _record_contains_excerpt(document: Any, record_id: str, excerpt: str) -> bool:
-    """Require the cited excerpt to belong to the cited JSON record, not merely its file."""
-    identity_keys = {"id", "recordId", "record_id"}
+    """Bind evidence to one record, excluding nested records with other IDs."""
+    identity_keys = ("id", "recordId", "record_id")
+
+    def own_content_contains(value: Any, *, is_root: bool = False) -> bool:
+        if isinstance(value, dict):
+            if not is_root:
+                nested_ids = {str(value.get(key) or "").strip() for key in identity_keys}
+                nested_ids.discard("")
+                if nested_ids and record_id not in nested_ids:
+                    return False
+            return any(own_content_contains(child) for child in value.values())
+        if isinstance(value, list):
+            return any(own_content_contains(child) for child in value)
+        return isinstance(value, str) and excerpt in value
 
     def walk(value: Any):
-        if isinstance(value, Mapping):
+        if isinstance(value, dict):
             if any(str(value.get(key) or "").strip() == record_id for key in identity_keys):
-                yield value
-            for child in value.values():
-                yield from walk(child)
-        elif isinstance(value, list):
-            for child in value:
-                yield from walk(child)
+                if own_content_contains(value, is_root=True):
+                    return True
+            return any(walk(child) for child in value.values())
+        if isinstance(value, list):
+            return any(walk(child) for child in value)
+        return False
 
-    for record in walk(document):
-        try:
-            serialized = json.dumps(record, ensure_ascii=False, sort_keys=True)
-        except (TypeError, ValueError):
-            continue
-        if excerpt in serialized:
-            return True
-    return False
+    return walk(document)
 
 def validate_graph_review_ledger(
     queue: Mapping[str, Any],
