@@ -6872,8 +6872,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 9066,
-      "sha256": "6d3f41411bf8d1f06fee003adeeddaaa61c5a31f699fb27e14e12cd60263dc46"
+      "bytes": 10177,
+      "sha256": "778d9c1d8d9547d77779d47d7493a1ad59ae232f02d4b2bdf466acb380557bdc"
     },
     {
       "id": "file:./docs/ai-collaboration-protocol.md",
@@ -8441,8 +8441,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 27114,
-      "sha256": "d4811b8c6983ce961795dc42fec658282f185a43980b3bbba9639f094351f97e"
+      "bytes": 27541,
+      "sha256": "6ab7f6340ea3929074633d243f7d54c712f6ea0a6e011ec090f47756730944d3"
     },
     {
       "id": "file:./moc/agent/UNIFIED_RETRIEVAL_STATUS.md",
@@ -9071,8 +9071,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 46918,
-      "sha256": "b549e59e1bc859cbb69b203484ba528492d3747d72c8395da78bf301b3700d3e"
+      "bytes": 47558,
+      "sha256": "26ea110eef190fc92835e93de351e31976b73a45b1899d429604b61329ea2406"
     },
     {
       "id": "file:./tests/catalog-path-integrity.test.mjs",
