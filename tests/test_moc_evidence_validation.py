@@ -54,6 +54,11 @@ class EvidenceValidationTests(unittest.TestCase):
  def test_record_rights_note_is_recognized_as_declared_metadata(self):
   x=record(); x["rights_note"]="Declared by source"; c=contract(x); c["items"][0]["rights_status"]="declared"
   r=audit_evidence_contract_v2(c,[x]); self.assertTrue(r["valid"],r)
+ def test_disputed_marker_without_canonical_work_id_is_not_labelled_as_work_id(self):
+  x=record(); raw=json.loads(x["raw_json"]); raw["authorshipStatus"]="disputed"; x["raw_json"]=json.dumps(raw)
+  result=detect_source_conflicts([x]); conflict=result["conflicts"][0]
+  self.assertIsNone(conflict["work_id"]); self.assertEqual(conflict["record_id"],x["id"])
+  self.assertEqual(conflict["grouping_basis"],"source_record_only")
  def test_attributed_status_is_not_automatically_a_dispute(self):
   x=record(); raw=json.loads(x["raw_json"]); raw["attributionStatus"]="attributed_to"; x["raw_json"]=json.dumps(raw)
   r=detect_source_conflicts([x]); self.assertEqual(r["status"],"no_conflict_detected")
