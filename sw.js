@@ -36,7 +36,7 @@
 // =====================================================================
 // I. KHAI BÁO PHIÊN BẢN (BẮT BUỘC ĐỔI MỖI KHI SỬA CODE)
 // =====================================================================
-const CACHE_VERSION = 'v0.0.5';
+const CACHE_VERSION = 'v0.0.6';
 
 const STATIC_CACHE  = `jadeverse-static-${CACHE_VERSION}`;
 const HTML_CACHE    = `jadeverse-html-${CACHE_VERSION}`;
