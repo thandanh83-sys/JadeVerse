@@ -45,13 +45,13 @@ Mộc có một chương trình luyện biểu đạt tiếng Việt theo năm g
 
 Đây là curriculum văn bản cho khả năng biểu đạt, không phải hệ thống nghe âm thanh, nhận diện phoneme hoặc tạo giọng nói. Mộc không được giả vờ đã nghe/phát âm. Tiếng bập bẹ chỉ xuất hiện trong bài luyện; không làm méo câu trả lời tri thức, cảnh báo an toàn hoặc nội dung cần chính xác. Mọi giai đoạn chỉ tiến lên từng bước sau khi người hướng dẫn duyệt; không tự động tăng cấp. Lần chạy đầu bắt đầu ở `babble`.
 
-API Python trên `MocLocalAgent`:
+Lệnh tương tác: `/speech` hiển thị bài luyện hiện tại; `/speech-practice <cụm mẫu> | <phần luyện>` kiểm tra một lần luyện. API Python trên `MocLocalAgent`:
 - `speech_profile()`: đọc giai đoạn hiện tại.
 - `speech_lesson()`: lấy bài luyện hiện tại.
 - `check_speech_practice(expected, submitted)`: kiểm tra bài luyện văn bản; không lưu nội dung lần thử.
 - `advance_speech_stage(target_stage, reviewer=..., note=..., approved=True)`: duyệt lên đúng một giai đoạn; thiếu phê duyệt chỉ trả về `review_required`.
 
-Trạng thái nằm trong các bảng `moc_speech_profile` và `moc_speech_events`, tách khỏi kho văn học, retrieval và Graph. Nhật ký chỉ lưu digest của ghi chú duyệt, không lưu nội dung luyện nói thô.
+Trạng thái nằm trong các bảng `moc_speech_profile` và `moc_speech_events`, tách khỏi kho văn học, retrieval và Graph. Nhật ký chỉ lưu digest của ghi chú duyệt, không lưu nội dung luyện nói thô. Nhãn reviewer là thông tin do tiến trình local cung cấp, chưa phải xác thực danh tính độc lập.
 
 ## Hai launcher
 
