@@ -66,6 +66,32 @@ class MocBenchmarkContractTests(unittest.TestCase):
         self.assertFalse(report["ok"])
         self.assertIn("source_excerpt_not_found", {x["code"] for x in report["errors"]})
 
+    def test_excerpt_in_another_record_of_same_file_is_rejected(self):
+        document = {
+            "id": "work-a", "title": "Tác phẩm kiểm thử", "content": "Nội dung khác.",
+            "related": {"id": "work-b", "content": "Một đoạn nguồn đã kiểm chứng."},
+        }
+        (self.root / "data" / "work.json").write_text(
+            __import__("json").dumps(document, ensure_ascii=False), encoding="utf-8"
+        )
+        excerpt = "Một đoạn nguồn đã kiểm chứng."
+        rows = [{
+            "query_id": "case-cross-record", "query": "Tác phẩm kiểm thử", "category": "lookup",
+            "evidence_mode": "record", "relevant_records": [{
+                "id": "work-a", "work_id": "work-a", "path": "data/work.json",
+                "source_excerpt": excerpt,
+                "source_excerpt_sha256": hashlib.sha256(excerpt.encode("utf-8")).hexdigest(),
+            }],
+            "forbidden_record_ids": [], "expect_abstain": False,
+            "acceptance": "Excerpt must belong to work-a.",
+            "review_status": "approved", "reviewed_at": "2026-12-26T10:00:00+07:00",
+            "reviewer": "unit-test-reviewer",
+        }]
+        report = validate_benchmark_rows(
+            rows, self.root, expected_total=1, expected_distribution={"lookup": 1}
+        )
+        self.assertIn("source_excerpt_not_in_cited_record", {x["code"] for x in report["errors"]})
+
     def test_abstention_case_cannot_claim_relevant_records(self):
         rows = [{
             "query_id": "case-1", "query": "Không có dữ liệu", "category": "lookup",
