@@ -136,7 +136,7 @@ class UnifiedCandidateMerger:
                 current["provenance"] = list(dict.fromkeys(
                     current.get("provenance", []) + candidate.get("provenance", [])
                 ))
-                for field in ("source_path", "content_path", "metadata_path"):
+                for field in ("source_path", "repository_path", "content_path", "metadata_path"):
                     if not current.get(field) and candidate.get(field):
                         current[field] = candidate[field]
         return list(merged.values())
@@ -174,7 +174,7 @@ class UnifiedRetrieval:
         self.db.create_function(
             "moc_source_path_norm", 1,
             lambda value: _path_field(value, (
-                "_moc_source_path", "source_path", "sourcePath", "sourceFile", "filePath", "file", "path"
+                "_moc_repo_path", "_moc_source_path", "source_path", "sourcePath", "sourceFile", "filePath", "file", "path"
             )), deterministic=True,
         )
         self.db.create_function(
@@ -249,7 +249,7 @@ class UnifiedRetrieval:
         for row in self.db.execute("SELECT id,raw_json FROM knowledge").fetchall():
             raw = _json_object(row["raw_json"])
             source = _first_string(raw, (
-                "_moc_source_path", "source_path", "sourcePath", "sourceFile",
+                "_moc_repo_path", "_moc_source_path", "source_path", "sourcePath", "sourceFile",
                 "filePath", "file", "path",
             ))
             content = _first_string(raw, (
@@ -392,11 +392,11 @@ class UnifiedRetrieval:
             item["tier"], -q10(item["score"], 6), item["canonical_id"]
         ))
         for item in output:
-            item["source_path"] = _first_string(
-                _json_object(item["record"].get("raw_json")),
-                ("_moc_source_path", "source_path", "sourcePath", "sourceFile", "filePath", "file", "path"),
-            )
             raw = _json_object(item["record"].get("raw_json"))
+            item["source_path"] = _first_string(
+                raw, ("_moc_repo_path", "_moc_source_path", "source_path", "sourcePath", "sourceFile", "filePath", "file", "path"),
+            )
+            item["repository_path"] = _first_string(raw, ("_moc_repo_path",))
             item["content_path"] = _first_string(raw, ("content_path", "contentPath", "contentFile", "textFile", "text_path", "textPath"))
             item["metadata_path"] = _first_string(raw, ("metadata_path", "metadataPath", "metadataFile", "metadata_file", "file"))
         return output[:MAX_LITERARY]
