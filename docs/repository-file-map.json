@@ -8591,8 +8591,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 3747,
-      "sha256": "4a1346a7cc7194ace302116f921fdfd52687a93952f2ba207d6a41df008948da"
+      "bytes": 3744,
+      "sha256": "5ba15a2164fab962d1b078a2066bb0219fd02046d285dfbb64d95bc4ee615e5f"
     },
     {
       "id": "file:./js/search.js",
