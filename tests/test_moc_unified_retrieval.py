@@ -522,6 +522,11 @@ class UnifiedRetrievalTests(unittest.TestCase):
             VALUES(?,?,?,?,?,?)
         """, ("work-b", "Bánh trôi nước", "Hồ Xuân Hương",
               "Thân em vừa trắng lại vừa tròn", "complete", "{}"))
+        self.db.execute("""
+            INSERT INTO knowledge(id,title,author,body,text_status,raw_json)
+            VALUES(?,?,?,?,?,?)
+        """, ("work-c", "Quốc Âm Thi Tập", "Nguyễn Trãi",
+              "Có nhắc đến Tự Tình trong phần đối chiếu", "complete", "{}"))
         self.db.commit()
 
         seen_queries = []
@@ -529,12 +534,14 @@ class UnifiedRetrievalTests(unittest.TestCase):
             def run_pipeline(self, query):
                 from moc.agent.language import normalize_text
                 seen_queries.append(query)
-                exact = {"work-b": 5.0} if "banh troi nuoc" in normalize_text(query) else {}
-                breakdowns = {"work-b": {"total": 5.0}} if exact else {}
+                normalized = normalize_text(query)
+                exact = {}
+                bm25 = {"work-c": 1.0} if "tu tinh" in normalized else {}
+                breakdowns = {"work-c": {"total": 1.0}} if bm25 else {}
                 return {
                     "score_data": {
                         "corpus_rows": [], "exact_scores": exact,
-                        "bm25_scores": {}, "lev_scores": {}, "jaccard_scores": {},
+                        "bm25_scores": bm25, "lev_scores": {}, "jaccard_scores": {},
                     },
                     "breakdowns": breakdowns,
                     "graph_hits": [],
@@ -549,6 +556,7 @@ class UnifiedRetrievalTests(unittest.TestCase):
         self.assertFalse(any("da duoc nhac den" in normalize_text(value) for value in seen_queries))
         self.assertTrue(any("tu tinh" in normalize_text(value) for value in seen_queries), seen_queries)
         self.assertEqual(result["literary_evidence"][0]["canonical_id"], "work-b")
+        self.assertNotIn("work-c", [item["canonical_id"] for item in result["literary_evidence"]])
         self.assertEqual(result["diagnostics"]["excluded_prior_work_ids"], ["work-a"])
         self.assertTrue(result["conversation_context"])
 
