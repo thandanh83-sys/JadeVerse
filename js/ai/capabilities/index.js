@@ -13,6 +13,9 @@ import { CharacterCapability } from './character.js';
 import { ComparisonCapability } from './comparison.js';
 import { KhucTanThuongCapability } from './khuc-tan-thuong.js';
 import { GoiMoCapability } from './goi-mo.js';
+import { ProgrammingCapability } from './programming.js';
+import { MathSimulatorCapability } from './math-simulator.js';
+import { VisualizationCapability } from './visualization.js';
 import { MocTaskRegistry } from './tasks/index.js';
 const moduleMap = Object.freeze({
     'literature': LiteratureCapability,
@@ -26,6 +29,9 @@ const moduleMap = Object.freeze({
     'comparison': ComparisonCapability,
     'khuc-tan-thuong': KhucTanThuongCapability,
     'goi-mo': GoiMoCapability,
+    'programming': ProgrammingCapability,
+    'math-simulator': MathSimulatorCapability,
+    'visualization': VisualizationCapability,
 });
 const capabilityRecords = Object.create(null);
 const intentPatterns = Object.create(null);

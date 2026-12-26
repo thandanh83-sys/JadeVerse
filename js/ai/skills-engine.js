@@ -467,8 +467,21 @@ const FUNCTIONS = Object.freeze({
     min:{min:1,max:16,run:Math.min},max:{min:1,max:16,run:Math.max}
 });
 
-export function calculateExpression(expression) {
+export function calculateExpression(expression, variables = {}) {
     if (typeof expression!=="string"||!expression.trim()||expression.length>500) throw new TypeError("expression must be text of at most 500 characters");
+    if (variables === null || typeof variables !== "object" || Array.isArray(variables)
+        || (Object.getPrototypeOf(variables) !== Object.prototype && Object.getPrototypeOf(variables) !== null)) {
+        throw new TypeError("variables must be a plain object");
+    }
+    const safeVariables = Object.create(null);
+    for (const [name, value] of Object.entries(variables)) {
+        const lower = name.toLowerCase();
+        if (!/^[a-z][a-z0-9_]{0,15}$/iu.test(name) || !Number.isFinite(value)
+            || lower === "pi" || lower === "e" || Object.hasOwn(FUNCTIONS, lower)) {
+            throw new TypeError("variables must contain bounded finite numeric values with non-reserved names");
+        }
+        safeVariables[lower] = value;
+    }
     const tokens=[];
     let offset=0;
     while(offset<expression.length) {
@@ -516,6 +529,7 @@ export function calculateExpression(expression) {
             }
             if(token.value==="pi") return Math.PI;
             if(token.value==="e") return Math.E;
+            if (Object.hasOwn(safeVariables, token.value)) return safeVariables[token.value];
         }
         throw new SyntaxError("expected a number, constant, function or parenthesis");
     }

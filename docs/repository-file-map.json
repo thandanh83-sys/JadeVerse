@@ -8371,8 +8371,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 31263,
-      "sha256": "be453b008e058f9eab31c1053bf261893115db626d50d2ba8d751951e41c9dcb"
+      "bytes": 31317,
+      "sha256": "0fb6db65027b4c2bf00107d7c3399fde8c65e5168762b888fa18f52bc5266fdf"
     },
     {
       "id": "file:./js/runtime/rights-policy.js",
