@@ -949,6 +949,71 @@ class MocKnowledgeIndex:
             "violations_truncated": max(0, len(violations) - limit),
         }
 
+    def unverified_edges_review_queue(self) -> list[dict[str, Any]]:
+        """Export every unverified edge for human review without changing graph state.
+
+        The queue carries endpoint identity and source paths, but deliberately
+        contains no preselected verification decision and no source body text.
+        """
+        rows = self.conn.execute(
+            """SELECT e.edge_id,e.src_type,e.src_id,e.dst_type,e.dst_id,
+                      e.rel_type,e.weight,e.evidence_note,
+                      src.display_name AS src_display,dst.display_name AS dst_display,
+                      src_k.title AS src_title,src_k.author AS src_author,
+                      src_k.record_kind AS src_record_kind,src_k.raw_json AS src_raw,
+                      dst_k.title AS dst_title,dst_k.author AS dst_author,
+                      dst_k.record_kind AS dst_record_kind,dst_k.raw_json AS dst_raw
+               FROM graph_edges e
+               LEFT JOIN graph_nodes src ON src.node_id=e.src_id
+               LEFT JOIN graph_nodes dst ON dst.node_id=e.dst_id
+               LEFT JOIN knowledge src_k
+                 ON e.src_type='record' AND e.src_id=src_k.id
+               LEFT JOIN knowledge dst_k
+                 ON e.dst_type='record' AND e.dst_id=dst_k.id
+               WHERE e.verified=0
+               ORDER BY e.rel_type,e.src_id,e.dst_id,e.edge_id"""
+        ).fetchall()
+
+        def endpoint(row: Any, prefix: str, node_type: str, node_id: str) -> dict[str, Any]:
+            raw_value = row[f"{prefix}_raw"]
+            try:
+                raw = json.loads(raw_value or "{}") if isinstance(raw_value, str) else {}
+            except (TypeError, ValueError, json.JSONDecodeError):
+                raw = {}
+            if not isinstance(raw, dict):
+                raw = {}
+            return {
+                "node_type": node_type,
+                "node_id": node_id,
+                "display_name": row[f"{prefix}_display"],
+                "record_title": row[f"{prefix}_title"],
+                "record_author": row[f"{prefix}_author"],
+                "record_kind": row[f"{prefix}_record_kind"],
+                "source_path": raw.get("_moc_source_path"),
+                "repository_path": raw.get("_moc_repo_path"),
+                "source_id": raw.get("_moc_source_id"),
+            }
+
+        queue = []
+        for row in rows:
+            source_id = str(row["src_id"] or "")
+            target_id = str(row["dst_id"] or "")
+            queue.append({
+                "edge_id": row["edge_id"],
+                "source": endpoint(row, "src", str(row["src_type"]), source_id),
+                "relationship": str(row["rel_type"]),
+                "target": endpoint(row, "dst", str(row["dst_type"]), target_id),
+                "weight": float(row["weight"]),
+                "evidence_note": str(row["evidence_note"] or ""),
+                "verification": {
+                    "status": "unverified",
+                    "decision": None,
+                    "reviewer": None,
+                    "reviewed_at": None,
+                },
+            })
+        return queue
+
     @staticmethod
     def graph_no_path_message() -> str:
         return NO_VERIFIED_RELATIONSHIP
