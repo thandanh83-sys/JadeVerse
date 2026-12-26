@@ -152,7 +152,10 @@ test('RAG trả lời bằng Native Mộc mà không khởi tạo mô hình hay 
         let emitted = '';
         const result = await engine.ask('Nội dung Tác phẩm thử là gì?', { onToken: piece => { emitted += piece; } });
         assert.equal(result.source, 'moc-native-grounded');
-        assert.match(result.answer, /\[fixture-work\]/);
+        assert.doesNotMatch(result.answer, /\[fixture-work\]/);
+        assert.match(result.answer, /Tác phẩm thử/);
+        assert.match(result.answer, /trạng thái quyền: unknown/);
+        assert.doesNotMatch(result.answer, /Nội dung chi tiết/);
         assert.equal(emitted, result.answer);
         assert.ok(engine.moc instanceof NativeMocCore);
     } finally { restore(); }
