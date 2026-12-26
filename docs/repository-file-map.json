@@ -8273,8 +8273,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 16200,
-      "sha256": "29690f51cf20a620d3fe2b913b7bd1ab41142c0659598e3d0148e0e14661aa93"
+      "bytes": 16763,
+      "sha256": "3579cec12df7ee37eeb0d5e92bc433ef8379e27796f1bbde365a7b3bf258b4b5"
     },
     {
       "id": "file:./js/runtime/moc-core.js",
@@ -8918,7 +8918,7 @@
       },
       "format": "js",
       "bytes": 28217,
-      "sha256": "7d747d84cb77ae98c0bbd17b32ff1fec101d86b2058b4e21428cd6f14721fe21"
+      "sha256": "ae80c3d705394e4222b43f0734c0ba985f03045e4054c742337f2edb93f91fc4"
     },
     {
       "id": "file:./tests/accordion-request-race.test.mjs",
@@ -8959,8 +8959,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 12708,
-      "sha256": "4b7c1364b339cdeb18378c1811f133640a013be395302f8f3b65d1ecbcfa9ac6"
+      "bytes": 12841,
+      "sha256": "8448316dc65d2288344959be158a08f4be3712b52a1d29a9c6a78a2a1f31a2f1"
     },
     {
       "id": "file:./tests/answer-format.test.mjs",
@@ -9926,7 +9926,7 @@
       },
       "format": "mjs",
       "bytes": 12722,
-      "sha256": "232c7b90509cf92d1819f970623c8046027fd0930a429a4f6d93e84cf715a15a"
+      "sha256": "13fb4e6b97ea0999ac378f65781328f7e613fca9b8f12390d9b51d864efd647f"
     },
     {
       "id": "file:./tests/skills-engine.test.mjs",
