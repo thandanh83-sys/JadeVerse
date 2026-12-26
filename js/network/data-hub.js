@@ -134,26 +134,35 @@ const IDRouter = {
 
     resolveIdFromPath(query) {
         if (typeof query !== 'string' || !query.trim()) return null;
-        let requested;
+        let queryText;
         try {
-            requested = decodeURIComponent(query.trim()).replace(/\\/g, '/');
+            queryText = decodeURIComponent(query.trim()).replace(/\\/g, '/');
         } catch {
             return null;
         }
-        if (!requested || requested.startsWith('/') || /^[a-z][a-z0-9+.-]*:/i.test(requested)
-            || /[?#]/.test(requested)) return null;
-        requested = requested.replace(/^\.\//, '');
-        const requestedParts = requested.split('/');
-        if (requestedParts.some(part => !part || part === '.' || part === '..')) return null;
         const normalizeCandidate = value => {
             if (typeof value !== 'string' || !value.trim()) return '';
-            let path = value.trim().replace(/\\/g, '/').replace(/^\.\//, '');
-            if (path.startsWith('/')) return '';
+            let path = value.trim().replace(/\\/g, '/').replace(/^(?:\.\/)+/, '');
+            if (!path || path.startsWith('/') || /^[a-z][a-z0-9+.-]*:/i.test(path) || /[?#]/.test(path)) return '';
             const parts = path.split('/');
             if (parts.some(part => !part || part === '.' || part === '..')) return '';
             return path.startsWith('data/') ? path.slice(5) : path;
         };
-        const wanted = requested.startsWith('data/') ? requested.slice(5) : requested;
+        const containsExactPath = candidate => {
+            const variants = [candidate, `data/${candidate}`, `./data/${candidate}`];
+            for (const variant of variants) {
+                let offset = queryText.indexOf(variant);
+                while (offset >= 0) {
+                    const before = offset > 0 ? queryText[offset - 1] : '';
+                    const afterIndex = offset + variant.length;
+                    const after = afterIndex < queryText.length ? queryText[afterIndex] : '';
+                    const isPathCharacter = value => Boolean(value && /[A-Za-z0-9._/-]/.test(value));
+                    if (!isPathCharacter(before) && !isPathCharacter(after)) return true;
+                    offset = queryText.indexOf(variant, offset + 1);
+                }
+            }
+            return false;
+        };
         const pathFields = [
             ['file', 'source'], ['sourcePath', 'source'], ['source_path', 'source'],
             ['filePath', 'source'], ['contentFile', 'content'], ['contentPath', 'content'],
@@ -169,7 +178,7 @@ const IDRouter = {
             const data = metadata.data;
             for (const [field, kind] of pathFields) {
                 const candidate = normalizeCandidate(data[field]);
-                if (candidate && candidate === wanted) {
+                if (candidate && containsExactPath(candidate)) {
                     matches.push({ id: metadata.id, group: metadata.group, matchedPath: data[field], pathKind: kind });
                 }
             }
