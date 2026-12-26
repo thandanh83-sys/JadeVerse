@@ -717,7 +717,7 @@ class UnifiedRetrieval:
         # matched_branches after merging loses repeated hits across query variants.
         branch_observations = len(literary_hits) + len(internal_hits) + len(conversation)
         duplicates = max(0, branch_observations - len(unique_keys))
-        evidence_count = len(literary) + len(conversation)
+        evidence_count = len(literary) + len(internal) + len(conversation)
         return {
             "query": raw_query,
             "route": route,
@@ -753,6 +753,7 @@ class UnifiedRetrieval:
                     or hit["record"].get("source_url")
                 ),
                 "zero_evidence_rate": 1.0 if evidence_count == 0 else 0.0,
+                "zero_literary_evidence_rate": 1.0 if not literary else 0.0,
                 "literary_candidates": len(literary),
                 "internal_candidates": len(internal),
                 "conversation_candidates": len(conversation),
