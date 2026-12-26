@@ -56,6 +56,73 @@ class RetrievalEvaluationTests(unittest.TestCase):
         self.assertEqual(report["cases"][0]["retrieved_literary_ids"], ["work-a"])
         self.assertEqual(report["metrics"]["recall@1"], 1.0)
 
+    def test_id_and_path_must_match_on_same_literary_record(self):
+        report = evaluate_retrieval(
+            lambda _query: {
+                "literary_evidence": [
+                    {
+                        "canonical_id": "work-a",
+                        "record": {
+                            "id": "work-a",
+                            "raw_json": '{"sourcePath":"data/works/a.json"}',
+                        },
+                    },
+                    {
+                        "canonical_id": "work-b",
+                        "record": {
+                            "id": "work-b",
+                            "raw_json": '{"sourcePath":"data/works/b.json"}',
+                        },
+                    },
+                ],
+            },
+            [{
+                "query": "find work a",
+                "relevant_records": [{
+                    "id": "work-a",
+                    "paths": ["data/works/a.json"],
+                }],
+            }],
+            k_values=(1, 2),
+        )
+        self.assertEqual(report["metrics"]["recall@1"], 1.0)
+        self.assertEqual(report["metrics"]["mrr"], 1.0)
+        self.assertEqual(
+            report["identity_policy"],
+            "same_literary_record_must_match_id_and_at_least_one_path",
+        )
+
+    def test_id_only_or_wrong_path_does_not_count(self):
+        responses = {
+            "id-only": {
+                "literary_evidence": [{
+                    "canonical_id": "work-a",
+                    "record": {"id": "work-a", "raw_json": "{}"},
+                }],
+            },
+            "wrong-path": {
+                "literary_evidence": [{
+                    "canonical_id": "work-a",
+                    "record": {
+                        "id": "work-a",
+                        "raw_json": '{"sourcePath":"data/works/other.json"}',
+                    },
+                }],
+            },
+        }
+        labels = [{
+            "id": "work-a",
+            "paths": ["data/works/a.json"],
+        }]
+        for query in ("id-only", "wrong-path"):
+            with self.subTest(query=query):
+                report = evaluate_retrieval(
+                    lambda value: responses[value],
+                    [{"query": query, "relevant_records": labels}],
+                    k_values=(1,),
+                )
+                self.assertEqual(report["metrics"]["recall@1"], 0.0)
+
     def test_cli_loads_jsonl_ground_truth_and_runs_benchmark(self):
         import contextlib
         import io
@@ -91,13 +158,18 @@ class RetrievalEvaluationTests(unittest.TestCase):
         self.assertEqual(report["metrics"]["recall@1"], 1.0)
         self.assertEqual(report["metrics"]["mrr"], 1.0)
 
-    def test_requires_labelled_cases(self):
+    def test_requires_labelled_cases_and_both_identity_fields(self):
         with self.assertRaises(ValueError):
             evaluate_retrieval(lambda _query: {}, [])
         with self.assertRaises(ValueError):
             evaluate_retrieval(
                 lambda _query: {},
                 [{"query": "unlabelled", "relevant_ids": []}],
+            )
+        with self.assertRaises(ValueError):
+            evaluate_retrieval(
+                lambda _query: {},
+                [{"query": "missing path", "relevant_records": [{"id": "work-a"}]}],
             )
 
 
