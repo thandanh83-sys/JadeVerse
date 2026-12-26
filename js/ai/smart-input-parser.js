@@ -262,6 +262,7 @@ export const SmartInputParser = {
         original_query: sourceText,
         analysis_query: normText,
         retrieval_query: cleanText,
+        subject_query: facetQuery || coreKeyword || cleanText,
         intent: detectedIntent,
         entities: contractEntities.map(entity => ({
           id: entity.id || null, name: entity.name || null, type: entity.type || null
