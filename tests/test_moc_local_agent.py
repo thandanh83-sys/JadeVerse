@@ -197,24 +197,26 @@ class MocLocalAgentTests(unittest.TestCase):
         from concurrent.futures import ThreadPoolExecutor
 
         database_path = self.root / "concurrent-memory.sqlite3"
-        first_agent = MocLocalAgent(database_path)
-        second_agent = None
-        try:
-            first_agent.ingest(self.corpus)
-            second_agent = MocLocalAgent(database_path)
-            with ThreadPoolExecutor(max_workers=2) as executor:
-                future_a = executor.submit(first_agent.ask, "Bài thơ A")
-                future_b = executor.submit(second_agent.ask, "Bài thơ B")
-                result_a = future_a.result(timeout=20)
-                result_b = future_b.result(timeout=20)
-            self.assertIn("bai-tho-a", result_a.evidence_ids)
-            self.assertIn("bai-tho-b", result_b.evidence_ids)
-            self.assertNotIn("bai-tho-b", result_a.evidence_ids)
-            self.assertNotIn("bai-tho-a", result_b.evidence_ids)
-        finally:
-            if second_agent is not None:
-                second_agent.close()
-            first_agent.close()
+        setup_agent = MocLocalAgent(database_path)
+        setup_agent.ingest(self.corpus)
+        setup_agent.close()
+
+        def ask_in_own_connection(query):
+            agent = MocLocalAgent(database_path)
+            try:
+                return agent.ask(query)
+            finally:
+                agent.close()
+
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            future_a = executor.submit(ask_in_own_connection, "Bài thơ A")
+            future_b = executor.submit(ask_in_own_connection, "Bài thơ B")
+            result_a = future_a.result(timeout=20)
+            result_b = future_b.result(timeout=20)
+        self.assertIn("bai-tho-a", result_a.evidence_ids)
+        self.assertIn("bai-tho-b", result_b.evidence_ids)
+        self.assertNotIn("bai-tho-b", result_a.evidence_ids)
+        self.assertNotIn("bai-tho-a", result_b.evidence_ids)
 
 
     def test_memory_persists_across_agent_restart(self):
