@@ -10065,8 +10065,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 41441,
-      "sha256": "0385f13e13c7f19194e98f7fcc60a6ff87381baa421d74d17b434849974136be"
+      "bytes": 41417,
+      "sha256": "978a102b41f487932bd9fc16f098c1485d6101dcaeff986cd4707753ef82ca07"
     },
     {
       "id": "file:./tests/test_moc_retrieval.py",
@@ -10093,8 +10093,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 22630,
-      "sha256": "3e91bc959d21d9c354d1207a4215528e4be449e81223f82932337b968ef432b5"
+      "bytes": 22761,
+      "sha256": "4acfea7d6d27dfb3a8ca157c23abc76fa94b8dae27ce277a487e92fc546fb1c3"
     },
     {
       "id": "file:./tests/test_moc_schema_adapter.py",
