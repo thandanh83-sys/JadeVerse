@@ -68,7 +68,7 @@ def main() -> int:
         if args.stats:
             print(json.dumps(agent.stats(), ensure_ascii=False, indent=2))
         if args.graph_audit:
-            print(json.dumps(agent.index.graph_integrity_report(), ensure_ascii=False, indent=2))
+            print(json.dumps(agent.store.index.graph_integrity_report(), ensure_ascii=False, indent=2))
         if args.feedback_audit:
             print(json.dumps(agent.store.feedback_audit_report(), ensure_ascii=False, indent=2))
         if args.evaluate_retrieval:
