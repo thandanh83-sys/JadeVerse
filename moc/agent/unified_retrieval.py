@@ -336,7 +336,7 @@ class UnifiedRetrieval:
             "datahub_exact_title", "alias",
         }:
             return True
-        if "verified_graph" in branches and not (
+        if relationship_mode and "verified_graph" in branches and not (
             branches & {"bm25_mml", "metadata_jaccard", "partial_title", "levenshtein", "alias"}
         ):
             return True
@@ -380,6 +380,52 @@ class UnifiedRetrieval:
             if overlap >= required:
                 return True
         return False
+
+    def _contextual_query_variants(
+        self, query: str, evidence_ids: list[Any]
+    ) -> list[str]:
+        """Build bounded follow-up subqueries from structured prior evidence."""
+        variants = [str(query or "").strip()]
+        wanted = {
+            str(value or "").strip().rsplit("#", 1)[-1]
+            for value in evidence_ids[:5]
+            if str(value or "").strip()
+        }
+        if not wanted:
+            return [value for value in variants if value]
+
+        rows = self.db.execute(
+            "SELECT id,title,author,raw_json FROM knowledge ORDER BY id"
+        ).fetchall()
+        titles: list[str] = []
+        authors: list[str] = []
+        for row in rows:
+            raw = _json_object(row["raw_json"])
+            stable_ids = {
+                str(row["id"]).rsplit("#", 1)[-1],
+                str(raw.get("_moc_source_id") or "").strip(),
+                str(raw.get("workId") or raw.get("work_id") or "").strip(),
+                str(raw.get("id") or "").strip(),
+            }
+            if not (wanted & stable_ids):
+                continue
+            title = str(row["title"] or "").strip()
+            author = str(row["author"] or raw.get("author") or "").strip()
+            if title and title not in titles:
+                titles.append(title)
+            if author and author not in authors:
+                authors.append(author)
+
+        # Author is the most useful anchor for "other works by them" queries;
+        # title remains available as a separate, bounded subquery.
+        for value in authors[:1] + titles[:1]:
+            if value and normalize_text(value) not in {
+                normalize_text(existing) for existing in variants
+            }:
+                variants.append(value)
+            if len(variants) >= MAX_QUERY_VARIANTS:
+                break
+        return variants[:MAX_QUERY_VARIANTS]
 
     def _literary_lane(self, query: str, pipeline: dict[str, Any]) -> list[dict[str, Any]]:
         data = pipeline.get("score_data", {})
@@ -627,7 +673,9 @@ class UnifiedRetrieval:
             output.append({
                 "source_store": "literary",
                 "canonical_id": record_id,
-                "tier": 1,
+                # Only exact ID/title anchors are Tier 1. Metadata constraints
+                # admit candidates but must not silently outrank Store-scored matches.
+                "tier": 1 if exact_anchor else 2,
                 "match_type": branches[0],
                 "score": score,
                 "record": dict(row),
@@ -834,30 +882,32 @@ class UnifiedRetrieval:
         if conversation and FOLLOW_UP_QUERY.search(normalize_text(raw_query)):
             context_record = conversation[0].get("record", {})
             if isinstance(context_record, Mapping):
-                if re.search(r"\b(khac|nua|them|another|other)\b", normalize_text(raw_query)):
-                    evidence_ids = context_record.get("evidence_ids", [])
-                    if isinstance(evidence_ids, str):
-                        try:
-                            evidence_ids = json.loads(evidence_ids)
-                        except (TypeError, ValueError, json.JSONDecodeError):
-                            evidence_ids = []
-                    if isinstance(evidence_ids, list):
+                evidence_ids = context_record.get("evidence_ids", [])
+                if isinstance(evidence_ids, str):
+                    try:
+                        evidence_ids = json.loads(evidence_ids)
+                    except (TypeError, ValueError, json.JSONDecodeError):
+                        evidence_ids = []
+                if isinstance(evidence_ids, list):
+                    if re.search(
+                        r"\\b(khac|nua|them|another|other)\\b",
+                        normalize_text(raw_query),
+                    ):
                         for evidence_id in evidence_ids:
                             value = str(evidence_id or "").strip()
                             if value:
                                 excluded_prior_work_ids.add(value.rsplit("#", 1)[-1])
-                context_text = " ".join((
-                    str(context_record.get("query") or ""),
-                    str(context_record.get("answer") or ""),
-                )).strip()
-                if context_text:
-                    contextual_variant = (raw_query + " " + context_text).strip()
-                    if normalize_text(contextual_variant) not in {
-                        normalize_text(value) for value in route["query_variants"]
-                    }:
-                        route["query_variants"] = [contextual_variant]
-                        contextual_query_used = True
-                        contextual_query_source_turn = conversation[0]["canonical_id"]
+
+                # Resolve follow-ups from structured evidence IDs and the
+                # referenced records' title/author fields. Never append prior
+                # assistant prose or whole conversation turns to the BM25 query.
+                contextual_variants = self._contextual_query_variants(
+                    raw_query, evidence_ids if isinstance(evidence_ids, list) else []
+                )
+                if len(contextual_variants) > 1:
+                    route["query_variants"] = contextual_variants[:MAX_QUERY_VARIANTS]
+                    contextual_query_used = True
+                    contextual_query_source_turn = conversation[0]["canonical_id"]
         feedback_counts = (
             self.feedback_counts_provider()
             if callable(self.feedback_counts_provider) else {}
