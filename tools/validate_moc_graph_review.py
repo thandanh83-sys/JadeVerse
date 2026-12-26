@@ -149,6 +149,13 @@ def validate_graph_review_ledger(
             if _text(row.get(field)) != expected:
                 error(index, "edge_identity_mismatch", f"{field}: expected {expected!r}.")
 
+        record_endpoints = {}
+        for endpoint in (source, target):
+            if _text(endpoint.get("node_type")) == "record":
+                endpoint_id = _text(endpoint.get("node_id"))
+                if endpoint_id:
+                    record_endpoints[endpoint_id] = _text(endpoint.get("repository_path"))
+
         decision = _text(row.get("decision"))
         if decision not in VALID_DECISIONS:
             error(index, "invalid_decision", decision or "(empty)")
@@ -180,6 +187,16 @@ def validate_graph_review_ledger(
             field_or_span = _text(source_ref.get("field_or_span"))
             excerpt = source_ref.get("excerpt")
             digest = _text(source_ref.get("excerpt_sha256")).lower()
+            if not record_endpoints:
+                error(index, "edge_has_no_record_endpoint", edge_id)
+                continue
+            if record_id not in record_endpoints:
+                error(index, "source_record_not_edge_endpoint", record_id)
+                continue
+            expected_path = record_endpoints[record_id]
+            if expected_path and rel_path != expected_path:
+                error(index, "source_path_not_edge_endpoint", f"{rel_path} != {expected_path}")
+                continue
             if not rel_path.startswith("data/"):
                 error(index, "unsafe_source_path", rel_path or "(empty)")
                 continue
