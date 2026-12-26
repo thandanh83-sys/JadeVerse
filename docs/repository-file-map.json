@@ -8073,8 +8073,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 5581,
-      "sha256": "df29d23830596cafe9e1e83afa5f37519201c6f230560d4ca0bbd9d2145cbdbe"
+      "bytes": 5920,
+      "sha256": "f8e6c2b306bc61c880f0939f9f4ec579349a42cf6630034c4bbec1c95906d021"
     },
     {
       "id": "file:./js/ai/input-ai.js",
@@ -8199,8 +8199,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 6666,
-      "sha256": "2d333c4bcd94d48315844f0a095c920a5055bde5919e417366aa5a0e4b2b2354"
+      "bytes": 7595,
+      "sha256": "7eddc4b05c85bd52e93095d558c9d3f90eaf15c355cb797495138c2ac24908e2"
     },
     {
       "id": "file:./js/ai/native-skills/a11y-audit.js",
@@ -10089,8 +10089,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 4564,
-      "sha256": "e1ca5f9570c0b9a7a2fe7a8d731b558077fdb107d924e0b8b361b08ff4a52c33"
+      "bytes": 4993,
+      "sha256": "9eb0441090fc75365141a0cc26e2461d40dfaaf719bfdd485227a3d275ee30d6"
     },
     {
       "id": "file:./tests/moc/_helpers.mjs",
@@ -10677,8 +10677,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 2372,
-      "sha256": "ee3b0b9845da3f0b603bac17825fa297becd4c41705b2b646a268a93ecd049a8"
+      "bytes": 2573,
+      "sha256": "da824323b75d327048ed0114a3884085e40151aab08655bc4d7579fcf875eeaf"
     },
     {
       "id": "file:./tests/test_moc_cli.py",
@@ -10817,8 +10817,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 5620,
-      "sha256": "a28e2b747ebe0a88cb06220a47f94884622dd083908ad9da44a3ce3b7bc642ab"
+      "bytes": 5863,
+      "sha256": "302336bd8f3d0502f7d72353db0024caa619333ca94b6a5d6ada69697ec49e42"
     },
     {
       "id": "file:./tests/test_moc_input_contract_parity.py",
