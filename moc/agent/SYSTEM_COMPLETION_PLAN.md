@@ -3,7 +3,7 @@
 **Repository:** `thandanh83-sys/JadeVerse`  
 **Branch:** `main`  
 **Audit date:** 2026-12-26  
-**Current execution baseline at last document refresh:** `f5ae13a9664373fed37c837f0c9a33b55472d092` (2026-12-26). Earlier commit/run entries below are historical snapshots, not current HEAD.
+**Current main documentation HEAD at last verification:** `f86122c100ea5ce54f4b53e6b131419b5318d3dd`; **last fully tested implementation SHA:** `6e569db9fe1e2b34ca30b89da4c89ca59a03edce` (2026-12-26). The HEAD is an automated manifest update after the tested source commit.
 
 This document is the execution checklist for completing Mộc. It records verified implementation separately from outstanding acceptance work. A green workflow is evidence only for the checks that workflow actually ran.
 
@@ -185,6 +185,52 @@ Record Recall@1 below 100% is not automatically a bug: some labels require multi
 8. One final SHA with Python, JS, Browser E2E, Live Browser E2E, data validation, Pages deployment and artifact checks all successful.
 
 No ranking weights, scoring formula, Store v1.2 schema or corpus records were changed in this batch. DataHub remains enabled by default. No synthetic benchmark labels or source text were created.
+
+## Acceptance execution record — 2026-12-26
+
+### Implemented since the previous checkpoint
+
+- Aligned the JavaScript parser's canonical input options with Python: snake_case and camelCase compatibility, stable filtering of exclusions/context entities, and two new JS regression tests.
+- Added JavaScript syntax and Agentic RAG tests to the Python Local Agent workflow, then expanded path triggers so Mộc Python, JS runtime, DataHub, related tests and workflow changes fan out to the same acceptance set.
+- Made directory ingestion transactional using a SQLite savepoint. A malformed/unsupported later file now rolls back all writes from the current directory-ingest invocation.
+- Added tests for partial JSON-array rollback, malformed later-file rollback and empty-corpus abstention.
+- Added a read-only complete Graph review queue and CLI export. The workflow asserts the exported count equals the Graph audit count, and asserts every review decision is null and every edge remains unverified.
+- Corrected the exporter for older/minimal SQLite schemas by deriving record kind from `raw_json`, not an optional SQL column.
+
+### Source commits and verification
+
+- Main tested source SHA: `6e569db9fe1e2b34ca30b89da4c89ca59a03edce`.
+- Mộc Local Agent run `51966957024`: SUCCESS; Python suite **208 passed**, defensive skill suite **9 passed**, data validator suite **9 passed**; JS parser syntax and Agentic RAG regression steps also succeeded.
+- Focused RAG/DataHub run `51966957032`: SUCCESS.
+- Browser E2E run `51966957109`: SUCCESS.
+- Live Browser E2E run `51966957040`: SUCCESS.
+- Pages deployment run `51966957039`: SUCCESS.
+- Auto Update Manifests run `51966957132`: SUCCESS; documentation HEAD updated to `f86122c100ea5ce54f4b53e6b131419b5318d3dd`.
+- Graph queue artifact: [Mộc benchmark/audit artifacts](https://github.com/thandanh83-sys/JadeVerse/actions/runs/51966957024/artifacts/17919836041).
+
+### Audit facts and limits
+
+- Source audit: 944 records / 298 source files; 943 body-bearing records; 1 collection metadata-only record; 0 ID/path/body errors.
+- Catalogue audit: 94 works, 82 authors, 24 genres and 18 theory volumes; 0 errors and 0 warnings.
+- Internal repo index: 666/666 tracked files, 0 read errors.
+- Graph integrity: 1,167 nodes, 31,591 edges, 944/944 record-node coverage and 0 structural violations.
+- All 1,016 unverified edges were exported to the review queue. They remain unverified; no automated promotion was performed.
+- Feedback audit has zero feedback events/targets. This is not evidence of feedback-driven ranking improvement.
+- DataHub paired ablation used the 40-case diagnostic fixture and one SQLite snapshot. Treat deltas and latency impact as diagnostic only.
+- The 40-case fixture has no independently established human-review status. The 1,000-case benchmark remains unpopulated; the conditional workflow step may pass by skipping it.
+
+### Remaining acceptance requirements
+
+1. Human review of the complete 1,016-edge queue, with documented per-edge evidence and explicit decisions; keep non-confirmed edges unverified.
+2. Full JS/Python semantic parity across independently reviewed scenarios: abbreviations, colloquial input, corrections, ambiguous/dangling references and follow-up resolution.
+3. Cross-runtime adversarial and recovery tests covering timeout, cancellation, malformed/corrupt source/database, empty corpus, restart and isolation.
+4. Claim-level semantic entailment, source conflict detection, disputed attribution and multi-document comparison; current Claim–Evidence is a lexical/structural audit projection, not semantic proof.
+5. Memory migration/contradiction and browser persistence acceptance.
+6. A real feedback-event cycle and measured ranking impact; zero audit events presently.
+7. A manually reviewed 1,000-case benchmark with exact source excerpts and hashes; no synthetic or self-labelled ground truth.
+8. Re-run the complete acceptance set on the final documentation/code SHA after any further implementation changes. Do not award Level 1/2/3 final acceptance before all gates pass.
+
+Store v1.2-FINAL-MASTER, its formulas/weights and corpus were not changed in this implementation batch. DataHub remains enabled by default; ablation remains CI-only.
 
 ## Completion rule
 
@@ -370,6 +416,6 @@ Metrics are now aggregated according to each case's declared `evidence_mode` (`r
 
 - Inspect the full data integrity audit JSON and resolve every source-object, metadata or body mismatch before enabling strict mode.
 - Complete the manually reviewed 1,000-case benchmark; no synthetic or self-labelled ground truth is accepted.
-- Review and verify or quarantine the 1,016 unverified Graph edges by source provenance; keep them excluded from factual traversal.
+- The read-only export pipeline now enumerates all 1,016 unverified Graph edges and archives endpoint/provenance details. Human semantic review and per-edge decisions remain open; keep all unverified edges excluded from factual traversal.
 - Continue stress, memory contradiction and multi-session isolation checks; the concurrent test now uses a separate SQLite connection per worker thread.
 - Do not grant Level 1/2/3 final acceptance until all gates pass on one reviewed commit.
