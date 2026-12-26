@@ -34,13 +34,61 @@ def load_source(path: Path) -> Any:
     text = path.read_text(encoding="utf-8")
     if path.suffix.lower() == ".jsonl":
         return [json.loads(line) for line in text.splitlines() if line.strip()]
+    if path.suffix.lower() == ".js":
+        source = "\\n".join(
+            line for line in text.splitlines()
+            if not line.lstrip().startswith("//")
+        )
+        import re
+        match = re.search(
+            r"const\\s+record\\s*=\\s*(\\{.*\\})\\s*;\\s*export\\s+default",
+            source, flags=re.DOTALL,
+        )
+        if not match:
+            raise ValueError("unsupported static JavaScript data record")
+        return json.loads(match.group(1))
+    if path.suffix.lower() == ".md":
+        import re
+        heading = re.search(r"^#\\s+(.+)$", text, flags=re.MULTILINE)
+        return {
+            "id": path.as_posix(),
+            "title": heading.group(1).strip() if heading else path.stem,
+            "content": text,
+        }
     return json.loads(text)
 
 
-def find_source_record(document: Any, source_id: str, record_kind: str = "") -> dict[str, Any] | None:
+def walk_source_records(value: Any, source_path: str) -> Iterator[dict[str, Any]]:
+    if isinstance(value, dict):
+        yield value
+        collection_id = _pick(value, "id", "slug", "key")
+        collection_title = _pick(value, "title", "name", "label")
+        for key, child in value.items():
+            if key == "selectedPoems" and isinstance(child, list):
+                for poem in child:
+                    if not isinstance(poem, dict):
+                        continue
+                    enriched = dict(poem)
+                    if collection_id and collection_title:
+                        enriched.setdefault("collectionId", f"{source_path}#{collection_id}")
+                        enriched.setdefault("collectionTitle", collection_title)
+                    yield from walk_source_records(enriched, source_path)
+            else:
+                yield from walk_source_records(child, source_path)
+    elif isinstance(value, list):
+        for child in value:
+            yield from walk_source_records(child, source_path)
+
+
+def find_source_record(
+    document: Any,
+    source_id: str,
+    record_kind: str = "",
+    source_path: str = "",
+) -> dict[str, Any] | None:
     target = stable_source_id(source_id)
     candidates: list[dict[str, Any]] = []
-    for item in walk_records(document):
+    for item in walk_source_records(document, source_path):
         direct_id = stable_source_id(_pick(item, "id", "slug", "key", "code"))
         if direct_id == target:
             candidates.append(item)
@@ -109,7 +157,9 @@ def audit_database(db_path: str | Path, repo_root: str | Path) -> dict[str, Any]
                 add("source_file_unreadable", record_id, f"{repository_path}: {exc}")
                 continue
 
-            candidate = find_source_record(document, source_id, str(row["record_kind"] or ""))
+            candidate = find_source_record(
+                document, source_id, str(row["record_kind"] or ""), source_path
+            )
             if candidate is None:
                 add("source_record_not_found", record_id, repository_path)
                 continue
