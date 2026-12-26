@@ -889,6 +889,64 @@ class UnifiedRetrievalCanonicalWorkRegressionTests(unittest.TestCase):
             item, ["ánh trắng soi mặt nước"]
         ))
 
+
+class UnifiedRetrievalAttributionRegressionTests(unittest.TestCase):
+    def test_disputed_author_attribution_is_not_a_hard_author_match(self):
+        db = sqlite3.connect(":memory:")
+        db.row_factory = sqlite3.Row
+        db.executescript("""
+            CREATE TABLE knowledge(
+                id TEXT PRIMARY KEY,title TEXT NOT NULL,author TEXT,poem_number TEXT,
+                body TEXT,text_status TEXT,source_url TEXT,source_edition TEXT,
+                rights_note TEXT,raw_json TEXT NOT NULL,record_kind TEXT NOT NULL DEFAULT 'literary_work',
+                aliases TEXT
+            );
+            CREATE TABLE internal_files(
+                path TEXT PRIMARY KEY,extension TEXT NOT NULL,content TEXT NOT NULL,
+                content_sha256 TEXT NOT NULL,byte_size INTEGER NOT NULL,
+                redactions INTEGER NOT NULL DEFAULT 0
+            );
+            CREATE TABLE turns(
+                id INTEGER PRIMARY KEY,query TEXT,answer TEXT,intent TEXT,created_at TEXT
+            );
+        """)
+        db.execute("""
+            INSERT INTO knowledge(id,title,author,body,text_status,raw_json)
+            VALUES(?,?,?,?,?,?)
+        """, (
+            "van/tac-pham/van-ban/thi-ca/luu-huong-ky.json#luu-huong-ky",
+            "Lưu Hương Ký",
+            "Tác giả được quy thuộc Hồ Xuân Hương; tác quyền còn tranh luận",
+            "", "research_source_only",
+            json.dumps({
+                "id": "luu-huong-ky",
+                "_moc_source_id": "luu-huong-ky",
+                "_moc_source_path": "van/tac-pham/van-ban/thi-ca/luu-huong-ky.json",
+                "author": "Tác giả được quy thuộc Hồ Xuân Hương; tác quyền còn tranh luận",
+                "verificationStatus": "research_source_only",
+            }, ensure_ascii=False),
+        ))
+        db.commit()
+
+        class FakeIndex:
+            def run_pipeline(self, query):
+                return {
+                    "score_data": {
+                        "corpus_rows": [], "exact_scores": {},
+                        "bm25_scores": {}, "lev_scores": {}, "jaccard_scores": {},
+                    },
+                    "breakdowns": {}, "graph_hits": [],
+                }
+
+        try:
+            result = UnifiedRetrieval(db, FakeIndex()).retrieve("Hồ Xuân Hương")
+            self.assertNotIn(
+                "van/tac-pham/van-ban/thi-ca/luu-huong-ky.json#luu-huong-ky",
+                [item["canonical_id"] for item in result["literary_evidence"]],
+            )
+        finally:
+            db.close()
+
 if __name__ == "__main__":
     unittest.main()
 
