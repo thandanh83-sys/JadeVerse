@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 659,
     "directoryCount": 106,
-    "referenceEdgeCount": 2091,
+    "referenceEdgeCount": 2095,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -1258,8 +1258,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 13222,
-      "sha256": "c6ab3ac64f5b7af0dfdcb8d332134fe116ba3df279d7964c25389a06f7780e54"
+      "bytes": 13935,
+      "sha256": "9ebbf201d648ffa7caf83fcc691faf7c170b6344bfd46f76abf3e537d4478ad4"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -1314,8 +1314,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 1348,
-      "sha256": "4a66930f0bdd2052b228a0f4ce12310aa35862f9400113859e5c720fdecca8b5"
+      "bytes": 1705,
+      "sha256": "07d62e6690006a0b34361b8d2acfd129ca2058d0998ebfc5b0232978c8d55615"
     },
     {
       "id": "file:./.gitignore",
@@ -8511,8 +8511,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 72513,
-      "sha256": "9b9d0ed52b42676c73f278d7625bd431902f12fbe1e5106456dc808c91939cfa"
+      "bytes": 72579,
+      "sha256": "bef2c681b17792a91236650bee9a93cf5741e9baeae83dce0a2e4f914ea91712"
     },
     {
       "id": "file:./moc/agent/ranking.py",
@@ -8553,8 +8553,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 46790,
-      "sha256": "857dbeaf8adabbb1ee5e8c15d86d15b3ef46b06fd0535143c4033b3b78739a38"
+      "bytes": 47275,
+      "sha256": "e28278dd11f08be1117b16f31492bc5b9ece1aa511ff195ae0a82f35e83595c6"
     },
     {
       "id": "file:./moc/agent/security.py",
@@ -8567,8 +8567,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 11084,
-      "sha256": "cecd6aab444cb02d8ac72e7d31abc15691e06280e1cd7a0996ec85d7dc387d04"
+      "bytes": 11923,
+      "sha256": "486a5fbeff344ec67438a639705ad305c9d0f83b18701845b9d8c866907219c7"
     },
     {
       "id": "file:./moc/agent/security_skills/LICENSE-APACHE-2.0",
@@ -8721,8 +8721,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 78333,
-      "sha256": "40e1322df0294fad6b185189a89c2ae622b25a8f8de9545108f940104405a76f"
+      "bytes": 79689,
+      "sha256": "00bc2790381102f847aeca8d974f4674087cfe54baa16a82038db7eb2c3e4576"
     },
     {
       "id": "file:./moc/knowledge/README.md",
@@ -8987,8 +8987,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 12841,
-      "sha256": "8448316dc65d2288344959be158a08f4be3712b52a1d29a9c6a78a2a1f31a2f1"
+      "bytes": 15430,
+      "sha256": "e9b0eddffba2abbc3b139b1d0b4d2c66bedd0a0136e6a02ddf41471821221009"
     },
     {
       "id": "file:./tests/answer-format.test.mjs",
@@ -10065,8 +10065,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 35003,
-      "sha256": "9b6a9c31c569ea79dffcde29618e45d3b1e6727cffeeee6b66818e541d2805e9"
+      "bytes": 36509,
+      "sha256": "8521c57f2e73c9f1a0e8e30207dab29e9f5c388b6efdb37e354434a21a9a338a"
     },
     {
       "id": "file:./tests/test_moc_retrieval.py",
@@ -10107,8 +10107,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 2998,
-      "sha256": "c38df3af223a7c3840b54f8aa3d2e3f071db10afbef718a482c175c9d767020f"
+      "bytes": 3026,
+      "sha256": "6207eb787e22f25cfc8b7d5ae2b6c4ab193226b776f052b63db8de3716b0e424"
     },
     {
       "id": "file:./tests/test_moc_unified_retrieval.py",
@@ -10121,8 +10121,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 59446,
-      "sha256": "5b789b03a34ceb5c5edebef727a572bf7e25cd151a05adec0b8a9ff34bfca555"
+      "bytes": 62752,
+      "sha256": "77c063c9ed25e3acae950998277f9c8d6447851805b5d4cf4a040b60d237b093"
     },
     {
       "id": "file:./tests/test_normalize_all.py",
@@ -10786,6 +10786,12 @@
     },
     {
       "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "dir:./tests/fixtures",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/fixtures"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
       "to": "file:./.github/workflows/moc-local-agent.yml",
       "relation": "workflow-path-literal",
       "specifier": ".github/workflows/moc-local-agent.yml"
@@ -10819,6 +10825,12 @@
       "to": "file:./tests/test_moc_local_agent.py",
       "relation": "workflow-path-literal",
       "specifier": "tests/test_moc_local_agent.py"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "file:./tools/validate_moc_benchmark.py",
+      "relation": "workflow-path-literal",
+      "specifier": "tools/validate_moc_benchmark.py"
     },
     {
       "from": "file:./.github/workflows/normalize-data.yml",
@@ -10903,6 +10915,18 @@
       "to": "file:./tools/validate_data.py",
       "relation": "workflow-path-literal",
       "specifier": "tools/validate_data.py"
+    },
+    {
+      "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "dir:./js/runtime",
+      "relation": "workflow-path-literal",
+      "specifier": "js/runtime/**"
+    },
+    {
+      "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "file:./.github/workflows/validate-runtime.yml",
+      "relation": "workflow-path-literal",
+      "specifier": ".github/workflows/validate-runtime.yml"
     },
     {
       "from": "file:./.github/workflows/validate-runtime.yml",
