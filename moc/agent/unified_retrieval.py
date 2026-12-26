@@ -316,19 +316,24 @@ class UnifiedRetrieval:
         literary_index: Any,
         feedback_counts_provider: Any = None,
         now_provider: Any = None,
+        *,
+        datahub_ablation: bool = False,
     ):
         self.db = connection
         self.index = literary_index
         self.feedback_counts_provider = feedback_counts_provider
         self.now_provider = now_provider
+        # The normal constructor is always ON. The only OFF path is an
+        # explicit, immutable evaluation instance created for paired CI.
+        self._include_datahub_metadata = not bool(datahub_ablation)
         self.last_datahub_query_constraints: list[str] = []
         self.last_datahub_metadata_candidate_ids: list[str] = []
         self._ensure_schema()
 
     @property
     def include_datahub_metadata(self) -> bool:
-        """DataHub metadata enrichment is mandatory; there is no runtime OFF switch."""
-        return True
+        """Read-only policy: ON by default; OFF only on an explicit CI ablation instance."""
+        return self._include_datahub_metadata
 
     def _ensure_schema(self) -> None:
         knowledge_columns = {

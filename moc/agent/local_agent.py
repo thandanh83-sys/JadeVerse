@@ -243,7 +243,7 @@ class AgentResult:
 
 
 class LocalStore:
-    def __init__(self, db_path: str | Path):
+    def __init__(self, db_path: str | Path, *, datahub_ablation: bool = False):
         self.path = Path(db_path).expanduser()
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.db = sqlite3.connect(str(self.path))
@@ -315,6 +315,7 @@ class LocalStore:
         self.unified_retrieval = UnifiedRetrieval(
             self.db, self.index,
             feedback_counts_provider=self._feedback_counts_snapshot,
+            datahub_ablation=datahub_ablation,
         )
         self.last_reasoning_trace: dict[str, Any] = {}
         self.last_ranking_breakdown: dict[str, dict[str, float]] = {}
@@ -1966,9 +1967,17 @@ class TextComposer:
 
 
 class MocLocalAgent:
-    def __init__(self, db_path: str | Path | None = None):
+    def __init__(
+        self,
+        db_path: str | Path | None = None,
+        *,
+        datahub_ablation: bool = False,
+    ):
         default_db = Path.home() / ".moc" / "agent-memory.sqlite3"
-        self.store = LocalStore(db_path or os.environ.get("MOC_AGENT_DB", default_db))
+        self.store = LocalStore(
+            db_path or os.environ.get("MOC_AGENT_DB", default_db),
+            datahub_ablation=datahub_ablation,
+        )
         self.security_policy = LiteraryOnlyPolicy()
         self.output_attestor = OutputAttestor()
         self.security_skill_registry = SecuritySkillRegistry(attestor=self.output_attestor)

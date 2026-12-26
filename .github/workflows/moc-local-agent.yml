@@ -223,6 +223,22 @@ jobs:
               assert metrics["datahub_enabled_case_count"] == report["case_count"], (name, metrics)
               assert metrics["datahub_disabled_case_count"] == 0, (name, metrics)
           PY
+      - name: Measure paired DataHub metadata ablation on the same corpus snapshot
+        run: |
+          python -m moc.agent --db /tmp/moc-full-data.sqlite3 --evaluate-datahub-ablation --benchmark tests/fixtures/moc-retrieval-realworld-40.jsonl > moc-datahub-ablation-report.json
+          cat moc-datahub-ablation-report.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("moc-datahub-ablation-report.json").read_text(encoding="utf-8"))
+          assert report["version"] == "moc.datahub-ablation.v1", report
+          assert report["mode"] == "controlled_ci_only", report
+          assert report["benchmark_case_count"] == 40, report
+          assert report["datahub_enabled"]["datahub_policy"] == "mandatory_on", report
+          assert report["datahub_disabled"]["datahub_policy"] == "controlled_off", report
+          assert report["datahub_enabled"]["case_count"] == report["datahub_disabled"]["case_count"], report
+          assert report["corpus_snapshot_sha256"], report
+          PY
       - name: Upload retrieval benchmark report
         if: always()
         uses: actions/upload-artifact@v4
@@ -230,6 +246,7 @@ jobs:
           name: moc-retrieval-benchmark-reports
           path: |
             moc-retrieval-*-report.json
+            moc-datahub-ablation-report.json
             moc-chinh-phu-diagnostic.json
             moc-data-integrity-report.json
             moc-graph-integrity-report.json

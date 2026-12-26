@@ -613,6 +613,25 @@ class UnifiedRetrievalTests(unittest.TestCase):
         result = engine.retrieve("Nguyễn Trãi")
         self.assertTrue(result["diagnostics"]["datahub_enabled"])
 
+    def test_datahub_metadata_can_be_disabled_only_by_explicit_ablation_constructor(self):
+        class FakeIndex:
+            def run_pipeline(self, query):
+                return {
+                    "score_data": {
+                        "corpus_rows": [], "exact_scores": {},
+                        "bm25_scores": {}, "lev_scores": {},
+                    },
+                    "breakdowns": {}, "graph_hits": [],
+                }
+
+        engine = UnifiedRetrieval(self.db, FakeIndex(), datahub_ablation=True)
+        self.assertFalse(engine.include_datahub_metadata)
+        with self.assertRaises(AttributeError):
+            engine.include_datahub_metadata = True
+        result = engine.retrieve("Nguyễn Trãi")
+        self.assertFalse(result["diagnostics"]["datahub_enabled"])
+        self.assertEqual(result["diagnostics"]["branch_latency_ms"]["datahub_metadata_ms"], 0.0)
+
     def test_datahub_normalized_exact_id_keeps_exact_anchor(self):
         class FakeIndex:
             def run_pipeline(self, query):
