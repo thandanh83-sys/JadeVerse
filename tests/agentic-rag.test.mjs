@@ -135,7 +135,7 @@ test('RagEngine applies the agentic plan and records bounded retrieval assessmen
         })
     });
     assert.equal(result.source, 'moc-native-grounded');
-    assert.equal(result.evidenceContract.version, 'moc.evidence.v1');
+    assert.equal(result.evidenceContract.version, 'moc.evidence.v2');
     assert.deepEqual(result.evidenceContract.selectedIds, ['work-a']);
     assert.equal(result.evidenceContract.items[0].sourcePath, 'van/work-a.json');
     assert.equal(result.evidenceContract.items[0].contentVerified, true);
