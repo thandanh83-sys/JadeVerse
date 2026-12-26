@@ -101,10 +101,8 @@ export const SmartInputParser = {
       const entities = contractEntities.map(entity => ({
         id: entity.id || null, name: entity.name || null, type: entity.type || null
       }));
-      const ambiguityStatus = understanding?.ambiguity?.detected === true
-        || understanding?.semanticAxis?.ambiguity?.detected === true ? 'detected'
-        : (understanding?.ambiguity?.detected === false
-          || understanding?.semanticAxis?.ambiguity?.detected === false ? 'clear' : 'not_evaluated');
+      // Empty input cannot establish that entity ambiguity was evaluated.
+      const ambiguityStatus = 'not_evaluated';
       const excludeIds = Array.isArray(options.excludeIds)
         ? [...new Set(options.excludeIds.filter(value => typeof value === 'string' && value.trim()))]
         : [];
