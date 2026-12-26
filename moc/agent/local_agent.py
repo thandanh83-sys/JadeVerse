@@ -1393,7 +1393,7 @@ class LocalStore:
 
 
 class IntentEngine:
-    """Deterministic input understanding and retrieval-query planning."""
+    """Deterministic input contract builder backed by the existing Knowledge Store."""
 
     @staticmethod
     def classify(query: str) -> str:
@@ -1408,15 +1408,149 @@ class IntentEngine:
             return "list"
         return "lookup"
 
-    @classmethod
-    def prepare(cls, query: str) -> dict[str, str]:
-        """Preserve the user's input while removing only leading task operators.
+    @staticmethod
+    def _phrase_position(query_norm: str, value: Any) -> int | None:
+        candidate = normalize(str(value or ""))
+        if not candidate:
+            return None
+        match = re.search(rf"(?<![a-z0-9]){re.escape(candidate)}(?![a-z0-9])", query_norm)
+        return match.start() if match else None
 
-        Retrieval should search for the subject, not let words such as
-        'phân tích' or 'so sánh' dilute an exact title/ID/path anchor.
-        The original query remains available to composition and audit.
+    @classmethod
+    def _resolve_catalog_entities(
+        cls, query: str, store: Any = None
+    ) -> tuple[list[dict[str, Any]], str]:
+        if store is None or not hasattr(store, "db"):
+            return [], "not_evaluated"
+        try:
+            rows = store.db.execute(
+                "SELECT id,title,author,raw_json,record_kind FROM knowledge"
+            ).fetchall()
+        except (AttributeError, sqlite3.Error):
+            return [], "not_evaluated"
+        if not rows:
+            return [], "not_evaluated"
+
+        query_norm = normalize(query)
+        candidates: dict[tuple[str, str], tuple[int, int, dict[str, Any]]] = {}
+
+        def add_candidate(
+            entity_id: Any, name: Any, entity_type: str, priority: int = 2
+        ) -> None:
+            clean_name = str(name or "").strip()
+            position = cls._phrase_position(query_norm, clean_name)
+            if position is None:
+                return
+            clean_id = str(entity_id).strip() if entity_id is not None else ""
+            entity = {
+                "id": clean_id or None,
+                "name": clean_name,
+                "type": entity_type,
+            }
+            key = (entity_type, normalize(clean_name))
+            current = candidates.get(key)
+            candidate = (position, priority, entity)
+            if current is None or (position, priority) < (current[0], current[1]):
+                candidates[key] = candidate
+
+        for row in rows:
+            try:
+                metadata = json.loads(row["raw_json"] or "{}")
+            except (TypeError, json.JSONDecodeError):
+                metadata = {}
+            if not isinstance(metadata, dict):
+                metadata = {}
+
+            source_path = str(
+                metadata.get("_moc_source_path")
+                or metadata.get("_moc_repo_path")
+                or ""
+            ).replace("\\", "/").casefold()
+            raw_id = metadata.get("id") or str(row["id"] or "").rsplit("#", 1)[-1]
+            title = str(row["title"] or "").strip()
+
+            # Profile identity comes from a dedicated author record, not
+            # biography prose or an inferred attribution.
+            is_author_profile = (
+                "/tac-gia/" in f"/{source_path}"
+                or str(raw_id).startswith("tac-gia-")
+            )
+            if is_author_profile:
+                author_name = title
+                for prefix in ("Chân Dung Tác Giả:", "Chan Dung Tac Gia:"):
+                    if normalize(author_name).startswith(normalize(prefix)):
+                        author_name = author_name[len(prefix):].strip()
+                        break
+                add_candidate(raw_id, author_name, "author", 0)
+
+            path_is_catalog = source_path.endswith("tac-pham/danh-muc.json")
+            is_character = (
+                "/nhan-vat/" in f"/{source_path}"
+                or str(metadata.get("entityType") or metadata.get("entity_type") or "").casefold() == "character"
+            )
+            entity_type = "character" if is_character else "work"
+            if title:
+                add_candidate(raw_id, title, entity_type, 0 if path_is_catalog else 1)
+
+            aliases = []
+            for key in ("aliases", "alias", "alternateTitles", "alternate_titles", "slug", "key"):
+                value = metadata.get(key)
+                aliases.extend(value if isinstance(value, list) else [value])
+            for alias in aliases:
+                add_candidate(raw_id, alias, entity_type, 0 if path_is_catalog else 1)
+
+            author_name = str(metadata.get("author") or row["author"] or "").strip()
+            author_id = metadata.get("authorId") or metadata.get("author_id")
+            if author_name:
+                add_candidate(author_id, author_name, "author", 1 if author_id else 2)
+
+        ordered = sorted(
+            candidates.values(),
+            key=lambda item: (item[0], item[1], item[2]["type"], item[2]["name"].casefold()),
+        )
+        entities = [item[2] for item in ordered]
+        comparison_cues = (
+            "so sanh", "doi chieu", "khac nhau", "giong nhau",
+            "khac gi", "va", "dat canh", "tuong dong",
+        )
+        relation_cues = ("cua", "trong", "gioi thieu", "tim")
+        distinct = {(entity["type"], normalize(entity["name"])) for entity in entities}
+        author_work_pair = (
+            len(distinct) == 2
+            and {entity["type"] for entity in entities} == {"author", "work"}
+        )
+        ambiguous = (
+            len(distinct) >= 2
+            and not author_work_pair
+            and not any(cls._phrase_position(query_norm, cue) is not None for cue in comparison_cues)
+            and not any(cls._phrase_position(query_norm, cue) is not None for cue in relation_cues)
+        )
+        reference_cues = (
+            "tac pham nay", "bai tho nay", "tac pham do", "bai tho do",
+            "nhan vat nay", "no", "ong ay", "ba ay",
+        )
+        dangling_reference = (
+            not entities
+            and any(cls._phrase_position(query_norm, cue) is not None for cue in reference_cues)
+        )
+        return entities, "detected" if ambiguous or dangling_reference else "clear"
+
+    @classmethod
+    def prepare(
+        cls,
+        query: str,
+        store: Any = None,
+        options: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        """Preserve raw input and build the shared moc.input.v2 contract.
+
+        Entity resolution uses only already-ingested catalogue/profile records.
+        Without a populated local catalogue, ambiguity stays not_evaluated rather
+        than being reported as clear by assumption.
         """
-        raw = str(query or "").strip()
+        options = options if isinstance(options, dict) else {}
+        original = str(query or "")
+        raw = original.strip()
         intent = cls.classify(raw)
         prefixes = {
             "analysis": r"^(?:hãy\s+|hay\s+)?(?:phân\s+tích|phan\s+tich|cảm\s+nhận|cam\s+nhan|bình\s+giảng|binh\s+giang|ý\s+nghĩa|y\s+nghia)\s*",
@@ -1425,34 +1559,78 @@ class IntentEngine:
             "list": r"^(?:hãy\s+|hay\s+)?(?:liệt\s+kê|liet\s+ke|danh\s+sách|danh\s+sach|kể\s+tên|ke\s+ten)\s*",
         }
         pattern = prefixes.get(intent)
-        retrieval_query = re.sub(pattern, "", raw, count=1, flags=re.IGNORECASE).strip(" \t,;:-") if pattern else raw
+        retrieval_query = (
+            re.sub(pattern, "", raw, count=1, flags=re.IGNORECASE).strip(" \t,;:-")
+            if pattern else raw
+        )
         if not retrieval_query:
             retrieval_query = raw
+
+        entities, ambiguity_status = cls._resolve_catalog_entities(raw, store)
+        context_entities = options.get("context_entities", options.get("contextEntities", []))
+        if not isinstance(context_entities, list):
+            context_entities = []
+        clean_context_entities = []
+        for entity in context_entities:
+            if not isinstance(entity, dict):
+                continue
+            clean_context_entities.append({
+                "id": entity.get("id") if isinstance(entity.get("id"), str) else None,
+                "name": entity.get("name") if isinstance(entity.get("name"), str) else None,
+                "type": entity.get("type") if isinstance(entity.get("type"), str) else None,
+            })
+
+        query_norm = normalize(raw)
+        reference_cues = (
+            "tac pham nay", "bai tho nay", "tac pham do", "bai tho do",
+            "nhan vat nay", "no", "ong ay", "ba ay",
+        )
+        has_reference = any(
+            cls._phrase_position(query_norm, cue) is not None for cue in reference_cues
+        )
+        if has_reference and not entities and clean_context_entities:
+            entities = [
+                entity for entity in clean_context_entities
+                if entity.get("id") or entity.get("name")
+            ]
+            if ambiguity_status == "not_evaluated" and entities:
+                ambiguity_status = "clear"
+        elif has_reference and not entities and ambiguity_status == "clear":
+            ambiguity_status = "detected"
+
+        exclude_ids = options.get("exclude_ids", options.get("excludeIds", []))
+        if not isinstance(exclude_ids, list):
+            exclude_ids = []
+        clean_exclude_ids = list(dict.fromkeys(
+            value for value in exclude_ids
+            if isinstance(value, str) and value.strip()
+        ))
+
         normalized = normalize(raw)
+        query_variants = list(dict.fromkeys(value for value in (retrieval_query,) if value))[:3]
         request_contract = {
             "version": "moc.input.v2",
-            "original_query": str(query or ""),
+            "original_query": original,
             "analysis_query": normalized,
             "retrieval_query": retrieval_query,
             "request_query": raw,
             "subject_query": retrieval_query,
             "intent": intent,
-            # Python currently has no equivalent catalogue entity resolver or
-            # dialogue ambiguity detector. Report that explicitly rather than
-            # manufacturing parity with the JS runtime.
-            "entities": [],
-            "ambiguity_status": "not_evaluated",
-            "exclude_ids": [],
-            "context_entities": [],
+            "entities": entities,
+            "ambiguity_status": ambiguity_status,
+            "exclude_ids": clean_exclude_ids,
+            "context_entities": clean_context_entities,
             "core_keyword": retrieval_query,
             "facet_query": retrieval_query,
-            "query_variants": list(dict.fromkeys(value for value in (retrieval_query,) if value))[:3],
+            "query_variants": query_variants,
         }
         return {
-            "raw": raw, "normalized": normalized, "intent": intent,
-            "retrieval_query": retrieval_query, "request_contract": request_contract,
+            "raw": raw,
+            "normalized": normalized,
+            "intent": intent,
+            "retrieval_query": retrieval_query,
+            "request_contract": request_contract,
         }
-
 
 class TextComposer:
     """Template-and-evidence generation, deliberately not an LLM."""
@@ -1658,7 +1836,7 @@ class MocLocalAgent:
             # contract as the website runtime. Intent classification remains
             # deterministic; UnifiedRetrieval owns candidate generation,
             # metadata constraints, ID/path matching, deduplication and ranking.
-            input_request = IntentEngine.prepare(original_query)
+            input_request = IntentEngine.prepare(original_query, store=self.store)
             intent = input_request["intent"]
             gateway_result = self.invoke_tool(
                 "search_literary_corpus",

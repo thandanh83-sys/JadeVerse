@@ -347,5 +347,42 @@ test('Service Worker precaches app-shell modules before bulk data with bounded c
     assert.ok(appIndex < dataIndex, 'Mộc public facade must be fetched before bulk data');
     assert.ok(masterIndex < dataIndex, 'Mộc orchestrator must be fetched before bulk data');
     assert.ok(maximumActive <= 8, `Precache concurrency exceeded 8: ${maximumActive}`);
-    assert.equal(requested.length, 29, 'Every manifest asset should be attempted');
+    const expectedCritical = [
+        '/index.html',
+        '/js/config.js',
+        '/js/ai.js',
+        '/js/main.js',
+        '/js/ai/moc-master.js',
+        '/js/runtime/agentic-rag.js',
+        '/js/runtime/rag-engine.js',
+        '/js/network/data-hub.js'
+    ];
+    for (const suffix of expectedCritical) {
+        assert.ok(
+            requested.some(url => url.endsWith(suffix)),
+            `Mandatory app-shell asset was not precached: ${suffix}`
+        );
+    }
+    assert.ok(requested.length > 29, 'Mandatory shell assets omitted from the test manifest must still be added');
+});
+
+test('Service Worker reports the revision of the active controller to clients', () => {
+    const listeners = new Map();
+    const context = {
+        self: {
+            location: { origin: 'https://example.test', href: 'https://example.test/app/sw.js' },
+            registration: {},
+            addEventListener(name, handler) { listeners.set(name, handler); }
+        },
+        URL, Response, AbortController, setTimeout, clearTimeout, console,
+        Promise, Set, Array, Object, String, RegExp, Map
+    };
+    vm.runInNewContext(source, context, { filename: 'sw.js' });
+    const replies = [];
+    listeners.get('message')({
+        data: { type: 'MOC_GET_CACHE_VERSION' },
+        ports: [{ postMessage(value) { replies.push(value); } }]
+    });
+    assert.deepEqual(replies.map(value => value.type), ['MOC_CACHE_VERSION']);
+    assert.equal(replies[0].version, cacheVersion);
 });

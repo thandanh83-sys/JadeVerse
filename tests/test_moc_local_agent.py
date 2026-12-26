@@ -1015,3 +1015,42 @@ class UnifiedInputContractTests(unittest.TestCase):
                     agent.ask("x" * 5001)
             finally:
                 agent.close()
+
+    def test_catalog_input_contract_resolves_entities_and_reports_ambiguity(self):
+        self.agent.ingest(self.corpus, source_root=self.root)
+
+        single = IntentEngine.prepare("Phân tích Bài thơ A", store=self.agent.store)
+        self.assertEqual(single["request_contract"]["entities"], [
+            {"id": "bai-tho-a", "name": "Bài thơ A", "type": "work"}
+        ])
+        self.assertEqual(single["request_contract"]["ambiguity_status"], "clear")
+
+        multi = IntentEngine.prepare("Bài thơ A Bài thơ B", store=self.agent.store)
+        self.assertEqual(
+            [item["name"] for item in multi["request_contract"]["entities"]],
+            ["Bài thơ A", "Bài thơ B"],
+        )
+        self.assertEqual(multi["request_contract"]["ambiguity_status"], "detected")
+
+        comparison = IntentEngine.prepare(
+            "So sánh Bài thơ A và Bài thơ B", store=self.agent.store
+        )
+        self.assertEqual(comparison["request_contract"]["ambiguity_status"], "clear")
+
+    def test_input_contract_forwards_context_entities_and_exclusions(self):
+        self.agent.ingest(self.corpus, source_root=self.root)
+        prepared = IntentEngine.prepare(
+            "Phân tích tác phẩm này",
+            store=self.agent.store,
+            options={
+                "context_entities": [{"id": "bai-tho-a", "name": "Bài thơ A", "type": "work"}],
+                "exclude_ids": ["bai-tho-b", "bai-tho-b", 7],
+            },
+        )
+        contract = prepared["request_contract"]
+        self.assertEqual(contract["context_entities"], [
+            {"id": "bai-tho-a", "name": "Bài thơ A", "type": "work"}
+        ])
+        self.assertEqual(contract["exclude_ids"], ["bai-tho-b"])
+        self.assertEqual(contract["entities"][0]["id"], "bai-tho-a")
+        self.assertEqual(contract["ambiguity_status"], "clear")

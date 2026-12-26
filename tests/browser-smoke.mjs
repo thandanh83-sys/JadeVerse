@@ -611,29 +611,85 @@ try {
     await page.locator('#btn-close-settings').click();
     await page.waitForFunction(() => document.querySelector('#settings-modal')?.open === false);
 
-    // Service Worker cache validation uses the version actually declared by sw.js.
+    // Verify the active controller revision, not merely the newest sw.js on disk.
+    // Then wait for the matching cache and all mandatory shell modules to exist.
     await page.waitForFunction(
-        () => Boolean(navigator.serviceWorker?.controller),
+        async () => {
+            const controller = navigator.serviceWorker?.controller;
+            if (!controller) return false;
+
+            const source = await fetch('./sw.js?moc-cache-check=' + Date.now(), {
+                cache: 'no-store'
+            }).then(response => response.text());
+            const expectedVersion = source.match(/const CACHE_VERSION = ['"]([^'"]+)['"]/)?.[1];
+            if (!expectedVersion) return false;
+
+            const activeVersion = await new Promise(resolve => {
+                const channel = new MessageChannel();
+                const timeout = setTimeout(() => resolve(null), 3000);
+                channel.port1.onmessage = event => {
+                    clearTimeout(timeout);
+                    resolve(event.data?.version || null);
+                    channel.port1.close();
+                };
+                controller.postMessage({ type: 'MOC_GET_CACHE_VERSION' }, [channel.port2]);
+            });
+            if (activeVersion !== expectedVersion) return false;
+
+            const cacheNames = await caches.keys();
+            if (!cacheNames.includes('jadeverse-static-' + expectedVersion)) return false;
+            const cache = await caches.open('jadeverse-static-' + expectedVersion);
+            const absolute = path => new URL(path, location.href).href;
+            const required = [
+                './index.html',
+                './js/ai.js',
+                './js/ai/moc-master.js',
+                './js/runtime/rag-engine.js',
+                './js/network/data-hub.js'
+            ];
+            const matches = await Promise.all(required.map(path => cache.match(absolute(path))));
+            return matches.every(Boolean);
+        },
         null,
-        { timeout: 30000 }
+        { timeout: 60000 }
     );
+
     const cacheState = await page.evaluate(async () => {
-        const source = await fetch('./sw.js', { cache: 'no-store' }).then(response => response.text());
+        const source = await fetch('./sw.js?moc-cache-report=' + Date.now(), {
+            cache: 'no-store'
+        }).then(response => response.text());
         const version = source.match(/const CACHE_VERSION = ['"]([^'"]+)['"]/)?.[1];
-        if (!version) return { version: null, staticCache: false, appModule: false, masterModule: false };
-        const cache = await caches.open(`jadeverse-static-${version}`);
+        if (!version) return { version: null, activeVersion: null, appModule: false, masterModule: false };
+        const activeVersion = await new Promise(resolve => {
+            const channel = new MessageChannel();
+            const timeout = setTimeout(() => resolve(null), 3000);
+            channel.port1.onmessage = event => {
+                clearTimeout(timeout);
+                resolve(event.data?.version || null);
+                channel.port1.close();
+            };
+            navigator.serviceWorker.controller.postMessage(
+                { type: 'MOC_GET_CACHE_VERSION' }, [channel.port2]
+            );
+        });
+        const cache = await caches.open('jadeverse-static-' + version);
         const absolute = path => new URL(path, location.href).href;
         return {
             version,
-            staticCache: true,
+            activeVersion,
             appModule: Boolean(await cache.match(absolute('./js/ai.js'))),
             masterModule: Boolean(await cache.match(absolute('./js/ai/moc-master.js'))),
+            ragEngine: Boolean(await cache.match(absolute('./js/runtime/rag-engine.js'))),
+            dataHub: Boolean(await cache.match(absolute('./js/network/data-hub.js'))),
             html: Boolean(await cache.match(absolute('./index.html')))
         };
     });
-    assert.ok(cacheState.version, 'Could not read the active Service Worker cache version');
+    assert.ok(cacheState.version, 'Could not read the deployed Service Worker cache version');
+    assert.equal(cacheState.activeVersion, cacheState.version, 'Active Service Worker revision does not match deployed sw.js');
     assert.equal(cacheState.appModule, true, 'Mộc public facade is missing from static precache');
     assert.equal(cacheState.masterModule, true, 'Mộc orchestrator is missing from static precache');
+    assert.equal(cacheState.ragEngine, true, 'Unified RAG runtime is missing from static precache');
+    assert.equal(cacheState.dataHub, true, 'DataHub is missing from static precache');
     assert.equal(cacheState.html, true, 'Homepage is missing from static precache');
 
     // Warm the current page's data cache before simulating a network outage.

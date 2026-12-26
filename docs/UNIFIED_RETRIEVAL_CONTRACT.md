@@ -34,8 +34,11 @@ This preserves Mộc's independence. ChatGPT, Gemini and Groq are not dependenci
 
 The input-to-retrieval handoff is a structured contract, not a second parser:
 
-- Preserve the exact raw question as `original_query` / `retrieval_query`; exact ID and repository-path resolution must inspect this unchanged string first.
-- Keep `subject_query` separate: it removes leading task operators and is the query used for subject-focused ranking. `analysis_query` is the normalized full question, not a replacement for either exact input or subject query.
+- Preserve the exact raw question as `original_query`; `request_query` preserves its trimmed form. `retrieval_query` / `subject_query` contains the subject after removal of only recognized leading task operators. Exact ID and repository-path resolution must inspect the unchanged original input first.
+- Keep `analysis_query` as the normalized full question, not a replacement for the original input or subject query.
+- Python resolves work/author/character entities only from already-ingested `knowledge` records. It does not infer names from biography prose; author-profile names come from the explicit author-profile title/path, and work IDs come from catalog/source record metadata.
+- When the local catalogue is absent or empty, Python reports `ambiguity_status: not_evaluated`. With a populated catalogue, it reports `clear` or `detected`; unresolved dangling references are not silently assigned an entity.
+- Python forwards validated `context_entities` and `exclude_ids` through the same snake_case contract fields used by the browser runtime.
 - Forward `coreKeyword` and `facetQuery` as bounded search variants. The planner does not replace the original question with a lossy normalized form.
 - Forward the parser's intent/focus and Input Understanding's semantic intent. Explicit source-verification, comparison, literary-analysis and poetics intents take precedence over weaker lexical classification.
 - Forward resolved entity ID/name, extracted work/author/character/genre/era entities, reference state and ambiguity state.
@@ -102,8 +105,9 @@ The current merge unifies input routing, structured Input-to-RAG handoff, exact 
 
 ## 7. Acceptance gates still open
 
-1. Re-run focused JavaScript tests and browser E2E on the final manifest-updated `main` SHA.
+1. Re-run focused Python Local Agent, JavaScript RAG/DataHub, local Browser E2E and Live Browser E2E on the final manifest-updated `main` SHA; the active Service Worker must report the same cache revision as the deployed script and must contain the mandatory Mộc shell modules.
 2. Run a larger labelled benchmark against real data for both runtimes; report record-level and work-level recall separately.
-3. Review the legacy 8-case ground truth without weakening exact ID/path identity.
-4. Establish whether cross-runtime ranking parity is required. If yes, choose an explicit deployment contract (shared service or a tested parity port) before changing the frozen Store formula.
-5. Complete whole-system acceptance for Runtime, Memory, Knowledge, Agent/Reasoning, Security and UI. Passing retrieval tests alone does not mean the complete Mộc system is accepted.
+3. Complete and independently review the 1,000-case source-grounded benchmark. The manifest is a target contract, not a populated benchmark; do not fabricate labels or excerpts.
+4. Review the legacy 8-case ground truth without weakening exact ID/path identity.
+5. Keep ranking differences explicit; choose a separate deployment contract only if score parity becomes a requirement. Do not change frozen Store v1.2 mathematics merely to match the browser scorer.
+6. Complete whole-system acceptance for Runtime, Memory, Knowledge, Agent/Reasoning, Security and UI. Passing retrieval tests alone does not mean the complete Mộc system is accepted.
