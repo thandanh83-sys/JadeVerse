@@ -520,6 +520,29 @@ class UnifiedRetrievalTests(unittest.TestCase):
         self.assertEqual(result["literary_evidence"][0]["canonical_id"], "work-b")
         self.assertTrue(result["conversation_context"])
 
+    def test_tone_aware_gate_distinguishes_trang_from_trang(self):
+        from moc.agent.unified_retrieval import UnifiedRetrieval
+
+        wrong_work = {
+            "matched_branches": ["bm25_mml"],
+            "record": {
+                "title": "Tự Tình",
+                "author": "Hồ Xuân Hương",
+                "body": "Vầng trăng bóng xế khuyết chưa tròn.",
+            },
+        }
+        right_work = {
+            "matched_branches": ["bm25_mml"],
+            "record": {
+                "title": "Bánh Trôi Nước",
+                "author": "Hồ Xuân Hương",
+                "body": "Thân em vừa trắng lại vừa tròn.",
+            },
+        }
+        query = "bài thơ có câu thân em vừa trắng lại vừa tròn"
+        self.assertFalse(UnifiedRetrieval._passes_query_evidence_gate(wrong_work, [query]))
+        self.assertTrue(UnifiedRetrieval._passes_query_evidence_gate(right_work, [query]))
+
 
 if __name__ == "__main__":
     unittest.main()
