@@ -135,10 +135,10 @@ def _normalise_labels(case: Mapping[str, Any], index: int) -> list[dict[str, Any
 
 def _pair_dedup_key(identity: Mapping[str, set[str]]) -> tuple[Any, ...]:
     ids = tuple(sorted(identity.get("ids", set())))
-    paths = tuple(sorted(
+    paths = tuple(sorted({
         path[5:] if path.startswith("data/") else path
         for path in identity.get("paths", set())
-    ))
+    }))
     return (ids, paths)
 
 
