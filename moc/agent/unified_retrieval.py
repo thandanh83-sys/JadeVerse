@@ -1146,7 +1146,7 @@ class UnifiedRetrieval:
             path = str(
                 item.get("source_path") or item.get("repository_path")
                 or item.get("canonical_id") or ""
-            ).replace("\\\\", "/").casefold()
+            ).replace("\\", "/").casefold()
             if "/van-ban/" in ("/" + path.lstrip("/")):
                 return 0
             if "/danh-gia/" in ("/" + path.lstrip("/")):
