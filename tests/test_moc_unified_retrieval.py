@@ -114,10 +114,23 @@ class UnifiedRetrievalTests(unittest.TestCase):
                 }
 
         result = UnifiedRetrieval(self.db, FakeIndex()).retrieve("Nguyễn Trãi")
-        self.assertFalse(any(
-            item["canonical_id"] in {"work-a", "van/tac-pham/van-ban/thi-ca/work-a.json#work-a"}
-            for item in result["literary_evidence"]
-        ))
+        attributed = [
+            item for item in result["literary_evidence"]
+            if item["canonical_id"] in {
+                "work-a", "van/tac-pham/van-ban/thi-ca/work-a.json#work-a"
+            }
+        ]
+        # A qualified traditional attribution may remain discoverable, but it
+        # must never be represented as a confirmed author match.
+        for item in attributed:
+            self.assertIn("datahub_disputed_author", item["matched_branches"])
+            self.assertGreaterEqual(item["tier"], 3)
+            self.assertEqual(item["attribution_status"], "disputed")
+            self.assertEqual(
+                item["answer_qualification"],
+                "traditional_attribution_disputed",
+            )
+            self.assertNotIn("datahub_author", item["matched_branches"])
 
     def test_path_normalization_and_parts(self):
         self.assertEqual(normalize_path(r".\\DATA\\Van///File.JSON"), "DATA/Van/File.JSON")
