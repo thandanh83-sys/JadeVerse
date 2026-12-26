@@ -1,6 +1,6 @@
 {
   "version": "0.0.0",
-  "updatedAt": "2026-12-25",
+  "updatedAt": "2026-12-26",
   "hashAlgorithm": "git-blob-sha1",
   "description": "Git blob SHA-1 revision tokens for offline delta updates. Covers every non-AI file under data/ except this self-referential manifest.",
   "files": {
@@ -10,7 +10,7 @@
     "./data/manifests/node-tinh-hoa.json": "348e7da4a79d142a94b29a73d1424125f7e34d1b",
     "./data/manifests/node-triet-thuyet.json": "afdd054843a0729822a5cb9e12fa1f4c57f02d45",
     "./data/manifests/static-assets.json": "c8f4a97b2cb2b48661a1bf037da0bf2dac028caf",
-    "./data/manifests/system-map.json": "fe1994c22a471c457644167a037259bc30c33554",
+    "./data/manifests/system-map.json": "150a630825b80fbf0afa38e09d4b7e244b5ad133",
     "./data/van/README.md": "1fb8532222c2270949e26db6df4f66093d1f1492",
     "./data/van/tac-gia/danh-muc.json": "1ea677c88d244472a869056c8c21814e32a9ce1a",
     "./data/van/tac-gia/tac-gia-aesop.json": "69e50c7e3b6f1463288b563b2e8ae1ccb22e0464",

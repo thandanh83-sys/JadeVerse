@@ -29,9 +29,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 643,
+    "fileCount": 645,
     "directoryCount": 105,
-    "referenceEdgeCount": 2077,
+    "referenceEdgeCount": 2080,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -43,9 +43,9 @@
       "documentation": 16,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
-      "root-or-configuration": 37,
+      "root-or-configuration": 38,
       "styles": 6,
-      "tests": 81
+      "tests": 82
     },
     "filesByMocRole": {
       "application-organ": 6,
@@ -65,12 +65,12 @@
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
-      "system-configuration": 35,
+      "system-configuration": 36,
       "system-maintenance": 10,
-      "verification": 81,
+      "verification": 82,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 643
+    "filesWithMocFootprint": 645
   },
   "directories": [
     {
@@ -1725,7 +1725,7 @@
       },
       "format": "json",
       "bytes": 37117,
-      "sha256": "57c7b35c6659fdcb6314c8a00f23c7176742cbc77134cd2eeae894b23fa148e9"
+      "sha256": "aa33177102798598829aaaa9db95e3e75d4dfd3ccde9795448ec9761889bdd6d"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1823,7 +1823,7 @@
       },
       "format": "json",
       "bytes": 640673,
-      "sha256": "58ad22a89bfe8d0827b90331bc830ee3653b146941fdb727722c6248fb81cd74"
+      "sha256": "aa347b08c5b528dcc1bedccf4b6e4c028643a2ff0a7e02f5370a14149a5bb4f0"
     },
     {
       "id": "file:./data/van/README.md",
@@ -8431,8 +8431,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 58717,
-      "sha256": "6f626a656eb45a0b3e84c30cd90a059510a0c2b223ff9918fa0f5bb02d41db3b"
+      "bytes": 59228,
+      "sha256": "ca39c4d05c8ff16f4fae22576f5624fb58171f7581630db5ba8fe48662f2da22"
     },
     {
       "id": "file:./moc/agent/ranking.py",
@@ -8629,6 +8629,20 @@
       "format": "py",
       "bytes": 27647,
       "sha256": "36e73dbd7e36d24b6b4d743f6cad53466eb6113e438c97d93c5fe9e43a6b6d1e"
+    },
+    {
+      "id": "file:./moc/agent/unified_retrieval.py",
+      "path": "./moc/agent/unified_retrieval.py",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "py",
+      "bytes": 17656,
+      "sha256": "cc0e376801ead3d4e31e337046db9fbad5974bf533b2b7c37eee02d1dae4c6b3"
     },
     {
       "id": "file:./moc/knowledge/README.md",
@@ -9903,6 +9917,20 @@
       "format": "py",
       "bytes": 30322,
       "sha256": "fe7d3dc5a0cc4ccab8ef2e3986103ed37946ca57a7b3cd75ce1f245d525da65c"
+    },
+    {
+      "id": "file:./tests/test_moc_unified_retrieval.py",
+      "path": "./tests/test_moc_unified_retrieval.py",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 5339,
+      "sha256": "ee5ea0ecf636982d31f40fce67c8ef269d61f99a51f5440ea79818e1aa3b9e18"
     },
     {
       "id": "file:./tests/test_normalize_all.py",
@@ -21231,6 +21259,12 @@
       "specifier": "moc/agent/store.py"
     },
     {
+      "from": "file:./moc/agent/local_agent.py",
+      "to": "file:./moc/agent/unified_retrieval.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/unified_retrieval.py"
+    },
+    {
       "from": "file:./moc/agent/ranking.py",
       "to": "file:./moc/agent/store.py",
       "relation": "python-import",
@@ -21253,6 +21287,18 @@
       "to": "file:./moc/agent/language.py",
       "relation": "python-import",
       "specifier": "moc/agent/language.py"
+    },
+    {
+      "from": "file:./moc/agent/unified_retrieval.py",
+      "to": "file:./moc/agent/language.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/language.py"
+    },
+    {
+      "from": "file:./moc/agent/unified_retrieval.py",
+      "to": "file:./moc/agent/store.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/store.py"
     },
     {
       "from": "file:./moc/knowledge/README.md",
