@@ -515,6 +515,7 @@ class UnifiedRetrieval:
                     raw.get("genreIds"), raw.get("genre_ids"), raw.get("genre"),
                     raw.get("genreId"), raw.get("genre_id"),
                     raw.get("categoryId"), raw.get("category_id"),
+                    raw.get("the_loai"), raw.get("theLoai"),
                 )),
                 ("edition", collect(
                     row["edition"] if "edition" in columns else None,
@@ -547,19 +548,31 @@ class UnifiedRetrieval:
         # Follow-up pronouns resolve through context; they must not turn a title
         # mentioned in the previous answer into a mandatory title constraint.
         follow_up = bool(FOLLOW_UP_QUERY.search(normalize_text(query)))
+        # Merge metadata for all files belonging to the same stable work ID.
+        # A catalogue row can inherit verified author/genre fields from its
+        # paired evaluation or text record without borrowing those files' paths.
+        work_metadata: dict[str, dict[str, list[Any]]] = {}
+        row_work_ids: dict[str, str] = {}
+        for row in rows:
+            raw = _json_object(row["raw_json"] if "raw_json" in columns else "{}")
+            work_id = str(
+                raw.get("_moc_source_id") or raw.get("id")
+                or str(row["id"]).rsplit("#", 1)[-1]
+            ).strip()
+            row_work_ids[str(row["id"])] = work_id
+            field_map = work_metadata.setdefault(work_id, {})
+            for field_name, values in values_for_row(row, raw):
+                field_map.setdefault(field_name, []).extend(values)
+
         author_phrases: set[str] = set()
-        for row in rows:
-            raw = _json_object(row["raw_json"] if "raw_json" in columns else "{}")
-            for field_name, values in values_for_row(row, raw):
-                if field_name == "author":
-                    author_phrases.update(
-                        normalize_text(value) for value in values
-                        if normalize_text(value)
-                    )
+        for field_map in work_metadata.values():
+            author_phrases.update(
+                normalize_text(value) for value in field_map.get("author", [])
+                if normalize_text(value)
+            )
         query_constraints: set[str] = set()
-        for row in rows:
-            raw = _json_object(row["raw_json"] if "raw_json" in columns else "{}")
-            for field_name, values in values_for_row(row, raw):
+        for field_map in work_metadata.values():
+            for field_name, values in field_map.items():
                 if follow_up and field_name == "title":
                     continue
                 if field_name == "title" and any(
@@ -583,7 +596,8 @@ class UnifiedRetrieval:
                 matches.append(("datahub_exact_title", 1, 5.0))
 
             matched_fields: set[str] = set()
-            for field_name, values in values_for_row(row, raw):
+            work_id = row_work_ids.get(record_id, record_id.rsplit("#", 1)[-1])
+            for field_name, values in work_metadata.get(work_id, {}).items():
                 if follow_up and field_name == "title":
                     continue
                 if field_name == "title" and any(
