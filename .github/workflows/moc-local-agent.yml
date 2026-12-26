@@ -29,6 +29,15 @@ jobs:
           python-version: "3.12"
       - name: Test Mộc local agent
         run: python -m unittest discover -s tests -p "test_moc_*.py" -v
+      - name: Check Python tool syntax
+        run: python -m py_compile tools/validate_moc_benchmark.py
+      - name: Validate human-reviewed 1,000-case benchmark when populated
+        run: |
+          if [ -f tests/fixtures/moc-retrieval-1000.jsonl ]; then
+            python tools/validate_moc_benchmark.py --benchmark tests/fixtures/moc-retrieval-1000.jsonl --repo-root .
+          else
+            echo "The 1,000-case benchmark is not populated; no synthetic ground truth is accepted."
+          fi
       # Preserve the dedicated literary-data ingestion check.
       - name: Smoke test full repository data ingestion
         run: |
