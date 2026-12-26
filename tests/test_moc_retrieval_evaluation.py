@@ -241,7 +241,7 @@ class RetrievalEvaluationTests(unittest.TestCase):
                 }],
             },
             [{
-                "query": "natural question",
+                "query": "natural question", "group": "natural",
                 "relevant_records": [
                     {"id": "work-a", "path": "data/works/a.json"},
                     {"id": "work-a", "path": "data/works/b.json"},
@@ -259,6 +259,8 @@ class RetrievalEvaluationTests(unittest.TestCase):
         self.assertEqual(metrics["exact_id_accuracy_at_1"], 1.0)
         self.assertEqual(metrics["source_path_accuracy_at_1"], 1.0)
         self.assertEqual(metrics["answer_evidence_accuracy@1"], 1.0)
+        self.assertEqual(metrics["by_group"]["natural"]["query_count"], 1)
+        self.assertEqual(metrics["by_group"]["natural"]["norm_recall@1"], 1.0)
 
     def test_wrong_path_is_not_a_pair_hit_but_id_and_path_diagnostics_are_independent(self):
         report = evaluate_retrieval(
