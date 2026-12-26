@@ -155,6 +155,26 @@ class MocLocalAgentTests(unittest.TestCase):
         ).fetchall()
         self.assertEqual([row["id"] for row in matches], ["bai-tho-a"])
 
+    def test_empty_input_keeps_canonical_moc_input_v2_contract(self):
+        from moc.agent.local_agent import IntentEngine
+
+        original = "   "
+        prepared = IntentEngine.prepare(original)
+        contract = prepared["request_contract"]
+
+        self.assertEqual(contract["version"], "moc.input.v2")
+        self.assertEqual(contract["original_query"], original)
+        self.assertEqual(contract["analysis_query"], "")
+        self.assertEqual(contract["retrieval_query"], "")
+        self.assertEqual(contract["request_query"], "")
+        self.assertEqual(contract["subject_query"], "")
+        self.assertEqual(contract["intent"], "search")
+        self.assertEqual(contract["entities"], [])
+        self.assertEqual(contract["ambiguity_status"], "not_evaluated")
+        self.assertEqual(contract["exclude_ids"], [])
+        self.assertEqual(contract["context_entities"], [])
+        self.assertEqual(contract["query_variants"], [])
+
     def test_input_intent_is_removed_from_retrieval_query_but_preserved_for_response(self):
         from moc.agent.local_agent import IntentEngine
 
