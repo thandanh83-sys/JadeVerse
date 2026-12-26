@@ -971,6 +971,49 @@ class UnifiedRetrievalTests(unittest.TestCase):
         self.assertNotIn(author_id, ids)
 
 
+
+    def test_explicit_assessment_and_full_text_query_keeps_both_source_records(self):
+        text_id = "van/tac-pham/van-ban/thi-ca/work-a.json#work-a"
+        self.db.execute("""
+            INSERT INTO knowledge(
+                id,title,author,body,text_status,raw_json,record_kind
+            ) VALUES(?,?,?,?,?,?,?)
+        """, (
+            text_id,
+            "Bài thơ A",
+            "Nguyễn Trãi",
+            "Trăng sáng bên sông",
+            "complete",
+            json.dumps({
+                "_moc_source_path": "van/tac-pham/van-ban/thi-ca/work-a.json",
+                "_moc_repo_path": "data/van/tac-pham/van-ban/thi-ca/work-a.json",
+                "_moc_source_id": "work-a",
+            }, ensure_ascii=False),
+            "poem",
+        ))
+        self.db.commit()
+
+        class FakeIndex:
+            def run_pipeline(self, query):
+                return {
+                    "score_data": {
+                        "corpus_rows": [], "exact_scores": {},
+                        "bm25_scores": {}, "lev_scores": {},
+                    },
+                    "breakdowns": {}, "graph_hits": [],
+                }
+
+        result = UnifiedRetrieval(self.db, FakeIndex()).retrieve(
+            "thông tin đánh giá và toàn văn Bài thơ A"
+        )
+        paths = {
+            str(item.get("source_path") or item.get("repository_path") or "")
+            for item in result["literary_evidence"]
+        }
+        self.assertIn("van/tac-pham/danh-gia/thi-ca/work-a.json", paths)
+        self.assertIn("van/tac-pham/van-ban/thi-ca/work-a.json", paths)
+
+
     def test_unified_lane_does_not_label_lev_when_bm25_is_positive(self):
         engine = UnifiedRetrieval(self.db, object())
         pipeline = {
