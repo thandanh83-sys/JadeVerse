@@ -83,6 +83,18 @@ GENERIC_RETRIEVAL_TERMS = frozenset({
 })
 
 
+AUTHOR_UNCERTAINTY_MARKERS = (
+    "quy thuoc", "tranh luan", "chua xac dinh", "nghi van",
+    "tac pham duoc gan", "gan cho", "attributed", "disputed",
+    "uncertain", "possibly", "traditional attribution", "contested",
+)
+
+
+def _author_attribution_uncertain(author: Any, status: Any = "") -> bool:
+    normalized = normalize_text(f"{author or ''} {status or ''}")
+    return any(marker in normalized for marker in AUTHOR_UNCERTAINTY_MARKERS)
+
+
 def normalize_path(value: Any) -> str:
     """Portable lookup key; original path is always retained separately."""
     raw = str(value or "").strip().replace("\\", "/")
@@ -769,16 +781,11 @@ class UnifiedRetrieval:
             author_values = collect(
                 row["author"] if "author" in columns else None, raw.get("author")
             )
-            uncertain_author = any(marker in normalize_text(" ".join(map(str, author_values))) for marker in (
-                "quy thuoc", "tranh luan", "chua xac dinh", "nghi van",
-                "tac pham duoc gan", "gan cho", "attributed", "disputed",
-                "uncertain", "possibly", "traditional attribution",
-            ))
-            if uncertain_author or any(
-                marker in normalize_text(str(raw.get(key) or ""))
-                for key in ("authorshipStatus", "attributionStatus")
-                for marker in ("disputed", "uncertain", "contested")
-            ):
+            author_status = " ".join(
+                str(raw.get(key) or "")
+                for key in ("authorshipStatus", "attributionStatus", "_moc_authorship_status")
+            )
+            if _author_attribution_uncertain(" ".join(map(str, author_values)), author_status):
                 author_values = []
 
             return [
@@ -830,6 +837,7 @@ class UnifiedRetrieval:
         # paired evaluation or text record without borrowing those files' paths.
         work_metadata: dict[str, dict[str, list[Any]]] = {}
         row_work_ids: dict[str, str] = {}
+        work_author_uncertain: set[str] = set()
         for row in rows:
             raw = _json_object(row["raw_json"] if "raw_json" in columns else "{}")
             work_id = str(
@@ -838,8 +846,22 @@ class UnifiedRetrieval:
             ).strip()
             row_work_ids[str(row["id"])] = work_id
             field_map = work_metadata.setdefault(work_id, {})
+            author_status = " ".join(
+                str(raw.get(key) or "")
+                for key in ("authorshipStatus", "attributionStatus", "_moc_authorship_status")
+            )
+            if _author_attribution_uncertain(
+                row["author"] if "author" in columns else raw.get("author"),
+                author_status,
+            ):
+                work_author_uncertain.add(work_id)
             for field_name, values in values_for_row(row, raw):
                 field_map.setdefault(field_name, []).extend(values)
+
+        # One qualified source copy is enough to prevent another copy of the
+        # same work from turning an uncertain attribution into a confirmed one.
+        for work_id in work_author_uncertain:
+            work_metadata.setdefault(work_id, {})["author"] = []
 
         author_phrases: set[str] = set()
         author_ids_by_name: dict[str, set[str]] = {}
@@ -849,16 +871,15 @@ class UnifiedRetrieval:
             author_value = str(
                 row["author"] if "author" in columns else raw.get("author") or ""
             ).strip()
-            attribution_status = normalize_text(
-                str(raw.get("authorshipStatus") or raw.get("attributionStatus") or "")
+            attribution_status = " ".join(
+                str(raw.get(key) or "")
+                for key in ("authorshipStatus", "attributionStatus", "_moc_authorship_status")
             )
-            if author_id and author_value and not any(
-                marker in attribution_status for marker in ("disputed", "uncertain", "contested")
-            ) and not any(marker in normalize_text(author_value) for marker in (
-                "quy thuoc", "tranh luan", "chua xac dinh", "nghi van",
-                "tac pham duoc gan", "gan cho", "attributed", "disputed",
-                "uncertain", "possibly", "traditional attribution",
-            )):
+            if (
+                author_id and author_value
+                and row_work_ids.get(str(row["id"])) not in work_author_uncertain
+                and not _author_attribution_uncertain(author_value, attribution_status)
+            ):
                 author_ids_by_name.setdefault(normalize_text(author_value), set()).add(
                     normalize_text(author_id)
                 )
@@ -1290,21 +1311,37 @@ class UnifiedRetrieval:
         literary = UnifiedCandidateMerger.merge(literary_hits)
         internal = UnifiedCandidateMerger.merge(internal_hits)
 
+        uncertain_author_work_ids: set[str] = set()
+        for row in self.db.execute("SELECT id,author,raw_json FROM knowledge").fetchall():
+            raw = _json_object(row["raw_json"])
+            work_id = str(
+                raw.get("_moc_source_id") or raw.get("id")
+                or str(row["id"]).rsplit("#", 1)[-1]
+            ).strip()
+            status = " ".join(
+                str(raw.get(key) or "")
+                for key in ("authorshipStatus", "attributionStatus", "_moc_authorship_status")
+            )
+            if _author_attribution_uncertain(row["author"], status):
+                uncertain_author_work_ids.add(work_id)
+
         def is_verified_author_record(item: dict[str, Any]) -> bool:
             record = item.get("record", {})
             if not isinstance(record, Mapping):
                 return True
             raw = _json_object(record.get("raw_json"))
+            work_id = str(
+                raw.get("_moc_source_id") or raw.get("id")
+                or str(item.get("canonical_id") or "").rsplit("#", 1)[-1]
+            ).strip()
             attribution_status = " ".join(
-                str(raw.get(key) or "") for key in ("authorshipStatus", "attributionStatus")
-            ).casefold()
-            author_text = normalize_text(str(record.get("author") or ""))
-            disputed = any(marker in attribution_status for marker in (
-                "disputed", "uncertain", "contested",
-            )) or any(marker in author_text for marker in (
-                "quy thuoc", "tranh luan", "chua xac dinh", "nghi van",
-            ))
-            return not disputed
+                str(raw.get(key) or "")
+                for key in ("authorshipStatus", "attributionStatus", "_moc_authorship_status")
+            )
+            return (
+                work_id not in uncertain_author_work_ids
+                and not _author_attribution_uncertain(record.get("author"), attribution_status)
+            )
 
         # A true title typo should be resolved by the Store's title/ID
         # Levenshtein candidate, not by unrelated BM25 documents that happen
