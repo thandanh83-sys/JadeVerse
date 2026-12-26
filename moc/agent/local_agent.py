@@ -133,6 +133,7 @@ def _evidence_source_ref(record: dict[str, Any]) -> dict[str, Any]:
     else:
         identity_status = "missing_provenance"
     body = str(record.get("body") or "")
+    excerpt = body[:500]
     return {
         "record_id": record_id,
         "source_id": source_id or None,
@@ -141,6 +142,10 @@ def _evidence_source_ref(record: dict[str, Any]) -> dict[str, Any]:
         "identity_status": identity_status,
         "extracted_body_sha256": hashlib.sha256(body.encode("utf-8")).hexdigest(),
         "extracted_body_chars": len(body),
+        "source_excerpt": excerpt,
+        "source_excerpt_start_char": 0,
+        "source_excerpt_end_char": len(excerpt),
+        "source_excerpt_sha256": hashlib.sha256(excerpt.encode("utf-8")).hexdigest(),
     }
 
 
