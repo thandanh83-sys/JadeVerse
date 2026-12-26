@@ -74,14 +74,16 @@ conversation turns are not scored as literary records.
 
 ## Latest verified CI
 
-Implementation commit: `2642d2d7777d35f5a3ca105f30f30b9d21dcd5fa`  
-Workflow run: https://github.com/thandanh83-sys/JadeVerse/actions/runs/51891722801
+Implementation commit: `73f4291a3825d325f315452372e1fe1eb5aa66b6`  
+Workflow run: https://github.com/thandanh83-sys/JadeVerse/actions/runs/51892251843
 
-- Unit/regression tests: 94 passed.
+- Unit/regression tests: 99 passed.
 - Literary ingestion: 618 records.
 - Data files: 314 read; 49 empty placeholders correctly reported; 363 files found.
-- Repository index: 648/648 tracked files indexed; 0 read errors.
+- Repository index: 649/649 tracked files indexed; 0 read errors.
 - Focused unified query for Nguyễn Trãi: SUCCESS.
+- Offline benchmark CLI test: SUCCESS; real corpus metrics remain unmeasured until
+  a reviewed ground-truth label set is supplied.
 
 Subsequent automated manifest commits may advance `main` without rerunning the
 Python workflow. The code commit above is the latest implementation commit
