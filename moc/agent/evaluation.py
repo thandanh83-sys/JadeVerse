@@ -230,6 +230,9 @@ def evaluate_retrieval(
 
         if expect_abstain:
             abstain_correct.append(1.0 if abstained else 0.0)
+            abstain_record_fpr = 1.0 if hits else 0.0
+            abstain_work_ids = set().union(*[_work_ids(identity) for identity in identities]) if identities else set()
+            abstain_work_fpr = 1.0 if abstain_work_ids else 0.0
             per_case.append({
                 "query": query, "group": group, "expect_abstain": True, "abstained": abstained, "context_hit": context_hit if context_required else None,
                 "relevant_count": 0, "retrieved_literary_ids": _legacy_ids(result),
@@ -244,6 +247,8 @@ def evaluate_retrieval(
                     "exact_id_accuracy_at_1": 0.0,
                     "source_path_accuracy_at_1": 0.0,
                     "false_positive_rate": 0.0 if abstained else 1.0,
+                    "false_positive_rate_record": abstain_record_fpr,
+                    "false_positive_rate_work": abstain_work_fpr,
                 }, "latency_ms": elapsed_ms,
             })
             continue
@@ -259,9 +264,18 @@ def evaluate_retrieval(
         exact_id_accuracy = 1.0 if _is_id_match(top1, labels) else 0.0
         source_path_accuracy = 1.0 if _is_path_match(top1, labels) else 0.0
         max_k_hits = ranked_relevance[:max(ks)]
-        false_positive_rate = (
+        false_positive_rate_record = (
             sum(not value for value in max_k_hits) / len(max_k_hits)
             if max_k_hits else 0.0
+        )
+        max_k_work_ids = set().union(*ranked_work_ids[:max(ks)]) if ranked_work_ids[:max(ks)] else set()
+        false_positive_rate_work = (
+            len(max_k_work_ids - relevant_work_ids) / len(max_k_work_ids)
+            if max_k_work_ids else 0.0
+        )
+        false_positive_rate = (
+            false_positive_rate_work if evidence_mode == "work"
+            else false_positive_rate_record
         )
         metrics: dict[str, float] = {}
         for k in ks:
@@ -297,6 +311,8 @@ def evaluate_retrieval(
         metrics["exact_id_accuracy_at_1"] = exact_id_accuracy
         metrics["source_path_accuracy_at_1"] = source_path_accuracy
         metrics["false_positive_rate"] = false_positive_rate
+        metrics["false_positive_rate_record"] = false_positive_rate_record
+        metrics["false_positive_rate_work"] = false_positive_rate_work
         retrieved_work_ids = set().union(*ranked_work_ids) if ranked_work_ids else set()
         matched_work_ids = retrieved_work_ids & relevant_work_ids
         per_case.append({
@@ -325,6 +341,8 @@ def evaluate_retrieval(
         "exact_id_accuracy_at_1": avg(case["metrics"]["exact_id_accuracy_at_1"] for case in per_case if not case["expect_abstain"]),
         "source_path_accuracy_at_1": avg(case["metrics"]["source_path_accuracy_at_1"] for case in per_case if not case["expect_abstain"]),
         "false_positive_rate": avg(case["metrics"]["false_positive_rate"] for case in per_case if not case["expect_abstain"]),
+        "false_positive_rate_record": avg(case["metrics"]["false_positive_rate_record"] for case in per_case if not case["expect_abstain"]),
+        "false_positive_rate_work": avg(case["metrics"]["false_positive_rate_work"] for case in per_case if not case["expect_abstain"]),
         "abstention_accuracy": avg(abstain_correct) if abstain_correct else None,
         "answerable_case_count": len(answerable_cases),
         "abstention_case_count": len(abstain_correct),
@@ -345,6 +363,8 @@ def evaluate_retrieval(
             "exact_id_accuracy_at_1": avg(case["metrics"]["exact_id_accuracy_at_1"] for case in group_answerable),
             "source_path_accuracy_at_1": avg(case["metrics"]["source_path_accuracy_at_1"] for case in group_answerable),
             "false_positive_rate": avg(case["metrics"]["false_positive_rate"] for case in group_answerable),
+            "false_positive_rate_record": avg(case["metrics"]["false_positive_rate_record"] for case in group_answerable),
+            "false_positive_rate_work": avg(case["metrics"]["false_positive_rate_work"] for case in group_answerable),
             "abstention_accuracy": avg(1.0 if case["abstained"] else 0.0 for case in group_abstain) if group_abstain else None,
             "mean_latency_ms": avg(case["latency_ms"] for case in group_cases),
             "context_retrieval_accuracy": avg(
