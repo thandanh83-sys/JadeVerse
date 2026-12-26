@@ -487,6 +487,14 @@ class LocalStore:
                 body_value = item.get("text", [])
                 body = "\n".join(str(x) for x in body_value) if isinstance(body_value, list) else str(body_value or "")
                 record_kind = _record_kind(item)
+                stored_item = dict(item)
+                if relative_source_path:
+                    stored_item.update({
+                        "_moc_source_path": relative_source_path,
+                        "_moc_repo_path": f"data/{relative_source_path}",
+                        "_moc_source_id": item_id,
+                        "_moc_identity_mode": "source_id_with_path",
+                    })
                 self.db.execute("""
                     INSERT INTO knowledge
                     (id,title,author,poem_number,body,text_status,source_url,source_edition,
@@ -501,7 +509,7 @@ class LocalStore:
                 """, (item_id, title, str(item.get("author") or ""),
                       str(item.get("number") or ""), body, str(item.get("textStatus") or ""),
                       str(item.get("sourceUrl") or ""), str(item.get("sourceEdition") or ""),
-                      str(item.get("rightsNote") or ""), json.dumps(item, ensure_ascii=False),
+                      str(item.get("rightsNote") or ""), json.dumps(stored_item, ensure_ascii=False),
                       record_kind))
                 collection_id = _pick(item, "collectionId", "collection_id")
                 collection_title = _pick(item, "collectionTitle", "collection_title")
@@ -513,6 +521,13 @@ class LocalStore:
                         "metadataOnly": True,
                         "relationshipSource": "explicit collectionId/collectionTitle in corpus",
                     }
+                    if relative_source_path:
+                        collection_raw.update({
+                            "_moc_source_path": relative_source_path,
+                            "_moc_repo_path": f"data/{relative_source_path}",
+                            "_moc_source_id": str(collection_id),
+                            "_moc_identity_mode": "source_id_with_path",
+                        })
                     self.db.execute("""
                         INSERT OR IGNORE INTO knowledge
                         (id,title,author,poem_number,body,text_status,source_url,source_edition,
@@ -1473,8 +1488,10 @@ class MocLocalAgent:
         """Federated retrieval with strict evidence-lane separation."""
         return self.store.unified_search(query)
 
-    def ingest(self, corpus_path: str | Path) -> dict[str, int]:
-        return self.store.ingest_jsonl(corpus_path)
+    def ingest(
+        self, corpus_path: str | Path, source_root: str | Path | None = None
+    ) -> dict[str, int]:
+        return self.store.ingest_jsonl(corpus_path, source_root=source_root)
 
     def ingest_all(self, data_root: str | Path = "data") -> dict[str, int]:
         return self.store.ingest_directory(data_root)
