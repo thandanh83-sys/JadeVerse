@@ -995,6 +995,7 @@ class UnifiedInputContractTests(unittest.TestCase):
         self.assertEqual(contract["original_query"], original)
         self.assertEqual(contract["analysis_query"], "phan tich truyen kieu")
         self.assertEqual(contract["retrieval_query"], original.strip())
+        self.assertEqual(contract["subject_query"], "Truyện Kiều")
         self.assertEqual(contract["query_variants"][1], "Truyện Kiều")
         self.assertEqual(contract["intent"], "analysis")
         self.assertEqual(contract["ambiguity_status"], "not_evaluated")
