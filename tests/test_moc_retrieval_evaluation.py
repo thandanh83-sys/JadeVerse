@@ -291,6 +291,24 @@ class RetrievalEvaluationTests(unittest.TestCase):
         self.assertEqual(report["metrics"]["abstention_case_count"], 1)
         self.assertEqual(report["metrics"]["answerable_case_count"], 0)
 
+    def test_multi_turn_context_is_measured_separately_from_literary_hits(self):
+        report = evaluate_retrieval(
+            lambda _query: {
+                "literary_evidence": [],
+                "conversation_context": [{"canonical_id": "turn-previous"}],
+            },
+            [{
+                "query": "what about the next one?",
+                "requires_context": True,
+                "relevant_context_ids": ["turn-previous"],
+                "expect_abstain": True,
+            }],
+            k_values=(1,),
+        )
+        self.assertEqual(report["metrics"]["context_retrieval_accuracy"], 1.0)
+        self.assertEqual(report["cases"][0]["context_hit"], True)
+        self.assertEqual(report["metrics"]["abstention_accuracy"], 1.0)
+
 
 if __name__ == "__main__":
     unittest.main()
