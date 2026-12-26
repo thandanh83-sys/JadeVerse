@@ -28,8 +28,10 @@ def _identity(record):
     return {"raw":raw,"source_id":sid or None,"source_path":path or None,
             "repository_path":repo or None,"identity_status":status}
 
-def _rights_present(raw):
-    return any(str(raw.get(k) or "").strip() for k in ("rightsStatus","rights_status","rightsNote","rights_note","license"))
+def _rights_present(raw, record=None):
+    return any(str(raw.get(k) or "").strip() for k in ("rightsStatus","rights_status","rightsNote","rights_note","license")) or any(
+        str((record or {}).get(k) or "").strip() for k in ("rights_status","rights_note","license")
+    )
 
 def audit_evidence_contract_v2(contract: Mapping[str,Any], records: list[Mapping[str,Any]]) -> dict[str,Any]:
     errors=[]; warnings=[]
@@ -70,7 +72,7 @@ def audit_evidence_contract_v2(contract: Mapping[str,Any], records: list[Mapping
         if raw_rights:
             if item.get("rights_status") not in (None, raw_rights):
                 errors.append({"code":"rights_status_mismatch","message":f"Declared rights status differs for {rid}."})
-        elif _rights_present(raw):
+        elif _rights_present(raw, record):
             if item.get("rights_status") not in (None, "declared", "unknown"):
                 errors.append({"code":"rights_status_mismatch","message":f"Rights status does not match the source declaration for {rid}."})
         elif item.get("rights_status") not in (None,"unknown"):
@@ -146,8 +148,12 @@ def detect_source_conflicts(records: list[Mapping[str,Any]]) -> dict[str,Any]:
     groups=defaultdict(list)
     for record in records:
         ident=_identity(record); raw=ident["raw"]
-        work_id=str(raw.get("workId") or raw.get("work_id") or raw.get("canonicalWorkId") or raw.get("canonical_work_id") or ident["source_id"] or "").strip()
-        if work_id: groups[work_id].append((record,ident))
+        # Only explicit stable work identity may group different source records.
+        # A per-file source_id is not globally unique and cannot imply sameness.
+        work_id=str(raw.get("workId") or raw.get("work_id") or raw.get("canonicalWorkId") or raw.get("canonical_work_id") or "").strip()
+        if not work_id:
+            work_id=f"record:{record.get('id') or ident['source_path'] or 'unknown'}"
+        groups[work_id].append((record,ident))
     conflicts=[]
     for work_id,rows in sorted(groups.items()):
         authors={}; disputed=[]; sources=[]
@@ -157,7 +163,7 @@ def detect_source_conflicts(records: list[Mapping[str,Any]]) -> dict[str,Any]:
             raw=ident["raw"]
             state=" ".join(str(raw.get(k) or "") for k in ("authorshipStatus","attributionStatus","_moc_authorship_status","referenceStatus","verificationStatus")).casefold()
             sources.append({"record_id":record.get("id"),"source_path":ident["source_path"],"author":author or None})
-            if any(x in state for x in ("disputed","conflict","uncertain","attributed")):
+            if any(x in state for x in ("disputed","conflict","uncertain")):
                 disputed.append({"record_id":record.get("id"),"source_path":ident["source_path"],"status":state[:160]})
         if len(authors)>1:
             conflicts.append({"kind":"author_field_disagreement","work_id":work_id,"values":sorted(authors.values(),key=str.casefold),
@@ -166,4 +172,4 @@ def detect_source_conflicts(records: list[Mapping[str,Any]]) -> dict[str,Any]:
             conflicts.append({"kind":"disputed_attribution_marker","work_id":work_id,"sources":disputed,
                               "resolution":"unresolved_requires_review"})
     return {"version":"moc.source-conflicts.v1","status":"review_required" if conflicts else "no_conflict_detected",
-            "conflicts":conflicts,"checked_records":len(records),"policy":"detect_only_never_select_a_winner"}
+            "conflicts":conflicts,"checked_records":len(records),"scope":"retrieved_evidence_records_only","policy":"detect_only_never_select_a_winner"}
