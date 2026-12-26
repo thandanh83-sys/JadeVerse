@@ -69,6 +69,59 @@ jobs:
           finally:
               agent.close()
           PY
+      # Trace the real Chinh Phụ Ngâm source record and each retrieval gate.
+      - name: Diagnose Chinh Phụ Ngâm body and candidate gates
+        run: |
+          python - <<'PY'
+          import json
+          from moc.agent.local_agent import MocLocalAgent
+          agent = MocLocalAgent("/tmp/moc-chinh-phu-diagnostic.sqlite3")
+          try:
+              ingestion = agent.ingest_all("data")
+              rows = agent.store.db.execute(
+                  "SELECT id,title,author,body,raw_json FROM knowledge "
+                  "WHERE id LIKE '%#chinh-phu-ngam-khuc' ORDER BY id"
+              ).fetchall()
+              print(json.dumps({
+                  "ingestion": ingestion,
+                  "source_records": [{
+                      "id": row["id"],
+                      "title": row["title"],
+                      "author": row["author"],
+                      "body_chars": len(row["body"] or ""),
+                      "body_lines": len((row["body"] or "").splitlines()),
+                      "contains_first_source_line": "Nhẽ trời đất thường khi gió bụi" in (row["body"] or ""),
+                      "contains_second_source_line": "Khách má hồng nhiều nỗi truân chuyên" in (row["body"] or ""),
+                      "repository_path": json.loads(row["raw_json"]).get("_moc_repo_path"),
+                  } for row in rows],
+              }, ensure_ascii=False, indent=2))
+              for query in (
+                  "thuở trời đất nổi cơn gió bụi",
+                  "khách má hồng nhiều nỗi truân chuyên",
+              ):
+                  scored = agent.store.index.score_query(query)
+                  result = agent.unified_search(query)
+                  target = next((row for row in rows if "van-ban/thi-ca/" in
+                                 json.loads(row["raw_json"]).get("_moc_repo_path", "")), None)
+                  target_id = target["id"] if target else None
+                  print(json.dumps({
+                      "query": query,
+                      "c0_contains_target": target_id in scored.get("c0_ids", set()) if target_id else False,
+                      "candidate_contains_target": target_id in scored.get("candidate_ids", set()) if target_id else False,
+                      "body_phrase_contains_target": target_id in scored.get("body_phrase_ids", set()) if target_id else False,
+                      "bm25_score": scored.get("bm25_scores", {}).get(target_id, 0.0) if target_id else None,
+                      "top_literary": [{
+                          "id": hit["canonical_id"],
+                          "path": hit.get("source_path"),
+                          "tier": hit["tier"],
+                          "score": hit["score"],
+                          "branches": hit["matched_branches"],
+                      } for hit in result["literary_evidence"][:5]],
+                      "diagnostics": result["diagnostics"],
+                  }, ensure_ascii=False, indent=2))
+          finally:
+              agent.close()
+          PY
       # Index every Git-tracked repository file, including binary payload metadata.
       - name: Index every repository file in isolated internal store
         run: |
