@@ -83,9 +83,10 @@ def validate_graph_review_ledger(
             error(index, "duplicate_queue_edge_id", edge_id)
             continue
         queue_by_id[edge_id] = item
-        if item.get("verification", {}).get("status") != "unverified":
+        verification = item.get("verification")
+        if not isinstance(verification, Mapping) or verification.get("status") != "unverified":
             error(index, "queue_edge_not_unverified", edge_id)
-        if item.get("verification", {}).get("decision") is not None:
+        elif verification.get("decision") is not None:
             error(index, "queue_has_preexisting_decision", edge_id)
 
     reviewed_ids: set[str] = set()
