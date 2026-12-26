@@ -284,7 +284,7 @@ export class RagEngine {
             const planningContext = {
                 ...context,
                 requestContract: context?.requestContract || parsedInput.requestContract,
-                inputIntent: context?.inputIntent || parsedInput.intent,
+                inputIntent: context?.inputIntent || (parsedInput.intent !== 'search' ? parsedInput.intent : undefined),
                 coreKeyword: context?.coreKeyword || parsedInput.coreKeyword,
                 facetQuery: context?.facetQuery || parsedInput.facetQuery,
                 normalizedQuery: context?.normalizedQuery || parsedInput.normalized

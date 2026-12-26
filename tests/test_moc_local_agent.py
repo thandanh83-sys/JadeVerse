@@ -958,7 +958,8 @@ class UnifiedInputContractTests(unittest.TestCase):
         contract = prepared["request_contract"]
         self.assertEqual(contract["version"], "moc.input.v1")
         self.assertEqual(contract["originalQuery"], original)
-        self.assertEqual(contract["retrievalQuery"], "Truyện Kiều")
+        self.assertEqual(contract["retrievalQuery"], original.strip())
+        self.assertEqual(contract["queryVariants"][1], "Truyện Kiều")
         self.assertEqual(contract["intent"], "analysis")
         self.assertLessEqual(len(contract["queryVariants"]), 3)
 

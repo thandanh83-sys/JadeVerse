@@ -1355,11 +1355,11 @@ class IntentEngine:
             "version": "moc.input.v1",
             "originalQuery": str(query or ""),
             "normalizedQuery": normalized,
-            "retrievalQuery": retrieval_query,
+            "retrievalQuery": raw,
             "intent": intent,
             "coreKeyword": retrieval_query,
             "facetQuery": retrieval_query,
-            "queryVariants": list(dict.fromkeys(value for value in (retrieval_query, raw) if value))[:3],
+            "queryVariants": list(dict.fromkeys(value for value in (raw, retrieval_query) if value))[:3],
         }
         return {
             "raw": raw, "normalized": normalized, "intent": intent,
