@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 672,
     "directoryCount": 106,
-    "referenceEdgeCount": 2162,
+    "referenceEdgeCount": 2163,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -1258,8 +1258,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 19834,
-      "sha256": "fdc017e67d6ba7eae98e78b08d26d4bc24d9467efed4c2276755dda2e4361120"
+      "bytes": 19869,
+      "sha256": "ea7eac2f07aedf1b440277cab9a254115f732c778f33168de9bd41887f00dc4f"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -10163,8 +10163,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 6403,
-      "sha256": "72306a9faa061efd576559d6485581a889b1336c1ced4f111effdca5e487a987"
+      "bytes": 6385,
+      "sha256": "fe8ce63bdeb1f398a60b6818b036f89ce4c599ba3716b0afa84db7686a46f5b3"
     },
     {
       "id": "file:./tests/test_moc_input_contract_parity.py",
@@ -10541,8 +10541,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 10160,
-      "sha256": "4d56ef20dcf8b59c85d346024c020ca3735ff7d618a68ba7ad163ef6f01f8f44"
+      "bytes": 10219,
+      "sha256": "1e6848a17c68e8c5fea534e8244682dd8293c1af33a4281a9f85bc68b18190f4"
     }
   ],
   "references": [
@@ -11199,6 +11199,12 @@
       "to": "file:./tools/validate_moc_benchmark.py",
       "relation": "workflow-path-literal",
       "specifier": "tools/validate_moc_benchmark.py"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "file:./tools/validate_moc_graph_review.py",
+      "relation": "workflow-path-literal",
+      "specifier": "tools/validate_moc_graph_review.py"
     },
     {
       "from": "file:./.github/workflows/normalize-data.yml",
