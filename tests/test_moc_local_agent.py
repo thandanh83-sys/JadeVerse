@@ -303,6 +303,20 @@ class MocLocalAgentTests(unittest.TestCase):
         self.assertIsNotNone(stored_feedback)
         self.assertEqual(stored_feedback["rating"], "good")
 
+        # The preceding turn's evidence IDs must still resolve after SQLite
+        # is reopened; no previous answer prose is used as literary evidence.
+        follow_up = self.agent.ask("Tác phẩm này")
+        contract = follow_up.reasoning_trace["input"]["request_contract"]
+        self.assertEqual(contract["ambiguity_status"], "clear")
+        self.assertEqual(
+            contract["entities"][0]["id"],
+            first.evidence_ids[0],
+        )
+        self.assertEqual(
+            contract["context_entities"][0]["id"],
+            first.evidence_ids[0],
+        )
+
 
     def test_full_corpus_collection_queries_return_quoc_am_collection(self):
         repo_root = Path(__file__).resolve().parents[1]
