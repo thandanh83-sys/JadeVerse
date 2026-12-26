@@ -10047,8 +10047,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 3514,
-      "sha256": "4648f7ac138babd1374899bab587ec971a8f74e0393511fd54af1cb6240a73e3"
+      "bytes": 3510,
+      "sha256": "164ecaf21cec54149140609f6b119d6a9fdb8cd80bbcf74828c2a5c8e2162f6c"
     },
     {
       "id": "file:./tests/moc/_helpers.mjs",
