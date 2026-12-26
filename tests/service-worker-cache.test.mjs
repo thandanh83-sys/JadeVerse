@@ -345,5 +345,5 @@ test('Service Worker precaches app-shell modules before bulk data with bounded c
     assert.ok(appIndex < dataIndex, 'Mộc public facade must be fetched before bulk data');
     assert.ok(masterIndex < dataIndex, 'Mộc orchestrator must be fetched before bulk data');
     assert.ok(maximumActive <= 8, `Precache concurrency exceeded 8: ${maximumActive}`);
-    assert.equal(requested.length, 28, 'Every manifest asset should be attempted');
+    assert.equal(requested.length, 29, 'Every manifest asset should be attempted');
 });
