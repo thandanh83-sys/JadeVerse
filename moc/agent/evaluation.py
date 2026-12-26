@@ -312,10 +312,10 @@ def evaluate_retrieval(
         top1 = identities[0] if identities else {"ids": set(), "paths": set()}
         exact_id_accuracy = 1.0 if _is_id_match(top1, labels) else 0.0
         source_path_accuracy = 1.0 if _is_path_match(top1, labels) else 0.0
-        max_k_hits = primary_relevance[:max(ks)]
+        max_k_record_hits = ranked_relevance[:max(ks)]
         false_positive_rate_record = (
-            sum(not value for value in max_k_hits) / len(max_k_hits)
-            if max_k_hits else 0.0
+            sum(not value for value in max_k_record_hits) / len(max_k_record_hits)
+            if max_k_record_hits else 0.0
         )
         max_k_work_ids = set().union(*ranked_work_ids[:max(ks)]) if ranked_work_ids[:max(ks)] else set()
         false_positive_rate_work = (
@@ -387,7 +387,7 @@ def evaluate_retrieval(
             "datahub_enabled": datahub_enabled,
             "matched_work_count": len(matched_work_ids),
             "retrieved_work_ids": sorted(retrieved_work_ids),
-            "reciprocal_rank": reciprocal_rank, "covered": any(ranked_relevance),
+            "reciprocal_rank": reciprocal_rank, "covered": any(primary_relevance),
             "metrics": metrics, "latency_ms": elapsed_ms,
         })
 
