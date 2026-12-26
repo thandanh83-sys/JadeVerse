@@ -1258,8 +1258,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 17361,
-      "sha256": "dffda171ecd503e0d3d8f09e052d3dd2cc6596263dc2ea07b44b0be30c907091"
+      "bytes": 18437,
+      "sha256": "c19c009acec22456a89ec9f2a0ae64302331ea0fd1d3e94693ad308b3abd3353"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -10121,8 +10121,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 35120,
-      "sha256": "284ab332744e514ec2d23780c51fa9bcbf109f7e1f9c6002125e711d05601766"
+      "bytes": 36652,
+      "sha256": "d6b3d32cb25e8bbb211071951ec4d1b526eef3366c08451a1533a3ee7a85392f"
     },
     {
       "id": "file:./tests/test_moc_retrieval_evaluation.py",

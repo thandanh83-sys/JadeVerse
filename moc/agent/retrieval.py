@@ -960,9 +960,9 @@ class MocKnowledgeIndex:
                       e.rel_type,e.weight,e.evidence_note,
                       src.display_name AS src_display,dst.display_name AS dst_display,
                       src_k.title AS src_title,src_k.author AS src_author,
-                      src_k.record_kind AS src_record_kind,src_k.raw_json AS src_raw,
+                      src_k.raw_json AS src_raw,
                       dst_k.title AS dst_title,dst_k.author AS dst_author,
-                      dst_k.record_kind AS dst_record_kind,dst_k.raw_json AS dst_raw
+                      dst_k.raw_json AS dst_raw
                FROM graph_edges e
                LEFT JOIN graph_nodes src ON src.node_id=e.src_id
                LEFT JOIN graph_nodes dst ON dst.node_id=e.dst_id
@@ -988,7 +988,7 @@ class MocKnowledgeIndex:
                 "display_name": row[f"{prefix}_display"],
                 "record_title": row[f"{prefix}_title"],
                 "record_author": row[f"{prefix}_author"],
-                "record_kind": row[f"{prefix}_record_kind"],
+                "record_kind": raw.get("recordKind") or raw.get("_moc_record_kind"),
                 "source_path": raw.get("_moc_source_path"),
                 "repository_path": raw.get("_moc_repo_path"),
                 "source_id": raw.get("_moc_source_id"),
