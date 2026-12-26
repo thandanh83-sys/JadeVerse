@@ -8371,8 +8371,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 81815,
-      "sha256": "362db00755f72f8a20fae9997f5607fc8d5e9d87db061a7e78523a5879a52fc6"
+      "bytes": 89830,
+      "sha256": "63e59c254684d439519978249843d43646863e8d2d3aa21370219a0f98717074"
     },
     {
       "id": "file:./moc/CONTINUOUS_COLLABORATION_PROTOCOL.md",
@@ -8455,8 +8455,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 46176,
-      "sha256": "70a94e93e2a565cb53ca6096960abcabc48a901094c2e2e23155d99f807a3e51"
+      "bytes": 51684,
+      "sha256": "97bfe290ec881127a52835da30f89e6b7c2d2e0ba4544dd07ee7ceb1f1aa04a6"
     },
     {
       "id": "file:./moc/agent/UNIFIED_RETRIEVAL_STATUS.md",
