@@ -7,6 +7,7 @@ import secrets
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from typing import Any, Iterable
 from urllib.parse import urlsplit
+from .input_contract import InputContractError, validate_input_contract
 
 MAX_REQUEST_BYTES = 16 * 1024
 MAX_QUERY_CODEPOINTS = 5000
@@ -119,18 +120,20 @@ class LocalMocRequestHandler(BaseHTTPRequestHandler):
         except (UnicodeDecodeError, json.JSONDecodeError):
             self._error(400, "MOC_INVALID_JSON")
             return
-        if not isinstance(payload, dict) or set(payload) != {"query"}:
+        if not isinstance(payload, dict) or set(payload) != {"input_contract"}:
             self._error(400, "MOC_INVALID_REQUEST_SHAPE")
             return
-        query = payload.get("query")
-        if not isinstance(query, str) or not query.strip():
-            self._error(400, "MOC_QUERY_REQUIRED")
+        try:
+            input_contract = validate_input_contract(payload.get("input_contract"))
+        except InputContractError:
+            self._error(400, "MOC_INPUT_CONTRACT_INVALID")
             return
+        query = input_contract["original_query"]
         if len(query) > MAX_QUERY_CODEPOINTS:
             self._error(413, "MOC_INPUT_TOO_LONG")
             return
         try:
-            result = self.server.agent.ask(query).to_public_dict()
+            result = self.server.agent.ask(query, input_contract=input_contract).to_public_dict()
         except ValueError as exc:
             code = "MOC_INPUT_TOO_LONG" if "MOC_INPUT_TOO_LONG" in str(exc) else "MOC_QUERY_REJECTED"
             self._error(413 if code == "MOC_INPUT_TOO_LONG" else 400, code)
