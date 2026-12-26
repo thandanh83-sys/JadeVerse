@@ -248,9 +248,13 @@ class DevelopmentLedger:
             "SELECT profile_json,profile_sha256 FROM moc_development_profile WHERE profile_id=?",
             (PROFILE_ID,),
         ).fetchone()
+        expected_profile = _canonical(PROFILE)
         profile_ok = bool(
-            profile and _sha256(str(profile["profile_json"])) == str(profile["profile_sha256"])
+            profile
+            and str(profile["profile_json"]) == expected_profile
+            and _sha256(str(profile["profile_json"])) == str(profile["profile_sha256"])
         )
+        triggers_ok = self._triggers_present()
         previous_hash = EVENT_GENESIS
         errors: list[dict[str, Any]] = []
         rows = self.db.execute(
@@ -277,7 +281,9 @@ class DevelopmentLedger:
                 errors.append({"event_id": int(row["event_id"]), "reason": "hash_chain_mismatch"})
             previous_hash = str(row["event_hash"])
         if not profile_ok:
-            errors.append({"reason": "profile_digest_mismatch"})
+            errors.append({"reason": "profile_digest_or_constitution_mismatch"})
+        if not triggers_ok:
+            errors.append({"reason": "append_only_trigger_missing"})
         return {
             "version": "moc.development-integrity.v1",
             "status": "valid" if not errors else "tampered",
@@ -285,7 +291,7 @@ class DevelopmentLedger:
             "event_count": len(rows),
             "chain_head": previous_hash,
             "errors": errors,
-            "append_only_triggers_present": self._triggers_present(),
+            "append_only_triggers_present": triggers_ok,
         }
 
     def _triggers_present(self) -> bool:
