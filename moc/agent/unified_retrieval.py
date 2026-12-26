@@ -449,7 +449,7 @@ class UnifiedRetrieval:
                 else:
                     values = [value]
                 if any(normalize_text(item) == q_norm for item in values if item not in (None, "")):
-                    matches.append(("datahub_" + field_name, 2, 0.0))
+                    matches.append(("datahub_" + field_name, 3, 0.0))
 
             if not matches:
                 continue
