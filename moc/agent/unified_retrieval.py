@@ -1360,16 +1360,16 @@ class UnifiedRetrieval:
             key = work_identity(item)
             current = best_by_work.get(key)
             candidate_key = (
-                int(item.get("tier", 99)),
                 0 if "exact_path" in item.get("matched_branches", []) else 1,
                 source_record_priority(item),
+                int(item.get("tier", 99)),
                 -q10(float(item.get("score", 0.0)), 6),
                 str(item.get("canonical_id") or ""),
             )
             if current is None or candidate_key < (
-                int(current.get("tier", 99)),
                 0 if "exact_path" in current.get("matched_branches", []) else 1,
                 source_record_priority(current),
+                int(current.get("tier", 99)),
                 -q10(float(current.get("score", 0.0)), 6),
                 str(current.get("canonical_id") or ""),
             ):
@@ -1377,9 +1377,9 @@ class UnifiedRetrieval:
         literary = list(best_by_work.values())
 
         literary.sort(key=lambda item: (
-            item["tier"],
             0 if "exact_path" in item.get("matched_branches", []) else 1,
             source_record_priority(item),
+            item["tier"],
             -q10(item["score"], 6),
             item["canonical_id"],
         ))
@@ -1403,6 +1403,8 @@ class UnifiedRetrieval:
         evidence_order = {"literary": 0, "internal_file": 1, "conversation": 2}
         unified_results.sort(key=lambda item: (
             evidence_order.get(str(item.get("evidence_type") or ""), 99),
+            0 if "exact_path" in item.get("matched_branches", []) else 1,
+            source_record_priority(item) if item.get("evidence_type") == "literary" else 3,
             int(item.get("tier", 99)),
             -q10(float(item.get("score", 0.0)), 6),
             str(item.get("canonical_id") or ""),
