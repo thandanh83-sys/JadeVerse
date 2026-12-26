@@ -40,7 +40,9 @@ def normalize_path(value: Any) -> str:
         raw = raw[2:]
     raw = re.sub(r"/\./", "/", raw)
     raw = raw.rstrip("/") if raw not in {"/"} else raw
-    return raw.casefold()
+    # Preserve case: case-sensitive filesystems may contain distinct paths
+    # such as SRC/Readme.md and src/Readme.md. Callers retain original paths.
+    return raw
 
 
 def path_parts(value: Any) -> tuple[str, str, str, str]:
@@ -581,10 +583,14 @@ class UnifiedRetrieval:
         unified_results = UnifiedCandidateMerger.merge(
             literary, internal, conversation
         )
+        # Keep one canonical stream without comparing incomparable score scales:
+        # literary scores follow Store v1.2; internal and conversation lanes retain
+        # their own tier/score ordering and are placed after literary evidence.
+        evidence_order = {"literary": 0, "internal_file": 1, "conversation": 2}
         unified_results.sort(key=lambda item: (
+            evidence_order.get(str(item.get("evidence_type") or ""), 99),
             int(item.get("tier", 99)),
             -q10(float(item.get("score", 0.0)), 6),
-            str(item.get("source_store") or ""),
             str(item.get("canonical_id") or ""),
         ))
         unified_results = unified_results[:MAX_UNIFIED_RESULTS]
@@ -603,10 +609,9 @@ class UnifiedRetrieval:
             (hit["source_store"], hit["canonical_id"])
             for hit in literary + internal + conversation
         }
-        branch_observations = sum(
-            len(hit["matched_branches"])
-            for hit in literary + internal + conversation
-        )
+        # Count raw per-variant candidate observations before merging. Counting
+        # matched_branches after merging loses repeated hits across query variants.
+        branch_observations = len(literary_hits) + len(internal_hits) + len(conversation)
         duplicates = max(0, branch_observations - len(unique_keys))
         evidence_count = len(literary) + len(conversation)
         return {
@@ -614,7 +619,7 @@ class UnifiedRetrieval:
             "route": route,
             # Canonical API: all evidence types in one deterministic result stream.
             "results": unified_results,
-            "ranking_policy": "tier_then_q10_score_then_source_store_and_canonical_id",
+            "ranking_policy": "evidence_lane_then_tier_then_q10_score_then_canonical_id",
             # Backward-compatible typed views; these are projections, not separate engines.
             "literary_evidence": literary,
             "internal_references": internal,
