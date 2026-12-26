@@ -5,6 +5,7 @@ on:
     paths:
       - "moc/agent/**"
       - "tests/test_moc_*.py"
+      - "tests/fixtures/moc-retrieval-benchmark.jsonl"
       - ".github/workflows/moc-local-agent.yml"
   pull_request:
     paths:
