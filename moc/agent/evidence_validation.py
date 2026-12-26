@@ -184,8 +184,13 @@ def detect_source_conflicts(records: list[Mapping[str,Any]]) -> dict[str,Any]:
             reference_state=reference_status.casefold()
             verification_state=verification_status.casefold()
             if any(x in authorship_state for x in ("disputed","conflict","uncertain")):
-                disputed.append({"record_id":record.get("id"),"source_path":ident["source_path"],
-                                 "authorship_status":authorship_status})
+                disputed.append({
+                    "record_id":record.get("id"),
+                    "source_path":ident["source_path"],
+                    "authorship_status":authorship_status,
+                    "reference_status":reference_status or None,
+                    "verification_status":verification_status or None,
+                })
             if any(x in reference_state for x in ("disputed","conflict","uncertain")):
                 reference_issues.append({"record_id":record.get("id"),"source_path":ident["source_path"],
                                          "reference_status":reference_status})
