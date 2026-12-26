@@ -23,8 +23,11 @@ def main() -> int:
     parser.add_argument("--repository-root", default=".",
                         help="Thư mục repository gốc, mặc định: .")
     parser.add_argument("--stats", action="store_true", help="Hiển thị thống kê local")
-    parser.add_argument("--once", help="Xử lý một câu hỏi rồi thoát")
+    parser.add_argument("--once", help="Xử lý một câu hỏi văn học rồi thoát")
+    parser.add_argument("--unified-search", help="Truy xuất hợp nhất và xuất EvidencePack JSON (văn học/tệp nội bộ/hội thoại)")
     args = parser.parse_args()
+    if args.once is not None and args.unified_search is not None:
+        parser.error("--once và --unified-search không dùng đồng thời")
 
     agent = MocLocalAgent(args.db)
     try:
@@ -45,6 +48,9 @@ def main() -> int:
                              ensure_ascii=False, indent=2))
         if args.stats:
             print(json.dumps(agent.stats(), ensure_ascii=False, indent=2))
+        if args.unified_search is not None:
+            print(json.dumps(agent.unified_search(args.unified_search), ensure_ascii=False, indent=2))
+            return 0
         if args.once is not None:
             print(json.dumps(agent.ask(args.once).to_dict(), ensure_ascii=False, indent=2))
             return 0
@@ -94,6 +100,13 @@ def main() -> int:
                             continue
                         agent.set_preference(key, value)
                         print(json.dumps({"preference_saved": key, "value": value}, ensure_ascii=False))
+                        continue
+                    if command[0].lower() in {"/unified-search", "/search-all"}:
+                        if len(command) < 2:
+                            print(json.dumps({"error": "Cú pháp: /unified-search <truy vấn>"}, ensure_ascii=False))
+                            continue
+                        unified_query = " ".join(command[1:]).strip()
+                        print(json.dumps(agent.unified_search(unified_query), ensure_ascii=False, indent=2))
                         continue
                     if command[0].lower() == "/stats":
                         print(json.dumps(agent.stats(), ensure_ascii=False))
