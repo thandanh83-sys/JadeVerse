@@ -25,13 +25,26 @@ def main() -> int:
     parser.add_argument("--stats", action="store_true", help="Hiển thị thống kê local")
     parser.add_argument("--once", help="Xử lý một câu hỏi văn học rồi thoát")
     parser.add_argument("--unified-search", help="Truy xuất hợp nhất và xuất EvidencePack JSON (văn học/tệp nội bộ/hội thoại)")
+    parser.add_argument("--evaluate-retrieval", action="store_true",
+                        help="Chạy benchmark truy xuất offline từ bộ nhãn JSONL")
+    parser.add_argument("--benchmark", type=Path,
+                        help="JSONL gồm mỗi dòng {query, relevant_ids}; dùng với --evaluate-retrieval")
     args = parser.parse_args()
     if args.once is not None and args.unified_search is not None:
         parser.error("--once và --unified-search không dùng đồng thời")
+    if args.evaluate_retrieval and args.benchmark is None:
+        parser.error("--evaluate-retrieval yêu cầu --benchmark")
+    if args.benchmark is not None and not args.evaluate_retrieval:
+        parser.error("--benchmark chỉ dùng cùng --evaluate-retrieval")
+    if args.evaluate_retrieval and (args.once is not None or args.unified_search is not None):
+        parser.error("--evaluate-retrieval không dùng đồng thời với --once/--unified-search")
 
     agent = MocLocalAgent(args.db)
     try:
-        explicit_action = (args.ingest or args.ingest_all or args.ingest_repository or args.stats)
+        explicit_action = (
+            args.ingest or args.ingest_all or args.ingest_repository or args.stats
+            or args.evaluate_retrieval
+        )
         if not explicit_action and Path(args.data_root).is_dir():
             print("Mộc đang đồng bộ toàn bộ tệp dữ liệu văn học...")
             print(json.dumps(agent.ingest_all(args.data_root), ensure_ascii=False, indent=2))
@@ -48,6 +61,20 @@ def main() -> int:
                              ensure_ascii=False, indent=2))
         if args.stats:
             print(json.dumps(agent.stats(), ensure_ascii=False, indent=2))
+        if args.evaluate_retrieval:
+            from .evaluation import evaluate_retrieval
+            cases = []
+            with args.benchmark.expanduser().open("r", encoding="utf-8") as handle:
+                for line_no, line in enumerate(handle, 1):
+                    if not line.strip():
+                        continue
+                    case = json.loads(line)
+                    if not isinstance(case, dict):
+                        raise ValueError(f"Benchmark line {line_no} must be a JSON object")
+                    cases.append(case)
+            report = evaluate_retrieval(agent.unified_search, cases)
+            print(json.dumps(report, ensure_ascii=False, indent=2))
+            return 0
         if args.unified_search is not None:
             print(json.dumps(agent.unified_search(args.unified_search), ensure_ascii=False, indent=2))
             return 0
