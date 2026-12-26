@@ -87,6 +87,8 @@ class UnifiedRetrievalTests(unittest.TestCase):
         self.assertEqual(result["literary_evidence"], [])
         self.assertEqual(result["internal_references"][0]["canonical_id"], "moc/agent/local_agent.py")
         self.assertEqual(result["internal_references"][0]["match_type"], "exact_path")
+        self.assertEqual(result["diagnostics"]["zero_evidence_rate"], 0.0)
+        self.assertEqual(result["diagnostics"]["zero_literary_evidence_rate"], 1.0)
 
     def test_filename_and_alias_branches(self):
         class FakeIndex:
