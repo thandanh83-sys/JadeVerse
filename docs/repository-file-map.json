@@ -8049,8 +8049,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 16219,
-      "sha256": "5dde919e0ea4b9fdb18c4854cfe8e07a23a2961628c6847ffca4afdaf8f5307e"
+      "bytes": 16181,
+      "sha256": "46b10974f72be4d9dea79565d451cf52d06f6704eec50d9f2efe1d11a026c3b5"
     },
     {
       "id": "file:./js/ai/validators/insight-validator.js",
