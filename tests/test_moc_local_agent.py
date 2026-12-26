@@ -397,6 +397,16 @@ class MocLocalAgentTests(unittest.TestCase):
             "sourceReferences": ["https://example.org/work-a"],
             "customMetadata": {"editorialTag": "từ khóa hiếm dùng để kiểm tra metadata lồng nhau"}
         }, ensure_ascii=False), encoding="utf-8")
+        (works / "classification.json").write_text(json.dumps({
+            "group": "authored-works",
+            "records": [
+                {"id": "nested-work-a", "title": "Tác phẩm lồng A", "author": "Tác giả A"},
+                {"id": "nested-work-b", "title": "Tác phẩm lồng B", "author": "Tác giả B"}
+            ],
+            "unclassifiedRecords": [
+                {"id": "unclassified-a", "title": "Mục chưa phân loại", "reason": "Chưa đủ căn cứ"}
+            ]
+        }, ensure_ascii=False), encoding="utf-8")
         genres = data_root / "the-loai"
         genres.mkdir()
         (genres / "tho-duong-luat.js").write_text(
@@ -409,11 +419,25 @@ class MocLocalAgentTests(unittest.TestCase):
         self.assertFalse(self.agent.store.has_directory_ingestion())
         stats = self.agent.ingest_all(data_root)
         self.assertTrue(self.agent.store.has_directory_ingestion())
-        self.assertEqual(stats["files_found"], 5)
-        self.assertEqual(stats["files_read"], 4)
+        self.assertEqual(stats["files_found"], 6)
+        self.assertEqual(stats["files_read"], 5)
         self.assertEqual(stats["empty_placeholders_skipped"], 1)
-        self.assertEqual(stats["records_read"], 5)
-        self.assertEqual(stats["records_in_store"], 7)
+        self.assertEqual(stats["records_read"], 7)
+        self.assertEqual(stats["records_in_store"], 9)
+        nested = self.agent.store.db.execute(
+            "SELECT raw_json FROM knowledge WHERE id=?",
+            ("tac-pham/classification.json#nested-work-a",)
+        ).fetchone()
+        self.assertIsNotNone(nested)
+        nested_raw = json.loads(nested["raw_json"])
+        self.assertEqual(nested_raw["_moc_source_id"], "nested-work-a")
+        self.assertEqual(nested_raw["_moc_repo_path"], "data/tac-pham/classification.json")
+        self.assertIsNone(self.agent.store.db.execute(
+            "SELECT 1 FROM knowledge WHERE id LIKE 'tac-pham/classification.json#record-%'"
+        ).fetchone())
+        self.assertIsNone(self.agent.store.db.execute(
+            "SELECT 1 FROM knowledge WHERE id='tac-pham/classification.json#unclassified-a'"
+        ).fetchone())
         result = self.agent.ask("Tác phẩm A")
         self.assertEqual(result.evidence_ids[0], "tac-pham/work.json#work-a")
         stored = self.agent.store.db.execute(
