@@ -1,0 +1,130 @@
+{
+  "version": "moc.input-contract-parity.v1",
+  "review_status": "regression_only_not_independently_human_reviewed",
+  "shared_fields": [
+    "original_query",
+    "request_query",
+    "retrieval_query",
+    "subject_query",
+    "intent"
+  ],
+  "scenarios": [
+    {
+      "id": "empty-whitespace",
+      "query": "   ",
+      "options": {},
+      "expected": {
+        "original_query": "   ",
+        "request_query": "",
+        "retrieval_query": "",
+        "subject_query": "",
+        "intent": "search"
+      }
+    },
+    {
+      "id": "accented-title",
+      "query": "Bánh trôi nước",
+      "options": {},
+      "expected": {
+        "original_query": "Bánh trôi nước",
+        "request_query": "Bánh trôi nước",
+        "retrieval_query": "Bánh trôi nước",
+        "subject_query": "Bánh trôi nước",
+        "intent": "search"
+      }
+    },
+    {
+      "id": "unaccented-title",
+      "query": "banh troi nuoc",
+      "options": {},
+      "expected": {
+        "original_query": "banh troi nuoc",
+        "request_query": "banh troi nuoc",
+        "retrieval_query": "banh troi nuoc",
+        "subject_query": "banh troi nuoc",
+        "intent": "search"
+      }
+    },
+    {
+      "id": "analysis-prefix",
+      "query": "Phân tích Bánh trôi nước",
+      "options": {},
+      "expected": {
+        "original_query": "Phân tích Bánh trôi nước",
+        "request_query": "Phân tích Bánh trôi nước",
+        "retrieval_query": "Bánh trôi nước",
+        "subject_query": "Bánh trôi nước",
+        "intent": "analyze"
+      }
+    },
+    {
+      "id": "polite-analysis-prefix",
+      "query": "Hãy phân tích Sang thu",
+      "options": {},
+      "expected": {
+        "original_query": "Hãy phân tích Sang thu",
+        "request_query": "Hãy phân tích Sang thu",
+        "retrieval_query": "Sang thu",
+        "subject_query": "Sang thu",
+        "intent": "analyze"
+      }
+    },
+    {
+      "id": "comparison-prefix",
+      "query": "So sánh Bánh trôi nước và Tự tình",
+      "options": {},
+      "expected": {
+        "original_query": "So sánh Bánh trôi nước và Tự tình",
+        "request_query": "So sánh Bánh trôi nước và Tự tình",
+        "retrieval_query": "Bánh trôi nước và Tự tình",
+        "subject_query": "Bánh trôi nước và Tự tình",
+        "intent": "compare"
+      }
+    },
+    {
+      "id": "original-whitespace",
+      "query": "  Bài thơ A  ",
+      "options": {},
+      "expected": {
+        "original_query": "  Bài thơ A  ",
+        "request_query": "Bài thơ A",
+        "retrieval_query": "Bài thơ A",
+        "subject_query": "Bài thơ A",
+        "intent": "search"
+      }
+    },
+    {
+      "id": "exclude-context",
+      "query": "Tây Tiến",
+      "options": {
+        "exclude_ids": [
+          "work-old"
+        ],
+        "context_entities": [
+          {
+            "id": "author-1",
+            "name": "Quang Dũng",
+            "type": "author"
+          }
+        ]
+      },
+      "expected": {
+        "original_query": "Tây Tiến",
+        "request_query": "Tây Tiến",
+        "retrieval_query": "Tây Tiến",
+        "subject_query": "Tây Tiến",
+        "intent": "search",
+        "exclude_ids": [
+          "work-old"
+        ],
+        "context_entities": [
+          {
+            "id": "author-1",
+            "name": "Quang Dũng",
+            "type": "author"
+          }
+        ]
+      }
+    }
+  ]
+}

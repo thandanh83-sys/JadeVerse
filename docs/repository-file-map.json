@@ -8567,8 +8567,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 51094,
-      "sha256": "ed657e25993923835ed5c8451cea2e162982359547f54b25a9837543452a7847"
+      "bytes": 51044,
+      "sha256": "a63efbc0ab0e6975147193f2699e98d2d350540c6cb66d36da4752ec89798fb8"
     },
     {
       "id": "file:./moc/agent/security.py",
