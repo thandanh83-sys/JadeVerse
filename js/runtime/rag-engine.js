@@ -18,8 +18,7 @@ export function buildEvidenceContract(records = [], status = 'available') {
   const rawStatus = [row.sourceStatus, row.source_status, row.recordStatus, data.sourceStatus, data.source_status, data.recordStatus, data.externalTextStatus, data.contentReferenceStatus, data.textStatus].filter(value => typeof value === 'string').join(' ').toLowerCase();
   const sourceStatus = /copyright[_-]restricted/.test(rawStatus) ? 'restricted'
    : /catalog[_-]reference[_-]only/.test(rawStatus) ? 'metadata_only'
-   : contentAvailable ? 'available'
-   : (data.excerpt ? 'excerpt_only' : 'unknown');
+   : (/(complete|incomplete|verified|unverified|transcribed)/.test(rawStatus) ? 'available' : 'unknown');
   const rightsNote = row.rightsNote || row.rights_note || data.rightsNote || data.rights_note || data.license || null;
   const explicitRightsStatus = String(row.rightsStatus || row.rights_status || data.rightsStatus || data.rights_status || '').toLowerCase();
   const rightsStatus = ['restricted', 'public_domain', 'licensed', 'permission_granted', 'unknown'].includes(explicitRightsStatus)
@@ -32,6 +31,8 @@ export function buildEvidenceContract(records = [], status = 'available') {
   const contentReferenceStatus = row.contentReferenceStatus || data.contentReferenceStatus || data.content_reference_status || 'unknown';
   const contentSourcePath = row.contentSourcePath || null;
   const contentVerified = contentAvailable && Boolean(contentSourcePath) && row.contentSourceType === 'original-text';
+  const contentStatus = contentVerified ? 'original_text_verified'
+   : (contentAvailable ? 'available_unverified' : (data.excerpt ? 'excerpt_only' : 'missing'));
   const provenance = {
    source_id: sourceId,
    source_path: sourcePath,
@@ -48,6 +49,7 @@ export function buildEvidenceContract(records = [], status = 'available') {
    evidence_lane: 'literary_evidence',
    identity_status: identityStatus,
    source_status: sourceStatus,
+   content_status: contentStatus,
    rights_status: rightsStatus,
    rights_note: rightsNote,
    reference_status: row.referenceStatus || data.referenceStatus || 'unknown',
