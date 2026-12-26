@@ -188,6 +188,25 @@ class UnifiedRetrievalTests(unittest.TestCase):
         ]
         self.assertEqual(sort_keys, sorted(sort_keys))
 
+    def test_relationship_query_returns_exact_no_verified_graph_message(self):
+        class FakeIndex:
+            def run_pipeline(self, query):
+                return {
+                    "score_data": {
+                        "corpus_rows": [], "exact_scores": {},
+                        "bm25_scores": {}, "lev_scores": {},
+                    },
+                    "breakdowns": {}, "graph_hits": [],
+                }
+
+        result = UnifiedRetrieval(self.db, FakeIndex()).retrieve(
+            "Quan hệ giữa hai đối tượng chưa rõ"
+        )
+        self.assertEqual(result["graph_status"], "no_verified_relationship")
+        self.assertEqual(
+            result["graph_message"], "chưa tìm thấy quan hệ được kiểm chứng"
+        )
+
     def test_query_router_caps_variants_and_enables_relationship_path_mode(self):
         comparison = UnifiedRetrieval.route_query("So sánh Bài thơ A và Bài thơ B")
         self.assertEqual(len(comparison["query_variants"]), 3)
