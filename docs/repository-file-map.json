@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 672,
     "directoryCount": 106,
-    "referenceEdgeCount": 2163,
+    "referenceEdgeCount": 2164,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -8441,8 +8441,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 9542,
-      "sha256": "44ac55d66200cc484e2d742a0ba991feb6ebd89e052d723b8265fd63fa1f944c"
+      "bytes": 10539,
+      "sha256": "50eea62944ec7c2171427e1417fb8c96c977193f331c3663cdba1f87ccd6e788"
     },
     {
       "id": "file:./moc/agent/SYSTEM_COMPLETION_PLAN.md",
@@ -22035,6 +22035,12 @@
       "to": "file:./tools/validate_moc_benchmark.py",
       "relation": "markdown-code-path",
       "specifier": "tools/validate_moc_benchmark.py"
+    },
+    {
+      "from": "file:./moc/agent/REVIEW_PROTOCOL.md",
+      "to": "file:./tools/validate_moc_graph_review.py",
+      "relation": "markdown-code-path",
+      "specifier": "tools/validate_moc_graph_review.py"
     },
     {
       "from": "file:./moc/agent/SYSTEM_COMPLETION_PLAN.md",
