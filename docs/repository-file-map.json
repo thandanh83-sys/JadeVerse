@@ -8441,8 +8441,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 9227,
-      "sha256": "0cb256a97d0b5d8d9ac3a94e0bb51ffec64313b43e1407fc953a8f1cd6a2a580"
+      "bytes": 9542,
+      "sha256": "44ac55d66200cc484e2d742a0ba991feb6ebd89e052d723b8265fd63fa1f944c"
     },
     {
       "id": "file:./moc/agent/SYSTEM_COMPLETION_PLAN.md",
@@ -10107,8 +10107,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 3839,
-      "sha256": "14a7298ac00177bc1b1b2f92ab782501082d535a6f2fe91abcbf3f636bfe135e"
+      "bytes": 5417,
+      "sha256": "4ae966cfbcd30a2dff6f2612b4c51aa8a08f95ff30740934057304d6b3673423"
     },
     {
       "id": "file:./tests/test_moc_cli.py",
@@ -10513,8 +10513,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 8340,
-      "sha256": "69e09226b83456094322f36a568af726bcc1c9f0143f7c4cafc8e232d53e91a7"
+      "bytes": 9092,
+      "sha256": "bf6f2ad40b9de0b8a51fb0806419718dcf24aa17add83ed84fae59f4666c1240"
     }
   ],
   "references": [
