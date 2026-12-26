@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 720,
     "directoryCount": 107,
-    "referenceEdgeCount": 2229,
+    "referenceEdgeCount": 2231,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -8759,8 +8759,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 17885,
-      "sha256": "a3a53ece0d3d2a8e2a7c981d054e6e7535cc04aa5159720fccad7e7907485cb8"
+      "bytes": 18857,
+      "sha256": "a06081d7bde6c4b4c6745e695db276a58bd5ccd2b3fcccfc8df44672949f2579"
     },
     {
       "id": "file:./moc/agent/REVIEW_PROTOCOL.md",
@@ -10649,8 +10649,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 2289,
-      "sha256": "cc575512f67ea6b3fea2cdd2df3210ca00bb121757be5ba69e0f4cbd5d1b97c8"
+      "bytes": 2372,
+      "sha256": "ee3b0b9845da3f0b603bac17825fa297becd4c41705b2b646a268a93ecd049a8"
     },
     {
       "id": "file:./tests/test_moc_cli.py",
@@ -10747,8 +10747,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 3160,
-      "sha256": "83772a454b28a2f5ae2057ab840421f19dd739f08b0903a3d318808215d2a610"
+      "bytes": 3599,
+      "sha256": "18b4eda7a2b4ad6dd5774feeda40dca6cde18379e94be5a6ac8d22151865024d"
     },
     {
       "id": "file:./tests/test_moc_evidence_validation.py",
@@ -23005,6 +23005,18 @@
       "to": "file:./tools/validate_data.py",
       "relation": "markdown-code-path",
       "specifier": "tools/validate_data.py"
+    },
+    {
+      "from": "file:./moc/agent/README.md",
+      "to": "file:./js/ai/identity.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/ai/identity.js"
+    },
+    {
+      "from": "file:./moc/agent/README.md",
+      "to": "file:./js/ai/moc-style.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/ai/moc-style.js"
     },
     {
       "from": "file:./moc/agent/REVIEW_PROTOCOL.md",

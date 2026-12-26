@@ -41,6 +41,7 @@ from .development import DevelopmentLedger
 from .developmental_system import DevelopmentalSystem
 from .brain import BrainEngine
 from .developmental_cognition import DevelopmentalCognitionEngine
+from .language_development import VietnameseAlphabetTutor
 
 
 def normalize(text: str) -> str:
@@ -2134,6 +2135,8 @@ class MocLocalAgent:
         # the Store v1.2 knowledge/retrieval schema and scoring remain untouched.
         self.development = DevelopmentLedger(self.store.db)
         self.developmental = DevelopmentalSystem(self.store.db)
+        # Conversational literacy tutor is separate from literary evidence and Store v1.2.
+        self.language_tutor = VietnameseAlphabetTutor()
         self.security_policy = LiteraryOnlyPolicy()
         self.output_attestor = OutputAttestor()
         self.security_skill_registry = SecuritySkillRegistry(attestor=self.output_attestor)
