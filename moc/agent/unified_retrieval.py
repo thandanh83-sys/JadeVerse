@@ -41,7 +41,7 @@ def normalize_path(value: Any) -> str:
     return raw.casefold()
 
 
-def path_parts(value: Any) -> tuple[str, str, str]:
+def path_parts(value: Any) -> tuple[str, str, str, str]:
     normalized = normalize_path(value)
     if not normalized:
         return "", "", ""
@@ -160,8 +160,11 @@ class UnifiedRetrieval:
         lev = data.get("lev_scores", {})
         breakdowns = pipeline.get("breakdowns", {})
         graph_ids = {hit.record_id for hit in pipeline.get("graph_hits", [])}
+        corpus_rows = data.get("corpus_rows") or self.db.execute(
+            "SELECT * FROM knowledge ORDER BY id"
+        ).fetchall()
         rows_by_id = {
-            str(row["id"]): row for row in data.get("corpus_rows", [])
+            str(row["id"]): row for row in corpus_rows
         }
         candidates: dict[str, dict[str, Any]] = {}
 
@@ -183,9 +186,12 @@ class UnifiedRetrieval:
                 }
                 candidates[record_id] = entry
             else:
-                entry["tier"] = min(entry["tier"], tier)
-                if tier < entry["tier"] or float(score) > entry["score"]:
+                previous_tier = entry["tier"]
+                if tier < previous_tier or (
+                    tier == previous_tier and float(score) > entry["score"]
+                ):
                     entry["match_type"] = match_type
+                entry["tier"] = min(previous_tier, tier)
                 entry["score"] = max(entry["score"], float(score))
             if branch not in entry["matched_branches"]:
                 entry["matched_branches"].append(branch)
@@ -286,6 +292,8 @@ class UnifiedRetrieval:
             else:
                 entry["tier"] = min(entry["tier"], tier)
                 entry["score"] = max(entry["score"], float(score))
+                if tier == entry["tier"] and float(score) > entry["score"]:
+                    entry["match_type"] = match_type
             if branch not in entry["matched_branches"]:
                 entry["matched_branches"].append(branch)
             if branch not in entry["provenance"]:
