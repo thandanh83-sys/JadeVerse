@@ -133,6 +133,11 @@ def _is_relevant(identity: Mapping[str, set[str]], label: Mapping[str, Any]) -> 
     )
 
 
+def _work_ids(identity: Mapping[str, set[str]]) -> set[str]:
+    """Return stable work IDs, excluding path#record storage keys."""
+    return {value for value in identity["ids"] if "#" not in value}
+
+
 def evaluate_retrieval(
     search: Callable[[str], Mapping[str, Any]],
     cases: Iterable[Mapping[str, Any]],
@@ -173,6 +178,11 @@ def evaluate_retrieval(
             any(_is_relevant(identity, label) for label in labels)
             for identity in identities
         ]
+        relevant_work_ids = {label["id"] for label in labels}
+        ranked_work_ids = [_work_ids(identity) for identity in identities]
+        ranked_work_relevance = [
+            bool(work_ids & relevant_work_ids) for work_ids in ranked_work_ids
+        ]
         reciprocal_rank = next(
             (1.0 / rank for rank, relevant in enumerate(ranked_relevance, 1) if relevant),
             0.0,
@@ -182,7 +192,20 @@ def evaluate_retrieval(
             top = ranked_relevance[:k]
             hit_count = sum(top)
             recall = hit_count / len(labels)
-            precision = hit_count / k
+            # Precision@K uses the number actually returned when fewer than K
+            # candidates exist; an absent result slot is not a false positive.
+            precision = hit_count / len(top) if top else 0.0
+            top_work_ids = set().union(*ranked_work_ids[:k]) if ranked_work_ids[:k] else set()
+            matched_work_count = len(top_work_ids & relevant_work_ids)
+            retrieved_work_count = len(top_work_ids)
+            work_recall = (
+                matched_work_count / len(relevant_work_ids)
+                if relevant_work_ids else 0.0
+            )
+            work_precision = (
+                matched_work_count / retrieved_work_count
+                if retrieved_work_count else 0.0
+            )
             dcg = sum(
                 1.0 / log2(rank + 1)
                 for rank, relevant in enumerate(top, 1) if relevant
@@ -191,6 +214,8 @@ def evaluate_retrieval(
             idcg = sum(1.0 / log2(rank + 1) for rank in range(1, ideal_hits + 1))
             metrics[f"recall@{k}"] = recall
             metrics[f"precision@{k}"] = precision
+            metrics[f"work_recall@{k}"] = work_recall
+            metrics[f"work_precision@{k}"] = work_precision
             metrics[f"ndcg@{k}"] = dcg / idcg if idcg else 0.0
 
         per_case.append({
@@ -198,6 +223,8 @@ def evaluate_retrieval(
             "relevant_count": len(labels),
             "retrieved_literary_ids": _legacy_ids(result),
             "matched_relevant_count": sum(ranked_relevance),
+            "matched_work_count": len(set().union(*ranked_work_ids) & relevant_work_ids) if ranked_work_ids else 0,
+            "retrieved_work_ids": sorted(set().union(*ranked_work_ids)) if ranked_work_ids else [],
             "reciprocal_rank": reciprocal_rank,
             "covered": any(ranked_relevance),
             "metrics": metrics,
@@ -215,7 +242,7 @@ def evaluate_retrieval(
         "max_latency_ms": max(latencies),
     }
     for k in ks:
-        for metric in ("recall", "precision", "ndcg"):
+        for metric in ("recall", "precision", "work_recall", "work_precision", "ndcg"):
             key = f"{metric}@{k}"
             aggregate[key] = mean(case["metrics"][key] for case in per_case)
 
