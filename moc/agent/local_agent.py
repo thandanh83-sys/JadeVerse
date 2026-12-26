@@ -633,6 +633,10 @@ class LocalStore:
         records_read = 0
         files_read = 0
         empty_placeholders = 0
+        # Ingest the directory atomically. If a later file is malformed, none
+        # of the earlier rows from this invocation may leak into the live
+        # connection or become visible after a subsequent unrelated commit.
+        self.db.execute("SAVEPOINT moc_ingest_directory")
         for path in files:
             relative = path.relative_to(base).as_posix()
             try:
@@ -796,7 +800,10 @@ class LocalStore:
                     records_read += 1
                 files_read += 1
             except (OSError, UnicodeError, json.JSONDecodeError, ValueError) as exc:
+                self.db.execute("ROLLBACK TO SAVEPOINT moc_ingest_directory")
+                self.db.execute("RELEASE SAVEPOINT moc_ingest_directory")
                 raise ValueError(f"Lỗi đọc dữ liệu {relative}: {exc}") from exc
+        self.db.execute("RELEASE SAVEPOINT moc_ingest_directory")
         self.db.commit()
         self.rebuild_retrieval_indexes()
         stored_count = self.db.execute("SELECT COUNT(*) FROM knowledge").fetchone()[0]
