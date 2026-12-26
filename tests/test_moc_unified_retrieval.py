@@ -430,6 +430,38 @@ class UnifiedRetrievalTests(unittest.TestCase):
         self.assertIn("internal_references", payload)
         self.assertIn("results", payload)
 
+    def test_graph_only_candidate_cannot_outrank_bm25_seed(self):
+        from types import SimpleNamespace
+
+        self.db.execute("""
+            INSERT INTO knowledge(id,title,author,body,text_status,raw_json)
+            VALUES(?,?,?,?,?,?)
+        """, ("work-b", "Bài thơ B", "", "Nội dung liên quan", "complete", "{}"))
+        self.db.commit()
+
+        class FakeIndex:
+            def run_pipeline(self, query):
+                return {
+                    "score_data": {
+                        "corpus_rows": [],
+                        "exact_scores": {},
+                        "bm25_scores": {"work-a": 1.5},
+                        "lev_scores": {},
+                        "jaccard_scores": {},
+                    },
+                    "breakdowns": {
+                        "work-a": {"total": 1.5},
+                        "work-b": {"total": 2.0},
+                    },
+                    "graph_hits": [SimpleNamespace(record_id="work-b")],
+                }
+
+        result = UnifiedRetrieval(self.db, FakeIndex()).retrieve("bài thơ liên quan")
+        self.assertEqual(result["literary_evidence"][0]["canonical_id"], "work-a")
+        tiers = {item["canonical_id"]: item["tier"] for item in result["literary_evidence"]}
+        self.assertEqual(tiers["work-a"], 2)
+        self.assertEqual(tiers["work-b"], 3)
+
 
 if __name__ == "__main__":
     unittest.main()
