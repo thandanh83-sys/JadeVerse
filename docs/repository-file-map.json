@@ -29,7 +29,7 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 673,
+    "fileCount": 677,
     "directoryCount": 106,
     "referenceEdgeCount": 2181,
     "unresolvedStaticReferenceCount": 0,
@@ -40,16 +40,16 @@
       "automation": 13,
       "build-and-validation-tools": 13,
       "data": 363,
-      "documentation": 18,
+      "documentation": 21,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
       "root-or-configuration": 46,
       "styles": 6,
-      "tests": 97
+      "tests": 98
     },
     "filesByMocRole": {
       "application-organ": 6,
-      "architectural-memory": 19,
+      "architectural-memory": 22,
       "capability-registry": 1,
       "central-intelligence": 1,
       "cognitive-engine": 27,
@@ -67,10 +67,10 @@
       "shared-capability-semantics": 1,
       "system-configuration": 44,
       "system-maintenance": 13,
-      "verification": 97,
+      "verification": 98,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 673
+    "filesWithMocFootprint": 677
   },
   "directories": [
     {
@@ -6764,6 +6764,20 @@
       "sha256": "ba8351793a3d9f9284d2ceff3aded0c0850cb5c83f5ff38fff3512e8b21089eb"
     },
     {
+      "id": "file:./docs/ARCHITECTURE-GOVERNANCE-AUDIT.md",
+      "path": "./docs/ARCHITECTURE-GOVERNANCE-AUDIT.md",
+      "category": "documentation",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "architectural-memory",
+        "relation": "system-contracts-and-maintainer-guidance",
+        "runtime": "documentation"
+      },
+      "format": "md",
+      "bytes": 6813,
+      "sha256": "6654a97c655fa19c50b285d3ffaafe00bb26818c6d1ed1ed1cebec34d1c4fb6c"
+    },
+    {
       "id": "file:./docs/CLAUDE_SKILLS_INTEGRATION.md",
       "path": "./docs/CLAUDE_SKILLS_INTEGRATION.md",
       "category": "documentation",
@@ -6778,6 +6792,20 @@
       "sha256": "c053291c8cfcff4e6feb2537272d5f8f3e9aad44d2551eb3b1a210806ef5fd4f"
     },
     {
+      "id": "file:./docs/FLIGHT-SOFTWARE-REFERENCE.md",
+      "path": "./docs/FLIGHT-SOFTWARE-REFERENCE.md",
+      "category": "documentation",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "architectural-memory",
+        "relation": "system-contracts-and-maintainer-guidance",
+        "runtime": "documentation"
+      },
+      "format": "md",
+      "bytes": 4540,
+      "sha256": "841f63f30a3f3a419fd3f710e3368622d7ef4ec2dee1b76735441df295fd9679"
+    },
+    {
       "id": "file:./docs/JADEVERSE-UPDATE-2026-12-11.md",
       "path": "./docs/JADEVERSE-UPDATE-2026-12-11.md",
       "category": "documentation",
@@ -6790,6 +6818,20 @@
       "format": "md",
       "bytes": 3300,
       "sha256": "6cf81b1f98b438c7104e4143932f4c6f9b5c5290add99f6aed4e9908d7effae3"
+    },
+    {
+      "id": "file:./docs/MOC-MASTER-ARCHITECTURE.md",
+      "path": "./docs/MOC-MASTER-ARCHITECTURE.md",
+      "category": "documentation",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "architectural-memory",
+        "relation": "system-contracts-and-maintainer-guidance",
+        "runtime": "documentation"
+      },
+      "format": "md",
+      "bytes": 8451,
+      "sha256": "92edc4afff256d3f78e9df6467ee035d4f8336945cb0f0fbacb778c8f57652dc"
     },
     {
       "id": "file:./docs/MOC_SKILL_OWNERSHIP_AND_DEDUP_AUDIT.md",
@@ -8427,8 +8469,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 13695,
-      "sha256": "e19aaf78bf84faf68bc72abe867491ab1bdbfdc80fdd104e55fd8ae39d75dfc3"
+      "bytes": 13836,
+      "sha256": "bcc9cf86c95919f445b7bae19043d43ae85b9b1a77620beb8eb16bdf186e7352"
     },
     {
       "id": "file:./moc/agent/REVIEW_PROTOCOL.md",
@@ -8553,8 +8595,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 115749,
-      "sha256": "ec861adf4774dacbc8b13f8c31befe602bd86d9a66d85667bace440b895330f1"
+      "bytes": 115750,
+      "sha256": "b8246399c64ef6f3999711e47a9cf08342b1a3a500e739bc37540cb22e4d954a"
     },
     {
       "id": "file:./moc/agent/ranking.py",
@@ -10205,8 +10247,22 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 61983,
-      "sha256": "5c20859c0598de13563de2461ddbe250275e10d7d3ee90858af8269d228816a7"
+      "bytes": 62135,
+      "sha256": "65fbc056ddbea1957284102b6220776e1213cdf172e9708348b9b689b51b99db"
+    },
+    {
+      "id": "file:./tests/test_moc_protected_vault.py",
+      "path": "./tests/test_moc_protected_vault.py",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 7194,
+      "sha256": "b15658da7002dc4a0c491989fde399be7f86187e94815e98ad3aec092fd6f77d"
     },
     {
       "id": "file:./tests/test_moc_retrieval.py",
