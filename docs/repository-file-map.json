@@ -8441,8 +8441,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 10539,
-      "sha256": "50eea62944ec7c2171427e1417fb8c96c977193f331c3663cdba1f87ccd6e788"
+      "bytes": 11069,
+      "sha256": "636f013c0fc421ea588f97be240c6d32e149683f515c7ce56211f3cc9031e14a"
     },
     {
       "id": "file:./moc/agent/SYSTEM_COMPLETION_PLAN.md",
@@ -10163,8 +10163,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 8683,
-      "sha256": "77252e35d66ca6f5b6f672a3200f8ad7319822cb4c623db74ceb4fd05b3f81a7"
+      "bytes": 9645,
+      "sha256": "072187862f49b22f09c08786b40f30c89354362168e828b00a58a529e0502209"
     },
     {
       "id": "file:./tests/test_moc_input_contract_parity.py",
@@ -10541,8 +10541,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 12745,
-      "sha256": "8935a6545c7271d9832d3cf225cdfab682b1e987a88f35d00868a20e914a2cf0"
+      "bytes": 17014,
+      "sha256": "9d79bf0a5be202f60b2a1a91047ec2035c59090ed13b37d265ab55a1ba19f46a"
     }
   ],
   "references": [
