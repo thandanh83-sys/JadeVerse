@@ -641,6 +641,7 @@ class UnifiedRetrieval:
             if (
                 lev_score <= 0.0
                 and exact_score <= 0.0
+                and bm25_score < EPS
                 and query_norm not in exact_metadata_values
                 and abs(len(query_norm) - len(title_norm)) <= 3
             ):
