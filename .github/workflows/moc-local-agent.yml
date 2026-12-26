@@ -6,6 +6,7 @@ on:
       - "moc/agent/**"
       - "tests/test_moc_*.py"
       - "tests/fixtures/moc-retrieval-benchmark.jsonl"
+      - "tests/fixtures/moc-retrieval-realworld.jsonl"
       - ".github/workflows/moc-local-agent.yml"
   pull_request:
     paths:
@@ -93,12 +94,14 @@ jobs:
           python -m moc.agent --ingest-all --data-root data --db /tmp/moc-retrieval-benchmark.sqlite3
           python -m moc.agent --db /tmp/moc-retrieval-benchmark.sqlite3 --evaluate-retrieval --benchmark tests/fixtures/moc-retrieval-benchmark.jsonl > moc-retrieval-benchmark-report.json
           cat moc-retrieval-benchmark-report.json
+          python -m moc.agent --db /tmp/moc-retrieval-benchmark.sqlite3 --evaluate-retrieval --benchmark tests/fixtures/moc-retrieval-realworld.jsonl > moc-retrieval-realworld-report.json
+          cat moc-retrieval-realworld-report.json
       - name: Upload retrieval benchmark report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: moc-retrieval-benchmark-report
-          path: moc-retrieval-benchmark-report.json
+          name: moc-retrieval-benchmark-reports
+          path: moc-retrieval-*-report.json
           if-no-files-found: ignore
           retention-days: 30
       # Execute a real unified retrieval query against the freshly ingested corpus.
