@@ -274,6 +274,14 @@ class MocLocalAgentTests(unittest.TestCase):
         snapshot = json.loads(turn["result_snapshot_json"])
         self.assertIn("bai-tho-a", snapshot["evidence_ids"])
         self.assertTrue(snapshot["evidence_sources"])
+        self.assertEqual(
+            snapshot["claim_evidence_contract"]["version"],
+            "moc.claim-evidence.v1",
+        )
+        self.assertEqual(
+            snapshot["claim_evidence_contract"],
+            result.claim_evidence_contract,
+        )
         self.assertTrue(self.agent.store.feedback_audit_report()["ok"])
 
 

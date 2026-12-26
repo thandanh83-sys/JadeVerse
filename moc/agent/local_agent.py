@@ -1193,7 +1193,8 @@ class LocalStore:
             "answer_sha256": hashlib.sha256(result.answer.encode("utf-8")).hexdigest(),
             "evidence_ids": list(result.evidence_ids),
             "evidence_sources": list(result.evidence_sources),
-                "evidence_contract": result.evidence_contract,
+            "evidence_contract": result.evidence_contract,
+            "claim_evidence_contract": result.claim_evidence_contract,
             "intent": result.intent,
             "system_version": self.system_version,
         }
