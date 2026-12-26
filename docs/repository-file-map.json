@@ -8843,8 +8843,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 7395,
-      "sha256": "ebcb478a8dbc97361bb53cb3802a0ea94e37572ee63b13072f57d85287647299"
+      "bytes": 7959,
+      "sha256": "cbd9ea01eaff83e0964d7c2cf742db4e4d0b87a17d57af451c88694d4bcd186e"
     },
     {
       "id": "file:./moc/agent/cognitive_core.py",
@@ -8997,8 +8997,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 5731,
-      "sha256": "01e58cd7926f073de867a39c7bc30d103e55c5e9dfe0f5f71a9f2542ef23458c"
+      "bytes": 6164,
+      "sha256": "cede844b981e04b0621a0f7e4a37b0c95cd4a524366cba14de95787913207183"
     },
     {
       "id": "file:./moc/agent/local_agent.py",
@@ -9011,8 +9011,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 127983,
-      "sha256": "edc7f525f68d72b1f3e59cd2691211fb18a0a9fd317316d1eadbf20b8610cfcd"
+      "bytes": 128958,
+      "sha256": "4b6601212d5b9b594f347c80e282f4ee23ca237042ad45a171ea0f3d2f30fcc9"
     },
     {
       "id": "file:./moc/agent/ranking.py",
@@ -10677,8 +10677,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 2999,
-      "sha256": "c90bf94f10edd0a5ed44bfbb3dc1afc3676f908463163b76861a80aaaf989fef"
+      "bytes": 3462,
+      "sha256": "84cba44a578db1d1a2116218a850ac119e03a9a058832f277df9f1d5f6ce05be"
     },
     {
       "id": "file:./tests/test_moc_cli.py",
@@ -10859,8 +10859,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 62973,
-      "sha256": "d69971f6ac73a0106ab468b082264dcb7eee09be93179a416a26152140bfc771"
+      "bytes": 64129,
+      "sha256": "03d59cd05adfbd932c279ab9e33b47f2692660b71bd7df425a8b5f95dd4e1eb2"
     },
     {
       "id": "file:./tests/test_moc_local_server.py",
