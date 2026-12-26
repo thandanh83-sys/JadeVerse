@@ -133,6 +133,15 @@ def _normalise_labels(case: Mapping[str, Any], index: int) -> list[dict[str, Any
     return labels
 
 
+def _pair_dedup_key(identity: Mapping[str, set[str]]) -> tuple[Any, ...]:
+    ids = tuple(sorted(identity.get("ids", set())))
+    paths = tuple(sorted(
+        path[5:] if path.startswith("data/") else path
+        for path in identity.get("paths", set())
+    ))
+    return (ids, paths)
+
+
 def _is_relevant(identity: Mapping[str, set[str]], label: Mapping[str, Any]) -> bool:
     if label["id"] not in identity["ids"]:
         return False
@@ -208,8 +217,19 @@ def evaluate_retrieval(
         result = search(query)
         elapsed_ms = max(0.0, (clock() - started) * 1000.0)
         latencies.append(elapsed_ms)
-        hits = _literary_hits(result)
-        identities = [_hit_identity(hit) for hit in hits]
+        raw_hits = _literary_hits(result)
+        hits: list[Mapping[str, Any]] = []
+        identities: list[dict[str, set[str]]] = []
+        seen_pairs: set[tuple[Any, ...]] = set()
+        for hit in raw_hits:
+            identity = _hit_identity(hit)
+            pair_key = _pair_dedup_key(identity)
+            if pair_key != ((), ()) and pair_key in seen_pairs:
+                continue
+            if pair_key != ((), ()):
+                seen_pairs.add(pair_key)
+            hits.append(hit)
+            identities.append(identity)
         context_items = result.get("conversation_context", [])
         if not isinstance(context_items, list):
             context_items = []
