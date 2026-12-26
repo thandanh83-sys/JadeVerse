@@ -57,4 +57,40 @@ jobs:
           assert db.execute("SELECT 1 FROM internal_files WHERE path='js/runtime/rag-engine.js'").fetchone()
           print({"tracked_files": tracked, "internal_files_indexed": indexed,
                  "read_errors": skipped})
+      # Execute a real unified retrieval query against the freshly ingested corpus.
+      - name: Run Mộc unified retrieval for Nguyễn Trãi
+        run: |
+          python - <<'PY'
+          import json
+          from moc.agent.local_agent import MocLocalAgent
+          agent = MocLocalAgent("/tmp/moc-nguyen-trai-smoke.sqlite3")
+          try:
+              ingestion = agent.ingest_all("data")
+              result = agent.unified_search("Nguyễn Trãi")
+              literary = result["literary_evidence"]
+              assert literary, {
+                  "query": result["query"],
+                  "ingestion": ingestion,
+                  "diagnostics": result["diagnostics"],
+              }
+              print(json.dumps({
+                  "query": result["query"],
+                  "route": result["route"],
+                  "literary_evidence": [
+                      {
+                          "id": item["canonical_id"],
+                          "match_type": item["match_type"],
+                          "tier": item["tier"],
+                          "score": item["score"],
+                          "title": item["record"].get("title"),
+                          "author": item["record"].get("author"),
+                          "source_path": item.get("source_path"),
+                      }
+                      for item in literary
+                  ],
+                  "diagnostics": result["diagnostics"],
+              }, ensure_ascii=False, indent=2))
+          finally:
+              agent.close()
+          PY
           PY
