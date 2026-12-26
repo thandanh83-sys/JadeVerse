@@ -495,9 +495,11 @@ class UnifiedRetrievalTests(unittest.TestCase):
               "Thân em vừa trắng lại vừa tròn", "complete", "{}"))
         self.db.commit()
 
+        seen_queries = []
         class FakeIndex:
             def run_pipeline(self, query):
                 from moc.agent.language import normalize_text
+                seen_queries.append(query)
                 exact = {"work-b": 5.0} if "banh troi nuoc" in normalize_text(query) else {}
                 breakdowns = {"work-b": {"total": 5.0}} if exact else {}
                 return {
@@ -513,6 +515,8 @@ class UnifiedRetrievalTests(unittest.TestCase):
             "còn tác phẩm nào khác của bà?"
         )
         self.assertTrue(result["diagnostics"]["contextual_query_used"])
+        from moc.agent.language import normalize_text
+        self.assertTrue(any("banh troi nuoc" in normalize_text(value) for value in seen_queries), seen_queries)
         self.assertEqual(result["literary_evidence"][0]["canonical_id"], "work-b")
         self.assertTrue(result["conversation_context"])
 
