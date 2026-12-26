@@ -1258,8 +1258,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 5402,
-      "sha256": "c09d7f6bddd1872dd03157533b2d3ac7f82ae53bb238a14e033dfde86ea3675f"
+      "bytes": 5457,
+      "sha256": "b9b638a3b08173a9031c6dd327b38d805370cef3be7c1411632762fdc6990061"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -9085,8 +9085,8 @@
         "runtime": "development"
       },
       "format": "jsonl",
-      "bytes": 465,
-      "sha256": "79bb6d2cb89c79701fa241329e12916c7d02408293b9577aa792c890cc2eadc9"
+      "bytes": 1555,
+      "sha256": "62ad539ef50ea90011c2f2c944c3de493340e2bf1a74b7a432a8e84168042ea9"
     },
     {
       "id": "file:./tests/fortune-reflection-ui.test.mjs",
