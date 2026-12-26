@@ -30,7 +30,16 @@ This preserves Mộc's independence. ChatGPT, Gemini and Groq are not dependenci
 
 ### Browser Runtime
 
-`MocAI → InputUnderstanding → AgenticRagPlanner → RagEngine → DataHub → Native Mộc Core`
+`MocAI → SmartInputParser/InputUnderstanding → AgenticRagPlanner → RagEngine → DataHub → Native Mộc Core`
+
+The input-to-retrieval handoff is a structured contract, not a second parser:
+
+- Preserve the exact raw question as `retrievalQuery`; exact ID and repository-path resolution must inspect this unchanged string first.
+- Forward `coreKeyword` and `facetQuery` as bounded search variants. The planner does not replace the original question with a lossy normalized form.
+- Forward the parser's intent/focus and Input Understanding's semantic intent. Explicit source-verification, comparison, literary-analysis and poetics intents take precedence over weaker lexical classification.
+- Forward resolved entity ID/name, extracted work/author/character/genre/era entities, reference state and ambiguity state.
+- A resolved reference becomes the retrieval target; an ambiguous reference must not be promoted to a single target.
+- The planner places an entity-aware query before generic keyword variants for follow-up questions, while retaining a strict three-query search budget.
 
 Within the retrieval step:
 
@@ -80,7 +89,7 @@ The ranking implementations are materially different today:
 
 Therefore, Python benchmark scores cannot be used as proof that browser ranking has identical behavior. Porting the full frozen Store v1.2 mathematics into JavaScript would create a second implementation that can drift; making the browser call Python would introduce a backend dependency that the static browser runtime does not currently have. Neither change is silently assumed by this integration.
 
-The current merge unifies input routing, exact ID/path identity, verified content hydration, graph/evidence boundaries and provenance. Cross-runtime ranking parity remains a separate acceptance gate.
+The current merge unifies input routing, structured Input-to-RAG handoff, exact ID/path identity, verified content hydration, graph/evidence boundaries and provenance. Cross-runtime ranking parity remains a separate acceptance gate.
 
 ## 6. Validation snapshot
 
