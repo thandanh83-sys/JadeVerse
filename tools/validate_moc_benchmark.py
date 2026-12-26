@@ -48,6 +48,9 @@ def validate_benchmark_rows(
         query_id = str(case.get("query_id") or "").strip()
         query = str(case.get("query") or "").strip()
         category = str(case.get("category") or "").strip()
+        evidence_mode = str(case.get("evidence_mode") or "").strip()
+        if evidence_mode not in {"record", "work"}:
+            error(index, "invalid_evidence_mode", "evidence_mode must be 'record' or 'work'.")
         if not query_id:
             error(index, "missing_query_id", "query_id is required.")
         elif query_id in query_ids:
@@ -89,11 +92,12 @@ def validate_benchmark_rows(
                 error(index, "invalid_relevant_record", "Each relevant record must be an object.")
                 continue
             record_id = str(record.get("id") or "").strip()
+            work_id = str(record.get("work_id") or "").strip()
             rel_path = str(record.get("path") or "").strip()
             excerpt = str(record.get("source_excerpt") or "")
             excerpt_digest = str(record.get("source_excerpt_sha256") or "").strip().lower()
-            if not record_id or not rel_path:
-                error(index, "missing_record_identity", "Each relevant record needs id and path.")
+            if not record_id or not work_id or not rel_path:
+                error(index, "missing_record_identity", "Each relevant record needs id, work_id and path.")
                 continue
             relevant_ids.add(record_id)
             pair = (record_id, rel_path)
