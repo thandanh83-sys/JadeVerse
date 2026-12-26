@@ -1669,6 +1669,7 @@ class MocLocalAgent:
                 },
                 "evidence_ids": list(result.evidence_ids),
                 "evidence_sources": list(result.evidence_sources),
+                "evidence_contract": result.evidence_contract,
                 "retrieval": {
                     "ranking_policy": retrieval.get("ranking_policy"),
                     "graph_status": retrieval.get("graph_status"),
