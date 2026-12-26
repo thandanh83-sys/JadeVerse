@@ -332,7 +332,9 @@ class UnifiedRetrieval:
         }:
             return True
         if "verified_graph" in branches:
-            return relationship_mode
+            return True
+        if any(branch.startswith("datahub_") for branch in branches):
+            return True
         if "levenshtein" in branches:
             return True
 
