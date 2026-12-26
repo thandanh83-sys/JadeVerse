@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 680,
     "directoryCount": 106,
-    "referenceEdgeCount": 2183,
+    "referenceEdgeCount": 2184,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -8567,8 +8567,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 6139,
-      "sha256": "275e69b0a9b94de4b2188d146e88453c9cf5a42c5aee659675c06e9e59fc4fff"
+      "bytes": 5953,
+      "sha256": "feca3d2d19c9941ff86066fba5400896e3035cfdb4d5e0794cc8df47d6fa2309"
     },
     {
       "id": "file:./moc/agent/evaluation.py",
@@ -8623,8 +8623,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 115750,
-      "sha256": "b8246399c64ef6f3999711e47a9cf08342b1a3a500e739bc37540cb22e4d954a"
+      "bytes": 116826,
+      "sha256": "346303470457ad202379b1293cf16da8b16c2f6e3aea4e63f3f2cf36f6da6721"
     },
     {
       "id": "file:./moc/agent/ranking.py",
@@ -22327,6 +22327,12 @@
       "to": "file:./moc/agent/local_agent.py",
       "relation": "python-import",
       "specifier": "moc/agent/local_agent.py"
+    },
+    {
+      "from": "file:./moc/agent/local_agent.py",
+      "to": "file:./moc/agent/cognitive_core.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/cognitive_core.py"
     },
     {
       "from": "file:./moc/agent/local_agent.py",
