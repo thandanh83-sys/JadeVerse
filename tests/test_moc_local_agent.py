@@ -66,7 +66,7 @@ class MocLocalAgentTests(unittest.TestCase):
         self.assertEqual(stats["records_read"], 2)
         result = self.agent.ask("Bài thơ A")
         self.assertNotIn("Câu thứ nhất", result.answer)
-        self.assertIn("trạng thái quyền unknown", result.answer)
+        self.assertIn("trạng thái quyền: unknown", result.answer)
         self.assertEqual(result.evidence_ids[0], "bai-tho-a")
         self.assertEqual(result.source_urls, ["https://example.org/a"])
         self.assertIsNotNone(result.turn_id)
@@ -743,7 +743,7 @@ class MocLocalAgentTests(unittest.TestCase):
         self.assertEqual(provenance["_moc_repo_path"], "data/tac-pham/work.json")
         self.assertNotIn("Dòng văn bản thứ nhất", result.answer)
         self.assertNotIn("customMetadata", result.answer)
-        self.assertIn("trạng thái quyền unknown", result.answer)
+        self.assertIn("trạng thái quyền: unknown", result.answer)
         self.assertEqual(result.source_urls, ["https://example.org/work-a"])
         self.assertEqual(result.evidence_sources[0]["record_id"], result.evidence_ids[0])
         self.assertEqual(result.evidence_sources[0]["source_id"], "work-a")
@@ -765,7 +765,7 @@ class MocLocalAgentTests(unittest.TestCase):
         genre = self.agent.ask("Thơ Đường Luật")
         self.assertEqual(genre.evidence_ids[0], "the-loai/tho-duong-luat.js#tho-duong-luat")
         self.assertNotIn("Niêm luật và đối", genre.answer)
-        self.assertIn("trạng thái quyền unknown", genre.answer)
+        self.assertIn("trạng thái quyền: unknown", genre.answer)
 
 
     def test_mismatched_record_id_and_source_path_is_quarantined(self):
@@ -891,7 +891,7 @@ class MocLocalAgentTests(unittest.TestCase):
         self.assertEqual(result.intent, "analysis")
         self.assertIn("Tôi là Mộc", result.answer)
         self.assertNotIn("Câu thứ nhất", result.answer)
-        self.assertIn("trạng thái quyền unknown", result.answer)
+        self.assertIn("trạng thái quyền: unknown", result.answer)
         self.assertIn("cần đối chiếu nguồn đáng tin cậy", result.answer)
 
     def test_duplicate_id_is_rejected(self):
