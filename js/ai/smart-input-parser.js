@@ -232,6 +232,16 @@ export const SmartInputParser = {
       facetQuery = coreKeyword.replace(/^(?:nhan vat|character|thong tin ve)\s*/, '').trim();
     }
 
+    // Preserve the subject's original Vietnamese spelling while removing
+    // only a recognized leading task operator. The exact query remains intact.
+    const subjectPrefixes = {
+      analyze: /^(?:hãy\\s+|hay\\s+)?(?:phân\\s+tích|phan\\s+tich|cảm\\s+nhận|cam\\s+nhan|bình\\s+giảng|binh\\s+giang|ý\\s+nghĩa|y\\s+nghia)\\s*/i,
+      compare: /^(?:hãy\\s+|hay\\s+)?(?:so\\s+sánh|so\\s+sanh|đối\\s+chiếu|doi\\s+chieu)\\s*/i,
+      summary: /^(?:hãy\\s+|hay\\s+)?(?:tóm\\s+tắt|tom\\s+tat|nội\\s+dung\\s+chính|noi\\s+dung\\s+chinh|đại\\s+ý|dai\\s+y)\\s*/i,
+      'list-author-works': /^(?:hãy\\s+|hay\\s+)?(?:liệt\\s+kê|liet\\s+ke|danh\\s+sách|danh\\s+sach|kể\\s+tên|ke\\s+ten)\\s*/i
+    };
+    const subjectQuery = cleanText.replace(subjectPrefixes[detectedIntent] || /$^/, '').trim().replace(/^[,;:-]+|[,;:-]+$/g, '') || cleanText;
+
     // -----------------------------------------------------------------
     // 5. XÁC ĐỊNH LOẠI TRUY VẤN VÀ TRẢ VỀ
     // -----------------------------------------------------------------
@@ -262,7 +272,7 @@ export const SmartInputParser = {
         original_query: sourceText,
         analysis_query: normText,
         retrieval_query: cleanText,
-        subject_query: facetQuery || coreKeyword || cleanText,
+        subject_query: subjectQuery,
         intent: detectedIntent,
         entities: contractEntities.map(entity => ({
           id: entity.id || null, name: entity.name || null, type: entity.type || null
