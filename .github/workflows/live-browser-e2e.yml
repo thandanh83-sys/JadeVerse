@@ -1,11 +1,17 @@
 name: Live Browser E2E — GitHub Pages
 
 on:
-  # Run against GitHub Pages only after the exact main-branch deploy succeeds.
-  workflow_run:
-    workflows: ["Deploy to GitHub Pages"]
-    types: [completed]
+  push:
     branches: [main]
+    paths:
+      - "index.html"
+      - "js/**"
+      - "css/**"
+      - "data/**"
+      - "assets/**"
+      - "sw.js"
+      - "tests/browser-smoke.mjs"
+      - ".github/workflows/live-browser-e2e.yml"
   workflow_dispatch:
 
 permissions:
@@ -26,7 +32,7 @@ jobs:
       - name: Checkout the exact deployed source commit
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          ref: ${{ github.sha }}
           fetch-depth: 1
 
       - name: Set up Node.js
@@ -54,17 +60,26 @@ jobs:
           set -euo pipefail
           expected_index="$(git hash-object index.html)"
           expected_main="$(git hash-object js/main.js)"
+          expected_sw="$(git hash-object sw.js)"
           echo "Expected index.html Git blob: $expected_index"
           echo "Expected js/main.js Git blob: $expected_main"
+          echo "Expected sw.js Git blob: $expected_sw"
 
-          for attempt in $(seq 1 18); do
-            if curl --fail --silent --show-error "$BASE_URL" -o /tmp/live-index.html \
-              && curl --fail --silent --show-error "${BASE_URL}js/main.js?live-e2e=$attempt" -o /tmp/live-main.js; then
+          # Pages and its CDN can expose HTML/JS before the new Service Worker.
+          # Do not start browser assertions until all three core files match the
+          # exact checked-out main commit.
+          for attempt in $(seq 1 36); do
+            if curl --fail --silent --show-error "${BASE_URL}?live-e2e=$attempt" -o /tmp/live-index.html \
+              && curl --fail --silent --show-error "${BASE_URL}js/main.js?live-e2e=$attempt" -o /tmp/live-main.js \
+              && curl --fail --silent --show-error "${BASE_URL}sw.js?live-e2e=$attempt" -o /tmp/live-sw.js; then
               actual_index="$(git hash-object /tmp/live-index.html)"
               actual_main="$(git hash-object /tmp/live-main.js)"
-              echo "Attempt $attempt: index=$actual_index main=$actual_main"
-              if [ "$actual_index" = "$expected_index" ] && [ "$actual_main" = "$expected_main" ]; then
-                echo "GitHub Pages is serving the exact deployed source commit."
+              actual_sw="$(git hash-object /tmp/live-sw.js)"
+              echo "Attempt $attempt: index=$actual_index main=$actual_main sw=$actual_sw"
+              if [ "$actual_index" = "$expected_index" ] \
+                && [ "$actual_main" = "$expected_main" ] \
+                && [ "$actual_sw" = "$expected_sw" ]; then
+                echo "GitHub Pages is serving the exact deployed source commit, including Service Worker."
                 exit 0
               fi
             else
@@ -73,7 +88,7 @@ jobs:
             sleep 10
           done
 
-          echo "GitHub Pages did not serve the exact deployed commit within the verification window."
+          echo "GitHub Pages did not serve the exact index, main and Service Worker blobs within the verification window."
           exit 1
 
       - name: Run real Chromium user journeys against GitHub Pages
