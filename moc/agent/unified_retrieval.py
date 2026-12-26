@@ -469,6 +469,10 @@ class UnifiedRetrieval:
                 "match_type": branches[0],
                 "score": score,
                 "record": dict(row),
+                "repository_path": _first_string(raw, ("_moc_repo_path",)),
+                "source_path": _first_string(raw, ("_moc_source_path",)),
+                "content_path": _first_string(raw, ("content_path", "contentPath", "contentFile", "textFile", "text_path", "textPath")),
+                "metadata_path": _first_string(raw, ("metadata_path", "metadataPath", "metadataFile", "metadata_file", "file")),
                 "matched_branches": branches,
                 "provenance": ["datahub_metadata:" + branch.removeprefix("datahub_") for branch in branches],
             })
