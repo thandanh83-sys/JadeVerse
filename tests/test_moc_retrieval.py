@@ -269,6 +269,11 @@ class RetrievalTests(unittest.TestCase):
         self.assertTrue(clean["ok"])
         self.assertEqual(clean["violation_count"], 0)
         self.assertEqual(clean["record_node_coverage"], 1.0)
+        self.assertEqual(
+            sum(clean["unverified_edge_counts_by_type"].values()),
+            clean["unverified_edge_count"],
+        )
+        self.assertLessEqual(len(clean["unverified_edge_samples"]), 100)
 
         self.db.execute(
             """INSERT INTO graph_edges
