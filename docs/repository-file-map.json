@@ -9995,8 +9995,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 12722,
-      "sha256": "ea3839e47f9f3d4fc7cdd701c9863f147c01aa431cf9ed191b9afab4ca14e96e"
+      "bytes": 12727,
+      "sha256": "111cc71a32f6dd85f7d06df68a4e6574c40f7e034b4a427a8201d4b1f77c406f"
     },
     {
       "id": "file:./tests/skills-engine.test.mjs",
