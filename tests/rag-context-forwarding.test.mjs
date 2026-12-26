@@ -22,12 +22,17 @@ test('RAG passes resolved conversation context into Native Mộc', async () => {
 
 test('RAG supports the synchronous DataHub resolver compatibility path', async () => {
     const original = {
+        resolveIdFromPath: DataHub.resolveIdFromPath,
         resolveIdFromQuery: DataHub.resolveIdFromQuery,
         search: DataHub.search,
         getMetadata: DataHub.getMetadata,
         getDetail: DataHub.getDetail
     };
     const calls = [];
+    DataHub.resolveIdFromPath = query => {
+        calls.push(['resolvePath', query]);
+        return null;
+    };
     DataHub.resolveIdFromQuery = query => {
         calls.push(['resolve', query]);
         return null;
@@ -44,7 +49,7 @@ test('RAG supports the synchronous DataHub resolver compatibility path', async (
         const result = await new RagEngine().retrieve('Câu hỏi chưa resolve trực tiếp');
         assert.equal(result.records.length, 1);
         assert.equal(result.records[0].id, 'sync-resolver-work');
-        assert.deepEqual(calls.map(call => call[0]), ['resolve', 'search']);
+        assert.deepEqual(calls.map(call => call[0]), ['resolvePath', 'resolve', 'search']);
     } finally {
         Object.assign(DataHub, original);
         DataHub.clearCache();
@@ -88,6 +93,7 @@ test('Production RAG delegates search, metadata and detail reads through the M�
     }];
     const invokeCapability = async (capabilityId, methodName, args, options) => {
         calls.push({ capabilityId, methodName, args, options });
+        if (methodName === 'resolveIdFromPath') return null;
         if (methodName === 'resolveIdFromQuery') return null;
         if (methodName === 'search') return records;
         if (methodName === 'getMetadata') return {
@@ -95,6 +101,7 @@ test('Production RAG delegates search, metadata and detail reads through the M�
             data: { title: 'Tác phẩm qua cổng Mộc', content: 'Toàn văn đối chiếu.' }
         };
         if (methodName === 'getDetail') return { content: 'Chi tiết đầy đủ.' };
+        if (methodName === 'getWorkContent') return null;
         if (methodName === 'getGraph') return null;
         throw new Error('Unexpected capability method: ' + methodName);
     };
@@ -104,10 +111,12 @@ test('Production RAG delegates search, metadata and detail reads through the M�
     assert.equal(result.records.length, 1);
     assert.equal(result.records[0].content, 'Chi tiết đầy đủ.');
     assert.deepEqual(calls.map(call => [call.capabilityId, call.methodName]), [
+        ['system:data-hub', 'resolveIdFromPath'],
         ['system:data-hub', 'resolveIdFromQuery'],
         ['system:data-hub', 'search'],
         ['system:data-hub', 'getMetadata'],
         ['system:data-hub', 'getDetail'],
+        ['system:data-hub', 'getWorkContent'],
         ['system:data-hub', 'getGraph']
     ]);
     assert.ok(calls.every(call => call.options.requestContext === requestContext));
@@ -124,6 +133,7 @@ test('Production RAG resolves a named work before broad search', async () => {
         requestContext,
         invokeCapability: async (capabilityId, methodName, args, options) => {
             calls.push({ capabilityId, methodName, args, options });
+            if (methodName === 'resolveIdFromPath') return null;
             if (methodName === 'resolveIdFromQuery') {
                 return { id: 'truyen-kieu', group: 'tinh-hoa' };
             }
@@ -135,6 +145,7 @@ test('Production RAG resolves a named work before broad search', async () => {
                 };
             }
             if (methodName === 'getDetail') return { content: 'Hồ sơ gốc của Truyện Kiều.' };
+            if (methodName === 'getWorkContent') return null;
             if (methodName === 'getGraph') return null;
             if (methodName === 'search') {
                 return [{ id: 'tac-gia-aesop', title: 'Aesop', type: 'ky-tai' }];
@@ -145,7 +156,8 @@ test('Production RAG resolves a named work before broad search', async () => {
 
     assert.deepEqual(result.records.map(record => record.id), ['truyen-kieu']);
     assert.equal(result.records[0].title, 'Truyện Kiều');
-    assert.equal(calls[0].methodName, 'resolveIdFromQuery');
+    assert.equal(calls[0].methodName, 'resolveIdFromPath');
+    assert.equal(calls[1].methodName, 'resolveIdFromQuery');
     assert.equal(requestContext.activeEntity?.id, 'truyen-kieu',
         'A uniquely resolved title must become the focal entity for conversation memory');
     assert.equal(calls.some(call => call.methodName === 'search'), false,
