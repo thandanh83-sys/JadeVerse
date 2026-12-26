@@ -75,8 +75,8 @@ class LiteraryOnlyPolicy:
     """Deterministic input/output boundary for Mộc's public answer channel."""
 
     REFUSAL = (
-        "Tôi là Mộc. Tôi chỉ hỗ trợ các yêu cầu thuộc lĩnh vực văn học; "
-        "yêu cầu này nằm ngoài phạm vi trả lời của tôi."
+        "Mộc chỉ hỗ trợ các yêu cầu thuộc lĩnh vực văn học; "
+        "yêu cầu này nằm ngoài phạm vi trả lời của Mộc."
     )
 
     @staticmethod
