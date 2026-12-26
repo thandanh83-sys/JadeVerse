@@ -7,6 +7,7 @@ by SQLite triggers; it never supplies a relevance score.
 from __future__ import annotations
 
 import json
+import math
 import re
 import sqlite3
 from collections import Counter, defaultdict, deque
