@@ -12,7 +12,7 @@ const FAILED_SOURCES = new Set([
 
 export const DialogueEngine = {
     generateIntro(source, hasContext) {
-        if (hasContext) return 'Tiếp nối nội dung đang trao đổi:';
+        if (hasContext) return 'Tiếp nối mạch văn đang trao đổi:';
         const intros = {
             dictionary: 'Về khái niệm này:',
             analysis: 'Có thể phân tích vấn đề qua các luận điểm sau:',
