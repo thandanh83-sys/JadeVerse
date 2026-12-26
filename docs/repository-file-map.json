@@ -1258,8 +1258,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 14191,
-      "sha256": "470509f938586eff5d859cb4de930e2117ed063bf3c5933b83f4190c5f51dc33"
+      "bytes": 14225,
+      "sha256": "9203b03f57d42f5379255b6ea1b78d685724b59fa235c5aeb4bf07b654dc3b9d"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -10233,8 +10233,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 6692,
-      "sha256": "f5465c7d2e033f29d92489dd6fe71c09274f2b8cba2c6c76076604d69d0be9eb"
+      "bytes": 6844,
+      "sha256": "2196b1f14cc82fa075c10c15b423024f6dd859dadeb78b90ccc8e46c4fd79ed0"
     },
     {
       "id": "file:./tools/auto_fill_content.py",
