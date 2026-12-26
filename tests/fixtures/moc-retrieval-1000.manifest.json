@@ -52,13 +52,15 @@
     "relevant_records",
     "forbidden_record_ids",
     "expect_abstain",
-    "acceptance"
+    "acceptance",
+    "review_status",
+    "reviewed_at"
   ],
   "required_relevant_record_fields": [
     "id",
     "path",
     "source_excerpt"
   ],
-  "ground_truth_policy": "Human-reviewed labels only. Every relevant record must cite a repository data path and an exact source excerpt. Never generate ground truth from current retrieval output.",
+  "ground_truth_policy": "Human-reviewed labels only; review_status must be approved and reviewed_at must be recorded. Every relevant record must cite a repository data path and an exact source excerpt. Never generate ground truth from current retrieval output.",
   "note": "This manifest defines the acceptance contract; it is not evidence that 1,000 reviewed cases currently exist."
 }
