@@ -50,8 +50,12 @@ remain owned by Store v1.2.
 
 ## P2 — Evaluation and observability foundation implemented
 
-- Added `moc/agent/evaluation.py` for labelled offline Recall@K,
-  Precision@K, MRR, NDCG@K, coverage, zero-evidence rate and latency.
+- Added `moc/agent/evaluation.py` for labelled record-level Recall@K,
+  Precision@K, MRR, NDCG@K, work-level Recall/Precision@K, coverage,
+  zero-evidence rate and latency.
+- Precision@K divides by the number of candidates actually returned when
+  fewer than K are available; it no longer penalizes an exhausted result list
+  as if missing slots were false-positive records.
 - Added tests for the metric calculations and literary-lane filtering.
 - Added per-branch and total retrieval latency diagnostics.
 - Added CLI entry point: `python -m moc.agent --db <sqlite-path> --evaluate-retrieval --benchmark <labels.jsonl>`.
@@ -89,10 +93,11 @@ Observed strict-ID/path seed metrics:
 | MRR | 1.000 |
 | Coverage | 1.000 |
 | Zero-evidence rate | 0.000 |
-| Recall@1 | 0.375 |
-| Recall@3 / @5 / @8 | 1.000 |
-| Precision@1 | 1.000 |
-| Precision@3 | 0.917 |
+| Record Recall@1 | 0.375 |
+| Record Recall@3 / @5 / @8 | 1.000 |
+| Work Recall@1 / @3 / @5 / @8 | 1.000 |
+| Record Precision@1 / @3 / @5 / @8 | 1.000 |
+| Work Precision@1 / @3 / @5 / @8 | 1.000 |
 | Precision@5 | 0.550 |
 | Precision@8 | 0.344 |
 | NDCG@1 / @3 / @5 / @8 | 1.000 |
@@ -126,12 +131,11 @@ Latest 8-query strict ID/path seed benchmark:
 | MRR | 1.000 |
 | Coverage | 1.000 |
 | Zero-evidence rate | 0.000 |
-| Recall@1 | 0.375 |
-| Recall@3 / @5 / @8 | 1.000 |
-| Precision@1 | 1.000 |
-| Precision@3 | 0.917 |
-| Precision@5 | 0.550 |
-| Precision@8 | 0.344 |
+| Record Recall@1 | 0.375 |
+| Record Recall@3 / @5 / @8 | 1.000 |
+| Work Recall@1 / @3 / @5 / @8 | 1.000 |
+| Record Precision@1 / @3 / @5 / @8 | 1.000 |
+| Work Precision@1 / @3 / @5 / @8 | 1.000 |
 | NDCG@1 / @3 / @5 / @8 | 1.000 |
 | Mean latency | 487.95 ms |
 | Median latency | 547.43 ms |
@@ -174,3 +178,25 @@ Older CI runs are retained as historical measurements. This commit is the latest
 
 No corpus text is automatically repaired, no missing literary text is
 fabricated, and no retrieval score is a literary-quality judgment.
+
+
+## Metric interpretation correction — 2026-12-26
+
+The previous seed report used 22 labelled file-level records across 8 work-title
+queries. Six queries label three files for one work and two queries label two
+files. Every query retrieved every labelled file, with the first result already
+relevant. Therefore record-level Recall@1 is correctly 0.375; it is not a
+retrieval miss. Work-level Recall@1 is 1.000 because all eight work IDs are
+retrieved at rank one.
+
+The earlier Precision@3 value of 0.9167 was an evaluator denominator issue:
+the Cô Tô and Hamlet queries returned only two candidates, both relevant, but
+the evaluator divided by K=3. Precision@K now divides by the actual number of
+returned candidates when fewer than K exist. The seed report consequently
+reports record Precision@3 as 1.000. Both record-level and work-level metrics
+are emitted separately to avoid conflating retrieval of a work with retrieval
+of every file associated with that work.
+
+This correction changes evaluation only; it does not modify Store v1.2,
+candidate generation, ranking, or retrieval order. The eight exact-title
+queries remain a smoke benchmark, not a corpus-wide quality claim.
