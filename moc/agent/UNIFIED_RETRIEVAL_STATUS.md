@@ -106,6 +106,38 @@ labelled source record. It does not yet test paraphrase, typo, long-tail,
 graph, cross-turn or adversarial queries. DataHub recall gain still requires
 a paired no-DataHub baseline on the same reviewed labels.
 
+## Latest full-repository ID/path verification
+
+Run: https://github.com/thandanh83-sys/JadeVerse/actions/runs/51897563890  
+Commit under test: `1a2c19439548bfbaf248eb6cf4fb90aa4433ce4b`  
+Artifact: `moc-retrieval-benchmark-report` (artifact ID `17891913830`, expires 2027-01-25).
+
+- Every ingested data record now retains its original source ID, data-root-relative source path, and explicit repository-root path (`data/...`). The stable record key remains `source_path#source_id` for backwards compatibility.
+- Both the legacy source path and repository-root path are indexed for path lookup; unified literary evidence exposes `repository_path` separately.
+- CI validates all 618 ingested source records: source ID and source path compose the stored key, repository path equals `data/` + source path, and every repository path resolves to an existing file.
+- Full data ingestion: 363 files found; 314 read; 49 empty placeholders skipped; 618 records read and 618 source records passed the ID/path check.
+- Full repository index: 650/650 tracked files indexed; 0 read errors.
+- Unit/regression tests: 102 passed. Full-repository ingestion, repository indexing, labelled benchmark, and Nguyễn Trãi unified-search smoke test all succeeded.
+
+Latest 8-query strict ID/path seed benchmark:
+
+| Metric | Result |
+|---|---:|
+| MRR | 1.000 |
+| Coverage | 1.000 |
+| Zero-evidence rate | 0.000 |
+| Recall@1 | 0.375 |
+| Recall@3 / @5 / @8 | 1.000 |
+| Precision@1 | 1.000 |
+| Precision@3 | 0.917 |
+| Precision@5 | 0.550 |
+| Precision@8 | 0.344 |
+| NDCG@1 / @3 / @5 / @8 | 1.000 |
+| Mean latency | 487.95 ms |
+| Median latency | 547.43 ms |
+| Maximum latency | 555.84 ms |
+
+This is still a small exact-title seed set; it verifies record identity and path integrity, not broad semantic retrieval quality.
 ## Store v1.2 freeze
 
 `moc/agent/store.py` remains the sole literary scoring implementation.
@@ -116,25 +148,17 @@ conversation turns are not scored as literary records.
 
 ## Latest verified CI
 
-Implementation commit: `73f4291a3825d325f315452372e1fe1eb5aa66b6`  
-Workflow run: https://github.com/thandanh83-sys/JadeVerse/actions/runs/51892251843
+Implementation commit: `1a2c19439548bfbaf248eb6cf4fb90aa4433ce4b`  
+Workflow run: https://github.com/thandanh83-sys/JadeVerse/actions/runs/51897563890
 
-- Unit/regression tests: 99 passed.
-- Literary ingestion: 618 records.
-- Data files: 314 read; 49 empty placeholders correctly reported; 363 files found.
-- Repository index: 649/649 tracked files indexed; 0 read errors.
+- Unit/regression tests: 102 passed.
+- Data ingestion: 618 records from 314 files; 49 empty placeholders correctly skipped.
+- ID/path integrity: 618/618 source records passed exact ID, relative-path, repository-root-path, and file-existence checks.
+- Repository index: 650/650 tracked files indexed; 0 read errors.
+- Labelled retrieval benchmark: SUCCESS; 8 exact-title queries; report artifact retained for 30 days.
 - Focused unified query for Nguyễn Trãi: SUCCESS.
-- That single CI smoke query reported 546.804 ms total: 523.211 ms literary
-  pipeline, 22.862 ms DataHub metadata scan, 0.059 ms internal-file lane and
-  0.032 ms conversation lane. This is one observation, not a latency benchmark
-  or a percentile claim.
-- Offline benchmark CLI test: SUCCESS; real corpus metrics remain unmeasured until
-  a reviewed ground-truth label set is supplied.
 
-Subsequent automated manifest commits may advance `main` without rerunning the
-Python workflow. The code commit above is the latest implementation commit
-with a fully successful Mộc Local Agent workflow at the time of this report.
-
+Older CI runs are retained as historical measurements. This commit is the latest fully successful Mộc Local Agent workflow verified in this report.
 ## Remaining acceptance work
 
 1. Build and review a representative labelled benchmark covering exact,
