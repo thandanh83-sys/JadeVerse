@@ -196,6 +196,9 @@ def validate_graph_review_ledger(
             except (OSError, UnicodeError) as exc:
                 error(index, "source_unreadable", f"{rel_path}: {exc}")
                 continue
+            if excerpt not in source_text:
+                error(index, "source_excerpt_not_found", rel_path)
+                continue
             try:
                 source_document = json.loads(source_text)
             except json.JSONDecodeError:
