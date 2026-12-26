@@ -477,12 +477,7 @@ class UnifiedRetrieval:
     def _datahub_metadata_lane(
         self, query: str, pipeline: dict[str, Any]
     ) -> list[dict[str, Any]]:
-        """Retrieve exact metadata matches from the canonical knowledge/DataHub index.
-
-        DataHub enriches candidate generation only. Literary relevance scores still
-        come exclusively from the frozen Store v1.2 pipeline; metadata-only hits
-        receive no invented BM25 or relevance bonus.
-        """
+        """Use exact metadata phrases as candidate constraints, never as a ranker."""
         q_norm = normalize_text(query)
         if not q_norm:
             return []
@@ -493,8 +488,46 @@ class UnifiedRetrieval:
         breakdowns = pipeline.get("breakdowns", {})
         score_data = pipeline.get("score_data", {})
         exact_scores = score_data.get("exact_scores", {})
-        output: list[dict[str, Any]] = []
 
+        def values_for_row(row: Any, raw: Mapping[str, Any]) -> list[tuple[str, list[Any]]]:
+            genre_value = (
+                row["genre"] if "genre" in columns and row["genre"]
+                else raw.get("genreIds", raw.get("genre_ids", raw.get("genre", raw.get("genreId", raw.get("categoryId")))))
+            )
+            if isinstance(genre_value, (list, tuple, set)):
+                genre_values = list(genre_value)
+            else:
+                genre_values = [genre_value]
+            return [
+                ("title", [row["title"]]),
+                ("author", [row["author"] if "author" in columns else raw.get("author")]),
+                ("genre", genre_values),
+                ("edition", [row["edition"] if "edition" in columns and row["edition"] else raw.get("edition", raw.get("sourceEdition"))]),
+                ("status", [row["status"] if "status" in columns and row["status"] else raw.get("referenceStatus", raw.get("verificationStatus"))]),
+                ("record_kind", [row["record_kind"] if "record_kind" in columns else raw.get("recordKind", raw.get("record_kind"))]),
+                ("script", [raw.get("script", raw.get("writingSystem"))]),
+                ("form", [raw.get("loai_hinh", raw.get("form", raw.get("genreName")))]),
+            ]
+
+        def phrase_in_query(value: Any) -> bool:
+            value_norm = normalize_text(value)
+            if not value_norm or len(value_norm) < 3:
+                return False
+            return bool(re.search(
+                rf"(?<![a-z0-9]){re.escape(value_norm)}(?![a-z0-9])",
+                q_norm,
+            ))
+
+        # A query that explicitly names both author and genre must satisfy both
+        # constraints. A comparison naming two titles may match either title.
+        query_constraints: set[str] = set()
+        for row in rows:
+            raw = _json_object(row["raw_json"] if "raw_json" in columns else "{}")
+            for field_name, values in values_for_row(row, raw):
+                if any(phrase_in_query(value) for value in values if value not in (None, "")):
+                    query_constraints.add(field_name)
+
+        output: list[dict[str, Any]] = []
         for row in rows:
             record_id = str(row["id"])
             raw = _json_object(row["raw_json"] if "raw_json" in columns else "{}")
@@ -507,38 +540,32 @@ class UnifiedRetrieval:
             if title_norm == q_norm:
                 matches.append(("datahub_exact_title", 1, 5.0))
 
-            metadata_values: list[tuple[str, Any]] = [
-                ("author", row["author"] if "author" in columns else raw.get("author")),
-                ("genre", row["genre"] if "genre" in columns else raw.get("genreIds", raw.get("genre_ids", raw.get("genre", raw.get("genreId", raw.get("categoryId")))))),
-                ("edition", row["edition"] if "edition" in columns else raw.get("edition", raw.get("sourceEdition"))),
-                ("status", row["status"] if "status" in columns else raw.get("referenceStatus", raw.get("verificationStatus"))),
-                ("record_kind", row["record_kind"] if "record_kind" in columns else raw.get("recordKind", raw.get("record_kind"))),
-            ]
-            for field_name, value in metadata_values:
-                if isinstance(value, (list, tuple, set)):
-                    values = list(value)
-                elif isinstance(value, str) and "|" in value:
-                    values = value.split("|")
-                else:
-                    values = [value]
-                if any(normalize_text(item) == q_norm for item in values if item not in (None, "")):
-                    matches.append(("datahub_" + field_name, 3, 0.0))
+            matched_fields: set[str] = set()
+            for field_name, values in values_for_row(row, raw):
+                if any(phrase_in_query(value) for value in values if value not in (None, "")):
+                    matched_fields.add(field_name)
+                    matches.append(("datahub_" + field_name, 1, 0.0))
 
+            if query_constraints and not query_constraints.issubset(matched_fields):
+                # Exact title constraints are alternatives when comparing works;
+                # a row only needs to match one of the title phrases in the query.
+                if not (query_constraints == {"title"} and "title" in matched_fields):
+                    continue
             if not matches:
                 continue
+
             breakdown = breakdowns.get(record_id, {})
             store_score = float(breakdown.get("total", exact_scores.get(record_id, 0.0)))
-            # Exact ID/title retain the frozen exact anchor. Metadata-only
-            # retrieval uses the existing Store score, if any, and adds none.
-            tier = min(item[1] for item in matches)
-            score = max((item[2] for item in matches), default=0.0)
-            if tier > 1:
-                score = store_score
             branches = list(dict.fromkeys(item[0] for item in matches))
+            exact_anchor = any(
+                branch in {"datahub_exact_id", "datahub_exact_title"}
+                for branch in branches
+            )
+            score = 5.0 if exact_anchor else store_score
             output.append({
                 "source_store": "literary",
                 "canonical_id": record_id,
-                "tier": tier,
+                "tier": 1,
                 "match_type": branches[0],
                 "score": score,
                 "record": dict(row),
