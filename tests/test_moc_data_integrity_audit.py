@@ -1,0 +1,81 @@
+import json
+import sqlite3
+import tempfile
+import unittest
+from pathlib import Path
+
+from moc.agent.local_agent import _record_body
+from tools.audit_moc_data_integrity import audit_database
+
+
+class MocDataIntegrityAuditTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        (self.root / "data" / "works").mkdir(parents=True)
+        self.source = {
+            "id": "work-a",
+            "title": "Bài thơ A",
+            "author": "Nguyễn Trãi",
+            "content": ["Dòng một", "Dòng hai"],
+        }
+        (self.root / "data" / "works" / "work-a.json").write_text(
+            json.dumps(self.source, ensure_ascii=False), encoding="utf-8"
+        )
+        self.db_path = self.root / "audit.sqlite3"
+        db = sqlite3.connect(self.db_path)
+        db.execute("""
+            CREATE TABLE knowledge(
+                id TEXT PRIMARY KEY,
+                title TEXT,
+                author TEXT,
+                body TEXT,
+                raw_json TEXT,
+                record_kind TEXT
+            )
+        """)
+        raw = {
+            **self.source,
+            "_moc_source_path": "works/work-a.json",
+            "_moc_source_id": "work-a",
+            "_moc_repo_path": "data/works/work-a.json",
+        }
+        db.execute(
+            "INSERT INTO knowledge VALUES(?,?,?,?,?,?)",
+            (
+                "works/work-a.json#work-a",
+                self.source["title"],
+                self.source["author"],
+                _record_body(self.source),
+                json.dumps(raw, ensure_ascii=False),
+                "poem",
+            ),
+        )
+        db.commit()
+        db.close()
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def test_valid_record_matches_id_path_metadata_and_source_body(self):
+        report = audit_database(self.db_path, self.root)
+        self.assertTrue(report["ok"], report["errors"])
+        self.assertEqual(report["records_checked"], 1)
+        self.assertEqual(report["body_records_checked"], 1)
+        self.assertEqual(report["error_count"], 0)
+
+    def test_body_mismatch_is_reported(self):
+        db = sqlite3.connect(self.db_path)
+        db.execute(
+            "UPDATE knowledge SET body=? WHERE id=?",
+            ("Nội dung không khớp nguồn", "works/work-a.json#work-a"),
+        )
+        db.commit()
+        db.close()
+        report = audit_database(self.db_path, self.root)
+        self.assertFalse(report["ok"])
+        self.assertIn("body_mismatch", {item["code"] for item in report["errors"]})
+
+
+if __name__ == "__main__":
+    unittest.main()
