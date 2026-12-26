@@ -1248,8 +1248,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 3993,
-      "sha256": "e6f2125f1b2c7d2044568ba37d563fb0555f5c8ecc2c7f02e8ea8e1b74a09043"
+      "bytes": 4468,
+      "sha256": "f8b4bbf84489715a8aced3ba4db383c3119892b516d6b06cf76ce84b7bdc8b29"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -8333,8 +8333,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 50776,
-      "sha256": "e506c417ff5b8c8560caad7ddaa1468b23d4929da42efff50eee517b649fe0f7"
+      "bytes": 52672,
+      "sha256": "2ee03ccc16b94882c4890745bff0b87c8eccf407e839e54ea928c0a721844c41"
     },
     {
       "id": "file:./moc/CONTINUOUS_COLLABORATION_PROTOCOL.md",
