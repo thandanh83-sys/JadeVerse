@@ -192,6 +192,25 @@ class UnifiedRetrievalTests(unittest.TestCase):
         self.assertEqual(suggestions[0]["canonical_id"], "work-a")
         self.assertFalse(suggestions[0]["relationship_claimed"])
 
+    def test_datahub_file_field_is_an_exact_literary_path(self):
+        self.db.execute("""
+            INSERT INTO knowledge(id,title,author,body,text_status,raw_json)
+            VALUES(?,?,?,?,?,?)
+        """, (
+            "work-file-path", "Tác phẩm có file metadata", "", "", "complete",
+            json.dumps({"file": "data/van/tac-pham/danh-gia/thi-ca/work-file-path.json"})
+        ))
+        self.db.commit()
+        class FakeIndex:
+            def run_pipeline(self, query):
+                return {"score_data": {"corpus_rows": [], "exact_scores": {}, "bm25_scores": {}, "lev_scores": {}},
+                        "breakdowns": {}, "graph_hits": []}
+        result = UnifiedRetrieval(self.db, FakeIndex()).retrieve(
+            "data/van/tac-pham/danh-gia/thi-ca/work-file-path.json"
+        )
+        self.assertEqual(result["literary_evidence"][0]["canonical_id"], "work-file-path")
+        self.assertEqual(result["literary_evidence"][0]["match_type"], "exact_path")
+
 
 if __name__ == "__main__":
     unittest.main()
