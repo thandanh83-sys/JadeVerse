@@ -94,7 +94,12 @@ export class RagEngine {
                     title: resolvedTitle,
                     author: metadata.data.author || '',
                     type: resolved.group,
-                    data: metadata.data
+                    data: metadata.data,
+                    matchedPath: resolved.matchedPath || '',
+                    pathKind: resolved.pathKind || '',
+                    sourcePath: metadata.data.file || metadata.data.sourcePath || metadata.data.source_path || '',
+                    contentPath: metadata.data.contentFile || metadata.data.contentPath || metadata.data.content_path || '',
+                    metadataPath: metadata.data.metadataFile || metadata.data.metadataPath || metadata.data.metadata_path || ''
                 }];
             }
         }
@@ -134,6 +139,7 @@ export class RagEngine {
             const base = metadata?.data && typeof metadata.data === 'object' && !Array.isArray(metadata.data)
                 ? metadata.data : {};
             let detail = {};
+            let originalText = null;
             const group = record.type || metadata?.group || '';
             if (group === 'tinh-hoa' || group === 'ky-tai') {
                 try {
@@ -144,15 +150,36 @@ export class RagEngine {
                     console.warn('[RAG] Không tải được hồ sơ chi tiết:', record.id, error);
                 }
             }
+            // Original poem text is a separate, explicitly verified source.
+            // Hydrate it through DataHub's existing ID + contentFile validator;
+            // never infer a text URL from a title or basename.
+            if (group === 'tinh-hoa') {
+                try {
+                    const result = await invokeDataHub('getWorkContent', [record.id, { signal }], record.id);
+                    if (result && typeof result === 'object' && !Array.isArray(result)
+                        && result.id === record.id && typeof result.content === 'string' && result.content.trim()) {
+                        originalText = result;
+                    }
+                } catch (error) {
+                    if (signal?.aborted || error?.name === 'AbortError') throw error;
+                    console.warn('[RAG] Không tải được văn bản gốc đã xác minh:', record.id, error);
+                }
+            }
             const data = { ...base, ...detail };
-            // Prefer the full detail/metadata text over the short search excerpt.
-            const content = detail.content || data.content || record.content || data.desc || data.description || data.bio || '';
+            // Prefer verified original text, then full detail, then the search excerpt.
+            const content = originalText?.content || detail.content || data.content
+                || record.content || data.desc || data.description || data.bio || '';
             return {
                 ...record,
                 title: record.title || data.title || data.name || '',
                 author: record.author || data.author || '',
                 type: group,
                 data,
+                sourcePath: record.sourcePath || data.file || data.sourcePath || data.source_path || '',
+                contentPath: record.contentPath || data.contentFile || data.contentPath || data.content_path || '',
+                metadataPath: record.metadataPath || data.metadataFile || data.metadataPath || data.metadata_path || '',
+                contentSourcePath: originalText?.sourceFile || '',
+                contentSourceType: originalText?.sourceType || '',
                 content: this.cleanText(content)
             };
         };
