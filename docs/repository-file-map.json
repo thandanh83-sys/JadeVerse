@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 665,
     "directoryCount": 106,
-    "referenceEdgeCount": 2124,
+    "referenceEdgeCount": 2125,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -8049,8 +8049,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 13231,
-      "sha256": "2ddcb4fd8a973088d8aeac7faea993a9eb5aa359561e1e548babdc52e984b5ef"
+      "bytes": 13840,
+      "sha256": "fd835124dd8198014a95c4344e07cde6deec672cf672254f7e322d3246058060"
     },
     {
       "id": "file:./js/ai/validators/insight-validator.js",
@@ -8287,8 +8287,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 16763,
-      "sha256": "3579cec12df7ee37eeb0d5e92bc433ef8379e27796f1bbde365a7b3bf258b4b5"
+      "bytes": 17273,
+      "sha256": "d4d0c963dda6e97eb2d6643eceee0d87d3178a04e1ab8b63877089389b56e2c9"
     },
     {
       "id": "file:./js/runtime/moc-core.js",
@@ -8315,8 +8315,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 20607,
-      "sha256": "b8f8e56fe7e21701f58b29cb27748393150abdac902acbe6f607d66c4ebf16e5"
+      "bytes": 21414,
+      "sha256": "b066012c7b667c4c8e1bbc4af5575190aa305c949aa4f5f042163e87b012f689"
     },
     {
       "id": "file:./js/search.js",
@@ -8525,8 +8525,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 84457,
-      "sha256": "6badab12b38af41de58049d82f56d6c44a5ac4664ab4c064963a8c4fef8a7328"
+      "bytes": 85114,
+      "sha256": "3fed975facf774959b08445b7cac5386b28e78212a127dcd11048a836fc16c5f"
     },
     {
       "id": "file:./moc/agent/ranking.py",
@@ -9015,8 +9015,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 15430,
-      "sha256": "e9b0eddffba2abbc3b139b1d0b4d2c66bedd0a0136e6a02ddf41471821221009"
+      "bytes": 16820,
+      "sha256": "4dee20a37f81b38041da6e0684f57bdc468ec306e7bac3be2efa322fe1b61ca4"
     },
     {
       "id": "file:./tests/answer-format.test.mjs",
@@ -10107,8 +10107,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 46357,
-      "sha256": "1b32f05c8b63a2b25ddc8841083f42db753077c2806540b67dcb2a71999d4931"
+      "bytes": 47384,
+      "sha256": "390927c6c7ae2c657fb68d94c70d96d22d45fc63bdd2d2c0898916565991a720"
     },
     {
       "id": "file:./tests/test_moc_retrieval.py",
@@ -22021,6 +22021,12 @@
       "to": "file:./js/search.js",
       "relation": "module-import",
       "specifier": "../js/search.js"
+    },
+    {
+      "from": "file:./tests/agentic-rag.test.mjs",
+      "to": "file:./js/ai/smart-input-parser.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/smart-input-parser.js"
     },
     {
       "from": "file:./tests/agentic-rag.test.mjs",
