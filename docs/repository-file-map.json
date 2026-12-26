@@ -10359,8 +10359,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 4313,
-      "sha256": "dbe7bd834914f34f7d3b186eb43443d4d2a14df44c9a0206d39e0fa4e0e26fe0"
+      "bytes": 5981,
+      "sha256": "41cf6e2d4cf7b965924ebccd5416f2103dc98e0b8920deec68b7de1e2c56714c"
     },
     {
       "id": "file:./tests/test_moc_protected_vault.py",
