@@ -241,6 +241,10 @@ class UnifiedRetrievalTests(unittest.TestCase):
         relationship = UnifiedRetrieval.route_query("Quan hệ giữa tác giả và tác phẩm")
         self.assertTrue(relationship["relationship_mode"])
         self.assertEqual(relationship["graph_hops"], 3)
+        # Mentioning works/authors is a normal lookup, not a graph-path request.
+        ordinary_lookup = UnifiedRetrieval.route_query("tác phẩm của Hồ Xuân Hương")
+        self.assertFalse(ordinary_lookup["relationship_mode"])
+        self.assertEqual(ordinary_lookup["graph_hops"], 2)
 
     def test_candidate_merger_uses_source_store_and_canonical_id_pair(self):
         from moc.agent.unified_retrieval import UnifiedCandidateMerger
