@@ -1258,8 +1258,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 12549,
-      "sha256": "d5030f12708d975eaa3864362095ed1ee9013e4f8a4d64d3fe04cf61f5071ef3"
+      "bytes": 13224,
+      "sha256": "245576bad4e7234a2e5146f76e6438aa6e747931ed4fda2a4196373040417d99"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -8483,8 +8483,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 22091,
-      "sha256": "b3d7227143c66346ccb496426826a4719e690a48e0045c8570402d7980ccb987"
+      "bytes": 22788,
+      "sha256": "5ed516edce996c0c0ff8c73c9a26254de9dd32aa1c427051cb21f1e0bb8205f2"
     },
     {
       "id": "file:./moc/agent/language.py",
@@ -10065,8 +10065,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 18977,
-      "sha256": "820de73c3239f9cd60c5b0143934c2f02902e6a6dad721a0f30591e0d4c0ef7a"
+      "bytes": 19044,
+      "sha256": "9e02c3ab097f28c08ddb2c0ba8fa0161a6658f0030b9b52714c7e38a0029ebb1"
     },
     {
       "id": "file:./tests/test_moc_schema_adapter.py",
