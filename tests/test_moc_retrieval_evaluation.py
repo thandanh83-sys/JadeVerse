@@ -334,6 +334,25 @@ class RetrievalEvaluationTests(unittest.TestCase):
         self.assertEqual(report["metrics"]["work_recall@1"], 1.0)
         self.assertEqual(report["metrics"]["work_precision@1"], 1.0)
 
+    def test_linked_content_and_metadata_paths_do_not_impersonate_source_record(self):
+        report = evaluate_retrieval(
+            lambda _query: {
+                "literary_evidence": [{
+                    "canonical_id": "work-a",
+                    "record": {
+                        "id": "work-a",
+                        "raw_json": '{"_moc_repo_path":"data/catalog.json","contentFile":"data/text.json","metadataFile":"data/review.json"}',
+                    },
+                }],
+            },
+            [{"query": "find text file", "relevant_records": [
+                {"id": "work-a", "path": "data/text.json"},
+            ]}],
+            k_values=(1,),
+        )
+        self.assertEqual(report["metrics"]["record_recall@1"], 0.0)
+        self.assertEqual(report["metrics"]["mrr"], 0.0)
+
 
 if __name__ == "__main__":
     unittest.main()
