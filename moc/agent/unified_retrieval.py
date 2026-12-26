@@ -890,7 +890,7 @@ class UnifiedRetrieval:
                         evidence_ids = []
                 if isinstance(evidence_ids, list):
                     if re.search(
-                        r"\\b(khac|nua|them|another|other)\\b",
+                        r"\b(khac|nua|them|another|other)\b",
                         normalize_text(raw_query),
                     ):
                         for evidence_id in evidence_ids:
