@@ -59,9 +59,21 @@ def audit_evidence_contract_v2(contract: Mapping[str,Any], records: list[Mapping
         if item.get("evidence_lane") not in (None,"literary_evidence"):
             errors.append({"code":"wrong_evidence_lane","message":f"Invalid lane for {rid}."})
         ref=str(raw.get("contentReferenceStatus") or raw.get("content_reference_status") or "unknown").strip().lower()
+        declared_ref = item.get("content_reference_status")
+        if declared_ref not in (None, "", ref):
+            errors.append({"code":"content_reference_mismatch","message":f"Content reference status differs for {rid}."})
+        if item.get("content_available") is True and not body.strip():
+            errors.append({"code":"content_availability_overclaim","message":f"Content is marked available but the source body is empty for {rid}."})
         if item.get("content_verified") is True and not (bool(body.strip()) and ident["identity_status"]=="verified" and ref=="verified"):
             errors.append({"code":"content_verification_overclaim","message":f"Content verification conditions fail for {rid}."})
-        if not _rights_present(raw) and item.get("rights_status") not in (None,"unknown"):
+        raw_rights = str(raw.get("rightsStatus") or raw.get("rights_status") or "").strip().lower()
+        if raw_rights:
+            if item.get("rights_status") not in (None, raw_rights):
+                errors.append({"code":"rights_status_mismatch","message":f"Declared rights status differs for {rid}."})
+        elif _rights_present(raw):
+            if item.get("rights_status") not in (None, "declared", "unknown"):
+                errors.append({"code":"rights_status_mismatch","message":f"Rights status does not match the source declaration for {rid}."})
+        elif item.get("rights_status") not in (None,"unknown"):
             errors.append({"code":"rights_inference","message":f"Rights status inferred without source metadata for {rid}."})
         if ident["identity_status"]=="missing_provenance":
             warnings.append({"code":"missing_provenance","message":f"Cannot verify source identity for {rid}."})
@@ -111,9 +123,16 @@ def audit_claim_evidence_contract(contract: Mapping[str,Any], records: list[Mapp
                 span=support.get("body_span")
                 if span is not None:
                     body=str(record.get("body") or "")
-                    start,end,value=span.get("start_char"),span.get("end_char"),span.get("text")
-                    if not isinstance(start,int) or not isinstance(end,int) or not isinstance(value,str) or start<0 or end<start or body[start:end]!=value:
-                        errors.append({"code":"invalid_body_span","message":f"Body span does not match {rid}."})
+                    if not isinstance(span, Mapping):
+                        errors.append({"code":"invalid_body_span","message":f"Body span must be an object for {rid}."})
+                    else:
+                        start,end,value=span.get("start_char"),span.get("end_char"),span.get("text")
+                        invalid_index = (
+                            isinstance(start, bool) or isinstance(end, bool)
+                            or not isinstance(start, int) or not isinstance(end, int)
+                        )
+                        if invalid_index or not isinstance(value,str) or start<0 or end<start or end>len(body) or body[start:end]!=value:
+                            errors.append({"code":"invalid_body_span","message":f"Body span does not match {rid}."})
                 elif not fields:
                     errors.append({"code":"empty_exact_support","message":f"Exact support has no pointer for {rid}."})
             elif kind=="derived_from_record":
