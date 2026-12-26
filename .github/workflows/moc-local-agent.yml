@@ -15,6 +15,9 @@ on:
       - "js/runtime/**"
       - "js/network/data-hub.js"
       - "tests/agentic-rag.test.mjs"
+      - "tests/memory-dialogue-literary.test.mjs"
+      - "tests/input-understanding-semantic-matrix.test.mjs"
+      - "tests/language-adaptation-benchmark.test.mjs"
       - "tests/data-hub-rag-search.test.mjs"
       - "tests/rag-context-forwarding.test.mjs"
       - "tests/rag-optional-moc.test.mjs"
@@ -46,8 +49,13 @@ jobs:
           node-version: "22"
       - name: Check JavaScript input contract syntax
         run: node --experimental-default-type=module --check js/ai/smart-input-parser.js
-      - name: Run browser-runtime input and RAG contract regressions
-        run: node --experimental-default-type=module --test tests/agentic-rag.test.mjs
+      - name: Run browser-runtime input, memory and RAG regression suites
+        run: >-
+          node --experimental-default-type=module --test
+          tests/agentic-rag.test.mjs
+          tests/memory-dialogue-literary.test.mjs
+          tests/input-understanding-semantic-matrix.test.mjs
+          tests/language-adaptation-benchmark.test.mjs
       - name: Test Mộc internal defensive skills
         run: python -m unittest discover -s tests -p "test_moc_security_skills.py" -v
       - name: Test Mộc local agent
