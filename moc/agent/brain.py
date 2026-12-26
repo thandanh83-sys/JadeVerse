@@ -53,6 +53,7 @@ class BrainEngine:
         reflection: Mapping[str, Any] | None,
         evidence_ids: Sequence[str] = (),
         speech_profile: Mapping[str, Any] | None = None,
+        language_profile: Mapping[str, Any] | None = None,
     ) -> dict[str, Any]:
         """Return a compact, deterministic cognitive state and next-step policy."""
         p = cls._mapping(perception)
@@ -65,6 +66,7 @@ class BrainEngine:
         curious = cls._mapping(curiosity)
         review = cls._mapping(reflection)
         speech = cls._mapping(speech_profile)
+        language = cls._mapping(language_profile)
         speech_stage = str(speech.get("stage") or IDENTITY_CONTRACT["speech_development"]["initial_stage"])
         if speech_stage not in IDENTITY_CONTRACT["speech_development"]["stages"]:
             speech_stage = IDENTITY_CONTRACT["speech_development"]["initial_stage"]
@@ -118,6 +120,9 @@ class BrainEngine:
             {"stage": "speech_expression", "status": "complete", "speech_stage": speech_stage},
             {"stage": "metacognitive_review", "status": "complete",
              "review_status": str(review.get("status", "not_checked"))[:40]},
+            {"stage": "language_development", "status": "complete",
+             "alphabet_letters": int(language.get("total_letters", 0) or 0),
+             "modality": str(language.get("modality", "unknown"))[:40]},
             {"stage": "response_policy", "status": "complete", "posture": posture},
         ]
         return {
@@ -139,8 +144,10 @@ class BrainEngine:
                 "source_conflict_count": conflict_count,
                 "evidence_validation_error_count": len(evidence_errors),
                 "claim_validation_error_count": len(claim_errors),
+                "alphabet_letter_count": int(language.get("total_letters", 0) or 0),
             },
             "next_research_gaps": gaps,
+            "learning_state": {"language": dict(language), "speech": dict(speech), "learning_is_literary_evidence": False, "automatic_mastery": False},
             "stages": stages,
             "safety_invariants": {
                 "conversation_is_not_literary_evidence": True,

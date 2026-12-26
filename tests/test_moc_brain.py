@@ -46,6 +46,12 @@ class BrainEngineTests(unittest.TestCase):
         self.assertIn("speech_expression", [stage["stage"] for stage in result["stages"]])
         self.assertTrue(result["safety_invariants"]["babble_is_practice_only"])
 
+    def test_learning_state_is_unified_without_becoming_evidence(self):
+        result = self.call(language_profile={"total_letters": 29, "modality": "orthographic_text"}, speech_profile={"stage": "babble"})
+        self.assertEqual(result["learning_state"]["language"]["total_letters"], 29)
+        self.assertFalse(result["learning_state"]["learning_is_literary_evidence"])
+        self.assertIn("language_development", [x["stage"] for x in result["stages"]])
+
     def test_output_is_audit_summary_not_chain_of_thought(self):
         result = self.call()
         self.assertFalse(result["private_chain_of_thought_exposed"])
