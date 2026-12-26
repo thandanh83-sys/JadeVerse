@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+from datetime import datetime
 from collections import Counter
 from pathlib import Path
 from typing import Any
@@ -82,8 +83,19 @@ def validate_benchmark_rows(
             error(index, "missing_acceptance_rule", "Each case needs an explicit acceptance rule.")
         if case.get("review_status") != "approved":
             error(index, "ground_truth_not_reviewed", "Only human-reviewed cases with review_status='approved' are accepted.")
-        if not isinstance(case.get("reviewed_at"), str) or not case["reviewed_at"].strip():
+        reviewer = case.get("reviewer")
+        if not isinstance(reviewer, str) or not reviewer.strip():
+            error(index, "missing_reviewer", "Each approved case needs a named reviewer identity.")
+        reviewed_at = case.get("reviewed_at")
+        if not isinstance(reviewed_at, str) or not reviewed_at.strip():
             error(index, "missing_review_timestamp", "Each approved case needs reviewed_at.")
+        else:
+            try:
+                parsed_review_time = datetime.fromisoformat(reviewed_at.strip().replace("Z", "+00:00"))
+                if parsed_review_time.tzinfo is None or parsed_review_time.utcoffset() is None:
+                    error(index, "review_timestamp_missing_timezone", "reviewed_at must include an explicit timezone.")
+            except ValueError:
+                error(index, "invalid_review_timestamp", "reviewed_at must be a valid ISO-8601 timestamp.")
 
         seen_pairs: set[tuple[str, str]] = set()
         relevant_ids: set[str] = set()
