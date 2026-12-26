@@ -92,3 +92,65 @@ test('Mộc does not claim a shared era when one compared record has no era meta
     assert.doesNotMatch(result.answer, /Cùng thời kỳ được ghi/);
     assert.match(result.answer, /chưa đủ để kết luận điểm chung về nội dung hoặc phong cách/);
 });
+
+
+test('Native Mộc blocks restricted and unknown source text and never prints internal IDs', () => {
+    const protectedText = 'Một câu thơ có nội dung được bảo vệ không thể xuất nguyên văn.';
+    for (const rightsStatus of ['restricted', undefined]) {
+        const result = new NativeMocCore().answer('Phân tích Truyện A', [
+            sample('private-work-id', 'Truyện A', {
+                content: protectedText,
+                summary: 'Tóm tắt lấy trực tiếp từ nội dung nguồn.',
+                rightsStatus,
+                file: 'data/private/work-a.json',
+                sourcePath: 'data/private/work-a.json'
+            })
+        ]);
+        assert.equal(result.source, 'moc-native-grounded');
+        assert.doesNotMatch(result.answer, /private-work-id/);
+        assert.doesNotMatch(result.answer, /Một câu thơ có nội dung được bảo vệ/);
+        assert.doesNotMatch(result.answer, /Tóm tắt lấy trực tiếp/);
+        assert.equal(result.evidenceText, '');
+        assert.equal(result.meta[0].sourcePath, undefined);
+        assert.equal(result.meta[0].file, undefined);
+    }
+});
+
+test('Native Mộc permits explicit public-domain source text but not IDs or paths', () => {
+    const sourceText = 'Dòng sông đã lặng yên trong ánh trăng.';
+    const result = new NativeMocCore().answer('Phân tích Truyện A', [
+        sample('private-work-id', 'Truyện A', {
+            content: sourceText,
+            rightsStatus: 'public_domain',
+            sourcePath: 'data/private/work-a.json'
+        })
+    ]);
+    assert.equal(result.source, 'moc-native-grounded');
+    assert.ok(result.answer.includes(sourceText));
+    assert.ok(result.evidenceText.includes(sourceText));
+    assert.doesNotMatch(result.answer, /private-work-id/);
+    assert.equal(result.meta[0].sourcePath, undefined);
+});
+
+test('Native Mộc does not infer export rights from a rights note or license-shaped metadata', () => {
+    const sourceText = 'Văn bản này chưa có trạng thái quyền được xác minh.';
+    const result = new NativeMocCore().answer('Phân tích Truyện A', [
+        sample('work-a', 'Truyện A', {
+            content: sourceText,
+            rightsNote: 'Public domain',
+            license: 'CC-BY',
+            sourcePath: 'data/work-a.json'
+        })
+    ]);
+    assert.doesNotMatch(result.answer, /Văn bản này chưa có trạng thái quyền/);
+    assert.equal(result.evidenceText, '');
+});
+
+test('Native Mộc normalizes permission_granted as authorized', () => {
+    const sourceText = 'Văn bản có quyền sử dụng được xác nhận.';
+    const result = new NativeMocCore().answer('Phân tích Truyện A', [
+        sample('work-a', 'Truyện A', { content: sourceText, rightsStatus: 'permission_granted' })
+    ]);
+    assert.ok(result.answer.includes(sourceText));
+    assert.ok(result.evidenceText.includes(sourceText));
+});
