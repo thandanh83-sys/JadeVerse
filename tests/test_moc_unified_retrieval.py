@@ -779,6 +779,116 @@ class UnifiedRetrievalT1FocusRegressionTests(unittest.TestCase):
                 self.assertEqual(route["query_variants"][1], "A")
                 self.assertEqual(route["query_variants"][2], "B")
 
+
+class UnifiedRetrievalCanonicalWorkRegressionTests(unittest.TestCase):
+    def setUp(self):
+        self.db = sqlite3.connect(":memory:")
+        self.db.row_factory = sqlite3.Row
+        self.db.executescript("""
+            CREATE TABLE knowledge(
+                id TEXT PRIMARY KEY,title TEXT NOT NULL,author TEXT,poem_number TEXT,
+                body TEXT,text_status TEXT,source_url TEXT,source_edition TEXT,
+                rights_note TEXT,raw_json TEXT NOT NULL,record_kind TEXT NOT NULL DEFAULT 'literary_work',
+                aliases TEXT
+            );
+            CREATE TABLE internal_files(
+                path TEXT PRIMARY KEY,extension TEXT NOT NULL,content TEXT NOT NULL,
+                content_sha256 TEXT NOT NULL,byte_size INTEGER NOT NULL,
+                redactions INTEGER NOT NULL DEFAULT 0
+            );
+            CREATE TABLE turns(
+                id INTEGER PRIMARY KEY,query TEXT,answer TEXT,intent TEXT,created_at TEXT
+            );
+        """)
+
+    def tearDown(self):
+        self.db.close()
+
+    def test_bm25_duplicates_collapse_to_one_text_record_per_work(self):
+        paths = (
+            "van/tac-pham/danh-muc.json",
+            "van/tac-pham/danh-gia/thi-ca/banh-troi-nuoc.json",
+            "van/tac-pham/van-ban/thi-ca/banh-troi-nuoc.json",
+        )
+        for path in paths:
+            raw = {
+                "id": "banh-troi-nuoc", "_moc_source_id": "banh-troi-nuoc",
+                "_moc_source_path": path, "_moc_repo_path": "data/" + path,
+            }
+            self.db.execute("""
+                INSERT INTO knowledge(id,title,author,body,text_status,raw_json)
+                VALUES(?,?,?,?,?,?)
+            """, (
+                path + "#banh-troi-nuoc", "Bánh Trôi Nước", "Hồ Xuân Hương",
+                "Bảy nổi ba chìm với nước non", "complete",
+                json.dumps(raw, ensure_ascii=False),
+            ))
+        self.db.commit()
+
+        class FakeIndex:
+            def __init__(self, rows):
+                self.rows = rows
+
+            def run_pipeline(self, query):
+                scores = {row["id"]: 1.0 for row in self.rows}
+                return {
+                    "score_data": {
+                        "corpus_rows": self.rows, "exact_scores": {},
+                        "bm25_scores": scores, "lev_scores": {}, "jaccard_scores": {},
+                    },
+                    "breakdowns": {key: {"total": 1.0} for key in scores},
+                    "graph_hits": [],
+                }
+
+        rows = self.db.execute("SELECT * FROM knowledge ORDER BY id").fetchall()
+        result = UnifiedRetrieval(self.db, FakeIndex(rows)).retrieve("Bảy nổi ba chìm")
+        self.assertEqual(len(result["literary_evidence"]), 1)
+        self.assertIn("/van-ban/", result["literary_evidence"][0]["source_path"])
+
+    def test_linked_content_path_is_not_a_record_source_path_hit(self):
+        raw = {
+            "_moc_source_path": "van/tac-pham/danh-gia/thi-ca/work-a.json",
+            "_moc_repo_path": "data/van/tac-pham/danh-gia/thi-ca/work-a.json",
+            "textRecordFile": "van/tac-pham/van-ban/thi-ca/work-a.json",
+        }
+        self.db.execute("""
+            INSERT INTO knowledge(id,title,author,body,text_status,raw_json)
+            VALUES(?,?,?,?,?,?)
+        """, (
+            "van/tac-pham/danh-gia/thi-ca/work-a.json#work-a",
+            "Tác phẩm A", "Tác giả A", "Nội dung", "complete",
+            json.dumps(raw, ensure_ascii=False),
+        ))
+        self.db.commit()
+
+        class FakeIndex:
+            def run_pipeline(self, query):
+                return {
+                    "score_data": {
+                        "corpus_rows": [], "exact_scores": {},
+                        "bm25_scores": {}, "lev_scores": {}, "jaccard_scores": {},
+                    },
+                    "breakdowns": {}, "graph_hits": [],
+                }
+
+        result = UnifiedRetrieval(self.db, FakeIndex()).retrieve(
+            "data/van/tac-pham/van-ban/thi-ca/work-a.json"
+        )
+        self.assertEqual(result["literary_evidence"], [])
+
+    def test_dictionary_record_cannot_answer_a_long_literary_verse_query(self):
+        from moc.agent.unified_retrieval import UnifiedRetrieval
+        item = {
+            "source_store": "literary",
+            "canonical_id": "van/tu-dien/symbols.json#record-1",
+            "source_path": "van/tu-dien/symbols.json",
+            "matched_branches": ["bm25_mml"],
+            "record": {"title": "Từ điển biểu tượng", "author": "", "body": "ánh trắng soi mặt nước"},
+        }
+        self.assertFalse(UnifiedRetrieval._passes_query_evidence_gate(
+            item, ["ánh trắng soi mặt nước"]
+        ))
+
 if __name__ == "__main__":
     unittest.main()
 
