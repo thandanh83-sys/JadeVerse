@@ -480,3 +480,22 @@ test('Evidence contract keeps metadata excerpts distinct from verified original 
  assert.equal(contract.items[0].identity_status,'unverified');
  assert.equal(contract.items[0].identityStatus,'unverified');
 });
+
+test('Shared moc.input.v2 parity fixture: browser parser follows the shared contract subset', () => {
+    const fixture = JSON.parse(readFileSync(new URL('./fixtures/moc-input-contract-parity.json', import.meta.url), 'utf8'));
+    assert.equal(fixture.version, 'moc.input-contract-parity.v1');
+    assert.equal(fixture.review_status, 'regression_only_not_independently_human_reviewed');
+    for (const scenario of fixture.scenarios) {
+        const contract = SmartInputParser.parse(scenario.query, scenario.options || {}).requestContract;
+        for (const field of fixture.shared_fields) {
+            assert.equal(contract[field], scenario.expected[field], scenario.id + ': ' + field);
+        }
+        if (Object.hasOwn(scenario.expected, 'exclude_ids')) {
+            assert.deepEqual(contract.exclude_ids, scenario.expected.exclude_ids);
+            assert.deepEqual(contract.context_entities, scenario.expected.context_entities);
+        }
+        assert.equal(contract.version, 'moc.input.v2');
+        assert.ok(Array.isArray(contract.entities));
+        assert.ok(Array.isArray(contract.query_variants));
+    }
+});

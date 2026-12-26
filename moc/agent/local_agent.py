@@ -28,6 +28,7 @@ from .store import (
 )
 from .reasoning import ReasoningTrace
 from .tool_gateway import ToolGateway
+from .evidence_validation import audit_claim_evidence_contract, audit_evidence_contract_v2, detect_source_conflicts
 
 
 def normalize(text: str) -> str:
@@ -2298,8 +2299,20 @@ class MocLocalAgent:
         result.claim_evidence_contract = _build_claim_evidence_contract(
             result.answer, evidence_records
         )
+        evidence_validation = audit_evidence_contract_v2(result.evidence_contract, evidence_records)
+        claim_validation = audit_claim_evidence_contract(result.claim_evidence_contract, evidence_records)
+        source_conflicts = detect_source_conflicts(evidence_records)
+        validation_bundle = {
+            "evidence": evidence_validation,
+            "claims": claim_validation,
+            "source_conflicts": source_conflicts,
+            "semantic_entailment": "not_proven",
+        }
+        # The validation bundle is embedded before HMAC attestation below.
+        result.claim_evidence_contract["validation"] = validation_bundle
         if result.reasoning_trace:
             result.reasoning_trace["claim_evidence_contract"] = result.claim_evidence_contract
+            result.reasoning_trace["evidence_validation"] = validation_bundle
 
         attestation = self.output_attestor.issue_and_verify(
             result.answer,

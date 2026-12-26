@@ -1,0 +1,26 @@
+"""Regression tests for structural evidence provenance validation."""
+import json, unittest
+from moc.agent.evidence_validation import audit_claim_evidence_contract,audit_evidence_contract_v2,detect_source_conflicts
+
+def record(path="van/tac-pham/van-ban/thi-ca/a.json",author="Tác giả A",body="Câu thơ nguyên văn"):
+ return {"id":f"data/{path}#a","title":"Bài thơ A","author":author,"body":body,"poem_number":"","text_status":"complete","record_kind":"poem",
+ "raw_json":json.dumps({"_moc_source_path":path,"_moc_source_id":"a","_moc_repo_path":"data/"+path,"_moc_identity_mode":"path_and_id",
+ "contentReferenceStatus":"verified","authorshipStatus":"verified"},ensure_ascii=False)}
+def contract(item):
+ return {"version":"moc.evidence.v2","status":"available","selected_ids":[item["id"]],"items":[{"canonical_id":item["id"],"source_id":"a",
+ "source_path":"van/tac-pham/van-ban/thi-ca/a.json","repository_path":"data/van/tac-pham/van-ban/thi-ca/a.json","identity_status":"verified",
+ "evidence_lane":"literary_evidence","content_available":True,"content_verified":True,"content_reference_status":"verified","rights_status":"unknown"}]}
+class EvidenceValidationTests(unittest.TestCase):
+ def test_valid_v2_contract(self):
+  x=record(); result=audit_evidence_contract_v2(contract(x),[x]); self.assertTrue(result["valid"],result); self.assertEqual(result["semantic_entailment"],"not_proven")
+ def test_unknown_rights_cannot_be_inferred(self):
+  x=record(); c=contract(x); c["items"][0]["rights_status"]="public_domain"; r=audit_evidence_contract_v2(c,[x]); self.assertFalse(r["valid"]); self.assertIn("rights_inference",{v["code"] for v in r["errors"]})
+ def test_content_verification_needs_verified_reference(self):
+  x=record(); raw=json.loads(x["raw_json"]); raw["contentReferenceStatus"]="unverified"; x["raw_json"]=json.dumps(raw); r=audit_evidence_contract_v2(contract(x),[x]); self.assertFalse(r["valid"]); self.assertIn("content_verification_overclaim",{v["code"] for v in r["errors"]})
+ def test_forged_body_span_is_rejected(self):
+  x=record(); c={"version":"moc.claim-evidence.v1","claims":[{"claim_id":"line-1","status":"supported","supports":[{"record_id":x["id"],"source_path":"van/tac-pham/van-ban/thi-ca/a.json","fields":[],"support_kind":"exact_source","body_span":{"start_char":0,"end_char":5,"text":"giả mạo"}}]}]}; r=audit_claim_evidence_contract(c,[x]); self.assertFalse(r["valid"]); self.assertIn("invalid_body_span",{v["code"] for v in r["errors"]})
+ def test_exact_span_is_valid_but_not_semantic_proof(self):
+  x=record(); b=x["body"]; c={"version":"moc.claim-evidence.v1","claims":[{"claim_id":"line-1","status":"supported","supports":[{"record_id":x["id"],"source_path":"van/tac-pham/van-ban/thi-ca/a.json","fields":[],"support_kind":"exact_source","body_span":{"start_char":0,"end_char":len(b),"text":b}}]}]}; r=audit_claim_evidence_contract(c,[x]); self.assertTrue(r["valid"],r); self.assertEqual(r["semantic_entailment"],"not_proven")
+ def test_author_disagreement_is_flagged_not_resolved(self):
+  a=record(author="Tác giả A"); b=record(path="van/tac-pham/danh-gia/a.json",author="Tác giả B"); r=detect_source_conflicts([a,b]); self.assertEqual(r["status"],"review_required"); self.assertEqual(r["conflicts"][0]["resolution"],"unresolved_requires_review")
+if __name__=="__main__": unittest.main()
