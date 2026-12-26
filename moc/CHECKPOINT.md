@@ -4,7 +4,7 @@
 
 ## Trạng thái triển khai đã kiểm chứng — 2026-12-26
 
-- Repository: `thandanh83-sys/JadeVerse`; nhánh `main`; code HEAD được kiểm tra trong đợt này: `f5ae13a9664373fed37c837f0c9a33b55472d092`. Không dùng các baseline SHA cũ bên dưới làm HEAD hiện tại; chúng chỉ là lịch sử workflow.
+- Repository: `thandanh83-sys/JadeVerse`; branch `main`; HEAD tài liệu hiện tại: `f86122c100ea5ce54f4b53e6b131419b5318d3dd` (auto-update manifests); code SHA đã chạy trọn bộ CI: `6e569db9fe1e2b34ca30b89da4c89ca59a03edce`.
 - Giữ nguyên `moc/agent/store.py` và công thức Store v1.2-FINAL-MASTER; không đổi trọng số, ranking hoặc corpus để ép parity.
 - Python Input Contract v2 tra entity từ Knowledge Store hiện hữu; contract phát ra intent chuẩn `analyze/compare/search`, subject có dấu và normalized variants, `context_entities`, `exclude_ids`, ambiguity status. Follow-up reference chỉ tái sử dụng exact evidence IDs của lượt trước, không trích câu trả lời cũ làm bằng chứng.
 - Python Evidence Contract v2 và Claim–Evidence v1 gắn answer lines với source fields hoặc exact body spans, hoặc ghi rõ derived/non-factual/unmapped. HMAC attestation bao phủ answer, evidence IDs, source refs và claim-evidence contract. Đây là audit projection, không phải semantic entailment proof.
@@ -14,7 +14,7 @@
 - Typed Graph audit: 1.167 nodes, 31.591 edges, 944/944 record-node coverage, 0 structural violations. Kết quả này không thay thế việc duyệt ngữ nghĩa từng quan hệ.
 - Feedback audit: 0 orphan targets trong lần chạy được xác minh; feedback snapshot giữ provenance, hệ số tác động vẫn theo Store v1.2.
 - DataHub ablation chỉ là benchmark control CI: cùng SQLite snapshot và cùng 40-case diagnostic fixture, một lần ON và một lần OFF. Fixture chưa có nhãn human-review độc lập; không dùng delta để tuyên bố chất lượng toàn corpus.
-- Browser E2E và Live Browser E2E đã thành công ở các snapshot trước; chưa có bằng chứng trong đợt này để khẳng định chúng đã chạy thành công trên HEAD `f5ae13a`. Live check đối chiếu Git blob của `index.html`, `js/main.js`, `sw.js` với Pages trước Chromium journeys. Service Worker revision gần nhất được kiểm tra là `v0.0.12`.
+- Trên cùng code SHA `6e569db9fe1e2b34ca30b89da4c89ca59a03edce`: Mộc Local Agent run `51966957024`, Focused RAG/DataHub `51966957032`, Browser E2E `51966957109`, Live Browser E2E `51966957040`, Deploy Pages `51966957039` đều SUCCESS. Auto Update Manifests `51966957132` tạo HEAD tài liệu `f86122c100ea5ce54f4b53e6b131419b5318d3dd`. Live check đối chiếu Git blob `index.html`, `js/main.js`, `sw.js` với Pages trước Chromium journeys. Service Worker revision gần nhất được kiểm tra là `v0.0.12`.
 - Không công bố Mộc có suy luận ngữ nghĩa tổng quát, tự học trọng số hoặc online model adaptation. Không có bằng chứng về checkpoint OM-0 đã huấn luyện và đánh giá độc lập.
 - Acceptance tổng thể vẫn chưa hoàn tất: benchmark 1.000 câu chưa được populate và reviewed; JS/Python InputUnderstanding chưa đạt full semantic parity; claim-level entailment/conflict resolution, browser memory persistence và graph relation semantic coverage còn mở.
 
@@ -27,6 +27,55 @@
 - Workflow `Mộc Local Agent` được bổ sung Node.js 22, syntax check cho parser và chạy `tests/agentic-rag.test.mjs` cùng bộ test Python. Đây là thay đổi cấu hình CI; không phải bằng chứng test đã pass.
 - Trạng thái xác minh commit `f5ae13a`: lần truy vấn GitHub Actions qua connector chưa trả về workflow run hoặc status check cho SHA này. Không tuyên bố CI pass đến khi có run/job evidence.
 - Phạm vi chưa đóng: parity ngữ nghĩa toàn diện (dialect, viết tắt, tự sửa câu, tham chiếu mơ hồ), kiểm thử adversarial recovery, đánh giá cạnh Graph chưa xác minh, semantic entailment, browser memory và benchmark 1.000 case.
+
+## Nhật ký triển khai — Acceptance batch 2026-12-26
+
+### Mã đã triển khai trên `main`
+
+- Input Contract JS: `SmartInputParser` nhận cả snake_case canonical và camelCase tương thích cũ; chuẩn hoá `exclude_ids` và `context_entities` trước khi gọi `InputUnderstanding`. Regression test bao phủ dữ liệu lặp/sai kiểu và options null.
+- CI hợp nhất: Mộc Local Agent workflow cài Node.js 22, syntax-check parser và chạy `tests/agentic-rag.test.mjs`; trigger fanout được mở rộng để thay đổi Python Mộc, JS runtime, DataHub và test liên quan kích hoạt các acceptance workflows.
+- Directory ingestion: SQLite savepoint làm cho mỗi lần ingest thư mục là all-or-nothing; JSON hỏng/unsupported sẽ rollback toàn bộ writes của invocation. Regression tests kiểm tra invalid array item, file JSON hỏng phía sau file hợp lệ và abstention khi corpus rỗng.
+- Graph review queue: thêm `unverified_edges_review_queue()` và CLI `--graph-export-unverified PATH`. Export đọc-only, mang theo hai endpoint, relation, weight, note và provenance/path nếu có. CI đối chiếu queue count với Graph audit và buộc mọi quyết định vẫn null, status vẫn unverified.
+- Tương thích schema Graph: loại bỏ phụ thuộc vào cột tuỳ chọn `knowledge.record_kind`; lấy record kind từ `raw_json`, tương thích schema tối giản/cũ.
+
+### Commits triển khai chính
+
+- JS Input Contract: `3c0dcf71429a2fb73eb623033a0f9de5841526d3`; JS tests: `d2241b1496033fbf83e79fa0cc6244c28f12c836`.
+- CI JS regression: `f5ae13a9664373fed37c837f0c9a33b55472d092`.
+- Atomic ingestion + tests: `3edab68c6a29cb602041dc9852914f1a82a26421`, `297ef5be682f54505ac42e105badff310b5483ee`.
+- Graph review queue/CLI/tests/CI: `2ed65ee4252e47d1ceec19a690cf5ba5384dc905`, `c14c13a1b8458ee26d73a89db1f614c2acbc5732`, `c7dc342f6375dd5790a72261fc82be1b7b9795ac`, `2b6be5be9625f97d6f0ce4d8ffb96dd68f31ee16`.
+- Graph schema compatibility fix: `6e569db9fe1e2b34ca30b89da4c89ca59a03edce`; manifest-only HEAD after automation: `f86122c100ea5ce54f4b53e6b131419b5318d3dd`.
+
+### Kiểm chứng cùng code SHA `6e569db`
+
+- Mộc Local Agent run `51966957024`: SUCCESS; JS contract/RAG tests, defensive skills, Python Local Agent suite, ingestion, strict source audit, catalogue, Graph, review-queue export, feedback, repository index, retrieval benchmark và DataHub ablation đều qua.
+- Python Local Agent tests: **208 passed**; defensive skill tests: **9 passed**; data validator tests: **9 passed**.
+- Focused RAG/DataHub `51966957032`: SUCCESS.
+- Browser E2E `51966957109`: SUCCESS.
+- Live Browser E2E `51966957040`: SUCCESS.
+- Pages deployment `51966957039`: SUCCESS.
+- Auto Update Manifests `51966957132`: SUCCESS; cập nhật manifest HEAD lên `f86122c`.
+
+### Số liệu audit/artifact
+
+- Source integrity: **944 records**, **298 source files**, **943 body-bearing records**, **1 collection metadata-only**; **0 ID/path/body errors**.
+- Catalogue: **94 works, 82 authors, 24 genres, 18 theory volumes**; **0 errors, 0 warnings**.
+- Internal repository index: **666/666 tracked files**, **0 read errors**; internal lane vẫn tách khỏi literary evidence.
+- Graph: **1,167 nodes, 31,591 edges, 944/944 record-node coverage, 0 structural violations**.
+- Unverified Graph queue: **1,016/1,016** cạnh được xuất ra artifact; `verification.status=unverified`, `decision=null`. Phân loại còn mở: `author_of=155`, `has_edition=280`, `has_status=418`, `in_genre=8`, `written_by=155`. Không cạnh nào được tự động nâng cấp.
+- Feedback audit: **0 entries, 0 targets, 0 orphan targets**; dữ liệu store sạch nhưng chưa có feedback thật để đo tác động.
+- DataHub ablation: cùng snapshot SQLite và fixture chẩn đoán 40 case; DataHub ON cải thiện một số chỉ số, đồng thời tăng latency khoảng **383 ms**. Đây là diagnostic only, không phải bằng chứng chất lượng toàn corpus.
+- Fixture 40 case chưa có xác nhận human-review độc lập. Benchmark 1.000 case vẫn chưa được populate; workflow step conditional được pass không có nghĩa benchmark đã chạy.
+
+### Các cổng nghiệm thu còn mở
+
+- Parity ngữ nghĩa InputUnderstanding JS/Python cho viết tắt, khẩu ngữ, tự sửa câu, tham chiếu mơ hồ và cùng bộ scenario được duyệt độc lập.
+- Adversarial/recovery matrix hoàn chỉnh cho timeout, cancellation, database/file corruption, empty corpus, restart và isolation qua hai runtime. Atomic ingest rollback và empty-corpus abstention đã có regression riêng.
+- Duyệt thủ công provenance/ý nghĩa của 1.016 cạnh Graph; chỉ cạnh được người duyệt xác nhận mới có thể chuyển sang verified.
+- Claim-level semantic entailment, mâu thuẫn giữa nguồn, disputed attribution và so sánh đa tài liệu.
+- Migration/contradiction và browser-memory persistence; kiểm chứng vòng feedback thật và tác động xếp hạng.
+- Benchmark 1.000 câu có nhãn do con người duyệt, trích đoạn nguồn và SHA-256; không tạo nhãn từ retrieval output.
+- Chưa cấp final acceptance Level 1/2/3 cho đến khi tất cả cổng trên có bằng chứng riêng. Store v1.2, công thức/trọng số xếp hạng và corpus không bị thay đổi trong batch này.
 
 ## Định hướng hệ thống
 
