@@ -21,6 +21,7 @@ from .store import (
 MAX_LITERARY = 8
 MAX_INTERNAL = 8
 MAX_CONVERSATION = 5
+MAX_UNIFIED_RESULTS = MAX_LITERARY + MAX_INTERNAL + MAX_CONVERSATION
 MAX_QUERY_VARIANTS = 3
 RELATIONSHIP_QUERY = re.compile(
     r"\b(lien he|quan he|relationship|path|duong di|ket noi|"
@@ -568,6 +569,26 @@ class UnifiedRetrieval:
         literary = literary[:MAX_LITERARY]
         internal = internal[:MAX_INTERNAL]
         conversation = self._conversation_lane(raw_query)
+
+        # One canonical result stream. The legacy evidence lanes remain as
+        # typed projections for callers that still enforce source-specific policy.
+        for hit in literary:
+            hit["evidence_type"] = "literary"
+        for hit in internal:
+            hit["evidence_type"] = "internal_file"
+        for hit in conversation:
+            hit["evidence_type"] = "conversation"
+        unified_results = UnifiedCandidateMerger.merge(
+            literary, internal, conversation
+        )
+        unified_results.sort(key=lambda item: (
+            int(item.get("tier", 99)),
+            -q10(float(item.get("score", 0.0)), 6),
+            str(item.get("source_store") or ""),
+            str(item.get("canonical_id") or ""),
+        ))
+        unified_results = unified_results[:MAX_UNIFIED_RESULTS]
+
         branches = {
             "exact": any("exact" in hit["matched_branches"] for hit in literary),
             "exact_path": any("exact_path" in hit["matched_branches"] for hit in literary + internal),
@@ -591,6 +612,10 @@ class UnifiedRetrieval:
         return {
             "query": raw_query,
             "route": route,
+            # Canonical API: all evidence types in one deterministic result stream.
+            "results": unified_results,
+            "ranking_policy": "tier_then_q10_score_then_source_store_and_canonical_id",
+            # Backward-compatible typed views; these are projections, not separate engines.
             "literary_evidence": literary,
             "internal_references": internal,
             "conversation_context": conversation,
@@ -613,6 +638,7 @@ class UnifiedRetrieval:
                 "literary_candidates": len(literary),
                 "internal_candidates": len(internal),
                 "conversation_candidates": len(conversation),
+                "unified_candidates": len(unified_results),
                 "simhash_suggestions": self._simhash_suggestions(raw_query),
             },
         }
