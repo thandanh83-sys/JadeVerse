@@ -539,7 +539,13 @@ class LocalStore:
         for path in files:
             relative = path.relative_to(base).as_posix()
             try:
-                if relative.startswith(("ai/", "manifests/")) or path.name.casefold() == "readme.md":
+                repository_data_root = (
+                    base.name == "data" and (base.parent / "VERSION").is_file()
+                )
+                if repository_data_root and (
+                    relative.startswith(("ai/", "manifests/"))
+                    or path.name.casefold() == "readme.md"
+                ):
                     # AI prompts and generated manifests are repository/internal
                     # knowledge, not literary records. They remain indexed by
                     # ingest_repository() in the isolated internal-file store.
