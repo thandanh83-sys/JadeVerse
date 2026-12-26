@@ -43,8 +43,16 @@ async function getSession(signal) {
     return pendingSession;
 }
 
+function localAgentOptedIn() {
+    if (globalThis.MOC_LOCAL_AGENT_ENABLED === true) return true;
+    const search = globalThis.location?.search;
+    return typeof search === 'string' &&
+        new URLSearchParams(search).get('mocLocalAgent') === '1';
+}
+
 export const LocalAgentClient = Object.freeze({
     async ask(query, { signal } = {}) {
+        if (!localAgentOptedIn()) return null;
         if (typeof query !== 'string' || !query.trim() || Array.from(query).length > 5000) return null;
         const session = await getSession(signal);
         if (!session || signal?.aborted) return null;

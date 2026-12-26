@@ -162,9 +162,33 @@ test('RAG trả lời bằng Native Mộc mà không khởi tạo mô hình hay 
     } finally { restore(); }
 });
 
+test('Local Python runtime is not contacted unless the user explicitly opts in', async () => {
+    const originalFetch = globalThis.fetch;
+    const originalOptIn = globalThis.MOC_LOCAL_AGENT_ENABLED;
+    let fetchCalled = false;
+    delete globalThis.MOC_LOCAL_AGENT_ENABLED;
+    globalThis.fetch = async () => {
+        fetchCalled = true;
+        throw new Error('The local runtime must not be probed by default.');
+    };
+    LocalAgentClient.reset();
+    try {
+        const result = await LocalAgentClient.ask('Bài thơ A');
+        assert.equal(result, null);
+        assert.equal(fetchCalled, false);
+    } finally {
+        globalThis.fetch = originalFetch;
+        if (originalOptIn === undefined) delete globalThis.MOC_LOCAL_AGENT_ENABLED;
+        else globalThis.MOC_LOCAL_AGENT_ENABLED = originalOptIn;
+        LocalAgentClient.reset();
+    }
+});
+
 test('RAG ưu tiên Python local runtime khi loopback bridge được kết nối', async () => {
     const originalFetch = globalThis.fetch;
     const originalSearch = DataHub.search;
+    const originalOptIn = globalThis.MOC_LOCAL_AGENT_ENABLED;
+    globalThis.MOC_LOCAL_AGENT_ENABLED = true;
     LocalAgentClient.reset();
     let dataHubCalled = false;
     globalThis.fetch = async (url, options = {}) => {
@@ -198,6 +222,8 @@ test('RAG ưu tiên Python local runtime khi loopback bridge được kết nố
     } finally {
         globalThis.fetch = originalFetch;
         DataHub.search = originalSearch;
+        if (originalOptIn === undefined) delete globalThis.MOC_LOCAL_AGENT_ENABLED;
+        else globalThis.MOC_LOCAL_AGENT_ENABLED = originalOptIn;
         LocalAgentClient.reset();
     }
 });
