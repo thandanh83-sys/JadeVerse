@@ -7867,8 +7867,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 7087,
-      "sha256": "f55d32664f40d781841ec8ef0c97cdfa095341b9349dc4d5d4db265bcbdab8a1"
+      "bytes": 9203,
+      "sha256": "50d32c965cc916b77493bc8188232d3d259ac0da11c9ab71c7738ce6b4c07d03"
     },
     {
       "id": "file:./js/ai/moc-hybrid.js",
@@ -9351,8 +9351,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 9646,
-      "sha256": "d59fd48c35023229739c7bb7063d3cfd52818a4013d873c1a1c85af65209d337"
+      "bytes": 12155,
+      "sha256": "0da375bbe1e168e8ded9465e4de8f714adb9931bff7ab87a44ec34e8fdbf4d18"
     },
     {
       "id": "file:./tests/moc-ai-ecosystem.test.mjs",

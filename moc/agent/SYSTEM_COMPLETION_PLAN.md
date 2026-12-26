@@ -1,9 +1,50 @@
 # Mộc — System Completion Plan
 
+## Latest implementation and acceptance update — 2026-12-26
+
+### Repository state
+- Current `main` HEAD at this refresh: `dece5abdae0a230e58fce30ff0740e1ceeba3a79` (automated manifest update).
+- Latest functional source change: `a2f04054ae476c99ad9d9d75880db64505951dd8` (browser memory migration and ambiguous-context guard); regression commit: `7b0ed5469b4046041a698f57873005293ff2a3b9`.
+- Evidence validation source hardening: `7f541cf3cc8cc6b47c59f2bce3a8c16f21047b47`; regression coverage: `c1ac7d37703b1d5a9043aed949899f30a9292f0e`.
+- Earlier integration commit `2ef83b4a131923019f724b89a6b6e9bcc359cbc0` added runtime integration of evidence/claim audits and persistence assertions. This is the latest full Mộc Local Agent run in this audit set that is confirmed green; later hardening and browser-memory commits have newer runs in progress and must be checked independently.
+
+### Newly integrated implementation
+- Python `MocLocalAgent.ask()` now runs Evidence Contract v2 structural/provenance checks, Claim–Evidence pointer checks and retrieved-source conflict detection before output attestation. The audit bundle is embedded in the claim-evidence contract before HMAC issuance and persisted in the turn snapshot.
+- Evidence checks cover selected IDs, source ID/path/repository path, evidence lane, content-reference status, content availability/verification prerequisites and rights-status consistency. Exact body spans reject malformed objects, boolean offsets, mismatched slices and out-of-range offsets.
+- Rights metadata remains conservative: unknown rights are never promoted to Public Domain. Source-level declared rights may not be overridden by the output contract.
+- Claim validator checks allowed source fields, record identity/path pointers, exact body spans and a bounded set of deterministic derivations. It explicitly reports `semantic_entailment: not_proven`; this is mechanical traceability validation, not semantic truth verification.
+- Conflict detection is limited to retrieved evidence records and requires an explicit stable `workId/canonicalWorkId` to group different records. It flags author-field disagreement and explicit disputed/conflict/uncertain markers without choosing an attribution. An ordinary “attributed” marker is not treated as a dispute.
+- JS and Python now share `tests/fixtures/moc-input-contract-parity.json`: eight golden regression cases for empty input, accented/unaccented text, intent prefixes, comparison, preserved original whitespace and context/exclusion passthrough. Fixture status is explicitly `regression_only_not_independently_human_reviewed`; this is not full semantic parity.
+- Browser memory now migrates legacy array storage `vandao_ai_memory` into `vandao_memory_v2`. The legacy key is deleted only after successful v2 persistence; migration preserves history if storage writes fail. Context resolution no longer falls back to the first result when multiple entities exist and no unique target was stored.
+- Memory migration tests cover legacy conversion, ambiguous multi-result non-resolution and failed-write preservation. Existing Python tests cover SQLite restart persistence, feedback migration/rollback, injection quarantine, zero-width normalization, empty-corpus abstention and corrupt-ingestion rollback.
+
+### CI evidence and data status
+- Full Mộc Local Agent run `51968201683` on code commit `2ef83b4a131923019f724b89a6b6e9bcc359cbc0`: SUCCESS. It ran 216 Python Local Agent tests, 9 defensive-skill tests and 9 catalogue/data validator tests; ingestion, strict source audit, catalogue audit, graph audit, unverified-edge export, feedback audit, internal repository indexing, retrieval benchmark, DataHub paired ablation and Nguyễn Trãi unified-search smoke test all completed successfully.
+- Browser E2E `51968201671`, Live Browser E2E `51968201755`, Focused RAG/DataHub `51968201738` and Pages deployment `51968201674` all completed successfully on `2ef83b4...`. Live E2E verified the deployed Pages blobs match the checked-out source before Chromium journeys.
+- Evidence-hardening batch `7f541cf...` passed Focused RAG/DataHub `51968747957` and Browser E2E `51968747942` and Live Browser E2E `51968747986`. On `c1ac7...`, Focused RAG/DataHub `51968772128`, Pages deploy `51968772124` and Live Browser E2E `51968772148` passed; Mộc Local Agent `51968772202` and Browser E2E `51968772149` were still in progress at the time of the last poll.
+- Browser memory implementation `a2f0405...` triggered Mộc Local Agent `51969091174`, Browser E2E `51969091180` and Live Browser E2E `51969091148`; these were still running at last poll. Do not mark this final browser-memory batch accepted until their outcomes are checked.
+- Latest successful full data audit from run `51968201683`: 944 records, 298 source files, 943 body-bearing records, 1 collection metadata-only record excluded from body comparison, zero ID/path/body errors. Catalogue: 94 works, 82 authors, 24 genres and 18 theory volumes, zero errors/warnings.
+- Graph: 1,167 nodes, 31,591 edges, 944/944 record-node coverage, zero structural violations. **1,016 edges remain unverified** and are exported for review; the queue asserts all remain `unverified` with `decision=null`. This is not completed semantic graph verification.
+- Feedback audit: zero real audit entries, zero targets and zero orphan targets. This proves structural cleanliness only; no real feedback cycle or ranking gain has yet been measured.
+- DataHub 40-case paired delta on the diagnostic fixture: recall@1 +0.015625, recall@3 +0.04166667; work_recall@1 +0.07142857, work_recall@3 +0.19047619; record_recall@1/@3 unchanged at 0; precision@1 +0.03125, precision@3 +0.09375; false-positive rate delta −0.0703125; mean latency increased about 385.95 ms. The report explicitly limits interpretation to paired diagnostics.
+- Artifact `moc-retrieval-benchmark-reports`: [run 51968201683 artifact 17919903096](https://github.com/thandanh83-sys/JadeVerse/actions/runs/51968201683/artifacts/17919903096). SHA-256 of ZIP: `1b66e9170389658f08644cfd0dfcdb5df87f9cc68f6115b4600b05f59d1a86a2`.
+
+### Remaining acceptance blockers — not waived
+1. Human review of all 1,016 unverified Graph edges, with a documented source-backed decision for each edge. Until then, keep them out of verified factual traversal.
+2. Populate and independently review the 1,000-case benchmark with immutable labels, source excerpts and fixture hash. The conditional workflow step succeeding while the benchmark file is absent does not mean 1,000 cases ran.
+3. Independently review the shared JS/Python input matrix and expand it to dialect, abbreviations, correction, ambiguous entities, follow-up references, abstention and adversarial input. Eight golden cases are only a regression subset.
+4. Semantic claim entailment, cross-source contradiction resolution and disputed authorship review still need independently adjudicated examples. Structural pointers and lexical matches are not semantic proof.
+5. Run the complete acceptance workflows on a single final source SHA after the latest hardening and browser-memory commits; current CI evidence is split across commits and automation-generated manifest HEADs.
+6. Feed real user feedback through a measured cycle (event → audit snapshot → retrieval delta → rollback → rank restoration) before claiming the system learns from usage.
+7. Extend cross-runtime timeout/cancellation/corrupt-store/restart/recovery and browser-memory persistence acceptance. The current memory migration code has dedicated tests, but its newest end-to-end runs must finish successfully.
+
+Do not award final system acceptance while any of these blockers remains open. Store v1.2-FINAL-MASTER and its ranking weights remain frozen.
+
+
 **Repository:** `thandanh83-sys/JadeVerse`  
 **Branch:** `main`  
 **Audit date:** 2026-12-26  
-**Current main documentation HEAD at last verification:** `f86122c100ea5ce54f4b53e6b131419b5318d3dd`; **last fully tested implementation SHA:** `6e569db9fe1e2b34ca30b89da4c89ca59a03edce` (2026-12-26). The HEAD is an automated manifest update after the tested source commit.
+**Current main documentation HEAD at last verification:** `dece5abdae0a230e58fce30ff0740e1ceeba3a79` (automated manifest update). **Latest full Mộc Local Agent run confirmed green in this audit set:** `51968201683` on implementation SHA `2ef83b4a131923019f724b89a6b6e9bcc359cbc0`. Later evidence-hardening and browser-memory commits are separately listed below and were still undergoing CI verification at the last poll.
 
 This document is the execution checklist for completing Mộc. It records verified implementation separately from outstanding acceptance work. A green workflow is evidence only for the checks that workflow actually ran.
 
