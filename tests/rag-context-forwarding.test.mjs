@@ -423,10 +423,11 @@ test('RAG expands explicit author graph relations through DataHub metadata', asy
     });
 
     assert.deepEqual(result.records.map(record => record.id), [
-        'author-a', 'work-confirmed', 'work-attributed'
+        'author-a', 'work-confirmed'
     ]);
     assert.equal(result.records[1].data.authorshipStatus, 'verified');
-    assert.equal(result.records[2].data.authorshipStatus, 'disputed');
+    assert.ok(!result.records.some(record => record.id === 'work-attributed'),
+        'traditional disputed attribution must not be treated as confirmed authorship');
     assert.ok(!result.records.some(record => record.id === 'work-candidate'),
         'unverified candidate attribution must not enter the verified graph evidence lane');
     assert.ok(calls.some(call => call.methodName === 'getGraph'));
