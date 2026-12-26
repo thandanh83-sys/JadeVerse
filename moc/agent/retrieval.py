@@ -608,12 +608,28 @@ class MocKnowledgeIndex:
         if not stats or int(stats.get("N", -1)) != len(rows):
             self.rebuild_corpus_stats(rows)
             stats = self.load_corpus_stats()
+        # FTS5 remains a fast candidate hint, but it must not hide relevant
+        # records when some query terms tokenize differently. Score BM25 over
+        # the complete corpus with the frozen Store function, then admit every
+        # positive lexical candidate to the same Store ranking pipeline.
+        bm25_candidate_ids = (
+            candidate_ids if direct_ids
+            else {str(row["id"]) for row in rows}
+        )
         bm25_scores = (
             bm25_mml_scores(
-                rows, query, candidate_ids=candidate_ids, corpus_stats=stats
+                rows, query, candidate_ids=bm25_candidate_ids, corpus_stats=stats
             )
             if query_tokens else {}
         )
+        if not direct_ids:
+            candidate_ids.update(
+                record_id for record_id, score in bm25_scores.items()
+                if float(score) > EPS
+            )
+            candidate_rows = [
+                row for row in rows if str(row["id"]) in candidate_ids
+            ]
         exact_scores = {
             key: exact_all[key] for key in candidate_ids if key in exact_all
         }
