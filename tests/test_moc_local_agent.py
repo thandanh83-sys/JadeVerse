@@ -752,7 +752,7 @@ class MocLocalAgentTests(unittest.TestCase):
         self.agent.ingest(self.corpus, source_root=self.root)
         result = self.agent.ask("Bài thơ A")
         contract = result.evidence_contract
-        self.assertEqual(contract["version"], "moc.evidence.v1")
+        self.assertEqual(contract["version"], "moc.evidence.v2")
         self.assertEqual(contract["status"], "available")
         self.assertIn("bai-tho-a", contract["selectedIds"])
         item = next(value for value in contract["items"] if value["id"] == "bai-tho-a")
