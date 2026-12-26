@@ -4,6 +4,34 @@ from moc.agent.evaluation import evaluate_retrieval
 
 
 class RetrievalEvaluationTests(unittest.TestCase):
+
+    def test_multi_record_recall_is_distinct_from_query_hit_rate_and_mrr(self):
+        report = evaluate_retrieval(
+            lambda _query: {
+                "literary_evidence": [
+                    {
+                        "canonical_id": "work-a",
+                        "record": {"id": "work-a", "raw_json": '{"sourcePath":"data/works/a.json"}'},
+                    },
+                ],
+            },
+            [{
+                "query": "find all source records for work a",
+                "relevant_records": [
+                    {"id": "work-a", "path": "data/works/a.json"},
+                    {"id": "work-a", "path": "data/works/a-text.json"},
+                ],
+            }],
+            k_values=(1, 3),
+        )
+        metrics = report["metrics"]
+        self.assertEqual(metrics["recall@1"], 0.5)
+        self.assertEqual(metrics["hit_rate@1"], 1.0)
+        self.assertEqual(metrics["hit@1"], 1.0)
+        self.assertEqual(metrics["mrr"], 1.0)
+        self.assertEqual(metrics["recall@3"], 0.5)
+        self.assertIn("hit_rate@k", report["metric_definitions"])
+
     def test_labelled_metrics_and_latency_are_reported_without_reranking(self):
         responses = {
             "query one": {
