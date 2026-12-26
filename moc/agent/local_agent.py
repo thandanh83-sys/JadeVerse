@@ -20,6 +20,7 @@ from html import unescape
 from pathlib import Path
 from typing import Any
 
+from .cognitive_core import CognitiveCore
 from .security import (LiteraryOnlyPolicy, OutputAttestor, SecuritySkillRegistry,
                        ToolInvocationPolicy, UntrustedContentScanner)
 from .store import (
@@ -2175,6 +2176,10 @@ class MocLocalAgent:
                 options={"context_entities": self.store.latest_context_entities()},
             )
             intent = input_request["intent"]
+            cognitive_plan = CognitiveCore.plan(
+                input_request["retrieval_query"], intent, max_evidence=8
+            )
+            input_request["cognitive_plan"] = cognitive_plan
             gateway_result = self.invoke_tool(
                 "search_literary_corpus",
                 {"query": input_request["retrieval_query"], "limit": 8},
@@ -2221,6 +2226,7 @@ class MocLocalAgent:
                 else:
                     records.append(record)
             evidence_records = records
+            cognitive_evidence_state = CognitiveCore.assess_evidence(records)
             result = TextComposer.compose(
                 query, intent, records,
                 response_style=self.store.get_preference("response_style", "balanced"),
@@ -2278,6 +2284,10 @@ class MocLocalAgent:
                 "evidence_ids": list(result.evidence_ids),
                 "evidence_sources": list(result.evidence_sources),
                 "evidence_contract": result.evidence_contract,
+                "cognitive_core": {
+                    "plan": cognitive_plan,
+                    "evidence_state": cognitive_evidence_state,
+                },
                 "retrieval": {
                     "ranking_policy": retrieval.get("ranking_policy"),
                     "graph_status": retrieval.get("graph_status"),
@@ -2297,6 +2307,12 @@ class MocLocalAgent:
                 "steps": [
                     {"stage": "input_understanding", "status": "completed"},
                     {
+                        "stage": "cognitive_planning",
+                        "status": "completed",
+                        "plan_version": cognitive_plan["version"],
+                        "operations": cognitive_plan["operations"],
+                    },
+                    {
                         "stage": "unified_retrieval",
                         "status": "completed",
                         "query": input_request["retrieval_query"],
@@ -2309,6 +2325,12 @@ class MocLocalAgent:
                         "status": "completed",
                         "accepted_records": len(records),
                         "quarantined_records": quarantined,
+                    },
+                    {
+                        "stage": "metacognitive_evidence_check",
+                        "status": "completed",
+                        "status_code": cognitive_evidence_state["status"],
+                        "truth_status": cognitive_evidence_state["truth_status"],
                     },
                     {"stage": "response_composition", "status": "completed"},
                 ],
