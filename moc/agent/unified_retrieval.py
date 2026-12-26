@@ -595,10 +595,8 @@ class UnifiedRetrieval:
             path_rows = self.db.execute(f"""
                 SELECT * FROM knowledge
                 WHERE source_path_norm IN ({placeholders})
-                   OR content_path_norm IN ({placeholders})
-                   OR metadata_path_norm IN ({placeholders})
                 ORDER BY id
-            """, tuple(path_values * 3)).fetchall()
+            """, tuple(path_values)).fetchall()
             for row in path_rows:
                 record_id = str(row["id"])
                 add(record_id, "exact_path", 1, 5.0, "exact_path", row)
@@ -1155,44 +1153,30 @@ class UnifiedRetrieval:
                 return 2
             return 3
 
-        # Direct T1 queries should expose one canonical source record per work,
-        # not catalogue/evaluation/text duplicates for the same work. For a
-        # comparison, retain one exact T1 record for each named work.
-        exact_t1 = [
-            item for item in literary
-            if int(item.get("tier", 99)) == 1
-            and set(item.get("matched_branches", [])) & {
-                "exact", "exact_path", "datahub_exact_id", "datahub_exact_title"
-            }
-        ]
-        if exact_t1:
-            best_by_work: dict[str, dict[str, Any]] = {}
-            for item in exact_t1:
-                key = work_identity(item)
-                current = best_by_work.get(key)
-                candidate_key = (
-                    source_record_priority(item),
-                    0 if "exact_path" in item.get("matched_branches", []) else 1,
-                    -q10(float(item.get("score", 0.0)), 6),
-                    str(item.get("canonical_id") or ""),
-                )
-                if current is None or candidate_key < (
-                    source_record_priority(current),
-                    0 if "exact_path" in current.get("matched_branches", []) else 1,
-                    -q10(float(current.get("score", 0.0)), 6),
-                    str(current.get("canonical_id") or ""),
-                ):
-                    best_by_work[key] = item
-            # Preserve an explicitly requested path verbatim. For direct
-            # ID/title and comparison queries, collapse duplicate metadata/text
-            # records to one preferred source record per work.
-            if any("exact_path" in item.get("matched_branches", []) for item in exact_t1):
-                literary = [
-                    item for item in exact_t1
-                    if "exact_path" in item.get("matched_branches", [])
-                ]
-            else:
-                literary = list(best_by_work.values())
+        # Collapse catalogue/evaluation/text copies into one canonical
+        # source record per work for every query mode, not only T1. The
+        # repository text record is preferred; explicit exact paths remain
+        # authoritative and are never replaced by a linked content path.
+        best_by_work: dict[str, dict[str, Any]] = {}
+        for item in literary:
+            key = work_identity(item)
+            current = best_by_work.get(key)
+            candidate_key = (
+                int(item.get("tier", 99)),
+                0 if "exact_path" in item.get("matched_branches", []) else 1,
+                source_record_priority(item),
+                -q10(float(item.get("score", 0.0)), 6),
+                str(item.get("canonical_id") or ""),
+            )
+            if current is None or candidate_key < (
+                int(current.get("tier", 99)),
+                0 if "exact_path" in current.get("matched_branches", []) else 1,
+                source_record_priority(current),
+                -q10(float(current.get("score", 0.0)), 6),
+                str(current.get("canonical_id") or ""),
+            ):
+                best_by_work[key] = item
+        literary = list(best_by_work.values())
 
         literary.sort(key=lambda item: (
             item["tier"],
