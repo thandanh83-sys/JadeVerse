@@ -33,6 +33,10 @@ def main() -> int:
     parser.add_argument("--source-conflict-audit", action="store_true",
                         help="Quét xung đột tác giả trên toàn bộ kho văn học; chỉ báo cáo, không tự giải quyết")
     parser.add_argument("--once", help="Xử lý một câu hỏi văn học rồi thoát")
+    parser.add_argument("--serve", action="store_true", help="Chạy API loopback cho Browser/PWA")
+    parser.add_argument("--host", default="127.0.0.1", help="API chỉ hỗ trợ 127.0.0.1")
+    parser.add_argument("--port", type=int, default=8765, help="Cổng loopback mặc định: 8765")
+    parser.add_argument("--allowed-origin", action="append", default=[], help="Origin trình duyệt được phép; không dùng wildcard")
     parser.add_argument("--unified-search", help="Truy xuất hợp nhất và xuất EvidencePack JSON (văn học/tệp nội bộ/hội thoại)")
     parser.add_argument("--evaluate-retrieval", action="store_true",
                         help="Chạy benchmark truy xuất offline từ bộ nhãn JSONL (DataHub bật)")
@@ -41,6 +45,12 @@ def main() -> int:
     parser.add_argument("--benchmark", type=Path,
                         help="JSONL gồm query, nhãn relevant_records/relevant_ids hoặc expect_abstain; dùng với chế độ benchmark")
     args = parser.parse_args()
+    if args.serve and not args.allowed_origin:
+        parser.error("--serve yêu cầu ít nhất một --allowed-origin chính xác")
+    if args.serve and args.host != "127.0.0.1":
+        parser.error("--serve chỉ được bind 127.0.0.1")
+    if args.serve and (args.once is not None or args.unified_search is not None):
+        parser.error("--serve không dùng đồng thời với --once/--unified-search")
     if args.once is not None and args.unified_search is not None:
         parser.error("--once và --unified-search không dùng đồng thời")
     if (args.evaluate_retrieval or args.evaluate_datahub_ablation) and args.benchmark is None:
@@ -56,11 +66,15 @@ def main() -> int:
 
     agent = MocLocalAgent(args.db)
     try:
+        if args.serve:
+            from .server import serve_local_agent
+            serve_local_agent(agent, host=args.host, port=args.port, allowed_origins=args.allowed_origin)
+            return 0
         explicit_action = (
             args.ingest or args.ingest_all or args.ingest_repository or args.stats
             or args.evaluate_retrieval or args.evaluate_datahub_ablation
             or args.graph_audit or args.graph_export_unverified is not None or args.feedback_audit
-            or args.source_conflict_audit
+            or args.source_conflict_audit or args.serve
         )
         if not explicit_action and Path(args.data_root).is_dir():
             print("Mộc đang đồng bộ toàn bộ tệp dữ liệu văn học...")
