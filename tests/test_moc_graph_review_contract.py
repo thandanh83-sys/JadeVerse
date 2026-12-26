@@ -67,7 +67,7 @@ class MocGraphReviewContractTests(unittest.TestCase):
 
     def test_valid_partial_review_is_accepted_without_graph_promotion(self):
         before = json.dumps(self.queue, ensure_ascii=False, sort_keys=True)
-        report = validate_graph_review_ledger([ ] if False else self.queue, [self.review_row()], self.root)
+        report = validate_graph_review_ledger(self.queue, [self.review_row()], self.root)
         after = json.dumps(self.queue, ensure_ascii=False, sort_keys=True)
         self.assertTrue(report["ok"], report["errors"])
         self.assertEqual(report["reviewed_edge_count"], 1)
