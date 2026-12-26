@@ -336,7 +336,7 @@ class SecuritySkillRegistry:
             revision = reference.rsplit("@", 1)[-1] if "@" in reference else ""
             if not re.fullmatch(r"[0-9a-fA-F]{40}", revision):
                 findings.append({"id": "action-not-pinned-to-commit", "severity": "review", "message": "Action chưa được ghim bằng commit SHA bất biến: " + reference})
-        if re.search(r"(?m)^\s*run\s*:\s*.*\$\{\{\s*github\.event\.", content):
+        if re.search(r"(?m)^\s*(?:-\s*)?run\s*:\s*.*\$\{\{\s*github\.event\.", content):
             findings.append({"id": "untrusted-event-interpolation-in-run", "severity": "review", "message": "Cần kiểm tra dữ liệu event không tin cậy được nội suy trực tiếp vào shell."})
         return findings
 
