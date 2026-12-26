@@ -48,25 +48,19 @@ remain owned by Store v1.2.
 - Cross-turn context indexes prior query, answer and intent while remaining in
   the isolated conversation evidence lane.
 
-## P2 — Evaluation and observability foundation implemented
+## P2 — Real-world evaluation and retrieval corrections implemented
 
-- Added `moc/agent/evaluation.py` for labelled record-level Recall@K,
-  Precision@K, MRR, NDCG@K, work-level Recall/Precision@K, coverage,
-  zero-evidence rate and latency.
-- Precision@K divides by the number of candidates actually returned when
-  fewer than K are available; it no longer penalizes an exhausted result list
-  as if missing slots were false-positive records.
-- Added tests for the metric calculations and literary-lane filtering.
-- Added per-branch and total retrieval latency diagnostics.
-- Added CLI entry point: `python -m moc.agent --db <sqlite-path> --evaluate-retrieval --benchmark <labels.jsonl>`.
-  Each non-empty JSONL line must contain `query` and non-empty `relevant_ids`.
-  Evaluation does not auto-ingest data or modify ranking.
+- moc/agent/evaluation.py preserves the legacy record metrics and adds normalized recall, hit rate, unique-work recall/precision, NDCG, exact-ID accuracy, source-path accuracy, answer-evidence accuracy, false-positive rates, abstention accuracy and latency.
+- Ground truth accepts relevant_records entries with id, path and optional work_id. Legacy relevant_ids remains supported.
+- Strict record relevance requires ID and the retrieved record's own primary source path to match together. Linked content_path and metadata_path cannot impersonate separate source records. data/ prefixes and Windows separators are normalized.
+- Duplicate retrieved (id, path) pairs are counted once. Distinct source paths for the same work remain distinct record pairs.
+- Each query declares evidence_mode: record|work. Answer Evidence Accuracy and the primary False Positive Rate use that intent; both record-level and work-level false-positive rates remain visible separately.
+- Benchmark reports include per-group summaries. The JSONL fixture covers natural language, author, work, partial clue, multi-condition, comparison, no-evidence and multi-turn queries.
+- The CLI accepts controlled context_seed data so multi-turn cases do not depend on a user's persisted chat history.
+- moc/agent/unified_retrieval.py now applies a low-specificity evidence gate, preserves Vietnamese tone distinctions for evidence admission (for example, trắng versus trăng), intersects exact author/genre constraints, propagates work metadata across that work's catalogue/evaluation/text records, resolves follow-up references from prior context, excludes already-cited work IDs for “other work” requests, and suppresses author-profile records from work-list queries.
+- Direct metadata matches constrain candidates; DataHub still does not calculate a second ranking score. The frozen store.py v1.2-FINAL-MASTER scoring formula remains unchanged.
 
-**Not yet measured:** corpus-level Recall@K, Precision@K, MRR, NDCG@K and
-DataHub recall gain. These require a reviewed query-to-relevant-record
-ground-truth dataset. The runtime reports DataHub recall gain as
-`null / not_measured_without_ground_truth`; it must not fabricate a zero or
-a positive gain.
+The real-world fixture currently contains one reviewed seed query per group. It is an integration benchmark and a source of concrete regressions, not yet a statistically representative corpus-wide test set.
 
 ## GitHub benchmark — strict ID + file-path matching
 
@@ -150,33 +144,25 @@ conversation turns are not scored as literary records.
 
 ## Latest verified CI
 
-Implementation commit: `1a2c19439548bfbaf248eb6cf4fb90aa4433ce4b`  
-Workflow run: https://github.com/thandanh83-sys/JadeVerse/actions/runs/51897563890
+Implementation commit: 9e4f1fa057698d2487543af4a73afba70123fc17  
+Workflow run: https://github.com/thandanh83-sys/JadeVerse/actions/runs/51903801292  
+Artifact: moc-retrieval-benchmark-reports (artifact ID 17894971334; expires 2027-01-25).
 
-- Unit/regression tests: 103 passed.
-- Data ingestion: 618 records from 314 files; 49 empty placeholders correctly skipped.
-- ID/path integrity: 618/618 source records passed exact ID, relative-path, repository-root-path, and file-existence checks.
-- Repository index: 650/650 tracked files indexed; 0 read errors.
-- Labelled retrieval benchmark: SUCCESS; 8 exact-title queries; record Precision@3 and work Recall@1/Precision@3 are all 1.000; report artifact ID `17891793813` retained until 2027-01-25.
-- Focused unified query for Nguyễn Trãi: SUCCESS.
+- CI result: SUCCESS.
+- Unit/regression suite: 119 tests passed.
+- Full repository data ingestion, repository indexing, legacy 8-query smoke benchmark and the 8-group real-world benchmark all completed successfully.
+- The workflow uploads both benchmark JSON reports in one artifact.
+- store.py was not modified by this retrieval-evaluation work.
 
-Older CI runs are retained as historical measurements. This commit is the latest fully successful Mộc Local Agent workflow verified in this report.
 ## Remaining acceptance work
 
-1. Build and review a representative labelled benchmark covering exact,
-   metadata, typo, full-text, graph and cross-turn queries.
-2. Run the evaluation harness against the complete corpus and publish
-   Recall@K, Precision@K, MRR, NDCG@K, coverage and latency distributions.
-3. Measure DataHub recall gain against a clearly defined no-DataHub baseline.
-4. Profile larger corpora and optimize metadata scans only when measurements
-   show a bottleneck.
-5. Validate the separate JavaScript website DataHub and Python Local Agent
-   data adapters against the same source records; they are separate runtimes,
-   not one shared in-memory engine.
+1. Expand the real-world fixture beyond one query per group; independently review more paraphrase, typo, ambiguous-author, incomplete-work and adversarial labels.
+2. Run larger repeated samples and publish confidence intervals or per-group distributions before making corpus-wide quality claims.
+3. Measure DataHub recall gain against a clearly defined no-DataHub baseline on the same reviewed queries.
+4. Profile larger corpora and optimize metadata scans only when measurements show a bottleneck.
+5. Validate the separate JavaScript website DataHub and Python Local Agent adapters against the same source records; they remain separate runtimes.
 
-No corpus text is automatically repaired, no missing literary text is
-fabricated, and no retrieval score is a literary-quality judgment.
-
+No corpus text is automatically repaired, no missing literary text is fabricated, and no retrieval score is a literary-quality judgment.
 
 ## Metric interpretation correction — 2026-12-26
 
@@ -198,3 +184,40 @@ of every file associated with that work.
 This correction changes evaluation only; it does not modify Store v1.2,
 candidate generation, ranking, or retrieval order. The eight exact-title
 queries remain a smoke benchmark, not a corpus-wide quality claim.
+
+## Real-world Retrieval Benchmark v2 — 2026-12-26
+
+Run: https://github.com/thandanh83-sys/JadeVerse/actions/runs/51903801292  
+Commit: 9e4f1fa057698d2487543af4a73afba70123fc17  
+Artifact: moc-retrieval-benchmark-reports (ID 17894971334).
+
+Eight query groups ran against the full ingested repository corpus: natural, author, work, partial clue, multi-condition, comparison, no-evidence and multi-turn. Seven were answerable; the out-of-corpus query was correctly abstained.
+
+| Metric | @1 | @3 | @5 | @8 |
+|---|---:|---:|---:|---:|
+| Record Recall | 64.29% | 85.71% | 90.48% | 90.48% |
+| Normalized Recall | 100.00% | 85.71% | 90.48% | 90.48% |
+| Actual Record Precision | 100.00% | 61.90% | 57.14% | 52.98% |
+| Unique Work Recall | 83.33% | 95.24% | 100.00% | 100.00% |
+| Unique Work Precision | 100.00% | 100.00% | 100.00% | 100.00% |
+| Answer Evidence Accuracy | 100.00% | 100.00% | 92.86% | 92.86% |
+
+Additional results:
+
+- MRR: 1.000; NDCG@3: 0.9286; NDCG@5/@8: 0.9524.
+- Exact ID accuracy@1: 100%; source-path accuracy@1: 100%.
+- False-positive rate at declared query granularity: 0%; record-level diagnostic FPR: 47.02%; work-level diagnostic FPR: 0%.
+- Abstention accuracy: 100%; multi-turn context retrieval accuracy: 100%.
+- Coverage on answerable queries: 100%; zero-evidence rate on answerable queries: 0%.
+- Mean latency: 1,217.8 ms; median: 1,087.2 ms; maximum: 2,376.4 ms.
+
+Interpretation:
+
+- Normalized Recall@1 = 100% means each answerable query returned at least one relevant result at rank 1; it does not mean every relevant work or file was returned.
+- Work Recall@1 = 83.33% and Work Recall@3 = 95.24% are the more informative indicators for author and comparison queries with multiple relevant works.
+- Record Precision@3 = 61.90% is lower because a single work can legitimately produce separate catalogue, evaluation and text records. Work Precision@3 and intent-aware Answer Evidence Accuracy@3 are both 100%.
+- The record-level diagnostic FPR remains higher because it treats a second file for an already-correct work as a different record. The work-level FPR is zero in this seed set.
+- One query per group is too small to establish broad real-world quality. Expand and independently review the label set before acceptance.
+
+The original 8-query exact-title smoke benchmark remains separate and unchanged; its Record Recall@1 = 37.5% is preserved as a legacy baseline. Neither benchmark changes the frozen Store v1.2 scoring formula.
+
