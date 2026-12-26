@@ -358,6 +358,21 @@ def main() -> int:
                         unified_query = " ".join(command[1:]).strip()
                         print(json.dumps(agent.unified_search(unified_query), ensure_ascii=False, indent=2))
                         continue
+                    if command[0].lower() == "/speech":
+                        print(json.dumps(agent.speech_lesson(), ensure_ascii=False, indent=2))
+                        continue
+                    if command[0].lower() == "/speech-practice":
+                        if len(command) < 3 or "|" not in command[2]:
+                            print(json.dumps({
+                                "error": "Cú pháp: /speech-practice <cụm mẫu> | <phần luyện>"
+                            }, ensure_ascii=False))
+                            continue
+                        expected, submitted = command[2].split("|", 1)
+                        print(json.dumps(
+                            agent.check_speech_practice(expected.strip(), submitted.strip()),
+                            ensure_ascii=False, indent=2
+                        ))
+                        continue
                     if command[0].lower() == "/stats":
                         print(json.dumps(agent.stats(), ensure_ascii=False))
                         continue
