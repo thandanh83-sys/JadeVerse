@@ -194,9 +194,12 @@ class UnifiedRetrieval:
         self.index = literary_index
         self.feedback_counts_provider = feedback_counts_provider
         self.now_provider = now_provider
-        # DataHub metadata enrichment is mandatory in every runtime and benchmark.
-        self.include_datahub_metadata = True
         self._ensure_schema()
+
+    @property
+    def include_datahub_metadata(self) -> bool:
+        """DataHub metadata enrichment is mandatory; there is no runtime OFF switch."""
+        return True
 
     def _ensure_schema(self) -> None:
         knowledge_columns = {
