@@ -635,7 +635,12 @@ class UnifiedRetrieval:
                 "multi_query_count": len(route["query_variants"]),
                 "dedup_ratio": duplicates / branch_observations if branch_observations else 0.0,
                 # DataHub is a metadata/content hydrator, not a second candidate ranker.
-                "recall_gain_from_datahub": 0.0,
+                # Recall gain requires a labelled baseline/ground-truth evaluation;
+                # never report an unmeasured value as a factual zero.
+                "recall_gain_from_datahub": None,
+                "recall_gain_status": "not_measured_without_ground_truth",
+                "candidate_observations_before_dedup": branch_observations,
+                "unique_candidates_after_dedup": len(unique_keys),
                 "datahub_enriched_candidates": sum(
                     1 for hit in literary
                     if hit.get("source_path") or hit.get("content_path") or hit.get("metadata_path")
