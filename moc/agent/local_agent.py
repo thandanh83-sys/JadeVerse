@@ -1027,9 +1027,30 @@ class LocalStore:
         return self.unified_retrieval.retrieve(query)
 
     def remember_turn(self, query: str, result: AgentResult) -> int:
+        snapshot = {
+            "query_sha256": hashlib.sha256(query.encode("utf-8")).hexdigest(),
+            "answer_sha256": hashlib.sha256(result.answer.encode("utf-8")).hexdigest(),
+            "evidence_ids": list(result.evidence_ids),
+            "evidence_sources": list(result.evidence_sources),
+            "intent": result.intent,
+            "system_version": self.system_version,
+        }
+        snapshot_json = json.dumps(
+            snapshot, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+        )
         cursor = self.db.execute(
-            "INSERT INTO turns(query,answer,intent,evidence_ids) VALUES(?,?,?,?)",
-            (query, result.answer, result.intent, json.dumps(result.evidence_ids, ensure_ascii=False)))
+            """INSERT INTO turns(
+                   query,answer,intent,evidence_ids,system_version,result_snapshot_json
+               ) VALUES(?,?,?,?,?,?)""",
+            (
+                query,
+                result.answer,
+                result.intent,
+                json.dumps(result.evidence_ids, ensure_ascii=False),
+                self.system_version,
+                snapshot_json,
+            ),
+        )
         self.db.commit()
         return int(cursor.lastrowid)
 
