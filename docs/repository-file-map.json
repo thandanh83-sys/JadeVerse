@@ -29,9 +29,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 718,
+    "fileCount": 720,
     "directoryCount": 107,
-    "referenceEdgeCount": 2228,
+    "referenceEdgeCount": 2229,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -43,9 +43,9 @@
       "documentation": 25,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
-      "root-or-configuration": 55,
+      "root-or-configuration": 56,
       "styles": 6,
-      "tests": 109
+      "tests": 110
     },
     "filesByMocRole": {
       "application-organ": 6,
@@ -65,12 +65,12 @@
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
-      "system-configuration": 53,
+      "system-configuration": 54,
       "system-maintenance": 14,
-      "verification": 109,
+      "verification": 110,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 718
+    "filesWithMocFootprint": 720
   },
   "directories": [
     {
@@ -8889,6 +8889,20 @@
       "sha256": "1f22f7fbe4abba47623d4316551062bcd26fc3a08198a1dbccd32c2272f53a05"
     },
     {
+      "id": "file:./moc/agent/developmental_cognition.py",
+      "path": "./moc/agent/developmental_cognition.py",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "py",
+      "bytes": 7405,
+      "sha256": "3ca7760ad62bb942bea7945cf7ec672bb0da3adefac6819d2bc1f801860248cb"
+    },
+    {
       "id": "file:./moc/agent/developmental_system.py",
       "path": "./moc/agent/developmental_system.py",
       "category": "root-or-configuration",
@@ -8983,8 +8997,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 125448,
-      "sha256": "0a3a6cdc093fe5d9b74d6e0d0e1189e0ae2d6057c6f5c0b05655372ae83357be"
+      "bytes": 126334,
+      "sha256": "a74fe2d9a61be64497661cb7bc64611d5a398643b803357cc59bb047c43eed21"
     },
     {
       "id": "file:./moc/agent/ranking.py",
@@ -10707,6 +10721,20 @@
       "format": "py",
       "bytes": 6750,
       "sha256": "30ff33fafad69db49b41157851fbd823a316539669ed51c3775db9f488c8f89f"
+    },
+    {
+      "id": "file:./tests/test_moc_developmental_cognition.py",
+      "path": "./tests/test_moc_developmental_cognition.py",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 2534,
+      "sha256": "50a9c3be3d814e12e3cac87aa9a933aa5f8e24ab38731ec239efec8f71ca4430"
     },
     {
       "id": "file:./tests/test_moc_developmental_system.py",
@@ -23079,6 +23107,12 @@
       "to": "file:./moc/agent/development.py",
       "relation": "python-import",
       "specifier": "moc/agent/development.py"
+    },
+    {
+      "from": "file:./moc/agent/local_agent.py",
+      "to": "file:./moc/agent/developmental_cognition.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/developmental_cognition.py"
     },
     {
       "from": "file:./moc/agent/local_agent.py",
