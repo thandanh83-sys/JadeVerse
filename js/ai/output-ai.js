@@ -790,35 +790,17 @@ export const OutputAI = {
      * @private
      */
     _fallbackIntro(source) {
-        const pronounsSelf = (Identity && Identity.pronouns && Identity.pronouns.self) || 'Ta';
-        const pronounsUser = (Identity && Identity.pronouns && Identity.pronouns.user) || 'Bạn';
-
         const intros = {
-            'dictionary': `Ngôn từ là nhà của hiện hữu. Mời ${pronounsUser} cùng bóc tách:`,
-            'analysis': `Đứng trước cái đẹp, ngôn từ đôi khi trở nên bất lực.`,
-            'master-pipeline': `Đứng trước một tác phẩm văn học, cái nhìn đơn chiều không bao giờ đủ.`,
-            'default': `Giữa muôn vàn điều cần khám phá, ${pronounsSelf} xin gửi đến ${pronounsUser} đôi lời:`
+            dictionary: 'Về khái niệm này:',
+            analysis: 'Có thể phân tích vấn đề qua các luận điểm sau:',
+            'master-pipeline': 'Mộc tổng hợp các góc nhìn có căn cứ như sau:',
+            default: 'Mộc trả lời như sau:'
         };
-
-        return intros[source] || intros['default'];
+        return intros[source] || intros.default;
     },
 
-    /**
-     * Lời kết dự phòng (khi DialogueEngine không khả dụng).
-     * @private
-     */
     _fallbackOutro() {
-        const philosophy = (Identity && Identity.philosophy) || {};
-        const options = [
-            philosophy.reasoning,
-            philosophy.empathy,
-            philosophy.humility,
-            'Học để hiểu sâu hơn, không chỉ để biết nhiều hơn.',
-            'Văn chương là tấm gương soi chiếu tâm hồn người đọc.'
-        ].filter(Boolean);
-
-        const picked = options[Math.floor(Math.random() * options.length)];
-        return `— ${picked} —`;
+        return '';
     }
 };
 
