@@ -8997,8 +8997,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 5736,
-      "sha256": "5c56dc6193c88ca1703fd5245194e6916cbc33f8c7f065cd862114af7ca60723"
+      "bytes": 5731,
+      "sha256": "01e58cd7926f073de867a39c7bc30d103e55c5e9dfe0f5f71a9f2542ef23458c"
     },
     {
       "id": "file:./moc/agent/local_agent.py",
