@@ -343,6 +343,7 @@ class UnifiedRetrievalTests(unittest.TestCase):
                 )
                 # Metadata lookup must not invent a Store v1.2 relevance bonus.
                 self.assertEqual(hit["score"], 0.0)
+                self.assertEqual(hit["tier"], 2)
 
     def test_datahub_normalized_exact_id_keeps_exact_anchor(self):
         class FakeIndex:
@@ -462,6 +463,23 @@ class UnifiedRetrievalTests(unittest.TestCase):
         self.assertEqual(tiers["work-a"], 2)
         self.assertEqual(tiers["work-b"], 3)
 
+    def test_graph_only_candidates_require_explicit_relationship_mode(self):
+        graph_only = {
+            "matched_branches": ["verified_graph"],
+            "record": {"title": "Bài thơ A", "author": "Nguyễn Trãi", "body": ""},
+        }
+        self.assertFalse(
+            UnifiedRetrieval._passes_query_evidence_gate(
+                graph_only, ["tìm tác phẩm"], relationship_mode=False
+            )
+        )
+        self.assertTrue(
+            UnifiedRetrieval._passes_query_evidence_gate(
+                graph_only, ["quan hệ giữa tác giả và tác phẩm"],
+                relationship_mode=True,
+            )
+        )
+
     def test_low_specificity_bm25_noise_is_rejected_without_changing_store_scores(self):
         class FakeIndex:
             def run_pipeline(self, query):
@@ -522,7 +540,9 @@ class UnifiedRetrievalTests(unittest.TestCase):
         )
         self.assertTrue(result["diagnostics"]["contextual_query_used"])
         from moc.agent.language import normalize_text
-        self.assertTrue(any("banh troi nuoc" in normalize_text(value) for value in seen_queries), seen_queries)
+        self.assertIn("ho xuan huong", [normalize_text(value) for value in seen_queries])
+        self.assertFalse(any("da duoc nhac den" in normalize_text(value) for value in seen_queries))
+        self.assertTrue(any("tu tinh" in normalize_text(value) for value in seen_queries), seen_queries)
         self.assertEqual(result["literary_evidence"][0]["canonical_id"], "work-b")
         self.assertEqual(result["diagnostics"]["excluded_prior_work_ids"], ["work-a"])
         self.assertTrue(result["conversation_context"])
