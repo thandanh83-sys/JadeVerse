@@ -328,7 +328,7 @@ class UnifiedRetrieval:
         branches = set(item.get("matched_branches", []))
         if branches & {
             "exact", "exact_path", "exact_alias", "datahub_exact_id",
-            "datahub_exact_title",
+            "datahub_exact_title", "alias",
         }:
             return True
         if "verified_graph" in branches:
