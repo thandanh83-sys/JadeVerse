@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 686,
     "directoryCount": 106,
-    "referenceEdgeCount": 2189,
+    "referenceEdgeCount": 2190,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -8861,8 +8861,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 7673,
-      "sha256": "015f29fd3b1e9fee3ed0c6eb35e811e49278238ec5790f083ab561298404299c"
+      "bytes": 7877,
+      "sha256": "a315300d2efc062352446cfbb1aea48dfdf916f40ab3c0225a9e2ad5857419fc"
     },
     {
       "id": "file:./moc/agent/store.py",
@@ -22507,6 +22507,12 @@
       "to": "file:./moc/agent/store.py",
       "relation": "python-import",
       "specifier": "moc/agent/store.py"
+    },
+    {
+      "from": "file:./moc/agent/server.py",
+      "to": "file:./moc/agent/input_contract.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/input_contract.py"
     },
     {
       "from": "file:./moc/agent/store.py",

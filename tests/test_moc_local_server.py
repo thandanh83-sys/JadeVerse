@@ -20,14 +20,34 @@ class _FakeResult:
 class _FakeAgent:
     def __init__(self):
         self.queries = []
+        self.contracts = []
 
-    def ask(self, query):
+    def ask(self, query, input_contract=None):
         self.queries.append(query)
+        self.contracts.append(input_contract)
         return _FakeResult()
 
 
 class LocalMocServerTests(unittest.TestCase):
     ORIGIN = "https://example.test"
+
+    def contract(self, query):
+        return {
+            "version": "moc.input.v2",
+            "original_query": query,
+            "analysis_query": query,
+            "retrieval_query": query,
+            "request_query": query,
+            "subject_query": query,
+            "intent": "search",
+            "entities": [],
+            "ambiguity_status": "clear",
+            "exclude_ids": [],
+            "context_entities": [],
+            "core_keyword": query,
+            "facet_query": "",
+            "query_variants": [],
+        }
 
     def setUp(self):
         self.agent = _FakeAgent()
@@ -69,27 +89,43 @@ class LocalMocServerTests(unittest.TestCase):
     def test_ask_requires_bearer_session_and_returns_public_projection(self):
         token = self.session_token()
         with self.assertRaises(HTTPError) as caught:
-            self.request("/v1/ask", method="POST", payload={"query": "Bài thơ A"}, origin=self.ORIGIN)
+            self.request("/v1/ask", method="POST", payload={"input_contract": self.contract("Bài thơ A")}, origin=self.ORIGIN)
         self.assertEqual(caught.exception.code, 401)
-        with self.request("/v1/ask", method="POST", payload={"query": "Bài thơ A"},
+        with self.request("/v1/ask", method="POST", payload={"input_contract": self.contract("Bài thơ A")},
                           token=token, origin=self.ORIGIN) as response:
             result = json.loads(response.read().decode("utf-8"))
         self.assertEqual(result["version"], "moc.local-response.v1")
         self.assertEqual(result["result"]["answer"], "Câu trả lời công khai.")
         self.assertEqual(self.agent.queries, ["Bài thơ A"])
+        self.assertEqual(self.agent.contracts[0]["version"], "moc.input.v2")
+        self.assertEqual(self.agent.contracts[0]["original_query"], "Bài thơ A")
         self.assertNotIn("source_path", json.dumps(result))
 
     def test_bridge_rejects_extra_fields_and_oversized_queries(self):
         token = self.session_token()
         with self.assertRaises(HTTPError) as caught:
             self.request("/v1/ask", method="POST",
-                         payload={"query": "Bài thơ A", "record_id": "private-id"},
+                         payload={"input_contract": self.contract("Bài thơ A"), "record_id": "private-id"},
                          token=token, origin=self.ORIGIN)
         self.assertEqual(caught.exception.code, 400)
         with self.assertRaises(HTTPError) as caught:
-            self.request("/v1/ask", method="POST", payload={"query": "x" * 5001},
+            self.request("/v1/ask", method="POST", payload={"input_contract": self.contract("x" * 5001)},
                          token=token, origin=self.ORIGIN)
         self.assertEqual(caught.exception.code, 413)
+
+    def test_server_rejects_wrong_contract_version_and_contract_mismatch(self):
+        token = self.session_token()
+        invalid = self.contract("Bài thơ A")
+        invalid["version"] = "moc.input.v1"
+        with self.assertRaises(HTTPError) as caught:
+            self.request("/v1/ask", method="POST", payload={"input_contract": invalid},
+                         token=token, origin=self.ORIGIN)
+        self.assertEqual(caught.exception.code, 400)
+        mismatch = self.contract("Câu hỏi khác")
+        with self.assertRaises(HTTPError) as caught:
+            self.request("/v1/ask", method="POST", payload={"input_contract": mismatch},
+                         token=token, origin=self.ORIGIN)
+        self.assertEqual(caught.exception.code, 400)
 
     def test_server_refuses_non_loopback_bind_and_missing_origin_allowlist(self):
         with self.assertRaisesRegex(ValueError, "LOOPBACK_ONLY"):
