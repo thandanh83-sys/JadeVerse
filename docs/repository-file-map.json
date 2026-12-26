@@ -9799,8 +9799,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 18832,
-      "sha256": "0b7b6e5dfdd5529329ac8c6dba3a39d04b747561ca4a5a2433cdb26dad542b0a"
+      "bytes": 19419,
+      "sha256": "7e7ee54bcd58c1940cb52c4b5744564c8cb49e4e15c88c40a5637689e62135b0"
     },
     {
       "id": "file:./tests/rag-optional-moc.test.mjs",
