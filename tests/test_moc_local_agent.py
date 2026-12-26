@@ -81,6 +81,17 @@ class MocLocalAgentTests(unittest.TestCase):
         self.assertEqual(item["rights_status"], "unknown")
         self.assertEqual(item["provenance"]["source_path"], "sample.jsonl")
         self.assertFalse(item["content_verified"])
+        validation = result.claim_evidence_contract["validation"]
+        self.assertEqual(validation["semantic_entailment"], "not_proven")
+        self.assertEqual(validation["evidence"]["version"], "moc.evidence-validation.v1")
+        self.assertEqual(validation["claims"]["version"], "moc.claim-validation.v1")
+        self.assertEqual(validation["source_conflicts"]["version"], "moc.source-conflicts.v1")
+        self.assertTrue(result.verified)
+        snapshot = self.agent.store.db.execute(
+            "SELECT result_snapshot_json FROM turns WHERE id=?", (result.turn_id,)
+        ).fetchone()
+        stored = json.loads(snapshot["result_snapshot_json"])
+        self.assertEqual(stored["claim_evidence_contract"]["validation"], validation)
 
 
     def test_v12_metadata_schema_backfill_and_update_triggers(self):
