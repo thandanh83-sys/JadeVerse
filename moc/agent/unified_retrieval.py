@@ -183,7 +183,7 @@ class UnifiedRetrieval:
         self.db.create_function(
             "moc_source_path_norm", 1,
             lambda value: _path_field(value, (
-                "_moc_repo_path", "_moc_source_path", "source_path", "sourcePath", "sourceFile", "filePath", "file", "path"
+                "_moc_source_path", "_moc_repo_path", "source_path", "sourcePath", "sourceFile", "filePath", "file", "path"
             )), deterministic=True,
         )
         self.db.create_function(
@@ -258,7 +258,7 @@ class UnifiedRetrieval:
         for row in self.db.execute("SELECT id,raw_json FROM knowledge").fetchall():
             raw = _json_object(row["raw_json"])
             source = _first_string(raw, (
-                "_moc_repo_path", "_moc_source_path", "source_path", "sourcePath", "sourceFile",
+                "_moc_source_path", "_moc_repo_path", "source_path", "sourcePath", "sourceFile",
                 "filePath", "file", "path",
             ))
             content = _first_string(raw, (
@@ -330,23 +330,32 @@ class UnifiedRetrieval:
         specific query term (two when the query has three or more specific terms).
         """
         branches = set(item.get("matched_branches", []))
-        if branches & {
-            "exact", "exact_path", "exact_alias", "datahub_exact_id",
-            "datahub_exact_title", "alias",
-        }:
+        record = item.get("record", {})
+        if not isinstance(record, Mapping):
+            record = {}
+
+        # Only genuinely exact anchors bypass lexical evidence checks.
+        # Store exact-score candidates can also arise from a title embedded in
+        # a longer query (e.g. "Truyện Kiều tập 99"), so verify the whole query.
+        if branches & {"exact_path", "datahub_exact_id", "datahub_exact_title"}:
             return True
+        if item.get("match_type") == "exact_alias":
+            return True
+        if "exact" in branches:
+            exact_values = {
+                normalize_text(str(item.get("canonical_id") or "").rsplit("#", 1)[-1].replace("-", " ")),
+                normalize_text(str(record.get("title") or "")),
+            }
+            if any(normalize_text(value) in exact_values for value in query_variants if normalize_text(value)):
+                return True
         if relationship_mode and "verified_graph" in branches and not (
             branches & {"bm25_mml", "metadata_jaccard", "partial_title", "levenshtein", "alias"}
         ):
             return True
-        if any(branch.startswith("datahub_") for branch in branches):
-            return True
+        # DataHub metadata is a candidate constraint, not proof of relevance.
+        # Metadata-only candidates must pass the same evidence gate as BM25.
         if "levenshtein" in branches:
             return True
-
-        record = item.get("record", {})
-        if not isinstance(record, Mapping):
-            record = {}
         record_text = " ".join(
             str(record.get(key) or "") for key in ("title", "author", "body")
         )
@@ -371,6 +380,16 @@ class UnifiedRetrieval:
                     r"[^\W_]+", unicodedata.normalize("NFC", record_text).casefold(),
                     flags=re.UNICODE,
                 ))
+                # If a folded spelling exists in the record, its Vietnamese
+                # tone/diacritic form must match exactly. This blocks trắng/trăng,
+                # đêm/đếm and mây/mấy collisions even when other words overlap.
+                folded_record_tokens: dict[str, set[str]] = {}
+                for token in record_tokens:
+                    folded_record_tokens.setdefault(normalize_text(token), set()).add(token)
+                for query_token in variant_tokens:
+                    matching_forms = folded_record_tokens.get(normalize_text(query_token), set())
+                    if matching_forms and query_token not in matching_forms:
+                        return False
             else:
                 variant_tokens = specific_ascii
                 record_tokens = set(tokenize_text(record_text))
@@ -510,11 +529,20 @@ class UnifiedRetrieval:
 
         q_path = normalize_path(query)
         if q_path:
-            path_rows = self.db.execute("""
+            path_variants = {q_path}
+            if q_path.startswith("data/"):
+                path_variants.add(q_path[5:])
+            else:
+                path_variants.add("data/" + q_path)
+            path_values = sorted(path_variants)
+            placeholders = ",".join("?" for _ in path_values)
+            path_rows = self.db.execute(f"""
                 SELECT * FROM knowledge
-                WHERE source_path_norm=? OR content_path_norm=? OR metadata_path_norm=?
+                WHERE source_path_norm IN ({placeholders})
+                   OR content_path_norm IN ({placeholders})
+                   OR metadata_path_norm IN ({placeholders})
                 ORDER BY id
-            """, (q_path, q_path, q_path)).fetchall()
+            """, tuple(path_values * 3)).fetchall()
             for row in path_rows:
                 record_id = str(row["id"])
                 add(record_id, "exact_path", 1, 5.0, "exact_path", row)
@@ -826,7 +854,11 @@ class UnifiedRetrieval:
         # newest turn carrying structured evidence IDs instead of matching
         # generic words against old assistant prose.
         use_evidence_anchor = False
-        if not specific_query_tokens:
+        explicit_followup_anchor = bool(re.search(
+            r"\b(bai do|tac pham do|doan trich do|cua ai|khac cua cung tac gia|cung tac gia|another work|other works)\b",
+            normalize_text(query),
+        ))
+        if not specific_query_tokens or explicit_followup_anchor:
             evidenced_rows = []
             for row in rows:
                 try:
@@ -846,7 +878,7 @@ class UnifiedRetrieval:
                 str(row["intent"] or ""),
             ))
             turn_tokens = set(tokenize_text(turn_text))
-            if not specific_query_tokens and use_evidence_anchor:
+            if use_evidence_anchor:
                 try:
                     evidence_ids = json.loads(row["evidence_ids"] or "[]")
                 except (TypeError, ValueError, json.JSONDecodeError):
