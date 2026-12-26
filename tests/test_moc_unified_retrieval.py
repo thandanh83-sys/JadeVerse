@@ -84,6 +84,41 @@ class UnifiedRetrievalTests(unittest.TestCase):
             for hit in hits
         ))
 
+    def test_uncertainty_on_one_work_copy_blocks_confirmed_author_scope(self):
+        raw = {
+            "id": "work-a", "_moc_source_id": "work-a",
+            "_moc_source_path": "van/tac-pham/van-ban/thi-ca/work-a.json",
+            "_moc_repo_path": "data/van/tac-pham/van-ban/thi-ca/work-a.json",
+            "authorId": "tac-gia-nguyen-trai",
+        }
+        self.db.execute(
+            "INSERT INTO knowledge(id,title,author,body,text_status,raw_json) "
+            "VALUES(?,?,?,?,?,?)",
+            (
+                "van/tac-pham/van-ban/thi-ca/work-a.json#work-a",
+                "Bài thơ A", "Nguyễn Trãi (tác phẩm được gán)",
+                "Trăng sáng bên sông", "incomplete",
+                json.dumps(raw, ensure_ascii=False),
+            ),
+        )
+        self.db.commit()
+
+        class FakeIndex:
+            def run_pipeline(self, query):
+                return {
+                    "score_data": {
+                        "corpus_rows": [], "exact_scores": {}, "bm25_scores": {},
+                        "lev_scores": {}, "jaccard_scores": {}, "body_phrase_ids": set(),
+                    },
+                    "breakdowns": {}, "graph_hits": [],
+                }
+
+        result = UnifiedRetrieval(self.db, FakeIndex()).retrieve("Nguyễn Trãi")
+        self.assertFalse(any(
+            item["canonical_id"] in {"work-a", "van/tac-pham/van-ban/thi-ca/work-a.json#work-a"}
+            for item in result["literary_evidence"]
+        ))
+
     def test_path_normalization_and_parts(self):
         self.assertEqual(normalize_path(r".\\DATA\\Van///File.JSON"), "DATA/Van/File.JSON")
         self.assertEqual(path_parts("src/main.py")[1:], ("main.py", ".py", "src"))
