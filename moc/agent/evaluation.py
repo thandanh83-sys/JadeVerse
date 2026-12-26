@@ -221,7 +221,7 @@ def evaluate_retrieval(
                 "retrieved_work_ids": [], "reciprocal_rank": 0.0,
                 "covered": False, "metrics": {
                     **{f"{name}@{k}": 0.0 for k in ks for name in (
-                        "recall", "norm_recall", "hit", "precision",
+                        "recall", "record_recall", "norm_recall", "hit", "precision", "precision_actual",
                         "precision_strict_k", "work_recall", "work_precision",
                         "ndcg", "answer_evidence_accuracy",
                     )},
@@ -269,9 +269,11 @@ def evaluate_retrieval(
             ideal_hits = min(len(labels), k)
             idcg = sum(1.0 / log2(rank + 1) for rank in range(1, ideal_hits + 1))
             metrics[f"recall@{k}"] = recall
+            metrics[f"record_recall@{k}"] = recall
             metrics[f"norm_recall@{k}"] = norm_recall
             metrics[f"hit@{k}"] = 1.0 if hit_count else 0.0
             metrics[f"precision@{k}"] = precision
+            metrics[f"precision_actual@{k}"] = precision
             metrics[f"precision_strict_k@{k}"] = strict_precision
             metrics[f"work_recall@{k}"] = work_recall
             metrics[f"work_precision@{k}"] = work_precision
@@ -316,7 +318,7 @@ def evaluate_retrieval(
     }
     for k in ks:
         for metric in (
-            "recall", "norm_recall", "hit", "precision", "precision_strict_k",
+            "recall", "record_recall", "norm_recall", "hit", "precision", "precision_actual", "precision_strict_k",
             "work_recall", "work_precision", "ndcg", "answer_evidence_accuracy",
         ):
             key = f"{metric}@{k}"
