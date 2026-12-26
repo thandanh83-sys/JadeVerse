@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - "moc/agent/**"
+      - "moc/reviews/**"
       - "tests/test_moc_*.py"
       - "tests/fixtures/moc-retrieval-benchmark.jsonl"
       - "tests/fixtures/moc-retrieval-realworld.jsonl"
@@ -162,6 +163,17 @@ jobs:
           assert all(item["verification"]["status"] == "unverified" for item in queue["items"])
           assert all(item["verification"]["decision"] is None for item in queue["items"])
           PY
+      - name: Validate human Graph review ledger when populated
+        run: |
+          ledger="moc/reviews/graph-review.jsonl"
+          if [ -s "$ledger" ]; then
+            python tools/validate_moc_graph_review.py \\
+              --queue moc-graph-unverified-review.json \\
+              --ledger "$ledger" \\
+              --repo-root .
+          else
+            echo "No human Graph review ledger is committed; all exported edges remain unverified."
+          fi
       - name: Audit feedback store after full data ingestion
         run: |
           python -m moc.agent --db /tmp/moc-full-data.sqlite3 --feedback-audit > moc-feedback-audit-report.json
