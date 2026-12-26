@@ -929,6 +929,27 @@ class MocLocalAgentTests(unittest.TestCase):
 
 class OutputAttestorTests(unittest.TestCase):
 
+    def test_claim_evidence_contract_is_bound_into_output_attestation(self):
+        attestor = OutputAttestor(key=b"k" * 32)
+        answer = "Tôi là Mộc. Bài thơ A."
+        contract = {
+            "version": "moc.claim-evidence.v1",
+            "status": "complete",
+            "claims": [{"claim_id": "line-1", "status": "supported"}],
+        }
+        evidence_ids = ["bai-tho-a"]
+        sources = [{"record_id": "bai-tho-a", "source_path": "works/a.json"}]
+        attestation = attestor.issue(
+            answer, "request-claim", evidence_ids, sources, contract
+        )
+        changed = {**contract, "status": "partial"}
+        self.assertFalse(attestor.verify(
+            answer, "request-claim", attestation, evidence_ids, sources, changed
+        ))
+        self.assertTrue(attestor.verify(
+            answer, "request-claim", attestation, evidence_ids, sources, contract
+        ))
+
     def test_attestation_binds_source_path_and_extracted_content_hash(self):
         attestor = OutputAttestor(key=b"k" * 32)
         answer = "Tôi là Mộc. Kết quả có bằng chứng [work-a]."
@@ -1059,6 +1080,29 @@ class UnifiedInputContractTests(unittest.TestCase):
             "So sánh Bài thơ A và Bài thơ B", store=self.agent.store
         )
         self.assertEqual(comparison["request_contract"]["ambiguity_status"], "clear")
+
+    def test_claim_evidence_contract_maps_metadata_and_exact_body_spans(self):
+        self.agent.ingest(self.corpus, source_root=self.root)
+        result = self.agent.ask("Bài thơ A")
+        contract = result.claim_evidence_contract
+
+        self.assertEqual(contract["version"], "moc.claim-evidence.v1")
+        self.assertEqual(contract["status"], "complete", contract["claims"])
+        self.assertGreater(contract["supported_count"], 0)
+        self.assertEqual(contract["unmapped_count"], 0, contract["claims"])
+
+        title_claim = next(
+            claim for claim in contract["claims"] if "Bài thơ A" in claim["text"]
+        )
+        self.assertTrue(any(
+            "title" in support["fields"] for support in title_claim["supports"]
+        ))
+        self.assertTrue(any(
+            support.get("body_span")
+            for claim in contract["claims"]
+            for support in claim["supports"]
+        ))
+        self.assertIn("claim_evidence_contract", result.reasoning_trace)
 
     def test_input_contract_forwards_context_entities_and_exclusions(self):
         self.agent.ingest(self.corpus, source_root=self.root)
