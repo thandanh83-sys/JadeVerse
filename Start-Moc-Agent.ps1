@@ -1,7 +1,10 @@
 [CmdletBinding()]
 param(
     [string]$Python = "python",
-    [string]$Database = ""
+    [string]$Database = "",
+    [switch]$Serve,
+    [int]$Port = 8765,
+    [string[]]$AllowedOrigin = @()
 )
 
 $ErrorActionPreference = "Stop"
@@ -34,5 +37,21 @@ if ([int]$Stats.knowledge_records -eq 0) {
 
 Write-Host ""
 Write-Host "== Khoi dong Moc Local Agent =="
-& $Python -m moc.agent @AgentArgs
+if ($Serve) {
+    if (-not $AllowedOrigin -or $AllowedOrigin.Count -eq 0) {
+        if ($env:MOC_ALLOWED_ORIGINS) {
+            $AllowedOrigin = @($env:MOC_ALLOWED_ORIGINS.Split(';') | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+        }
+    }
+    if (-not $AllowedOrigin -or $AllowedOrigin.Count -eq 0) {
+        throw "Serve mode requires exact origins: use -AllowedOrigin 'https://your-pages-origin' or MOC_ALLOWED_ORIGINS."
+    }
+    $ServeArgs = @("--serve", "--host", "127.0.0.1", "--port", "$Port")
+    foreach ($Origin in $AllowedOrigin) {
+        $ServeArgs += @("--allowed-origin", $Origin)
+    }
+    & $Python -m moc.agent @AgentArgs @ServeArgs
+} else {
+    & $Python -m moc.agent @AgentArgs
+}
 exit $LASTEXITCODE
