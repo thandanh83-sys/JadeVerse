@@ -14,8 +14,9 @@ This document is the execution checklist for completing Mộc. It records verifi
 3. Keep one retrieval pipeline per runtime. Extend existing components; do not add a parallel Store, RAG engine, DataHub corpus or ranking implementation.
 4. Preserve source identity and provenance end to end: canonical ID, primary source path, repository path, content path, metadata path, matched branch and source provenance.
 5. Keep literary evidence, internal repository files and conversation context in isolated evidence lanes.
-6. Do not fabricate missing source text, authorship, metadata or citations.
-7. Browser JavaScript and Python Local Agent are independently executable runtimes. They share a logical data/evidence contract, not a falsely claimed identical ranking engine.
+6. Keep the DataHub metadata candidate lane enabled by default in normal Mộc operation. The disabled mode is reserved exclusively for controlled CI ablation; do not use it as a production/runtime setting.
+7. Do not fabricate missing source text, authorship, metadata or citations.
+8. Browser JavaScript and Python Local Agent are independently executable runtimes. They share a logical data/evidence contract, not a falsely claimed identical ranking engine.
 
 ## Verified baseline
 
@@ -126,6 +127,10 @@ Record Recall@1 below 100% is not automatically a bug: some labels require multi
 - [ ] Benchmark reports include reviewed labels and failure analysis.
 - [ ] Security, memory, graph, reasoning and runtime gates pass.
 - [ ] Publish a final acceptance report listing exact commit, workflow IDs, metrics, known limitations and unresolved defects.
+
+## DataHub operating decision
+
+**Decision: DataHub metadata retrieval stays enabled by default.** The normal benchmark and production construction use the default `include_datahub_metadata=True`. The `--disable-datahub-metadata` option is retained only for paired CI ablation/control experiments; it must not be used for ordinary Mộc runs. A regression test locks the default to enabled.
 
 ## Immediate next implementation batch
 
