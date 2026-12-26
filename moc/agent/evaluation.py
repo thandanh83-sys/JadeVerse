@@ -1,8 +1,8 @@
-"""Offline retrieval evaluation metrics for labelled Mộc query sets.
+"""Ground-truth retrieval evaluation for Mộc.
 
-Labels can identify a literary record by both its stable data ID and one or
-more repository paths. Matching both fields on the same retrieved record
-prevents a coincidental ID-only or path-only hit from being counted.
+Legacy record Recall@K and adaptive Precision@K remain unchanged. Additional
+metrics expose achievable recall, work-level retrieval, strict fixed-K
+precision, identity/path diagnostics, evidence quality and abstention.
 """
 from __future__ import annotations
 
@@ -18,7 +18,12 @@ def _normal_path(value: Any) -> str:
     path = str(value or "").strip().replace("\\", "/")
     while path.startswith("./"):
         path = path[2:]
-    return str(PurePosixPath(path)) if path else ""
+    path = "/".join(part for part in path.split("/") if part not in ("", "."))
+    return path
+
+
+def _norm_id(value: Any) -> str:
+    return str(value or "").strip().casefold()
 
 
 def _hit_identity(hit: Mapping[str, Any]) -> dict[str, set[str]]:
@@ -32,52 +37,53 @@ def _hit_identity(hit: Mapping[str, Any]) -> dict[str, set[str]]:
     if not isinstance(raw, Mapping):
         raw = {}
 
-    ids = {
-        str(value).strip()
-        for value in (
-            hit.get("canonical_id"), hit.get("id"), record.get("id"),
-            raw.get("id"), raw.get("workId"), raw.get("work_id"),
-        )
-        if value is not None and str(value).strip()
-    }
+    ids: set[str] = set()
+    for source in (hit, record, raw):
+        for key in ("canonical_id", "id", "workId", "work_id", "workID"):
+            value = source.get(key)
+            if value is not None and str(value).strip():
+                candidate = str(value).strip()
+                # Older stores use <source-path>#<stable-work-id> as row keys.
+                ids.add(candidate.rsplit("#", 1)[-1])
     paths: set[str] = set()
     path_keys = (
-        "source_path", "content_path", "metadata_path",
-        "sourcePath", "sourceFile", "filePath", "file", "path",
-        "contentPath", "contentFile", "textFile", "text_path", "textPath",
-        "metadataPath", "metadataFile", "metadata_file", "_moc_repo_path", "_moc_source_path",
+        "source_path", "source_path_norm", "repository_path", "repo_path",
+        "content_path", "metadata_path", "sourcePath", "sourceFile",
+        "filePath", "file", "path", "contentPath", "contentFile",
+        "textFile", "text_path", "textPath", "metadataPath",
+        "metadataFile", "metadata_file", "_moc_repo_path",
+        "_moc_source_path",
     )
-    for source in (hit, raw):
+    for source in (hit, record, raw):
         for key in path_keys:
             value = source.get(key)
             if isinstance(value, str) and value.strip():
-                paths.add(_normal_path(value))
-    return {"ids": ids, "paths": paths}
+                normalized = _normal_path(value)
+                if normalized:
+                    paths.add(normalized)
+    return {"ids": {_norm_id(value) for value in ids if _norm_id(value)}, "paths": paths}
 
 
 def _path_matches(expected: str, actual: str) -> bool:
     expected, actual = _normal_path(expected), _normal_path(actual)
     if not expected or not actual:
         return False
-    # Ingestion may store paths relative to the data root. Permit only a
-    # complete path-component suffix match, never a basename-only match.
-    return (
-        expected == actual
-        or expected.endswith("/" + actual)
-        or actual.endswith("/" + expected)
-    )
+    if expected == actual:
+        return True
+    # The only tolerated prefix difference is the explicit data/ corpus root.
+    if expected.startswith("data/") and expected[5:] == actual:
+        return True
+    if actual.startswith("data/") and actual[5:] == expected:
+        return True
+    return False
 
 
 def _literary_hits(result: Mapping[str, Any]) -> list[Mapping[str, Any]]:
     if isinstance(result.get("literary_evidence"), list):
-        return [
-            item for item in result["literary_evidence"]
-            if isinstance(item, Mapping)
-        ]
+        return [item for item in result["literary_evidence"] if isinstance(item, Mapping)]
     return [
         item for item in result.get("results", [])
-        if isinstance(item, Mapping)
-        and item.get("evidence_type") == "literary"
+        if isinstance(item, Mapping) and item.get("evidence_type") == "literary"
     ]
 
 
@@ -105,17 +111,15 @@ def _normalise_labels(case: Mapping[str, Any], index: int) -> list[dict[str, Any
             raise ValueError(f"case {index} record paths must be a string or list")
         clean_paths = {_normal_path(path) for path in paths if _normal_path(path)}
         if not record_id or not clean_paths:
-            raise ValueError(
-                f"case {index} relevant_records require both a non-empty id and paths"
-            )
-        labels.append({"id": record_id, "paths": clean_paths})
+            raise ValueError(f"case {index} relevant_records require both a non-empty id and paths")
+        work_id = str(value.get("work_id") or value.get("workId") or record_id).strip()
+        labels.append({"id": _norm_id(record_id), "paths": clean_paths, "work_id": _norm_id(work_id)})
 
     # Backward compatibility for earlier ID-only benchmark fixtures.
     if not labels:
         labels = [
-            {"id": str(value).strip(), "paths": None}
-            for value in case.get("relevant_ids", [])
-            if str(value).strip()
+            {"id": _norm_id(value), "paths": None, "work_id": _norm_id(value)}
+            for value in case.get("relevant_ids", []) if str(value).strip()
         ]
     return labels
 
@@ -133,9 +137,19 @@ def _is_relevant(identity: Mapping[str, set[str]], label: Mapping[str, Any]) -> 
     )
 
 
+def _is_id_match(identity: Mapping[str, set[str]], labels: list[dict[str, Any]]) -> bool:
+    return any(label["id"] in identity["ids"] for label in labels)
+
+
+def _is_path_match(identity: Mapping[str, set[str]], labels: list[dict[str, Any]]) -> bool:
+    expected_paths = {
+        path for label in labels for path in (label.get("paths") or set())
+    }
+    return any(_path_matches(expected, actual) for expected in expected_paths for actual in identity["paths"])
+
+
 def _work_ids(identity: Mapping[str, set[str]]) -> set[str]:
-    """Return stable work IDs, excluding path#record storage keys."""
-    return {value for value in identity["ids"] if "#" not in value}
+    return set(identity["ids"])
 
 
 def evaluate_retrieval(
@@ -144,12 +158,11 @@ def evaluate_retrieval(
     k_values: Iterable[int] = (1, 3, 5, 8),
     clock: Callable[[], float] = perf_counter,
 ) -> dict[str, Any]:
-    """Evaluate retrieval with either legacy IDs or strict {id, paths} labels.
+    """Evaluate labelled retrieval without modifying candidate generation or ranking.
 
-    New preferred case shape:
-    {"query": str, "relevant_records": [{"id": str, "paths": [str, ...]}]}.
-    A record is relevant only when both its ID and at least one path match the
-    same retrieved literary evidence item. Internal files/context never count.
+    Answerable cases accept either strict {id, path(s)} labels or legacy IDs.
+    Unanswerable cases set expect_abstain=true and may omit relevance labels.
+    Optional work_id labels let multiple record IDs map to one literary work.
     """
     ks = sorted({int(k) for k in k_values if int(k) > 0})
     if not ks:
@@ -160,13 +173,17 @@ def evaluate_retrieval(
 
     per_case: list[dict[str, Any]] = []
     latencies: list[float] = []
+    abstain_correct: list[float] = []
+    answerable_cases: list[dict[str, Any]] = []
+
     for index, case in enumerate(prepared):
         query = str(case.get("query") or "").strip()
+        expect_abstain = bool(case.get("expect_abstain", False))
         labels = _normalise_labels(case, index)
-        if not query or not labels:
-            raise ValueError(
-                f"case {index} requires a query and non-empty relevant_records"
-            )
+        if not query:
+            raise ValueError(f"case {index} requires a query")
+        if not labels and not expect_abstain:
+            raise ValueError(f"case {index} requires relevant_records/relevant_ids or expect_abstain=true")
 
         started = clock()
         result = search(query)
@@ -174,77 +191,117 @@ def evaluate_retrieval(
         latencies.append(elapsed_ms)
         hits = _literary_hits(result)
         identities = [_hit_identity(hit) for hit in hits]
-        ranked_relevance = [
-            any(_is_relevant(identity, label) for label in labels)
+        abstained = len(hits) == 0
+
+        if expect_abstain:
+            abstain_correct.append(1.0 if abstained else 0.0)
+            per_case.append({
+                "query": query, "expect_abstain": True, "abstained": abstained,
+                "relevant_count": 0, "retrieved_literary_ids": _legacy_ids(result),
+                "matched_relevant_count": 0, "matched_work_count": 0,
+                "retrieved_work_ids": [], "reciprocal_rank": 0.0,
+                "covered": False, "metrics": {
+                    **{f"{name}@{k}": 0.0 for k in ks for name in (
+                        "recall", "norm_recall", "hit", "precision",
+                        "precision_strict_k", "work_recall", "work_precision",
+                        "ndcg", "answer_evidence_accuracy",
+                    )},
+                    "exact_id_accuracy_at_1": 0.0,
+                    "source_path_accuracy_at_1": 0.0,
+                    "false_positive_rate": 0.0 if abstained else 1.0,
+                }, "latency_ms": elapsed_ms,
+            })
+            continue
+
+        answerable_cases.append(case)
+        ranked_relevance = [any(_is_relevant(identity, label) for label in labels) for identity in identities]
+        relevant_work_ids = {label["work_id"] for label in labels}
+        ranked_work_ids = [
+            set().union(*[
+                {label["work_id"] for label in labels if label["id"] in identity["ids"]}
+            ]) if identity["ids"] else set()
             for identity in identities
         ]
-        relevant_work_ids = {label["id"] for label in labels}
-        ranked_work_ids = [_work_ids(identity) for identity in identities]
-        ranked_work_relevance = [
-            bool(work_ids & relevant_work_ids) for work_ids in ranked_work_ids
-        ]
         reciprocal_rank = next(
-            (1.0 / rank for rank, relevant in enumerate(ranked_relevance, 1) if relevant),
-            0.0,
+            (1.0 / rank for rank, relevant in enumerate(ranked_relevance, 1) if relevant), 0.0
+        )
+        top1 = identities[0] if identities else {"ids": set(), "paths": set()}
+        exact_id_accuracy = 1.0 if _is_id_match(top1, labels) else 0.0
+        source_path_accuracy = 1.0 if _is_path_match(top1, labels) else 0.0
+        max_k_hits = ranked_relevance[:max(ks)]
+        false_positive_rate = (
+            sum(not value for value in max_k_hits) / len(max_k_hits)
+            if max_k_hits else 0.0
         )
         metrics: dict[str, float] = {}
         for k in ks:
             top = ranked_relevance[:k]
             hit_count = sum(top)
-            recall = hit_count / len(labels)
-            # Precision@K uses the number actually returned when fewer than K
-            # candidates exist; an absent result slot is not a false positive.
+            recall = hit_count / len(labels) if labels else 0.0
+            normalized_denom = min(k, len(labels))
+            norm_recall = hit_count / normalized_denom if normalized_denom else 0.0
             precision = hit_count / len(top) if top else 0.0
+            strict_precision = hit_count / k
             top_work_ids = set().union(*ranked_work_ids[:k]) if ranked_work_ids[:k] else set()
             matched_work_count = len(top_work_ids & relevant_work_ids)
-            retrieved_work_count = len(top_work_ids)
-            work_recall = (
-                matched_work_count / len(relevant_work_ids)
-                if relevant_work_ids else 0.0
-            )
-            work_precision = (
-                matched_work_count / retrieved_work_count
-                if retrieved_work_count else 0.0
-            )
-            dcg = sum(
-                1.0 / log2(rank + 1)
-                for rank, relevant in enumerate(top, 1) if relevant
-            )
+            work_recall = matched_work_count / len(relevant_work_ids) if relevant_work_ids else 0.0
+            work_precision = matched_work_count / len(top_work_ids) if top_work_ids else 0.0
+            dcg = sum(1.0 / log2(rank + 1) for rank, relevant in enumerate(top, 1) if relevant)
             ideal_hits = min(len(labels), k)
             idcg = sum(1.0 / log2(rank + 1) for rank in range(1, ideal_hits + 1))
             metrics[f"recall@{k}"] = recall
+            metrics[f"norm_recall@{k}"] = norm_recall
+            metrics[f"hit@{k}"] = 1.0 if hit_count else 0.0
             metrics[f"precision@{k}"] = precision
+            metrics[f"precision_strict_k@{k}"] = strict_precision
             metrics[f"work_recall@{k}"] = work_recall
             metrics[f"work_precision@{k}"] = work_precision
             metrics[f"ndcg@{k}"] = dcg / idcg if idcg else 0.0
+            # Strict same-record ID+path relevance is the evidence-accuracy test.
+            metrics[f"answer_evidence_accuracy@{k}"] = precision
 
+        metrics["exact_id_accuracy_at_1"] = exact_id_accuracy
+        metrics["source_path_accuracy_at_1"] = source_path_accuracy
+        metrics["false_positive_rate"] = false_positive_rate
+        retrieved_work_ids = set().union(*ranked_work_ids) if ranked_work_ids else set()
+        matched_work_ids = retrieved_work_ids & relevant_work_ids
         per_case.append({
-            "query": query,
-            "relevant_count": len(labels),
-            "retrieved_literary_ids": _legacy_ids(result),
+            "query": query, "expect_abstain": False, "abstained": abstained,
+            "relevant_count": len(labels), "retrieved_literary_ids": _legacy_ids(result),
             "matched_relevant_count": sum(ranked_relevance),
-            "matched_work_count": len(set().union(*ranked_work_ids) & relevant_work_ids) if ranked_work_ids else 0,
-            "retrieved_work_ids": sorted(set().union(*ranked_work_ids)) if ranked_work_ids else [],
-            "reciprocal_rank": reciprocal_rank,
-            "covered": any(ranked_relevance),
-            "metrics": metrics,
-            "latency_ms": elapsed_ms,
+            "matched_work_count": len(matched_work_ids),
+            "retrieved_work_ids": sorted(retrieved_work_ids),
+            "reciprocal_rank": reciprocal_rank, "covered": any(ranked_relevance),
+            "metrics": metrics, "latency_ms": elapsed_ms,
         })
 
-    aggregate: dict[str, float] = {
-        "mrr": mean(case["reciprocal_rank"] for case in per_case),
-        "coverage": sum(case["covered"] for case in per_case) / len(per_case),
-        "zero_evidence_rate": sum(
-            case["matched_relevant_count"] == 0 for case in per_case
-        ) / len(per_case),
-        "mean_latency_ms": mean(latencies),
-        "median_latency_ms": median(latencies),
-        "max_latency_ms": max(latencies),
+    def avg(values: Iterable[float]) -> float:
+        materialized = list(values)
+        return mean(materialized) if materialized else 0.0
+
+    aggregate: dict[str, Any] = {
+        "mrr": avg(case["reciprocal_rank"] for case in per_case if not case["expect_abstain"]),
+        "coverage": avg(1.0 if case["covered"] else 0.0 for case in per_case if not case["expect_abstain"]),
+        "zero_evidence_rate": avg(1.0 if case["matched_relevant_count"] == 0 else 0.0 for case in per_case if not case["expect_abstain"]),
+        "mean_latency_ms": avg(latencies),
+        "median_latency_ms": median(latencies) if latencies else 0.0,
+        "max_latency_ms": max(latencies) if latencies else 0.0,
+        "exact_id_accuracy_at_1": avg(case["metrics"]["exact_id_accuracy_at_1"] for case in per_case if not case["expect_abstain"]),
+        "source_path_accuracy_at_1": avg(case["metrics"]["source_path_accuracy_at_1"] for case in per_case if not case["expect_abstain"]),
+        "false_positive_rate": avg(case["metrics"]["false_positive_rate"] for case in per_case if not case["expect_abstain"]),
+        "abstention_accuracy": avg(abstain_correct) if abstain_correct else None,
+        "answerable_case_count": len(answerable_cases),
+        "abstention_case_count": len(abstain_correct),
     }
     for k in ks:
-        for metric in ("recall", "precision", "work_recall", "work_precision", "ndcg"):
+        for metric in (
+            "recall", "norm_recall", "hit", "precision", "precision_strict_k",
+            "work_recall", "work_precision", "ndcg", "answer_evidence_accuracy",
+        ):
             key = f"{metric}@{k}"
-            aggregate[key] = mean(case["metrics"][key] for case in per_case)
+            aggregate[key] = avg(
+                case["metrics"][key] for case in per_case if not case["expect_abstain"]
+            )
 
     return {
         "case_count": len(per_case),
@@ -252,6 +309,7 @@ def evaluate_retrieval(
         "metrics": aggregate,
         "cases": per_case,
         "ground_truth_required": True,
-        "identity_policy": "same_literary_record_must_match_id_and_at_least_one_path",
+        "identity_policy": "same_literary_record_must_match_id_and_explicit_path",
+        "path_policy": "exact_path_or_explicit_data_root_prefix_only",
         "ranking_modified": False,
     }
