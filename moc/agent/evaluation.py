@@ -330,38 +330,50 @@ def evaluate_retrieval(
         for k in ks:
             top = ranked_relevance[:k]
             primary_top = primary_relevance[:k]
-            hit_count = sum(top)
+            record_hit_count = sum(top)
             primary_hit_count = sum(primary_top)
-            recall = hit_count / len(labels) if labels else 0.0
-            normalized_denom = min(k, len(labels))
-            norm_recall = hit_count / normalized_denom if normalized_denom else 0.0
-            precision = hit_count / len(top) if top else 0.0
-            strict_precision = hit_count / k
+            record_recall = record_hit_count / len(labels) if labels else 0.0
+            record_precision = record_hit_count / len(top) if top else 0.0
+            record_strict_precision = record_hit_count / k
             top_work_ids = set().union(*ranked_work_ids[:k]) if ranked_work_ids[:k] else set()
             matched_work_count = len(top_work_ids & relevant_work_ids)
             work_recall = matched_work_count / len(relevant_work_ids) if relevant_work_ids else 0.0
             work_precision = matched_work_count / len(top_work_ids) if top_work_ids else 0.0
-            dcg = sum(1.0 / log2(rank + 1) for rank, relevant in enumerate(top, 1) if relevant)
-            ideal_hits = min(len(labels), k)
+
+            primary_recall = work_recall if evidence_mode == "work" else record_recall
+            primary_precision = work_precision if evidence_mode == "work" else record_precision
+            primary_matched_count = matched_work_count if evidence_mode == "work" else record_hit_count
+            primary_relevant_count = len(relevant_work_ids) if evidence_mode == "work" else len(labels)
+            normalized_denom = min(k, primary_relevant_count)
+            norm_recall = (
+                primary_matched_count / normalized_denom if normalized_denom else 0.0
+            )
+            primary_strict_precision = primary_hit_count / k
+            dcg = sum(
+                1.0 / log2(rank + 1)
+                for rank, relevant in enumerate(primary_top, 1) if relevant
+            )
+            ideal_hits = min(primary_relevant_count, k)
             idcg = sum(1.0 / log2(rank + 1) for rank in range(1, ideal_hits + 1))
-            metrics[f"recall@{k}"] = recall
-            metrics[f"record_recall@{k}"] = recall
+
+            # Primary metrics follow the declared evidence granularity. Record
+            # and work metrics remain separately visible as diagnostics.
+            metrics[f"recall@{k}"] = primary_recall
+            metrics[f"record_recall@{k}"] = record_recall
             metrics[f"norm_recall@{k}"] = norm_recall
-            metrics[f"record_hit_rate@{k}"] = 1.0 if hit_count else 0.0
+            metrics[f"record_hit_rate@{k}"] = 1.0 if record_hit_count else 0.0
             metrics[f"work_hit_rate@{k}"] = 1.0 if any(ranked_work_relevance[:k]) else 0.0
-            # Primary query hit follows the case's declared evidence_mode.
             metrics[f"hit@{k}"] = 1.0 if primary_hit_count else 0.0
             metrics[f"hit_rate@{k}"] = metrics[f"hit@{k}"]
-            metrics[f"precision@{k}"] = precision
-            metrics[f"precision_actual@{k}"] = precision
-            metrics[f"precision_strict_k@{k}"] = strict_precision
+            metrics[f"precision@{k}"] = primary_precision
+            metrics[f"precision_actual@{k}"] = primary_precision
+            metrics[f"precision_strict_k@{k}"] = primary_strict_precision
+            metrics[f"record_precision@{k}"] = record_precision
+            metrics[f"record_precision_strict_k@{k}"] = record_strict_precision
             metrics[f"work_recall@{k}"] = work_recall
             metrics[f"work_precision@{k}"] = work_precision
             metrics[f"ndcg@{k}"] = dcg / idcg if idcg else 0.0
-            # Strict same-record ID+path relevance is the evidence-accuracy test.
-            metrics[f"answer_evidence_accuracy@{k}"] = (
-                work_precision if evidence_mode == "work" else precision
-            )
+            metrics[f"answer_evidence_accuracy@{k}"] = primary_precision
 
         metrics["exact_id_accuracy_at_1"] = exact_id_accuracy
         metrics["source_path_accuracy_at_1"] = source_path_accuracy
@@ -395,25 +407,42 @@ def evaluate_retrieval(
         materialized = list(values)
         return mean(materialized) if materialized else 0.0
 
+    record_answerable = [
+        case for case in per_case
+        if not case["expect_abstain"] and case.get("evidence_mode") == "record"
+    ]
+    work_answerable = [
+        case for case in per_case
+        if not case["expect_abstain"] and case.get("evidence_mode") == "work"
+    ]
+
+    def avg_or_none(values: Iterable[float]) -> float | None:
+        materialized = list(values)
+        return mean(materialized) if materialized else None
+
     aggregate: dict[str, Any] = {
         "mrr": avg(case["reciprocal_rank"] for case in per_case if not case["expect_abstain"]),
         "top1_hit_rate": avg(1.0 if case["top1_relevant"] else 0.0 for case in per_case if not case["expect_abstain"]),
-        "record_top1_hit_rate": avg(1.0 if case["top1_record_relevant"] else 0.0 for case in per_case if not case["expect_abstain"]),
-        "work_top1_hit_rate": avg(1.0 if case["top1_work_relevant"] else 0.0 for case in per_case if not case["expect_abstain"]),
-        "record_mrr": avg(case["record_reciprocal_rank"] for case in per_case if not case["expect_abstain"]),
-        "work_mrr": avg(case["work_reciprocal_rank"] for case in per_case if not case["expect_abstain"]),
+        "record_top1_hit_rate": avg_or_none(1.0 if case["top1_record_relevant"] else 0.0 for case in record_answerable),
+        "work_top1_hit_rate": avg_or_none(1.0 if case["top1_work_relevant"] else 0.0 for case in work_answerable),
+        "record_mrr": avg_or_none(case["record_reciprocal_rank"] for case in record_answerable),
+        "work_mrr": avg_or_none(case["work_reciprocal_rank"] for case in work_answerable),
         "coverage": avg(1.0 if case["covered"] else 0.0 for case in per_case if not case["expect_abstain"]),
         "zero_evidence_rate": avg(1.0 if not case["covered"] else 0.0 for case in per_case if not case["expect_abstain"]),
         "mean_latency_ms": avg(latencies),
         "median_latency_ms": median(latencies) if latencies else 0.0,
         "max_latency_ms": max(latencies) if latencies else 0.0,
-        "exact_id_accuracy_at_1": avg(case["metrics"]["exact_id_accuracy_at_1"] for case in per_case if not case["expect_abstain"]),
-        "source_path_accuracy_at_1": avg(case["metrics"]["source_path_accuracy_at_1"] for case in per_case if not case["expect_abstain"]),
+        "exact_id_accuracy_at_1": avg_or_none(case["metrics"]["exact_id_accuracy_at_1"] for case in record_answerable),
+        "source_path_accuracy_at_1": avg_or_none(case["metrics"]["source_path_accuracy_at_1"] for case in record_answerable),
         "false_positive_rate": avg(case["metrics"]["false_positive_rate"] for case in per_case if not case["expect_abstain"]),
-        "false_positive_rate_record": avg(case["metrics"]["false_positive_rate_record"] for case in per_case if not case["expect_abstain"]),
-        "false_positive_rate_work": avg(case["metrics"]["false_positive_rate_work"] for case in per_case if not case["expect_abstain"]),
+        "false_positive_rate_record": avg_or_none(case["metrics"]["false_positive_rate_record"] for case in record_answerable),
+        "false_positive_rate_work": avg_or_none(case["metrics"]["false_positive_rate_work"] for case in work_answerable),
         "abstention_accuracy": avg(abstain_correct) if abstain_correct else None,
         "answerable_case_count": len(answerable_cases),
+        "record_mode_case_count": sum(case.get("evidence_mode") == "record" for case in per_case),
+        "work_mode_case_count": sum(case.get("evidence_mode") == "work" for case in per_case),
+        "record_mode_answerable_case_count": len(record_answerable),
+        "work_mode_answerable_case_count": len(work_answerable),
         "datahub_enabled_case_count": sum(case.get("datahub_enabled") is True for case in per_case),
         "datahub_disabled_case_count": sum(case.get("datahub_enabled") is False for case in per_case),
         "abstention_case_count": len(abstain_correct),
@@ -425,20 +454,24 @@ def evaluate_retrieval(
         group_cases = [case for case in per_case if case["group"] == group]
         group_answerable = [case for case in group_cases if not case["expect_abstain"]]
         group_abstain = [case for case in group_cases if case["expect_abstain"]]
+        group_record_answerable = [case for case in group_answerable if case.get("evidence_mode") == "record"]
+        group_work_answerable = [case for case in group_answerable if case.get("evidence_mode") == "work"]
         group_metrics: dict[str, Any] = {
             "query_count": len(group_cases),
             "answerable_count": len(group_answerable),
+            "record_mode_answerable_count": len(group_record_answerable),
+            "work_mode_answerable_count": len(group_work_answerable),
             "abstain_count": len(group_abstain),
             "mrr": avg(case["reciprocal_rank"] for case in group_answerable),
             "top1_hit_rate": avg(1.0 if case["top1_relevant"] else 0.0 for case in group_answerable),
-            "record_mrr": avg(case["record_reciprocal_rank"] for case in group_answerable),
-            "work_mrr": avg(case["work_reciprocal_rank"] for case in group_answerable),
+            "record_mrr": avg_or_none(case["record_reciprocal_rank"] for case in group_record_answerable),
+            "work_mrr": avg_or_none(case["work_reciprocal_rank"] for case in group_work_answerable),
             "coverage": avg(1.0 if case["covered"] else 0.0 for case in group_answerable),
-            "exact_id_accuracy_at_1": avg(case["metrics"]["exact_id_accuracy_at_1"] for case in group_answerable),
-            "source_path_accuracy_at_1": avg(case["metrics"]["source_path_accuracy_at_1"] for case in group_answerable),
+            "exact_id_accuracy_at_1": avg_or_none(case["metrics"]["exact_id_accuracy_at_1"] for case in group_record_answerable),
+            "source_path_accuracy_at_1": avg_or_none(case["metrics"]["source_path_accuracy_at_1"] for case in group_record_answerable),
             "false_positive_rate": avg(case["metrics"]["false_positive_rate"] for case in group_answerable),
-            "false_positive_rate_record": avg(case["metrics"]["false_positive_rate_record"] for case in group_answerable),
-            "false_positive_rate_work": avg(case["metrics"]["false_positive_rate_work"] for case in group_answerable),
+            "false_positive_rate_record": avg_or_none(case["metrics"]["false_positive_rate_record"] for case in group_record_answerable),
+            "false_positive_rate_work": avg_or_none(case["metrics"]["false_positive_rate_work"] for case in group_work_answerable),
             "abstention_accuracy": avg(1.0 if case["abstained"] else 0.0 for case in group_abstain) if group_abstain else None,
             "mean_latency_ms": avg(case["latency_ms"] for case in group_cases),
             "context_retrieval_accuracy": avg(
@@ -447,24 +480,43 @@ def evaluate_retrieval(
         }
         for k in ks:
             for metric in (
-                "recall", "record_recall", "norm_recall", "hit", "hit_rate", "record_hit_rate", "work_hit_rate", "precision",
-                "precision_actual", "precision_strict_k", "work_recall",
-                "work_precision", "ndcg", "answer_evidence_accuracy",
+                "recall", "norm_recall", "hit", "hit_rate", "precision",
+                "precision_actual", "precision_strict_k", "ndcg", "answer_evidence_accuracy",
             ):
                 key = f"{metric}@{k}"
                 group_metrics[key] = avg(
                     case["metrics"][key] for case in group_answerable
                 )
+            for metric in ("record_recall", "record_precision", "record_hit_rate"):
+                key = f"{metric}@{k}"
+                group_metrics[key] = avg_or_none(
+                    case["metrics"][key] for case in group_record_answerable
+                )
+            for metric in ("work_recall", "work_precision", "work_hit_rate"):
+                key = f"{metric}@{k}"
+                group_metrics[key] = avg_or_none(
+                    case["metrics"][key] for case in group_work_answerable
+                )
         aggregate["by_group"][group] = group_metrics
 
     for k in ks:
         for metric in (
-            "recall", "record_recall", "norm_recall", "hit", "hit_rate", "record_hit_rate", "work_hit_rate", "precision", "precision_actual", "precision_strict_k",
-            "work_recall", "work_precision", "ndcg", "answer_evidence_accuracy",
+            "recall", "norm_recall", "hit", "hit_rate", "precision",
+            "precision_actual", "precision_strict_k", "ndcg", "answer_evidence_accuracy",
         ):
             key = f"{metric}@{k}"
             aggregate[key] = avg(
                 case["metrics"][key] for case in per_case if not case["expect_abstain"]
+            )
+        for metric in ("record_recall", "record_precision", "record_hit_rate"):
+            key = f"{metric}@{k}"
+            aggregate[key] = avg_or_none(
+                case["metrics"][key] for case in record_answerable
+            )
+        for metric in ("work_recall", "work_precision", "work_hit_rate"):
+            key = f"{metric}@{k}"
+            aggregate[key] = avg_or_none(
+                case["metrics"][key] for case in work_answerable
             )
 
     return {
