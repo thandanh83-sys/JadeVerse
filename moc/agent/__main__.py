@@ -71,6 +71,8 @@ def main() -> int:
             print(json.dumps(agent.store.index.graph_integrity_report(), ensure_ascii=False, indent=2))
         if args.feedback_audit:
             print(json.dumps(agent.store.feedback_audit_report(), ensure_ascii=False, indent=2))
+        if args.graph_audit or args.feedback_audit:
+            return 0
         if args.evaluate_retrieval:
             from .evaluation import evaluate_retrieval
             cases = []
