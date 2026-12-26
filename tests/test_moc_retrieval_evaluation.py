@@ -76,7 +76,7 @@ class RetrievalEvaluationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             benchmark = Path(temp) / "labels.jsonl"
             benchmark.write_text(
-                json.dumps({"query": "find work", "relevant_ids": ["work-a"]}) + "\\n",
+                json.dumps({"query": "find work", "relevant_ids": ["work-a"]}) + "\n",
                 encoding="utf-8",
             )
             output = io.StringIO()
