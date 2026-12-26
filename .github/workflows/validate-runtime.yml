@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - "js/runtime/**"
+      - "js/ai/algorithms/**"
+      - "tests/moc-deterministic-algorithms.test.mjs"
       - "js/ai/**"
       - "data/ai/capability-catalog.json"
       - "data/ai/claude-skills-index.json"
@@ -68,4 +70,5 @@ jobs:
           node --experimental-default-type=module --test \
             tests/moc-claude-skills-import.test.mjs \
             tests/moc-capability-registry.test.mjs \
-            tests/master-skill-registry.test.mjs
+            tests/master-skill-registry.test.mjs \
+            tests/moc-deterministic-algorithms.test.mjs

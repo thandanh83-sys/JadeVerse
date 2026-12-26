@@ -20,7 +20,10 @@ const EXPECTED_CAPABILITIES = [
     'knowledge',
     'literature',
     'poetics',
-    'translation'
+    'translation',
+    'math-simulator',
+    'programming',
+    'visualization'
 ];
 
 test('Mộc có đúng một capability registry chuẩn và đủ các năng lực hiện hành', () => {
@@ -47,7 +50,7 @@ test('Mỗi năng lực có metadata capability và implementation thống nhấ
 test('Mộc xác thực toàn bộ method và khai báo quan hệ phân tích tổng hợp', () => {
     const validation = MocCapabilityRegistry.validate();
 
-    assert.equal(validation.totalCapabilities, 11);
+    assert.equal(validation.totalCapabilities, 14);
     assert.deepEqual(validation.invalid, [], JSON.stringify(validation.reasons));
     assert.equal(MocCapabilityRegistry.canDelegateWithin('analysis', 'khuc-tan-thuong'), true);
     assert.equal(MocCapabilityRegistry.canDelegateWithin('analysis', 'goi-mo'), true);
@@ -90,7 +93,9 @@ const EXPECTED_TASKS = [
     'find-related','find-author-info','list-author-works','find-authors-by-nationality','find-authors-by-style','explore',
     'find-works-by-era','find-authors-by-era','get-historical-context',
     'compare-entities','find-common-thread','praise-work','open-depth','quick-literary-comment',
-    'analyze-work','fortune','translate-work','get-character-info'
+    'analyze-work','fortune','translate-work','get-character-info',
+    'program-architecture','review-code-diff','map-code-dependencies','audit-code-security',
+    'evaluate-expression','simulate-math','build-chart','build-dashboard'
 ];
 
 test('Mỗi tác vụ Mộc có module riêng và đúng một entrypoint run', async () => {
@@ -149,4 +154,29 @@ test('Task wrappers treat the dispatcher second argument as context, not title o
     assert.match(read('praise-work'), /analyze\(input, title, context\)/);
     assert.match(read('open-depth'), /analyze\(input, title, context\)/);
     assert.match(read('extract-symbols'), /context\?\.limit/);
+});
+
+test('Programming, math and visualization capabilities are registered and functional',()=>{
+    const program=MocCapabilityMap.programming;
+    assert.equal(program.designArchitecture({goal:'Thiết kế hệ thống truy xuất văn học',tools:['DataHub']}).ok,true);
+    const dependencies=program.mapDependencies({tasks:[{id:'retrieve'},{id:'answer',dependsOn:['retrieve']}]});
+    assert.deepEqual(dependencies.layers,[['retrieve'],['answer']]);
+    assert.ok(program.reviewCodeDiff({diff:'diff --git a/a.js b/a.js\\n+++ b/a.js\\n+console.log("debug")\\n'}).findings.some(x=>x.code==='DEBUG_OUTPUT'));
+    assert.ok(program.auditCodeSecurity({files:[{content:'eval(userInput)'}]}).findings.some(x=>x.code==='DYNAMIC_CODE_EXECUTION'));
+    const math=MocCapabilityMap['math-simulator'];
+    assert.equal(math.evaluateExpression({expression:'2*x+1',variables:{x:3}}).value,7);
+    assert.deepEqual(math.simulate({expression:'x^2',minX:-2,maxX:2,points:5}).chartSpec.data.map(x=>x.y),[4,1,0,1,4]);
+    assert.equal(math.exactBinomialProbability({n:3,k:2,p:0.5}).exact.numerator,'3');
+    const viz=MocCapabilityMap.visualization;
+    const chart=viz.buildChart({type:'bar',xKey:'month',series:[{key:'v',label:'Giá trị'}],data:[{month:'T1',v:2},{month:'T2',v:3}]});
+    assert.equal(viz.buildDashboard({kpis:[{label:'Lượt',value:2}],charts:[chart.chartSpec]}).dashboard.charts.length,1);
+    assert.throws(()=>viz.buildChart({type:'line',xKey:'source_path',series:[{key:'v'}],data:[{source_path:'private',v:1}]}),/internal identifiers/);
+});
+test('All new task IDs route to their canonical capability methods',()=>{
+    for(const [id,capability,method] of [
+        ['program-architecture','programming','designArchitecture'],['review-code-diff','programming','reviewCodeDiff'],
+        ['map-code-dependencies','programming','mapDependencies'],['audit-code-security','programming','auditCodeSecurity'],
+        ['evaluate-expression','math-simulator','evaluateExpression'],['simulate-math','math-simulator','simulate'],
+        ['build-chart','visualization','buildChart'],['build-dashboard','visualization','buildDashboard']
+    ]){const route=MocCapabilityRegistry.getTaskRoute(id);assert.equal(route.capabilityId,capability);assert.equal(route.methodName,method);}
 });

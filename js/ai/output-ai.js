@@ -61,6 +61,7 @@ import { formatAnswerHtml, normalizeAnswerText } from './answer-format.js';
 import { InsightValidator } from './validators/insight-validator.js';
 import { filterStyledOutput } from './moc-style.js';
 import { formatWorkAttribution, isVerifiedSingleAuthorAttribution } from './work-policy.js';
+import { renderVisualization } from '../runtime/chart-renderer.js';
 
 export function formatPostProcess(value) {
     return normalizeAnswerText(value);
@@ -482,6 +483,12 @@ export const OutputAI = {
         // BƯỚC 6: Gắn sự kiện cho các nút copy meta item
         // -----------------------------------------------------------------
         this._bindCopyButtons(container);
+        // Render only validated chart/dashboard models, using DOM text nodes and SVG attributes.
+        try {
+            renderVisualization(container.querySelector('.ask-result') || container, result);
+        } catch (error) {
+            console.warn('[OUTPUT-AI] Không thể hiển thị biểu đồ có cấu trúc:', error);
+        }
     },
 
     // =================================================================
