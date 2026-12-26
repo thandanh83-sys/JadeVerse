@@ -754,7 +754,7 @@ test('DataHub resolves exact source, metadata and content paths through one cano
             matchedPath: record.data.file,
             pathKind: 'source'
         });
-        assert.deepEqual(DataHub.resolveIdFromPath(record.data.contentFile.replaceAll('/', '\\\\')), {
+        assert.deepEqual(DataHub.resolveIdFromPath(record.data.contentFile.replaceAll('/', String.fromCharCode(92))), {
             id,
             group: 'tinh-hoa',
             matchedPath: record.data.contentFile,
