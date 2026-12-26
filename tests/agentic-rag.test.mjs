@@ -7,7 +7,7 @@ import {
     claimSingleGeneration,
     preservesEvidenceCitations
 } from '../js/runtime/agentic-rag.js';
-import { RagEngine } from '../js/runtime/rag-engine.js';
+import { RagEngine, buildEvidenceContract } from '../js/runtime/rag-engine.js';
 import { SmartInputParser } from '../js/ai/smart-input-parser.js';
 
 test('Agentic RAG plans bounded queries from the actual input and resolved entity', () => {
@@ -135,6 +135,11 @@ test('RagEngine applies the agentic plan and records bounded retrieval assessmen
         })
     });
     assert.equal(result.source, 'moc-native-grounded');
+    assert.equal(result.evidenceContract.version, 'moc.evidence.v1');
+    assert.deepEqual(result.evidenceContract.selectedIds, ['work-a']);
+    assert.equal(result.evidenceContract.items[0].sourcePath, 'van/work-a.json');
+    assert.equal(result.evidenceContract.items[0].contentVerified, true);
+    assert.equal(requestContext.evidenceContract.status, 'available');
     assert.equal(received.plan.strategy, 'bounded-agentic-rag');
     assert.equal(received.plan.targetEntity.id, 'work-a');
     assert.equal(requestContext.agenticPlan.intent, 'summary', JSON.stringify({
@@ -359,4 +364,12 @@ test('Generic search intent from an upstream parser cannot override a specific p
         requestContract: { version: 'moc.input.v1', intent: 'search', retrievalQuery: 'Nêu nội dung chính của tác phẩm' }
     });
     assert.equal(plan.intent, 'summary');
+});
+
+test('Evidence contract keeps metadata excerpts distinct from verified original text', () => {
+ const contract = buildEvidenceContract([{id:'meta-a',content:'metadata excerpt',sourcePath:'catalogue/a.json',data:{referenceStatus:'verified',contentReferenceStatus:'unverified'}}]);
+ assert.equal(contract.version,'moc.evidence.v1');
+ assert.equal(contract.items[0].contentAvailable,true);
+ assert.equal(contract.items[0].contentVerified,false);
+ assert.equal(contract.items[0].identityStatus,'unverified');
 });

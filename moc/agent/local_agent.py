@@ -161,6 +161,9 @@ def _evidence_source_ref(record: dict[str, Any]) -> dict[str, Any]:
         "source_excerpt_start_char": 0,
         "source_excerpt_end_char": len(excerpt),
         "source_excerpt_sha256": hashlib.sha256(excerpt.encode("utf-8")).hexdigest(),
+        "content_available": bool(body.strip()),
+        "content_verified": bool(body.strip()) and str(raw.get("contentReferenceStatus") or raw.get("content_reference_status") or "").strip().lower() == "verified",
+        "content_reference_status": str(raw.get("contentReferenceStatus") or raw.get("content_reference_status") or "unknown"),
     }
 
 
@@ -177,6 +180,7 @@ class AgentResult:
     verified: bool = False
     reasoning_trace: dict[str, Any] = field(default_factory=dict)
     evidence_sources: list[dict[str, Any]] = field(default_factory=list)
+    evidence_contract: dict[str, Any] = field(default_factory=lambda: {"version":"moc.evidence.v1","status":"empty","selectedIds":[],"items":[]})
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -1132,6 +1136,7 @@ class LocalStore:
             "answer_sha256": hashlib.sha256(result.answer.encode("utf-8")).hexdigest(),
             "evidence_ids": list(result.evidence_ids),
             "evidence_sources": list(result.evidence_sources),
+                "evidence_contract": result.evidence_contract,
             "intent": result.intent,
             "system_version": self.system_version,
         }
@@ -1653,6 +1658,7 @@ class MocLocalAgent:
                 for record in records
                 if str(record.get("id") or "") in accepted_ids
             ]
+            result.evidence_contract = {"version":"moc.evidence.v1","status":"available" if result.evidence_sources else "empty","selectedIds":[item["record_id"] for item in result.evidence_sources],"items":[{"id":item["record_id"],"sourceId":item.get("source_id"),"sourcePath":item.get("source_path"),"repositoryPath":item.get("repository_path"),"identityStatus":item.get("identity_status","missing_provenance"),"contentReferenceStatus":item.get("content_reference_status","unknown"),"contentAvailable":item.get("content_available",False),"contentVerified":item.get("content_verified",False),"bodySha256":item.get("extracted_body_sha256"),"bodyChars":item.get("extracted_body_chars",0)} for item in result.evidence_sources]}
             # Keep the public response grounded only in Literary Evidence.
             # Internal repository files and conversation turns remain isolated
             # in their own lanes and are never passed to TextComposer.

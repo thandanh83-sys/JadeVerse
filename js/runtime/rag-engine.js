@@ -8,6 +8,18 @@ import { getNativeMocCore } from './moc-core.js';
 import { AgenticRagPlanner } from './agentic-rag.js';
 import { stripHtml } from '../utils.js';
 
+export function buildEvidenceContract(records = [], status = 'available') {
+ const rows = Array.isArray(records) ? records : [];
+ const items = rows.filter(row => row && typeof row.id === 'string' && row.id.trim()).map(row => {
+  const data = row.data && typeof row.data === 'object' && !Array.isArray(row.data) ? row.data : {};
+  const refs = data.sourceReferences || row.sourceReferences;
+  const sourceReferences = Array.isArray(refs) ? [...new Set(refs.filter(value => typeof value === 'string' && value.startsWith('https://') && !value.includes(' ')))].slice(0, 10) : [];
+  const contentAvailable = typeof row.content === 'string' && Boolean(row.content.trim());
+  return { id: row.id, sourceId: row.sourceId || row.id, sourcePath: row.sourcePath || data.file || data.sourcePath || data.source_path || null, repositoryPath: row.repositoryPath || null, identityStatus: row.identityStatus || 'unverified', referenceStatus: row.referenceStatus || data.referenceStatus || 'unknown', contentReferenceStatus: row.contentReferenceStatus || data.contentReferenceStatus || 'unknown', contentAvailable, contentVerified: contentAvailable && Boolean(row.contentSourcePath) && row.contentSourceType === 'original-text', contentSourcePath: row.contentSourcePath || null, sourceReferences };
+ });
+ return Object.freeze({version:'moc.evidence.v1',status:['available','empty','degraded'].includes(status)?status:'degraded',selectedIds:Object.freeze(items.map(item=>item.id)),items:Object.freeze(items.map(item=>Object.freeze(item)))});
+}
+
 export class RagEngine {
     constructor() {
         this.moc = getNativeMocCore();
@@ -335,21 +347,27 @@ export class RagEngine {
                 datahubFailureCount: retrieved.datahub?.failures?.length || 0
             });
             if (retrieved.datahub?.failures?.some(failure => failure.critical)) {
+                const evidenceContract = buildEvidenceContract([], 'degraded');
+                if (requestContext && typeof requestContext === 'object') requestContext.evidenceContract = evidenceContract;
                 return {
                     answer: 'DataHub gặp lỗi khi xác minh nguồn hoặc mở rộng quan hệ. Mộc dừng tổng hợp để không trình bày dữ liệu chưa được đối chiếu như kết quả hoàn chỉnh.',
                     source: 'moc-rag-degraded',
                     meta: [],
                     datahubStatus: 'degraded',
-                    datahubFailures: retrieved.datahub.failures
+                    datahubFailures: retrieved.datahub.failures,
+                    evidenceContract
                 };
             }
             if (signal?.aborted) throw Object.assign(new Error('RAG request was aborted.'), { name: 'AbortError' });
             if (!retrieved.records.length) {
+                const evidenceContract = buildEvidenceContract([], retrieved.datahub?.status === 'degraded' ? 'degraded' : 'empty');
+                if (requestContext && typeof requestContext === 'object') requestContext.evidenceContract = evidenceContract;
                 return {
                     answer: 'Chưa tìm thấy bản ghi đủ liên quan trong dữ liệu Ngọc Thanh để trả lời câu hỏi này. Mộc không tự bổ sung thông tin ngoài kho dữ liệu.',
                     source: 'moc-rag-empty', meta: [],
                     datahubStatus: retrieved.datahub?.status || 'unknown',
-                    datahubFailures: retrieved.datahub?.failures || []
+                    datahubFailures: retrieved.datahub?.failures || [],
+                    evidenceContract
                 };
             }
             onProgress?.({ stage: 'reasoning', message: 'Mộc đang đối chiếu dữ kiện và trạng thái kiểm chứng...' });
@@ -362,11 +380,15 @@ export class RagEngine {
                 return { answer: 'Các bản ghi tìm được chưa cung cấp đủ căn cứ để trả lời câu hỏi này.', source: 'moc-rag-empty', meta: [] };
             }
             onProgress?.({ stage: 'validation', message: 'Đang kiểm tra ID nguồn...' });
+            const selectedEvidence = Array.isArray(result.meta) ? result.meta : retrieved.records;
+            const evidenceContract = buildEvidenceContract(selectedEvidence, retrieved.datahub?.status === 'degraded' ? 'degraded' : (selectedEvidence.length ? 'available' : 'empty'));
+            if (requestContext && typeof requestContext === 'object') requestContext.evidenceContract = evidenceContract;
             onToken?.(result.answer);
             return {
                 ...result,
                 datahubStatus: retrieved.datahub?.status || 'unknown',
-                datahubFailures: retrieved.datahub?.failures || []
+                datahubFailures: retrieved.datahub?.failures || [],
+                evidenceContract
             };
         } catch (error) {
             if (signal?.aborted || error?.name === 'AbortError') {
