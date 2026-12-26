@@ -114,7 +114,8 @@ class MocGraphReviewContractTests(unittest.TestCase):
 
     def test_excerpt_in_another_record_of_same_file_is_rejected(self):
         document = json.loads(self.source_path.read_text(encoding="utf-8"))
-        document["related"] = {"id": "other-work", "note": "Một tác phẩm khác có nguồn trích dẫn riêng."}
+        document["note"] = "Nội dung bản ghi gốc không chứa đoạn trích."
+        document["related"] = {"id": "other-work", "note": self.excerpt}
         self.source_path.write_text(json.dumps(document, ensure_ascii=False), encoding="utf-8")
         row = self.review_row()
         report = validate_graph_review_ledger(self.queue, [row], self.root)
