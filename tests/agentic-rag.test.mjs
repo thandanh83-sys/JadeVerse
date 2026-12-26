@@ -334,6 +334,14 @@ test('Agentic RAG retains lexical intent classification when no Input Parser int
 });
 
 
+test('JS graph expansion admits only explicitly verified attribution lanes', () => {
+    const ragSource = readFileSync(new URL('../js/runtime/rag-engine.js', import.meta.url), 'utf8');
+    const dataHubSource = readFileSync(new URL('../js/network/data-hub.js', import.meta.url), 'utf8');
+    assert.match(dataHubSource, /verified: true, verificationBasis: 'explicit_source_metadata'/);
+    assert.doesNotMatch(ragSource, /\['candidateAuthors',\s*'possible_attribution'\]/);
+    assert.doesNotMatch(ragSource, /\['unverifiedAttributions',\s*'possible_attribution'\]/);
+});
+
 test('Evidence Contract v2 carries canonical identity, source and rights status', () => {
     const contract = buildEvidenceContract([{
         id: 'poem-a',
