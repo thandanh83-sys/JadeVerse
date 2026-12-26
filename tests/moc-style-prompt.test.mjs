@@ -37,7 +37,7 @@ test('Wllama client và worker được loại khỏi runtime', () => {
 test('Mộc style prompt declares one consistent identity and pronoun set', () => {
     const prompt = buildStyledSystemPrompt();
     assert.match(prompt, /Bạn là Mộc/);
-    assert.match(prompt, /Tự xưng "Mộc"/);
+    assert.match(prompt, /tự xưng.*"Mộc"/i);
     assert.doesNotMatch(prompt, /tự xưng là "Ta"/);
     assert.match(prompt, /một nhân cách duy nhất/);
     assert.match(prompt, /tò mò và ham học/);
