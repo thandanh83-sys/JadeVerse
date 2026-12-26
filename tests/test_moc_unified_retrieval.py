@@ -1088,6 +1088,27 @@ class UnifiedRetrievalFollowupAnchorRegressionTests(unittest.TestCase):
         finally:
             db.close()
 
+
+class UnifiedRetrievalBodyPhraseAccentRegressionTests(unittest.TestCase):
+    def test_body_phrase_branch_cannot_merge_trang_with_trang(self):
+        from moc.agent.unified_retrieval import UnifiedRetrieval
+        item = {
+            "source_path": "van/tac-pham/van-ban/thi-ca/banh-troi-nuoc.json",
+            "canonical_id": "banh-troi-nuoc",
+            "matched_branches": ["body_phrase"],
+            "record": {
+                "title": "Bánh Trôi Nước",
+                "author": "Hồ Xuân Hương",
+                "body": "Thân em vừa trắng lại vừa tròn",
+            },
+        }
+        self.assertFalse(UnifiedRetrieval._passes_query_evidence_gate(
+            item, ["thân em vừa trăng lại vừa tròn"]
+        ))
+        self.assertTrue(UnifiedRetrieval._passes_query_evidence_gate(
+            item, ["than em vua trang lai vua tron"]
+        ))
+
 if __name__ == "__main__":
     unittest.main()
 
