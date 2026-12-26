@@ -715,17 +715,21 @@ class UnifiedRetrievalEvidenceGateRegressionTests(unittest.TestCase):
                     "breakdowns": {}, "graph_hits": [],
                 }
 
-        engine = UnifiedRetrieval(self.db, FakeIndex())
-        raw = json.loads(self.db.execute(
+        fixture = UnifiedRetrievalTests()
+        fixture.setUp()
+        self.addCleanup(fixture.tearDown)
+        db = fixture.db
+        engine = UnifiedRetrieval(db, FakeIndex())
+        raw = json.loads(db.execute(
             "SELECT raw_json FROM knowledge WHERE id='work-a'"
         ).fetchone()["raw_json"])
         raw["_moc_source_path"] = "van/tac-pham/danh-gia/thi-ca/work-a.json"
         raw["_moc_repo_path"] = "data/van/tac-pham/danh-gia/thi-ca/work-a.json"
-        self.db.execute(
+        db.execute(
             "UPDATE knowledge SET raw_json=? WHERE id='work-a'",
             (json.dumps(raw, ensure_ascii=False),),
         )
-        self.db.commit()
+        db.commit()
         relative = engine.retrieve("van/tac-pham/danh-gia/thi-ca/work-a.json")
         rooted = engine.retrieve("data/van/tac-pham/danh-gia/thi-ca/work-a.json")
         self.assertEqual(relative["literary_evidence"][0]["match_type"], "exact_path")
