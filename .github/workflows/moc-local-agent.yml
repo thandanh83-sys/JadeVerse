@@ -136,6 +136,22 @@ jobs:
           assert report["violation_count"] == 0, report
           assert report["record_node_coverage"] == 1.0, report
           PY
+      - name: Export all unverified Graph edges for human review
+        run: |
+          python -m moc.agent --db /tmp/moc-full-data.sqlite3 --graph-export-unverified moc-graph-unverified-review.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          graph = json.loads(Path("moc-graph-integrity-report.json").read_text(encoding="utf-8"))
+          queue = json.loads(Path("moc-graph-unverified-review.json").read_text(encoding="utf-8"))
+          assert queue["version"] == "moc.graph-unverified-review.v1", queue
+          assert queue["review_queue_count"] == graph["unverified_edge_count"], {
+              "queue": queue["review_queue_count"], "audit": graph["unverified_edge_count"]
+          }
+          assert queue["policy"] == "read_only_export_no_automatic_verification", queue
+          assert all(item["verification"]["status"] == "unverified" for item in queue["items"])
+          assert all(item["verification"]["decision"] is None for item in queue["items"])
+          PY
       - name: Audit feedback store after full data ingestion
         run: |
           python -m moc.agent --db /tmp/moc-full-data.sqlite3 --feedback-audit > moc-feedback-audit-report.json
@@ -283,6 +299,7 @@ jobs:
             moc-catalog-integrity-report.json
             moc-data-integrity-report.json
             moc-graph-integrity-report.json
+            moc-graph-unverified-review.json
             moc-feedback-audit-report.json
             moc-chinh-phu-diagnostic.json
             moc-data-integrity-report.json
