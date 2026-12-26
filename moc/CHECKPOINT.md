@@ -508,3 +508,15 @@ The 254-record Quốc Âm Thi Tập corpus is prepared in the repository, but th
 - Không sửa store.py, retrieval.py hoặc công thức BM25-MML v1.2-FINAL-MASTER. Unified Retrieval chỉ tích hợp kết quả và provenance bên ngoài scorer canonical.
 - Có thể gọi bằng Python API MocLocalAgent.unified_search(query), CLI --unified-search hoặc lệnh tương tác /unified-search. Lệnh hỏi đáp --once vẫn giữ LiteraryOnlyPolicy.
 - Trạng thái: **UNIFIED RETRIEVAL IMPLEMENTED AND CI-VALIDATED**. Live Browser E2E timeout được giữ lại như một lỗi kiểm thử trình duyệt độc lập.
+
+## 2026-12-26 — Unified Retrieval single-stream consolidation
+
+- Chuẩn hóa API `MocLocalAgent.unified_search(query)` để trả về `results` như luồng kết quả chuẩn duy nhất.
+- Một pipeline điều phối các phương pháp exact ID/title/path, FTS5 candidate generation, BM25-MML, alias, metadata Jaccard, verified Graph, Levenshtein, internal-file retrieval và conversation-context retrieval.
+- Tất cả candidate bằng chứng được hợp nhất bằng `UnifiedCandidateMerger` theo khóa `(source_store, canonical_id)`; mỗi item có `evidence_type`, `matched_branches` và `provenance`.
+- Thứ tự thống nhất: tier tăng dần, Q10(score, 6) giảm dần, source_store và canonical_id tăng dần. Đây là chính sách điều phối hiển thị, không sửa công thức Store v1.2-FINAL-MASTER hoặc coi điểm các nguồn là xác suất cùng thang.
+- Giữ `literary_evidence`, `internal_references`, `conversation_context` làm projection tương thích ngược. Tệp nội bộ/hội thoại không được nâng thành bằng chứng văn học; `ask()` vẫn chịu LiteraryOnlyPolicy.
+- SimHash vẫn là gợi ý trong diagnostics, không phải candidate evidence hoặc quan hệ đã xác minh.
+- Bổ sung kiểm thử luồng kết quả hợp nhất, nhãn nguồn, thứ tự, API công khai và CLI.
+- GitHub Actions run 51889937445 trên commit 239cb0b84de9d43c18d46fa0251006769e296292: 88/88 tests SUCCESS; full ingest 618 records từ 314 file đọc được (49 placeholder rỗng); repository index 646/646 tracked files, 0 read errors; truy vấn smoke `Nguyễn Trãi` SUCCESS.
+- Bước CI tiếp theo được mở rộng để xác minh trực tiếp `results` thay vì chỉ in lane văn học. Cần chờ workflow mới sau cập nhật YAML để xác nhận kiểm thử end-to-end trên API một luồng.
