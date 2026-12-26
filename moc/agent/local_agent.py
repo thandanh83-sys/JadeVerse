@@ -471,10 +471,25 @@ class LocalStore:
         """)
         self.db.commit()
 
-    def ingest_jsonl(self, path: str | Path) -> dict[str, int]:
-        source = Path(path)
+    def ingest_jsonl(
+        self, path: str | Path, source_root: str | Path | None = None
+    ) -> dict[str, int]:
+        source = Path(path).expanduser()
         if not source.is_file():
             raise FileNotFoundError(f"Không tìm thấy corpus: {source}")
+        relative_source_path = None
+        if source_root is not None:
+            root = Path(source_root).expanduser().resolve()
+            try:
+                relative_source_path = source.resolve().relative_to(root).as_posix()
+            except ValueError as exc:
+                raise ValueError("Corpus phải nằm bên trong source_root") from exc
+            if (
+                not relative_source_path
+                or relative_source_path in {".", ".."}
+                or any(part in {"", ".", ".."} for part in relative_source_path.split("/"))
+            ):
+                raise ValueError("Đường dẫn corpus tương đối không hợp lệ")
         count = 0
         seen: set[str] = set()
         with source.open("r", encoding="utf-8") as handle:

@@ -331,7 +331,7 @@ class SecuritySkillRegistry:
             findings.append({"id": "workflow-permissions-not-explicit", "severity": "review", "message": "Workflow chưa khai báo permissions rõ ràng."})
         if re.search(r"(?m)^\s*pull_request_target\s*:", content):
             findings.append({"id": "privileged-pull-request-trigger", "severity": "review", "message": "Cần rà soát ranh giới quyền của pull_request_target."})
-        for match in re.finditer(r"(?m)^\s*uses:\s*([^\s#]+)", content):
+        for match in re.finditer(r"(?m)^\s*(?:-\s*)?uses:\s*([^\s#]+)", content):
             reference = match.group(1)
             revision = reference.rsplit("@", 1)[-1] if "@" in reference else ""
             if not re.fullmatch(r"[0-9a-fA-F]{40}", revision):
