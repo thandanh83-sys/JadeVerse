@@ -892,9 +892,12 @@ class LocalStore:
         self.db.commit()
 
     def _migrate_feedback_targets(self) -> None:
-        """Backfill per-record targets from the legacy turn-level feedback audit."""
+        """Backfill per-record targets and provenance from the legacy audit log."""
         rows = self.db.execute(
-            """SELECT f.turn_id,f.rating,f.note,f.created_at,t.evidence_ids
+            """SELECT f.turn_id,f.rating,f.note,f.created_at,
+                      COALESCE(f.query_id,CAST(f.turn_id AS TEXT)) AS query_id,
+                      COALESCE(f.system_version,t.system_version) AS system_version,
+                      f.result_snapshot_sha256,t.evidence_ids,t.result_snapshot_json
                FROM feedback f JOIN turns t ON t.id=f.turn_id
                WHERE f.turn_id IS NOT NULL ORDER BY f.id"""
         ).fetchall()
@@ -905,13 +908,32 @@ class LocalStore:
                 continue
             if not isinstance(ids, list):
                 continue
+            snapshot_hash = row["result_snapshot_sha256"]
+            snapshot_json = str(row["result_snapshot_json"] or "{}")
+            if not snapshot_hash and snapshot_json != "{}":
+                snapshot_hash = hashlib.sha256(snapshot_json.encode("utf-8")).hexdigest()
+            self.db.execute(
+                "UPDATE feedback SET query_id=?,system_version=?,result_snapshot_sha256=? WHERE turn_id=?",
+                (row["query_id"], row["system_version"], snapshot_hash, row["turn_id"]),
+            )
             for record_id in dict.fromkeys(str(value) for value in ids if value):
                 self.db.execute(
-                    """INSERT INTO feedback_targets(turn_id,record_id,rating,note,created_at)
-                       VALUES(?,?,?,?,?)
+                    """INSERT INTO feedback_targets(
+                           turn_id,record_id,rating,note,created_at,
+                           query_id,system_version,result_snapshot_sha256
+                       ) VALUES(?,?,?,?,?,?,?,?)
                        ON CONFLICT(turn_id,record_id) DO UPDATE SET
-                         rating=excluded.rating,note=excluded.note,created_at=excluded.created_at""",
-                    (row["turn_id"], record_id, row["rating"], row["note"], row["created_at"]),
+                         rating=excluded.rating,
+                         note=excluded.note,
+                         created_at=excluded.created_at,
+                         query_id=excluded.query_id,
+                         system_version=excluded.system_version,
+                         result_snapshot_sha256=excluded.result_snapshot_sha256""",
+                    (
+                        row["turn_id"], record_id, row["rating"], row["note"],
+                        row["created_at"], row["query_id"], row["system_version"],
+                        snapshot_hash,
+                    ),
                 )
 
     def _feedback_counts_snapshot(self) -> dict[str, tuple[int, int]]:
