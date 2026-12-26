@@ -53,12 +53,15 @@ export class RagEngine {
             : (signal ? { signal } : {});
         // Prefer a uniquely resolved catalogue entity embedded in the
         // natural-language question; do not let generic tokens select another work.
+        const datahubFailures = [];
         let resolved = null;
         try {
             // A repository path is an exact source locator and must be checked
             // before title/author matching or broad ranked search.
             resolved = await invokeDataHub('resolveIdFromPath', [question], question);
-        } catch {
+        } catch (error) {
+            if (signal?.aborted || error?.name === 'AbortError') throw error;
+            datahubFailures.push({ method: 'resolveIdFromPath', critical: false, message: error?.message || 'DataHub path resolution failed.' });
             resolved = null;
         }
         if (!resolved?.id) {
@@ -66,7 +69,9 @@ export class RagEngine {
                 // Exact entity resolution protects a named work/author from
                 // being replaced by unrelated high-ranking search candidates.
                 resolved = await invokeDataHub('resolveIdFromQuery', [question], question);
-            } catch {
+            } catch (error) {
+                if (signal?.aborted || error?.name === 'AbortError') throw error;
+                datahubFailures.push({ method: 'resolveIdFromQuery', critical: false, message: error?.message || 'DataHub entity resolution failed.' });
                 resolved = null;
             }
         }
@@ -147,6 +152,7 @@ export class RagEngine {
                     if (result && typeof result === 'object' && !Array.isArray(result)) detail = result;
                 } catch (error) {
                     if (signal?.aborted || error?.name === 'AbortError') throw error;
+                    datahubFailures.push({ method: 'getDetail', id: record.id, critical: true, message: error?.message || 'Detail hydration failed.' });
                     console.warn('[RAG] Không tải được hồ sơ chi tiết:', record.id, error);
                 }
             }
@@ -162,6 +168,7 @@ export class RagEngine {
                     }
                 } catch (error) {
                     if (signal?.aborted || error?.name === 'AbortError') throw error;
+                    datahubFailures.push({ method: 'getWorkContent', id: record.id, critical: true, message: error?.message || 'Original text hydration failed.' });
                     console.warn('[RAG] Không tải được văn bản gốc đã xác minh:', record.id, error);
                 }
             }
@@ -230,6 +237,12 @@ export class RagEngine {
                 }
             } catch (error) {
                 if (signal?.aborted || error?.name === 'AbortError') throw error;
+                datahubFailures.push({
+                    method: 'getGraph',
+                    id: seed.id,
+                    critical: plan?.graphExpansion === true,
+                    message: error?.message || 'Graph expansion failed.'
+                });
                 console.warn('[RAG] Không mở rộng được đồ thị liên kết:', seed.id, error);
             }
             if (relatedById.size >= 6) break;
@@ -252,7 +265,11 @@ export class RagEngine {
         const allRecords = [...records, ...relatedRecords.filter(Boolean)];
         return {
             records: allRecords,
-            assessment: plan ? AgenticRagPlanner.assess(plan, allRecords) : null
+            assessment: plan ? AgenticRagPlanner.assess(plan, allRecords) : null,
+            datahub: {
+                status: datahubFailures.length ? 'degraded' : 'ok',
+                failures: datahubFailures
+            }
         };
     }
 
@@ -283,19 +300,36 @@ export class RagEngine {
                 queryVariants: plan.queryVariants,
                 plan
             });
-            if (requestContext && typeof requestContext === 'object') requestContext.agenticAssessment = retrieved.assessment;
+            if (requestContext && typeof requestContext === 'object') {
+                requestContext.agenticAssessment = retrieved.assessment;
+                requestContext.datahubStatus = retrieved.datahub?.status || 'unknown';
+                requestContext.datahubFailures = retrieved.datahub?.failures || [];
+            }
             requestContext?.trace?.push?.({
                 stage: 'agentic-rag-assessment',
                 status: retrieved.assessment?.decision || 'completed',
                 recordCount: retrieved.assessment?.recordCount || 0,
                 usefulRecordCount: retrieved.assessment?.usefulRecordCount || 0,
-                targetFound: retrieved.assessment?.targetFound ?? null
+                targetFound: retrieved.assessment?.targetFound ?? null,
+                datahubStatus: retrieved.datahub?.status || 'unknown',
+                datahubFailureCount: retrieved.datahub?.failures?.length || 0
             });
+            if (retrieved.datahub?.failures?.some(failure => failure.critical)) {
+                return {
+                    answer: 'DataHub gặp lỗi khi xác minh nguồn hoặc mở rộng quan hệ. Mộc dừng tổng hợp để không trình bày dữ liệu chưa được đối chiếu như kết quả hoàn chỉnh.',
+                    source: 'moc-rag-degraded',
+                    meta: [],
+                    datahubStatus: 'degraded',
+                    datahubFailures: retrieved.datahub.failures
+                };
+            }
             if (signal?.aborted) throw Object.assign(new Error('RAG request was aborted.'), { name: 'AbortError' });
             if (!retrieved.records.length) {
                 return {
                     answer: 'Chưa tìm thấy bản ghi đủ liên quan trong dữ liệu Ngọc Thanh để trả lời câu hỏi này. Mộc không tự bổ sung thông tin ngoài kho dữ liệu.',
-                    source: 'moc-rag-empty', meta: []
+                    source: 'moc-rag-empty', meta: [],
+                    datahubStatus: retrieved.datahub?.status || 'unknown',
+                    datahubFailures: retrieved.datahub?.failures || []
                 };
             }
             onProgress?.({ stage: 'reasoning', message: 'Mộc đang đối chiếu dữ kiện và trạng thái kiểm chứng...' });
@@ -309,7 +343,11 @@ export class RagEngine {
             }
             onProgress?.({ stage: 'validation', message: 'Đang kiểm tra ID nguồn...' });
             onToken?.(result.answer);
-            return result;
+            return {
+                ...result,
+                datahubStatus: retrieved.datahub?.status || 'unknown',
+                datahubFailures: retrieved.datahub?.failures || []
+            };
         } catch (error) {
             if (signal?.aborted || error?.name === 'AbortError') {
                 return { answer: '', source: 'moc-rag-cancelled', meta: [] };
