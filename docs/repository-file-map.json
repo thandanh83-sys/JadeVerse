@@ -8287,8 +8287,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 17273,
-      "sha256": "d4d0c963dda6e97eb2d6643eceee0d87d3178a04e1ab8b63877089389b56e2c9"
+      "bytes": 17530,
+      "sha256": "4ee8856d8bfd79197aeebbd63f080f76d9fe651e1234efb7209cbcc6c1f00159"
     },
     {
       "id": "file:./js/runtime/moc-core.js",
@@ -9015,8 +9015,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 16820,
-      "sha256": "4dee20a37f81b38041da6e0684f57bdc468ec306e7bac3be2efa322fe1b61ca4"
+      "bytes": 17197,
+      "sha256": "a27f0ee1af49e0ff04a6d440ad9746b9d364b1766ab26d568a1976dc3cd1a3de"
     },
     {
       "id": "file:./tests/answer-format.test.mjs",
