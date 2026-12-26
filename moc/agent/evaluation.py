@@ -15,7 +15,7 @@ from typing import Any, Callable, Iterable, Mapping
 
 
 def _normal_path(value: Any) -> str:
-    path = str(value or "").strip().replace("\\\\", "/")
+    path = str(value or "").strip().replace("\\", "/")
     while path.startswith("./"):
         path = path[2:]
     return str(PurePosixPath(path)) if path else ""
