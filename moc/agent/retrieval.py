@@ -630,6 +630,26 @@ class MocKnowledgeIndex:
             candidate_rows = [
                 row for row in rows if str(row["id"]) in candidate_ids
             ]
+
+        # Preserve contiguous body-phrase hits as candidates even when FTS5
+        # tokenization or a zero-IDF term omits them. This is candidate
+        # generation only: the frozen Store score is never rewritten.
+        phrase_tokens = tokenize_text(query)
+        body_phrase_ids: set[str] = set()
+        if len(phrase_tokens) >= 2:
+            width = len(phrase_tokens)
+            for row in rows:
+                body_tokens = tokenize_text(str(row["body"] or ""))
+                if any(
+                    body_tokens[index:index + width] == phrase_tokens
+                    for index in range(max(0, len(body_tokens) - width + 1))
+                ):
+                    body_phrase_ids.add(str(row["id"]))
+            candidate_ids.update(body_phrase_ids)
+            candidate_rows = [
+                row for row in rows if str(row["id"]) in candidate_ids
+            ]
+
         exact_scores = {
             key: exact_all[key] for key in candidate_ids if key in exact_all
         }
@@ -655,6 +675,7 @@ class MocKnowledgeIndex:
             "jaccard_scores": jaccard_scores,
             "candidate_ids": candidate_ids,
             "c0_ids": c0_ids,
+            "body_phrase_ids": body_phrase_ids,
             "q_norm": q_norm,
             "query_tokens": query_tokens,
             "query_bigrams": query_bigrams,
