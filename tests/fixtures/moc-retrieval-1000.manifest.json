@@ -54,13 +54,15 @@
     "expect_abstain",
     "acceptance",
     "review_status",
-    "reviewed_at"
+    "reviewed_at",
+    "evidence_mode"
   ],
   "required_relevant_record_fields": [
     "id",
     "path",
     "source_excerpt",
-    "source_excerpt_sha256"
+    "source_excerpt_sha256",
+    "work_id"
   ],
   "ground_truth_policy": "Human-reviewed labels only; review_status must be approved and reviewed_at must be recorded. Every relevant record must cite a repository data path and an exact source excerpt. Never generate ground truth from current retrieval output.",
   "note": "This manifest defines the acceptance contract; it is not evidence that 1,000 reviewed cases currently exist."
