@@ -29,13 +29,13 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 677,
+    "fileCount": 678,
     "directoryCount": 106,
-    "referenceEdgeCount": 2181,
+    "referenceEdgeCount": 2183,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
-      "application-code": 93,
+      "application-code": 94,
       "assets": 12,
       "automation": 13,
       "build-and-validation-tools": 13,
@@ -59,7 +59,7 @@
       "knowledge-substrate": 363,
       "lifecycle-governance": 13,
       "native-model-runtime": 11,
-      "native-runtime-engine": 4,
+      "native-runtime-engine": 5,
       "navigation-adapter": 1,
       "owned-capability": 43,
       "public-interface": 2,
@@ -70,7 +70,7 @@
       "verification": 98,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 677
+    "filesWithMocFootprint": 678
   },
   "directories": [
     {
@@ -1735,7 +1735,7 @@
       },
       "format": "json",
       "bytes": 37117,
-      "sha256": "aa33177102798598829aaaa9db95e3e75d4dfd3ccde9795448ec9761889bdd6d"
+      "sha256": "ef2f0888c60dd2d6e458d02e29556acc3010a0d2b472f579f73ea66f3a1bcec5"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1818,8 +1818,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 24918,
-      "sha256": "eda4b84545cdd65828c841e995b8b1ba25a7ce4d146e69b487136e540cbc8851"
+      "bytes": 24955,
+      "sha256": "08001860686eb6ddbd97a49cf4f51d391fe3d33ae3c1e06227f835fd53f6cdaf"
     },
     {
       "id": "file:./data/manifests/system-map.json",
@@ -8343,8 +8343,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 31743,
-      "sha256": "7bbe2ae3ba77cd263d395911577e980af514253263e884ab436b92366d7a79ff"
+      "bytes": 30132,
+      "sha256": "aedc9c95eeda43f6192480722dd1aaee043ac0aa98d768282a91a86a6cb9fa90"
     },
     {
       "id": "file:./js/runtime/rag-engine.js",
@@ -8357,8 +8357,22 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 26856,
-      "sha256": "8b4a10f595b2dd01f0484eefb827dc537455f3ae104438f91583164b0b1c2b6f"
+      "bytes": 26566,
+      "sha256": "83508c49e25240dd439cbf16d18b42a513f1209339a7a64038d339756e221b0a"
+    },
+    {
+      "id": "file:./js/runtime/rights-policy.js",
+      "path": "./js/runtime/rights-policy.js",
+      "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "native-runtime-engine",
+        "relation": "retrieval-evidence-and-synthesis-subsystem",
+        "runtime": "active"
+      },
+      "format": "js",
+      "bytes": 2294,
+      "sha256": "4f534da48e8a0bf5a6c9043a9b1ed9be2ad17912af9e39cb716603a25722d4a2"
     },
     {
       "id": "file:./js/search.js",
@@ -9099,8 +9113,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 25251,
-      "sha256": "22ac49e9973d62f62d16db7765c9bf6a53093e86d58c397cd7649df6655548c6"
+      "bytes": 25987,
+      "sha256": "b53b090b9bb2687bdb43ff099da8dd2fa028ab242d7ae80c267a73285612ee76"
     },
     {
       "id": "file:./tests/answer-format.test.mjs",
@@ -9995,8 +10009,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 8033,
-      "sha256": "52c9f95227a9a689cf9d2bd08e7182652ea07e4f3c990b3a4146c3b03ecfd236"
+      "bytes": 8238,
+      "sha256": "d6aa1ed3580dc853d3aa5c8bd8bb548b9a34bed6f1b6464a7bdb1660da1afabf"
     },
     {
       "id": "file:./tests/record-metadata-ui.test.mjs",
@@ -22042,6 +22056,12 @@
     },
     {
       "from": "file:./js/runtime/moc-core.js",
+      "to": "file:./js/runtime/rights-policy.js",
+      "relation": "module-import",
+      "specifier": "./rights-policy.js"
+    },
+    {
+      "from": "file:./js/runtime/moc-core.js",
       "to": "file:./js/utils.js",
       "relation": "module-import",
       "specifier": "../utils.js"
@@ -22069,6 +22089,12 @@
       "to": "file:./js/runtime/moc-core.js",
       "relation": "module-import",
       "specifier": "./moc-core.js"
+    },
+    {
+      "from": "file:./js/runtime/rag-engine.js",
+      "to": "file:./js/runtime/rights-policy.js",
+      "relation": "module-import",
+      "specifier": "./rights-policy.js"
     },
     {
       "from": "file:./js/runtime/rag-engine.js",
