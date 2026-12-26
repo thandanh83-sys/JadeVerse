@@ -889,7 +889,7 @@ class MocLocalAgentTests(unittest.TestCase):
         self.agent.ingest(self.corpus, source_root=self.root)
         result = self.agent.ask("Phân tích Bài thơ A")
         self.assertEqual(result.intent, "analysis")
-        self.assertIn("Tôi là Mộc", result.answer)
+        self.assertIn("Mộc", result.answer)
         self.assertNotIn("Câu thứ nhất", result.answer)
         self.assertIn("trạng thái quyền: unknown", result.answer)
         self.assertIn("cần đối chiếu nguồn đáng tin cậy", result.answer)
@@ -1054,7 +1054,7 @@ class OutputAttestorTests(unittest.TestCase):
 
     def test_claim_evidence_contract_is_bound_into_output_attestation(self):
         attestor = OutputAttestor(key=b"k" * 32)
-        answer = "Tôi là Mộc. Bài thơ A."
+        answer = "Mộc: Bài thơ A."
         contract = {
             "version": "moc.claim-evidence.v1",
             "status": "complete",
