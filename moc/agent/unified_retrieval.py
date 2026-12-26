@@ -670,9 +670,7 @@ class UnifiedRetrieval:
             raw = _json_object(row["raw_json"])
             stable_ids = {
                 str(row["id"]).rsplit("#", 1)[-1],
-                str(raw.get("_moc_source_id") or "").strip(),
-                str(raw.get("workId") or raw.get("work_id") or "").strip(),
-                str(raw.get("id") or "").strip().rsplit("#", 1)[-1],
+                _stable_work_id(raw),
             }
             if not (wanted & stable_ids):
                 continue
@@ -1029,7 +1027,7 @@ class UnifiedRetrieval:
             id_norm = str(row["id_norm"] or "") if "id_norm" in columns else normalize_text(record_id)
             title_norm = str(row["title_norm"] or "") if "title_norm" in columns else normalize_text(row["title"])
             source_ids = {
-                normalize_text(str(raw.get(key) or ""))
+                normalize_text(str(raw.get(key) or "").rsplit("#", 1)[-1])
                 for key in ("_moc_source_id", "id", "workId", "work_id")
                 if raw.get(key) not in (None, "")
             }
@@ -1426,10 +1424,7 @@ class UnifiedRetrieval:
         uncertain_author_work_ids: set[str] = set()
         for row in self.db.execute("SELECT id,author,raw_json FROM knowledge").fetchall():
             raw = _json_object(row["raw_json"])
-            work_id = str(
-                raw.get("_moc_source_id") or raw.get("id")
-                or str(row["id"]).rsplit("#", 1)[-1]
-            ).strip()
+            work_id = _stable_work_id(raw, str(row["id"]))
             status = " ".join(
                 str(raw.get(key) or "")
                 for key in ("authorshipStatus", "attributionStatus", "_moc_authorship_status")
