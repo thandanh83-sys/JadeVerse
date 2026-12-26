@@ -232,6 +232,65 @@ class RetrievalEvaluationTests(unittest.TestCase):
                 [{"query": "missing path", "relevant_records": [{"id": "work-a"}]}],
             )
 
+    def test_normalized_recall_and_legacy_metrics_are_reported_together(self):
+        report = evaluate_retrieval(
+            lambda _query: {
+                "literary_evidence": [{
+                    "canonical_id": "work-a",
+                    "record": {"id": "work-a", "raw_json": '{"_moc_source_path":"works/a.json"}'},
+                }],
+            },
+            [{
+                "query": "natural question",
+                "relevant_records": [
+                    {"id": "work-a", "path": "data/works/a.json"},
+                    {"id": "work-a", "path": "data/works/b.json"},
+                    {"id": "work-b", "path": "data/works/c.json"},
+                ],
+            }],
+            k_values=(1, 3, 5),
+        )
+        metrics = report["metrics"]
+        self.assertAlmostEqual(metrics["recall@1"], 1 / 3)
+        self.assertEqual(metrics["norm_recall@1"], 1.0)
+        self.assertEqual(metrics["hit@1"], 1.0)
+        self.assertEqual(metrics["precision@3"], 1.0)
+        self.assertAlmostEqual(metrics["precision_strict_k@3"], 1 / 3)
+        self.assertEqual(metrics["exact_id_accuracy_at_1"], 1.0)
+        self.assertEqual(metrics["source_path_accuracy_at_1"], 1.0)
+        self.assertEqual(metrics["answer_evidence_accuracy@1"], 1.0)
+
+    def test_wrong_path_is_not_a_pair_hit_but_id_and_path_diagnostics_are_independent(self):
+        report = evaluate_retrieval(
+            lambda _query: {
+                "literary_evidence": [{
+                    "canonical_id": "work-a",
+                    "record": {"id": "work-a", "raw_json": '{"_moc_source_path":"works/wrong.json"}'},
+                }],
+            },
+            [{"query": "wrong path", "relevant_records": [
+                {"id": "work-a", "path": "data/works/right.json"},
+            ]}],
+            k_values=(1,),
+        )
+        metrics = report["metrics"]
+        self.assertEqual(metrics["recall@1"], 0.0)
+        self.assertEqual(metrics["norm_recall@1"], 0.0)
+        self.assertEqual(metrics["exact_id_accuracy_at_1"], 1.0)
+        self.assertEqual(metrics["source_path_accuracy_at_1"], 0.0)
+        self.assertEqual(metrics["false_positive_rate"], 1.0)
+        self.assertEqual(metrics["mrr"], 0.0)
+
+    def test_abstention_accuracy_and_empty_ground_truth(self):
+        report = evaluate_retrieval(
+            lambda _query: {"literary_evidence": [], "results": []},
+            [{"query": "not in corpus", "expect_abstain": True}],
+            k_values=(1, 3),
+        )
+        self.assertEqual(report["metrics"]["abstention_accuracy"], 1.0)
+        self.assertEqual(report["metrics"]["abstention_case_count"], 1)
+        self.assertEqual(report["metrics"]["answerable_case_count"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()
