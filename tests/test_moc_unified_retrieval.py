@@ -665,3 +665,68 @@ class UnifiedRetrievalTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class UnifiedRetrievalEvidenceGateRegressionTests(unittest.TestCase):
+    def _item(self, body, *, branches=("bm25_mml",), canonical_id="work-a", title=""):
+        return {
+            "source_store": "literary",
+            "canonical_id": canonical_id,
+            "match_type": "bm25",
+            "matched_branches": list(branches),
+            "record": {"title": title, "author": "", "body": body},
+        }
+
+    def test_vietnamese_tone_collision_is_rejected(self):
+        item = self._item("Thân em vừa trắng lại vừa tròn")
+        self.assertFalse(UnifiedRetrieval._passes_query_evidence_gate(
+            item, ["thân em vừa trăng lại vừa tròn"]
+        ))
+        self.assertTrue(UnifiedRetrieval._passes_query_evidence_gate(
+            item, ["thân em vừa trắng lại vừa tròn"]
+        ))
+
+    def test_datahub_metadata_candidate_must_pass_evidence_gate(self):
+        item = self._item(
+            "Bánh trôi nước của Hồ Xuân Hương",
+            branches=("datahub_metadata",),
+        )
+        self.assertFalse(UnifiedRetrieval._passes_query_evidence_gate(
+            item, ["quicksort algorithm in Python"]
+        ))
+
+    def test_long_query_cannot_use_embedded_title_as_exact_anchor(self):
+        item = self._item(
+            "", branches=("exact",), canonical_id="path#truyen-kieu",
+            title="Truyện Kiều",
+        )
+        self.assertFalse(UnifiedRetrieval._passes_query_evidence_gate(
+            item, ["Truyện Kiều tập 99 phiên bản khoa học viễn tưởng"]
+        ))
+
+    def test_relative_source_path_and_data_root_path_both_resolve(self):
+        class FakeIndex:
+            def run_pipeline(self, query):
+                return {
+                    "score_data": {
+                        "corpus_rows": [], "exact_scores": {},
+                        "bm25_scores": {}, "lev_scores": {},
+                    },
+                    "breakdowns": {}, "graph_hits": [],
+                }
+
+        engine = UnifiedRetrieval(self.db, FakeIndex())
+        raw = json.loads(self.db.execute(
+            "SELECT raw_json FROM knowledge WHERE id='work-a'"
+        ).fetchone()["raw_json"])
+        raw["_moc_source_path"] = "van/tac-pham/danh-gia/thi-ca/work-a.json"
+        raw["_moc_repo_path"] = "data/van/tac-pham/danh-gia/thi-ca/work-a.json"
+        self.db.execute(
+            "UPDATE knowledge SET raw_json=? WHERE id='work-a'",
+            (json.dumps(raw, ensure_ascii=False),),
+        )
+        self.db.commit()
+        relative = engine.retrieve("van/tac-pham/danh-gia/thi-ca/work-a.json")
+        rooted = engine.retrieve("data/van/tac-pham/danh-gia/thi-ca/work-a.json")
+        self.assertEqual(relative["literary_evidence"][0]["match_type"], "exact_path")
+        self.assertEqual(rooted["literary_evidence"][0]["match_type"], "exact_path")
