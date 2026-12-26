@@ -844,12 +844,6 @@ class LocalStore:
                 "empty_placeholders_skipped": empty_placeholders,
                 "records_read": records_read, "records_in_store": stored_count}
 
-    def reflect_repository(self, root: str | Path = ".") -> dict[str, Any]:
-        """Index the tracked repository, then reflect over every indexed file."""
-        ingestion = self.store.ingest_repository(root)
-        reflection = RepositoryReflectionEngine(self.store.db).reflect()
-        return {"ingestion": ingestion, "reflection": reflection}
-
     def ingest_repository(self, root: str | Path = ".") -> dict[str, int]:
         """Index every Git-tracked repository file without silently skipping any.
 
@@ -2154,6 +2148,12 @@ class MocLocalAgent:
         self.untrusted_content_scanner = UntrustedContentScanner()
         self.tool_invocation_policy = ToolInvocationPolicy()
         self.tool_gateway = ToolGateway(self, self.tool_invocation_policy)
+
+    def reflect_repository(self, root: str | Path = ".") -> dict[str, Any]:
+        """Index the tracked repository, then reflect over every indexed file."""
+        ingestion = self.store.ingest_repository(root)
+        reflection = RepositoryReflectionEngine(self.store.db).reflect()
+        return {"ingestion": ingestion, "reflection": reflection}
 
     def invoke_tool(
         self, tool_name: str, arguments: dict[str, Any], impact: str = "read"
