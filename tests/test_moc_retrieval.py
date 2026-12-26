@@ -288,6 +288,37 @@ class RetrievalTests(unittest.TestCase):
         self.assertIn("invalid_edge_weight", codes)
         self.assertIn("missing_edge_provenance", codes)
 
+    def test_unverified_graph_review_queue_is_complete_and_non_mutating(self):
+        self.db.execute(
+            "INSERT OR REPLACE INTO graph_edges(src_id,rel_type,dst_id,weight,evidence_note,verified) "
+            "VALUES(?,?,?,?,?,?)",
+            ("bai-tho-a", "shared_terms", "bai-tho-b", 0.5, "requires source review", 0),
+        )
+        before = self.db.execute(
+            "SELECT verified FROM graph_edges WHERE src_id=? AND dst_id=? AND rel_type=?",
+            ("bai-tho-a", "bai-tho-b", "shared_terms"),
+        ).fetchone()[0]
+
+        queue = self.index.unverified_edges_review_queue()
+        item = next(
+            value for value in queue
+            if value["source"]["node_id"] == "bai-tho-a"
+            and value["target"]["node_id"] == "bai-tho-b"
+            and value["relationship"] == "shared_terms"
+        )
+
+        self.assertEqual(item["verification"]["status"], "unverified")
+        self.assertIsNone(item["verification"]["decision"])
+        self.assertEqual(item["source"]["record_title"], "Bài thơ A")
+        self.assertEqual(item["target"]["record_title"], "Dòng thơ B")
+        self.assertEqual(item["evidence_note"], "requires source review")
+        after = self.db.execute(
+            "SELECT verified FROM graph_edges WHERE src_id=? AND dst_id=? AND rel_type=?",
+            ("bai-tho-a", "bai-tho-b", "shared_terms"),
+        ).fetchone()[0]
+        self.assertEqual(before, 0)
+        self.assertEqual(after, 0, "exporting a review queue must never verify graph edges")
+
     def test_graph_traversal_terminates_on_cycles_and_keeps_shortest_path(self):
         self.db.execute(
             "INSERT OR REPLACE INTO graph_edges(src_id,rel_type,dst_id,weight,evidence_note,verified) "
