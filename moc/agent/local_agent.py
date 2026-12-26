@@ -1433,7 +1433,7 @@ class IntentEngine:
             "version": "moc.input.v2",
             "original_query": str(query or ""),
             "analysis_query": normalized,
-            "retrieval_query": raw,
+            "retrieval_query": retrieval_query,
             "intent": intent,
             # Python currently has no equivalent catalogue entity resolver or
             # dialogue ambiguity detector. Report that explicitly rather than
