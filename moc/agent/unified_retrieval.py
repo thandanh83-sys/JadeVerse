@@ -412,7 +412,14 @@ class UnifiedRetrieval:
             author = str(row["author"] or raw.get("author") or "").strip()
             if title and title not in titles:
                 titles.append(title)
-            if author and author not in authors:
+            author_norm = normalize_text(author)
+            # Do not turn a disputed/qualified attribution into a hard
+            # author constraint for later turns. Other verified records for
+            # the same referenced works may still establish a clear author.
+            uncertain_author = any(marker in author_norm for marker in (
+                "quy thuoc", "tranh luan", "chua xac dinh", "nghi van",
+            ))
+            if author and not uncertain_author and author not in authors:
                 authors.append(author)
 
         # Author is the most useful anchor for "other works by them" queries;
