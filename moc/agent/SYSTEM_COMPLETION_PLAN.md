@@ -118,7 +118,9 @@ Record Recall@1 below 100% is not automatically a bug: some labels require multi
 - [x] Test feedback persistence across SQLite process reopen and full rollback of audit, targets and feedback flags.
 - [x] Add a privacy-safe feedback audit report with rating totals, target totals, orphan-target detection and ranking counts; notes are excluded.
 - [x] Keep ranking feedback bounded by the frozen Store v1.2 `feedback_tanh` contract.
-- [ ] Test memory migrations, reference resolution, memory updates and contradiction handling across restarts.
+- [x] Resolve follow-up references from the immediately preceding turn's exact evidence IDs; the restart regression test verifies that the entity is recovered after reopening SQLite without mining prior answer prose.
+- [x] Persist `moc.claim-evidence.v1` in the turn result snapshot so feedback snapshot hashes bind the line-to-source audit state.
+- [ ] Test memory migrations, memory updates and contradiction handling across restarts.
 - [ ] Define browser memory persistence separately; do not assume Python SQLite is available to GitHub Pages.
 
 ### P6 — Runtime, security and UI
@@ -126,8 +128,8 @@ Record Recall@1 below 100% is not automatically a bug: some labels require multi
 
 - [ ] Test Browser and Python runtime contract parity for identity, paths, evidence and abstention.
 - [ ] Keep ranking differences explicit; do not claim score parity without a dedicated parity suite.
-- [ ] Test prompt-injection quarantine, secret redaction, tool deny-by-default and evidence-lane isolation.
-- [ ] Test timeout, cancellation, corrupted files, empty corpus and recovery.
+- [x] Run Mộc-owned defensive-skill, prompt-injection/quarantine, secret-redaction, tool deny-by-default and evidence-lane isolation regression suites in the Mộc Local Agent workflow.
+- [ ] Complete the full adversarial matrix for timeout, cancellation, corrupted files, empty corpus and recovery.
 - [x] Run Browser E2E and Live Browser E2E; Live Pages checks the deployed `index.html`, `js/main.js` and `sw.js` Git blob hashes before Chromium journeys.
 - [ ] Run browser E2E and local-agent integration against the same independently reviewed cross-runtime scenario set.
 
@@ -143,15 +145,17 @@ Record Recall@1 below 100% is not automatically a bug: some labels require multi
 
 ## DataHub operating decision
 
-**Decision: DataHub metadata retrieval stays enabled by default.** The normal benchmark and production construction use the default `include_datahub_metadata=True`. The `--disable-datahub-metadata` option is retained only for paired CI ablation/control experiments; it must not be used for ordinary Mộc runs. A regression test locks the default to enabled.
+**Decision: DataHub metadata retrieval stays enabled by default.** Normal `MocLocalAgent` and `UnifiedRetrieval` construction always use the enabled metadata lane. There is no ordinary runtime switch to turn it off. The only OFF path is the explicit, immutable `datahub_ablation=True` instance used by `--evaluate-datahub-ablation` in CI. The paired command backs up the same SQLite snapshot, runs the same query/label order with the lane ON and OFF, validates case counts, records the snapshot SHA-256, and reports paired metric deltas. The current 40-case fixture is diagnostic and has no independent human-review status; its results are not a corpus-wide quality claim.
 
-## Immediate next implementation batch
+## Remaining implementation and acceptance work
 
-1. Finish and inspect the current full `Mộc Local Agent` workflow, including the paired DataHub metadata ablation artifact.
-2. Run `--graph-audit` against the fully ingested repository data and review all graph integrity violations and unverified edges.
-3. Run `--feedback-audit` against a persistent local database and confirm that corrections, restart recovery and rollback behave as tested.
-4. Expand reviewed graph and feedback scenarios only from verified source records and observed user feedback; do not fabricate labels.
-5. Continue with Knowledge corpus integrity, Reasoning/Evidence Validator and Runtime/Security acceptance without changing Store v1.2 scoring speculatively.
+1. Populate the 1,000-case benchmark only with independently reviewed queries, exact source paths and excerpts; never generate labels from current retrieval output.
+2. Build a reviewed shared JS/Python Input Contract scenario matrix for entities, references, ambiguity, abbreviations, accents and abstention.
+3. Complete claim-level semantic entailment and conflicting-source handling; the current line-to-source map is lexical/structural audit, not proof of interpretation.
+4. Complete graph semantic coverage review for author/work/genre/variant relationships, including explicitly qualified or disputed attribution.
+5. Complete memory migration and contradiction tests, plus a separate browser-memory persistence design and E2E.
+6. Run the complete Python, JS, Browser and Live Browser acceptance set on one final source SHA and publish the final report.
+7. Preserve Store v1.2 and DataHub-on-by-default; do not add speculative ranking parity or train weights without a separately reviewed specification.
 
 ## Completion rule
 
