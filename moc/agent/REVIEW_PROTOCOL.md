@@ -96,9 +96,10 @@ Validator chuẩn: `tools/validate_moc_benchmark.py`. Validator chỉ kiểm tra
 - `forbidden_record_ids`: danh sách ID không được trả về trong ngữ cảnh của case.
 - `acceptance`: tiêu chí đạt cụ thể, kiểm tra được.
 - `review_status`: chỉ dùng `approved` sau khi người duyệt thực sự chấp nhận.
-- `reviewed_at`: thời điểm duyệt thực tế.
+- `reviewer`: định danh người duyệt có trách nhiệm; không dùng placeholder trong benchmark thật.
+- `reviewed_at`: timestamp ISO-8601 có timezone tường minh (ví dụ `2026-12-26T10:00:00+07:00`); thời gian không có timezone bị từ chối.
 
-Validator xác minh đường dẫn phải nằm trong `data/`, file tồn tại trong repo, excerpt tối thiểu 12 ký tự, hash SHA-256 khớp và excerpt xuất hiện nguyên văn trong file nguồn. Mỗi cặp record/path không lặp, query ID không trùng, phân phối và tổng case phải khớp chính xác.
+Validator xác minh đường dẫn phải nằm trong `data/`, file tồn tại trong repo, excerpt tối thiểu 12 ký tự, hash SHA-256 khớp và excerpt xuất hiện nguyên văn trong file nguồn. Mỗi cặp record/path không lặp, query ID không trùng, reviewer phải có giá trị và reviewed_at phải là timestamp ISO-8601 hợp lệ có timezone; phân phối và tổng case phải khớp chính xác.
 
 ### Cách tạo và phê duyệt
 
