@@ -741,8 +741,9 @@ class MocLocalAgentTests(unittest.TestCase):
         self.assertEqual(provenance["_moc_source_id"], "work-a")
         self.assertEqual(provenance["_moc_source_path"], "tac-pham/work.json")
         self.assertEqual(provenance["_moc_repo_path"], "data/tac-pham/work.json")
-        self.assertIn("Dòng văn bản thứ nhất", result.answer)
-        self.assertIn("customMetadata", result.answer)
+        self.assertNotIn("Dòng văn bản thứ nhất", result.answer)
+        self.assertNotIn("customMetadata", result.answer)
+        self.assertIn("trạng thái quyền: unknown", result.answer)
         self.assertEqual(result.source_urls, ["https://example.org/work-a"])
         self.assertEqual(result.evidence_sources[0]["record_id"], result.evidence_ids[0])
         self.assertEqual(result.evidence_sources[0]["source_id"], "work-a")
@@ -1218,11 +1219,11 @@ class UnifiedInputContractTests(unittest.TestCase):
         self.assertTrue(any(
             "title" in support["fields"] for support in title_claim["supports"]
         ))
-        self.assertTrue(any(
+        self.assertFalse(any(
             support.get("body_span")
             for claim in contract["claims"]
             for support in claim["supports"]
-        ))
+        ), "Unknown-rights source text must not be exported as a quoted body span.")
         self.assertIn("claim_evidence_contract", result.reasoning_trace)
 
     def test_previous_turn_evidence_resolves_a_followup_reference(self):
