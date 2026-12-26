@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 665,
     "directoryCount": 106,
-    "referenceEdgeCount": 2130,
+    "referenceEdgeCount": 2131,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -8371,8 +8371,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 63359,
-      "sha256": "eadf45ccae95c5c99e17a41e69254ac9eb6ed82821ed9d9d9a5be863c82b8d8d"
+      "bytes": 66481,
+      "sha256": "fe6ea54f931cd1e02649d2ec4b0fa47e4af9772931c6d8b54940daf46953e447"
     },
     {
       "id": "file:./moc/CONTINUOUS_COLLABORATION_PROTOCOL.md",
@@ -8441,8 +8441,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 29474,
-      "sha256": "723e5b44352e49f3efad69ad53c711f95b4c36e041f39debff70c578730eb2dd"
+      "bytes": 30559,
+      "sha256": "fd34fe807e48ac00fb645802bb385353cebe8f7363fac03f7f5e6c540c563b0f"
     },
     {
       "id": "file:./moc/agent/UNIFIED_RETRIEVAL_STATUS.md",
@@ -21703,6 +21703,12 @@
       "to": "file:./js/ai/memory-engine.js",
       "relation": "markdown-code-path",
       "specifier": "js/ai/memory-engine.js"
+    },
+    {
+      "from": "file:./moc/CHECKPOINT.md",
+      "to": "file:./js/main.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/main.js"
     },
     {
       "from": "file:./moc/CHECKPOINT.md",
