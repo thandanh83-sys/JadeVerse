@@ -509,13 +509,23 @@ class UnifiedRetrieval:
             exact_score = float(exact.get(record_id, 0.0))
             bm25_score = float(bm25.get(record_id, 0.0))
             lev_score = float(lev.get(record_id, 0.0))
+            raw_record = _json_object(row["raw_json"])
+            exact_metadata_values = {
+                normalize_text(str(row["title"] or "")),
+                normalize_text(str(row["author"] or "")),
+                normalize_text(str(raw_record.get("edition") or raw_record.get("sourceEdition") or "")),
+                normalize_text(str(raw_record.get("verificationStatus") or raw_record.get("textStatus") or "")),
+            }
+            query_norm = normalize_text(query)
             if (
                 lev_score <= 0.0
                 and exact_score <= 0.0
                 and bm25_score < EPS
+                and query_norm not in exact_metadata_values
             ):
                 # Reuse the frozen Store v1.2 fallback function only; this
-                # adds candidates without introducing a second ranker.
+                # adds candidates without converting exact metadata matches
+                # (for example an author lookup) into invented fuzzy scores.
                 lev_score = levenshtein_score(query, row)
             breakdown = breakdowns.get(record_id, {})
             final_score = float(breakdown.get("total", exact_score + bm25_score + lev_score))
