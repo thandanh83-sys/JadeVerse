@@ -19,6 +19,31 @@ class EvidenceValidationTests(unittest.TestCase):
   x=record(); raw=json.loads(x["raw_json"]); raw["contentReferenceStatus"]="unverified"; x["raw_json"]=json.dumps(raw); r=audit_evidence_contract_v2(contract(x),[x]); self.assertFalse(r["valid"]); self.assertIn("content_verification_overclaim",{v["code"] for v in r["errors"]})
  def test_forged_body_span_is_rejected(self):
   x=record(); c={"version":"moc.claim-evidence.v1","claims":[{"claim_id":"line-1","status":"supported","supports":[{"record_id":x["id"],"source_path":"van/tac-pham/van-ban/thi-ca/a.json","fields":[],"support_kind":"exact_source","body_span":{"start_char":0,"end_char":5,"text":"giả mạo"}}]}]}; r=audit_claim_evidence_contract(c,[x]); self.assertFalse(r["valid"]); self.assertIn("invalid_body_span",{v["code"] for v in r["errors"]})
+ def test_declared_rights_status_cannot_be_overridden(self):
+  x=record(); raw=json.loads(x["raw_json"]); raw["rightsStatus"]="restricted"; x["raw_json"]=json.dumps(raw)
+  c=contract(x); c["items"][0]["rights_status"]="public_domain"
+  r=audit_evidence_contract_v2(c,[x]); self.assertFalse(r["valid"])
+  self.assertIn("rights_status_mismatch",{v["code"] for v in r["errors"]})
+ def test_content_availability_cannot_be_overclaimed(self):
+  x=record(body=""); c=contract(x); c["items"][0]["content_verified"]=False
+  r=audit_evidence_contract_v2(c,[x]); self.assertFalse(r["valid"])
+  self.assertIn("content_availability_overclaim",{v["code"] for v in r["errors"]})
+ def test_content_reference_status_must_match_source(self):
+  x=record(); c=contract(x); c["items"][0]["content_reference_status"]="unverified"
+  r=audit_evidence_contract_v2(c,[x]); self.assertFalse(r["valid"])
+  self.assertIn("content_reference_mismatch",{v["code"] for v in r["errors"]})
+ def test_malformed_body_span_is_rejected_without_exception(self):
+  x=record(); c={"version":"moc.claim-evidence.v1","claims":[{"claim_id":"line-1","status":"supported","supports":[
+   {"record_id":x["id"],"source_path":"van/tac-pham/van-ban/thi-ca/a.json","fields":[],"support_kind":"exact_source","body_span":"not-an-object"}
+  ]}]}
+  r=audit_claim_evidence_contract(c,[x]); self.assertFalse(r["valid"])
+  self.assertIn("invalid_body_span",{v["code"] for v in r["errors"]})
+ def test_boolean_body_span_indexes_are_rejected(self):
+  x=record(); c={"version":"moc.claim-evidence.v1","claims":[{"claim_id":"line-1","status":"supported","supports":[
+   {"record_id":x["id"],"source_path":"van/tac-pham/van-ban/thi-ca/a.json","fields":[],"support_kind":"exact_source","body_span":{"start_char":False,"end_char":5,"text":"Câu t"}}
+  ]}]}
+  r=audit_claim_evidence_contract(c,[x]); self.assertFalse(r["valid"])
+  self.assertIn("invalid_body_span",{v["code"] for v in r["errors"]})
  def test_exact_span_is_valid_but_not_semantic_proof(self):
   x=record(); b=x["body"]; c={"version":"moc.claim-evidence.v1","claims":[{"claim_id":"line-1","status":"supported","supports":[{"record_id":x["id"],"source_path":"van/tac-pham/van-ban/thi-ca/a.json","fields":[],"support_kind":"exact_source","body_span":{"start_char":0,"end_char":len(b),"text":b}}]}]}; r=audit_claim_evidence_contract(c,[x]); self.assertTrue(r["valid"],r); self.assertEqual(r["semantic_entailment"],"not_proven")
  def test_author_disagreement_is_flagged_not_resolved(self):
