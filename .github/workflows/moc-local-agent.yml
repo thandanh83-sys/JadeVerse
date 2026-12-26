@@ -63,7 +63,7 @@ jobs:
       - name: Test Mộc local agent
         run: python -m unittest discover -s tests -p "test_moc_*.py" -v
       - name: Check Python tool syntax
-        run: python -m py_compile tools/validate_moc_benchmark.py tools/audit_moc_data_integrity.py
+        run: python -m py_compile tools/validate_moc_benchmark.py tools/validate_moc_graph_review.py tools/audit_moc_data_integrity.py
       - name: Validate human-reviewed 1,000-case benchmark when populated
         run: |
           benchmark_dir="tests/fixtures"
