@@ -29,7 +29,7 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 645,
+    "fileCount": 646,
     "directoryCount": 105,
     "referenceEdgeCount": 2080,
     "unresolvedStaticReferenceCount": 0,
@@ -43,7 +43,7 @@
       "documentation": 16,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
-      "root-or-configuration": 38,
+      "root-or-configuration": 39,
       "styles": 6,
       "tests": 82
     },
@@ -65,12 +65,12 @@
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
-      "system-configuration": 36,
+      "system-configuration": 37,
       "system-maintenance": 10,
       "verification": 82,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 645
+    "filesWithMocFootprint": 646
   },
   "directories": [
     {
@@ -8407,6 +8407,20 @@
       "sha256": "e284a7ccbb57929c73caf1208ece6b4a9809bb7656d6de130b8b49ca680d0a16"
     },
     {
+      "id": "file:./moc/agent/evaluation.py",
+      "path": "./moc/agent/evaluation.py",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "py",
+      "bytes": 4574,
+      "sha256": "88309a7ce82485f0e5e294f5b99c708de2d1badcf7852f2c07ddb64dd583f28e"
+    },
+    {
       "id": "file:./moc/agent/language.py",
       "path": "./moc/agent/language.py",
       "category": "root-or-configuration",
@@ -8473,8 +8487,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 40874,
-      "sha256": "e9d1f39ccedb12539488ec2334f8f033c0600ec4c6199e0a9efaa778fe404c0a"
+      "bytes": 41066,
+      "sha256": "f159d178bb82433c0a0f4d9fab8900d623d115b28eff5e9a93da868568cbc21b"
     },
     {
       "id": "file:./moc/agent/security.py",
@@ -9915,8 +9929,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 30322,
-      "sha256": "fe7d3dc5a0cc4ccab8ef2e3986103ed37946ca57a7b3cd75ce1f245d525da65c"
+      "bytes": 30545,
+      "sha256": "a19da17d622dd5e741f96956de7337a6166705f6abb88073d7033548629c71b4"
     },
     {
       "id": "file:./tests/test_moc_unified_retrieval.py",
