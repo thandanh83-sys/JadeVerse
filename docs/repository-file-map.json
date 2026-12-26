@@ -8511,8 +8511,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 12073,
-      "sha256": "48c528bc478c0a85724c022fc153d4ff4f243561decf0941266f511c04ce32ce"
+      "bytes": 12475,
+      "sha256": "8ac17d3181ecf6fa11ba00b602e63f83864df7607b36b83f265fc095f7a5c589"
     },
     {
       "id": "file:./moc/agent/language.py",
@@ -10135,8 +10135,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 5270,
-      "sha256": "e3e8839a4ca2fd67fba36464eaedd487b1a9c10fbf44586ed99cdabb886c6f73"
+      "bytes": 6231,
+      "sha256": "5e642491800b5f23a3e6831dfea24619236112970b652dd2ef6ca251b72bd35e"
     },
     {
       "id": "file:./tests/test_moc_input_contract_parity.py",
