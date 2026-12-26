@@ -192,6 +192,9 @@ def evaluate_retrieval(
         query = str(case.get("query") or "").strip()
         group = str(case.get("group") or "unspecified").strip() or "unspecified"
         expect_abstain = bool(case.get("expect_abstain", False))
+        evidence_mode = str(case.get("evidence_mode") or "record").strip().lower()
+        if evidence_mode not in {"record", "work"}:
+            raise ValueError(f"case {index} evidence_mode must be 'record' or 'work'")
         labels = _normalise_labels(case, index)
         if not query:
             raise ValueError(f"case {index} requires a query")
@@ -287,7 +290,9 @@ def evaluate_retrieval(
             metrics[f"work_precision@{k}"] = work_precision
             metrics[f"ndcg@{k}"] = dcg / idcg if idcg else 0.0
             # Strict same-record ID+path relevance is the evidence-accuracy test.
-            metrics[f"answer_evidence_accuracy@{k}"] = precision
+            metrics[f"answer_evidence_accuracy@{k}"] = (
+                work_precision if evidence_mode == "work" else precision
+            )
 
         metrics["exact_id_accuracy_at_1"] = exact_id_accuracy
         metrics["source_path_accuracy_at_1"] = source_path_accuracy
@@ -295,7 +300,9 @@ def evaluate_retrieval(
         retrieved_work_ids = set().union(*ranked_work_ids) if ranked_work_ids else set()
         matched_work_ids = retrieved_work_ids & relevant_work_ids
         per_case.append({
-            "query": query, "group": group, "expect_abstain": False, "abstained": abstained, "context_hit": context_hit if context_required else None,
+            "query": query, "group": group, "evidence_mode": evidence_mode,
+            "expect_abstain": False, "abstained": abstained,
+            "context_hit": context_hit if context_required else None,
             "relevant_count": len(labels), "retrieved_literary_ids": _legacy_ids(result),
             "matched_relevant_count": sum(ranked_relevance),
             "matched_work_count": len(matched_work_ids),
