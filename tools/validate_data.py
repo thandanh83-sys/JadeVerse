@@ -694,7 +694,6 @@ def main(argv=None):
         help="Emit a machine-readable JSON report instead of human-readable console output.",
     )
     args = parser.parse_args(argv)
-    print("Ngọc Thanh — data integrity validation (read-only)")
     works, work_ids = catalog("Works", DATA / "van/tac-pham/danh-muc.json", DATA / "van" / "tac-pham" / "danh-gia", ("id", "title", "file"))
     authors, author_ids = catalog("Authors", DATA / "van/tac-gia/danh-muc.json", DATA / "van" / "tac-gia", ("id", "title", "file"))
     validate_author_references(works, authors, DATA / "van" / "tac-pham" / "danh-gia")
@@ -732,6 +731,7 @@ def main(argv=None):
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))
     else:
+        print("Ngọc Thanh — data integrity validation (read-only)")
         print(f"Active records: {len(works)} works, {len(authors)} authors, {len(genres)} genres, {len(theory)} theory volumes")
         print(f"Errors: {len(ERRORS)} | Warnings: {len(WARNINGS)}")
         for message in ERRORS: print("ERROR:", message)
