@@ -3,7 +3,7 @@ import json, unittest
 from moc.agent.evidence_validation import audit_claim_evidence_contract,audit_evidence_contract_v2,detect_source_conflicts
 
 def record(path="van/tac-pham/van-ban/thi-ca/a.json",author="Tác giả A",body="Câu thơ nguyên văn"):
- return {"id":f"data/{path}#a","title":"Bài thơ A","author":author,"body":body,"poem_number":"","text_status":"complete","record_kind":"poem",
+ return {"id":f"{path}#a","title":"Bài thơ A","author":author,"body":body,"poem_number":"","text_status":"complete","record_kind":"poem",
  "raw_json":json.dumps({"_moc_source_path":path,"_moc_source_id":"a","_moc_repo_path":"data/"+path,"_moc_identity_mode":"path_and_id",
  "contentReferenceStatus":"verified","authorshipStatus":"verified"},ensure_ascii=False)}
 def contract(item):
