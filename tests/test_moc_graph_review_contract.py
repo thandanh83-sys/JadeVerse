@@ -57,7 +57,7 @@ class MocGraphReviewContractTests(unittest.TestCase):
             "source_refs": [{
                 "path": "data/work.json",
                 "record_id": "work-a",
-                "field_or_span": "author",
+                "field_or_span": "note",
                 "excerpt": self.excerpt,
                 "excerpt_sha256": hashlib.sha256(self.excerpt.encode("utf-8")).hexdigest(),
             }],
@@ -111,6 +111,22 @@ class MocGraphReviewContractTests(unittest.TestCase):
         ).hexdigest()
         report = validate_graph_review_ledger(self.queue, [row], self.root)
         self.assertIn("source_excerpt_not_found", {item["code"] for item in report["errors"]})
+
+    def test_excerpt_in_another_record_of_same_file_is_rejected(self):
+        document = json.loads(self.source_path.read_text(encoding="utf-8"))
+        document["related"] = {"id": "other-work", "note": "Một tác phẩm khác có nguồn trích dẫn riêng."}
+        self.source_path.write_text(json.dumps(document, ensure_ascii=False), encoding="utf-8")
+        row = self.review_row()
+        row["source_refs"][0]["record_id"] = "other-work"
+        report = validate_graph_review_ledger(self.queue, [row], self.root)
+        self.assertIn("source_excerpt_not_in_cited_record", {item["code"] for item in report["errors"]})
+
+    def test_excerpt_cannot_be_borrowed_from_unrelated_record(self):
+        document = {"id": "work-a", "author": "Tác giả A", "note": "Nội dung bản ghi A."}
+        document["related"] = {"id": "work-b", "note": self.excerpt}
+        self.source_path.write_text(json.dumps(document, ensure_ascii=False), encoding="utf-8")
+        report = validate_graph_review_ledger(self.queue, [self.review_row()], self.root)
+        self.assertIn("source_excerpt_not_in_cited_record", {item["code"] for item in report["errors"]})
 
     def test_unresolved_conflict_cannot_be_marked_verified(self):
         row = self.review_row()
