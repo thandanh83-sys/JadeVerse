@@ -382,7 +382,7 @@ class UnifiedRetrieval:
 
     def _contextual_query_variants(
         self, query: str, evidence_ids: list[Any]
-    ) -> list[str]:
+    ) -> tuple[list[str], str]:
         """Build bounded follow-up subqueries from structured prior evidence."""
         variants = [str(query or "").strip()]
         wanted = {
@@ -391,7 +391,7 @@ class UnifiedRetrieval:
             if str(value or "").strip()
         }
         if not wanted:
-            return [value for value in variants if value]
+            return [value for value in variants if value], ""
 
         rows = self.db.execute(
             "SELECT id,title,author,raw_json FROM knowledge ORDER BY id"
@@ -424,7 +424,9 @@ class UnifiedRetrieval:
                 variants.append(value)
             if len(variants) >= MAX_QUERY_VARIANTS:
                 break
-        return variants[:MAX_QUERY_VARIANTS]
+        unique_authors = {normalize_text(value) for value in authors if normalize_text(value)}
+        author_constraint = authors[0] if len(unique_authors) == 1 else ""
+        return variants[:MAX_QUERY_VARIANTS], author_constraint
 
     def _literary_lane(self, query: str, pipeline: dict[str, Any]) -> list[dict[str, Any]]:
         data = pipeline.get("score_data", {})
@@ -878,6 +880,7 @@ class UnifiedRetrieval:
         contextual_query_used = False
         contextual_query_source_turn = None
         excluded_prior_work_ids: set[str] = set()
+        contextual_author_constraint = ""
         if conversation and FOLLOW_UP_QUERY.search(normalize_text(raw_query)):
             context_record = conversation[0].get("record", {})
             if isinstance(context_record, Mapping):
@@ -900,9 +903,11 @@ class UnifiedRetrieval:
                 # Resolve follow-ups from structured evidence IDs and the
                 # referenced records' title/author fields. Never append prior
                 # assistant prose or whole conversation turns to the BM25 query.
-                contextual_variants = self._contextual_query_variants(
+                contextual_variants, resolved_author = self._contextual_query_variants(
                     raw_query, evidence_ids if isinstance(evidence_ids, list) else []
                 )
+                if re.search(r"\\b(khac|nua|them|another|other)\\b", normalize_text(raw_query)):
+                    contextual_author_constraint = resolved_author
                 if len(contextual_variants) > 1:
                     route["query_variants"] = contextual_variants[:MAX_QUERY_VARIANTS]
                     contextual_query_used = True
@@ -982,6 +987,12 @@ class UnifiedRetrieval:
             )
             and str(item.get("canonical_id") or "").rsplit("#", 1)[-1]
                 not in excluded_prior_work_ids
+            and (
+                not contextual_author_constraint
+                or normalize_text(
+                    str(item.get("record", {}).get("author") or "").split(";", 1)[0].split("(", 1)[0]
+                ) == normalize_text(contextual_author_constraint)
+            )
             and not (work_lookup_query and is_author_profile(item))
         ]
         literary.sort(key=lambda item: (item["tier"], -q10(item["score"], 6), item["canonical_id"]))
