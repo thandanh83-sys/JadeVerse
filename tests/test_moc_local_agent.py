@@ -507,6 +507,31 @@ class MocLocalAgentTests(unittest.TestCase):
         self.assertIn("source_identity_path_mismatch", event["indicators"])
 
 
+
+    def test_grouped_classification_manifest_is_not_ingested_as_synthetic_work(self):
+        data_root = self.root / "grouped-classification"
+        data_root.mkdir()
+        source = data_root / "ho-so-cho-xac-minh.json"
+        source.write_text(json.dumps({
+            "schemaVersion": "1.0.0",
+            "totalRecords": 20,
+            "groups": {
+                "unverifiedRecords": [{
+                    "id": "record-1",
+                    "title": "Hồ sơ chưa xác minh",
+                    "claimedAuthor": "Chưa xác minh",
+                }]
+            },
+        }, ensure_ascii=False), encoding="utf-8")
+        report = self.agent.ingest_all(data_root)
+        self.assertEqual(report["files_read"], 1)
+        self.assertEqual(report["records_read"], 0)
+        self.assertEqual(report["records_in_store"], 0)
+        self.assertIsNone(self.agent.store.db.execute(
+            "SELECT 1 FROM knowledge WHERE id='ho-so-cho-xac-minh.json#record-1'"
+        ).fetchone())
+
+
     def test_ingest_directory_rejects_unsupported_nonempty_files(self):
         data_root = self.root / "data"
         data_root.mkdir()
