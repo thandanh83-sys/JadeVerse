@@ -16,6 +16,7 @@ on:
       - "js/runtime/**"
       - "js/network/data-hub.js"
       - "tests/agentic-rag.test.mjs"
+      - "tests/moc-capability-registry.test.mjs"
       - "tests/memory-dialogue-literary.test.mjs"
       - "tests/input-understanding-semantic-matrix.test.mjs"
       - "tests/language-adaptation-benchmark.test.mjs"
