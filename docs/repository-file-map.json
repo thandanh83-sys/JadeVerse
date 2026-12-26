@@ -10107,8 +10107,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 55877,
-      "sha256": "194537308ddb4270eb843f16ddee7e65ab81a703d9b8a32eebf30696118390e0"
+      "bytes": 55876,
+      "sha256": "b25b546a96bfda182acb95e5069ab6b2dc7ed615fcc0c44bead3117ef6098333"
     },
     {
       "id": "file:./tests/test_moc_retrieval.py",
