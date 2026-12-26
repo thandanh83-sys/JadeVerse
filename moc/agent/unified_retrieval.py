@@ -595,7 +595,13 @@ class UnifiedRetrieval:
         """).fetchall()
         candidates = []
         for row in rows:
-            turn_tokens = set(tokenize_text(str(row["query"] or "")))
+            # Cross-turn retrieval indexes the user query and Mộc's prior
+            # answer/intent, while retaining the turn as a separate evidence lane.
+            turn_text = " ".join((
+                str(row["query"] or ""), str(row["answer"] or ""),
+                str(row["intent"] or ""),
+            ))
+            turn_tokens = set(tokenize_text(turn_text))
             union = query_tokens | turn_tokens
             similarity = len(query_tokens & turn_tokens) / len(union) if union else 0.0
             if similarity <= 0:
