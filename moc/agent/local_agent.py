@@ -1193,6 +1193,15 @@ class LocalStore:
                LEFT JOIN knowledge k ON k.id=ft.record_id
                WHERE k.id IS NULL"""
         ).fetchone()[0])
+        missing_query_ids = int(self.db.execute(
+            "SELECT COUNT(*) FROM feedback WHERE query_id IS NULL OR query_id=''"
+        ).fetchone()[0])
+        missing_system_versions = int(self.db.execute(
+            "SELECT COUNT(*) FROM feedback WHERE system_version IS NULL OR system_version=''"
+        ).fetchone()[0])
+        missing_result_snapshots = int(self.db.execute(
+            "SELECT COUNT(*) FROM feedback WHERE result_snapshot_sha256 IS NULL OR result_snapshot_sha256=''"
+        ).fetchone()[0])
         return {
             "audit_entries": int(self.db.execute(
                 "SELECT COUNT(*) FROM feedback"
@@ -1204,13 +1213,16 @@ class LocalStore:
                 "SELECT COUNT(DISTINCT record_id) FROM feedback_targets"
             ).fetchone()[0]),
             "orphan_targets": orphan_targets,
+            "missing_query_ids": missing_query_ids,
+            "missing_system_versions": missing_system_versions,
+            "missing_result_snapshots": missing_result_snapshots,
             "audit_by_rating": {str(row["rating"]): int(row["total"]) for row in rating_rows},
             "targets_by_rating": {str(row["rating"]): int(row["total"]) for row in target_rows},
             "ranking_feedback_counts": {
                 record_id: {"good": counts[0], "bad": counts[1]}
                 for record_id, counts in self._feedback_counts_snapshot().items()
             },
-            "ok": orphan_targets == 0,
+            "ok": orphan_targets == 0 and missing_query_ids == 0 and missing_result_snapshots == 0,
         }
 
     def stats(self) -> dict[str, int]:
