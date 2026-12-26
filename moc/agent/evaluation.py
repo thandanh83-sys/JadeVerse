@@ -191,12 +191,28 @@ def evaluate_retrieval(
         latencies.append(elapsed_ms)
         hits = _literary_hits(result)
         identities = [_hit_identity(hit) for hit in hits]
+        context_items = result.get("conversation_context", [])
+        if not isinstance(context_items, list):
+            context_items = []
+        expected_context_ids = {
+            str(value).strip() for value in case.get("relevant_context_ids", [])
+            if str(value).strip()
+        }
+        retrieved_context_ids = {
+            str(item.get("canonical_id") or item.get("id") or "").strip()
+            for item in context_items if isinstance(item, Mapping)
+        }
+        context_required = bool(case.get("requires_context") or expected_context_ids)
+        context_hit = (
+            bool(retrieved_context_ids & expected_context_ids)
+            if expected_context_ids else bool(retrieved_context_ids)
+        )
         abstained = len(hits) == 0
 
         if expect_abstain:
             abstain_correct.append(1.0 if abstained else 0.0)
             per_case.append({
-                "query": query, "expect_abstain": True, "abstained": abstained,
+                "query": query, "expect_abstain": True, "abstained": abstained, "context_hit": context_hit if context_required else None,
                 "relevant_count": 0, "retrieved_literary_ids": _legacy_ids(result),
                 "matched_relevant_count": 0, "matched_work_count": 0,
                 "retrieved_work_ids": [], "reciprocal_rank": 0.0,
@@ -266,7 +282,7 @@ def evaluate_retrieval(
         retrieved_work_ids = set().union(*ranked_work_ids) if ranked_work_ids else set()
         matched_work_ids = retrieved_work_ids & relevant_work_ids
         per_case.append({
-            "query": query, "expect_abstain": False, "abstained": abstained,
+            "query": query, "expect_abstain": False, "abstained": abstained, "context_hit": context_hit if context_required else None,
             "relevant_count": len(labels), "retrieved_literary_ids": _legacy_ids(result),
             "matched_relevant_count": sum(ranked_relevance),
             "matched_work_count": len(matched_work_ids),
@@ -292,6 +308,8 @@ def evaluate_retrieval(
         "abstention_accuracy": avg(abstain_correct) if abstain_correct else None,
         "answerable_case_count": len(answerable_cases),
         "abstention_case_count": len(abstain_correct),
+        "context_required_case_count": sum(bool(case.get("requires_context") or case.get("relevant_context_ids")) for case in prepared),
+        "context_retrieval_accuracy": avg(case["context_hit"] for case in per_case if case.get("context_hit") is not None) if any(bool(case.get("requires_context") or case.get("relevant_context_ids")) for case in prepared) else None,
     }
     for k in ks:
         for metric in (
