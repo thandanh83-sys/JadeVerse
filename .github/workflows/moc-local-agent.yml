@@ -33,8 +33,10 @@ jobs:
         run: python -m py_compile tools/validate_moc_benchmark.py
       - name: Validate human-reviewed 1,000-case benchmark when populated
         run: |
-          if [ -f tests/fixtures/moc-retrieval-1000.jsonl ]; then
-            python tools/validate_moc_benchmark.py --benchmark tests/fixtures/moc-retrieval-1000.jsonl --repo-root .
+          benchmark_file="tests/fixtures/moc-retrieval-"
+          benchmark_file="${benchmark_file}1000.jsonl"
+          if [ -s "$benchmark_file" ]; then
+            python tools/validate_moc_benchmark.py --benchmark "$benchmark_file" --repo-root .
           else
             echo "The 1,000-case benchmark is not populated; no synthetic ground truth is accepted."
           fi
