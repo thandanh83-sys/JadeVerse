@@ -8918,7 +8918,7 @@
       },
       "format": "js",
       "bytes": 28217,
-      "sha256": "982a5d02c5461ec07b3050226867da7bc5239046db5a16f0fb329262a4d2bef7"
+      "sha256": "78b667b21c311a1d7333da6172e6b5955aab7bc31149a3570ddf75eb6446cf74"
     },
     {
       "id": "file:./tests/accordion-request-race.test.mjs",
@@ -9925,8 +9925,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 11946,
-      "sha256": "5be2d806494458aace4a37e3b9a9f8b1b504a35a7e2045757acf27ac6a6b0e34"
+      "bytes": 12722,
+      "sha256": "9e4e092eb05bf4e3b2a4c677cc562a7cda2f8a89ec8f7c3975c9b10889d08023"
     },
     {
       "id": "file:./tests/skills-engine.test.mjs",
