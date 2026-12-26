@@ -115,6 +115,51 @@ class MocDataIntegrityAuditTests(unittest.TestCase):
         self.assertEqual(parsed["title"], "Thể loại A")
 
 
+    def test_generated_record_ids_resolve_list_and_legacy_dictionary_sources(self):
+        from tools.audit_moc_data_integrity import find_source_record
+
+        quotes = [
+            {"text": "Câu chưa có ID", "author": "Tác giả"},
+            {"id": "stable-2", "text": "Câu có ID"},
+        ]
+        self.assertEqual(
+            find_source_record(quotes, "record-1")["text"],
+            "Câu chưa có ID",
+        )
+        self.assertIsNone(find_source_record(quotes, "record-2"))
+
+        dictionary = {
+            "dienTich": [{"term": "A", "definition": "B"}],
+            "thanhNgu": [{"term": "C", "definition": "D"}],
+        }
+        self.assertEqual(
+            find_source_record(dictionary, "record-1"),
+            dictionary,
+        )
+
+    def test_generated_record_ids_replay_selected_poem_enrichment(self):
+        from tools.audit_moc_data_integrity import find_source_record
+
+        collection = {
+            "id": "collection-a",
+            "title": "Tập thơ A",
+            "selectedPoems": [
+                {"text": ["Dòng một"]},
+            ],
+        }
+        found = find_source_record(
+            collection,
+            "record-2",
+            "poem",
+            "works/collection-a.json",
+        )
+        self.assertIsNotNone(found)
+        self.assertEqual(
+            found["collectionId"],
+            "works/collection-a.json#collection-a",
+        )
+        self.assertEqual(found["collectionTitle"], "Tập thơ A")
+
     def test_body_mismatch_is_reported(self):
         db = sqlite3.connect(self.db_path)
         db.execute(

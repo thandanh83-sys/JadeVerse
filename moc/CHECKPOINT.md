@@ -1,6 +1,22 @@
 # CHECKPOINT — Mộc Native Cognitive Agent (nguồn sự thật hiện hành)
 
-> Cập nhật 2026-12-25. Phần lịch sử bên dưới để truy vết; khi mâu thuẫn, mục hiện hành này được ưu tiên.
+> Cập nhật 2026-12-26. Phần lịch sử bên dưới để truy vết; khi mâu thuẫn, mục hiện hành này được ưu tiên.
+
+## Trạng thái triển khai đã kiểm chứng — 2026-12-26
+
+- Repository: `thandanh83-sys/JadeVerse`; nhánh `main`; code baseline gần nhất: `9f4a362e9734154d6b816d3b298c225b73ff4bce`; manifest bot mới nhất được xác minh trên HEAD `a9617229872d2c65e608f5807f381ed31a424f15`.
+- Giữ nguyên `moc/agent/store.py` và công thức Store v1.2-FINAL-MASTER; không đổi trọng số, ranking hoặc corpus để ép parity.
+- Python Input Contract v2 tra entity từ Knowledge Store hiện hữu; contract phát ra intent chuẩn `analyze/compare/search`, subject có dấu và normalized variants, `context_entities`, `exclude_ids`, ambiguity status. Follow-up reference chỉ tái sử dụng exact evidence IDs của lượt trước, không trích câu trả lời cũ làm bằng chứng.
+- Python Evidence Contract v2 và Claim–Evidence v1 gắn answer lines với source fields hoặc exact body spans, hoặc ghi rõ derived/non-factual/unmapped. HMAC attestation bao phủ answer, evidence IDs, source refs và claim-evidence contract. Đây là audit projection, không phải semantic entailment proof.
+- Strict source audit đã kiểm tra 944 records từ 298 source files; 943 records có body; 0 lỗi ID/path/body. Poetry collection metadata-only không bị ép thành full-text record.
+- Catalogue validator read-only kiểm tra duplicate IDs/titles, author references/reverse links, genre IDs/parent, detail paths, text/content files và manifests; workflow Mộc xuất báo cáo JSON có schema, counts, errors và warnings.
+- Repository internal index kiểm kê 666/666 Git-tracked files trong lần chạy được kiểm tra, 0 lỗi đọc; file nhạy cảm được redaction. `internal_files` vẫn tách khỏi literary evidence.
+- Typed Graph audit: 1.167 nodes, 31.591 edges, 944/944 record-node coverage, 0 structural violations. Kết quả này không thay thế việc duyệt ngữ nghĩa từng quan hệ.
+- Feedback audit: 0 orphan targets trong lần chạy được xác minh; feedback snapshot giữ provenance, hệ số tác động vẫn theo Store v1.2.
+- DataHub ablation chỉ là benchmark control CI: cùng SQLite snapshot và cùng 40-case diagnostic fixture, một lần ON và một lần OFF. Fixture chưa có nhãn human-review độc lập; không dùng delta để tuyên bố chất lượng toàn corpus.
+- Browser E2E và Live Browser E2E đã thành công; Live check đối chiếu Git blob của `index.html`, `js/main.js`, `sw.js` với Pages trước Chromium journeys. Service Worker revision đang dùng là `v0.0.12`.
+- Không công bố Mộc có suy luận ngữ nghĩa tổng quát, tự học trọng số hoặc online model adaptation. Không có bằng chứng về checkpoint OM-0 đã huấn luyện và đánh giá độc lập.
+- Acceptance tổng thể vẫn chưa hoàn tất: benchmark 1.000 câu chưa được populate và reviewed; JS/Python InputUnderstanding chưa đạt full semantic parity; claim-level entailment/conflict resolution, browser memory persistence và graph relation semantic coverage còn mở.
 
 ## Định hướng hệ thống
 

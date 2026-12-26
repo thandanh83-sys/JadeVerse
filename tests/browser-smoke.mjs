@@ -642,8 +642,11 @@ try {
             const absolute = path => new URL(path, location.href).href;
             const required = [
                 './index.html',
+                './js/config.js',
+                './js/main.js',
                 './js/ai.js',
                 './js/ai/moc-master.js',
+                './js/runtime/agentic-rag.js',
                 './js/runtime/rag-engine.js',
                 './js/network/data-hub.js'
             ];
@@ -677,8 +680,11 @@ try {
         return {
             version,
             activeVersion,
+            config: Boolean(await cache.match(absolute('./js/config.js'))),
+            main: Boolean(await cache.match(absolute('./js/main.js'))),
             appModule: Boolean(await cache.match(absolute('./js/ai.js'))),
             masterModule: Boolean(await cache.match(absolute('./js/ai/moc-master.js'))),
+            agenticRag: Boolean(await cache.match(absolute('./js/runtime/agentic-rag.js'))),
             ragEngine: Boolean(await cache.match(absolute('./js/runtime/rag-engine.js'))),
             dataHub: Boolean(await cache.match(absolute('./js/network/data-hub.js'))),
             html: Boolean(await cache.match(absolute('./index.html')))
@@ -686,8 +692,11 @@ try {
     });
     assert.ok(cacheState.version, 'Could not read the deployed Service Worker cache version');
     assert.equal(cacheState.activeVersion, cacheState.version, 'Active Service Worker revision does not match deployed sw.js');
+    assert.equal(cacheState.config, true, 'Mộc config is missing from static precache');
+    assert.equal(cacheState.main, true, 'Mộc main entry is missing from static precache');
     assert.equal(cacheState.appModule, true, 'Mộc public facade is missing from static precache');
     assert.equal(cacheState.masterModule, true, 'Mộc orchestrator is missing from static precache');
+    assert.equal(cacheState.agenticRag, true, 'Agentic RAG planner is missing from static precache');
     assert.equal(cacheState.ragEngine, true, 'Unified RAG runtime is missing from static precache');
     assert.equal(cacheState.dataHub, true, 'DataHub is missing from static precache');
     assert.equal(cacheState.html, true, 'Homepage is missing from static precache');

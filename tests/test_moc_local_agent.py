@@ -173,7 +173,7 @@ class MocLocalAgentTests(unittest.TestCase):
         self.assertEqual(canonical["retrieval_query"], "Bài thơ A")
         self.assertEqual(canonical["request_query"], "Phân tích Bài thơ A")
         self.assertEqual(canonical["subject_query"], "Bài thơ A")
-        self.assertEqual(canonical["intent"], "analysis")
+        self.assertEqual(canonical["intent"], "analyze")
         self.assertEqual(canonical["ambiguity_status"], "not_evaluated")
         self.assertEqual(canonical["entities"], [])
         self.assertEqual(canonical["exclude_ids"], [])
@@ -274,6 +274,14 @@ class MocLocalAgentTests(unittest.TestCase):
         snapshot = json.loads(turn["result_snapshot_json"])
         self.assertIn("bai-tho-a", snapshot["evidence_ids"])
         self.assertTrue(snapshot["evidence_sources"])
+        self.assertEqual(
+            snapshot["claim_evidence_contract"]["version"],
+            "moc.claim-evidence.v1",
+        )
+        self.assertEqual(
+            snapshot["claim_evidence_contract"],
+            result.claim_evidence_contract,
+        )
         self.assertTrue(self.agent.store.feedback_audit_report()["ok"])
 
 
@@ -294,6 +302,20 @@ class MocLocalAgentTests(unittest.TestCase):
         ).fetchone()
         self.assertIsNotNone(stored_feedback)
         self.assertEqual(stored_feedback["rating"], "good")
+
+        # The preceding turn's evidence IDs must still resolve after SQLite
+        # is reopened; no previous answer prose is used as literary evidence.
+        follow_up = self.agent.ask("Tác phẩm này")
+        contract = follow_up.reasoning_trace["input"]["request_contract"]
+        self.assertEqual(contract["ambiguity_status"], "clear")
+        self.assertEqual(
+            contract["entities"][0]["id"],
+            first.evidence_ids[0],
+        )
+        self.assertEqual(
+            contract["context_entities"][0]["id"],
+            first.evidence_ids[0],
+        )
 
 
     def test_full_corpus_collection_queries_return_quoc_am_collection(self):
@@ -929,6 +951,27 @@ class MocLocalAgentTests(unittest.TestCase):
 
 class OutputAttestorTests(unittest.TestCase):
 
+    def test_claim_evidence_contract_is_bound_into_output_attestation(self):
+        attestor = OutputAttestor(key=b"k" * 32)
+        answer = "Tôi là Mộc. Bài thơ A."
+        contract = {
+            "version": "moc.claim-evidence.v1",
+            "status": "complete",
+            "claims": [{"claim_id": "line-1", "status": "supported"}],
+        }
+        evidence_ids = ["bai-tho-a"]
+        sources = [{"record_id": "bai-tho-a", "source_path": "works/a.json"}]
+        attestation = attestor.issue(
+            answer, "request-claim", evidence_ids, sources, contract
+        )
+        changed = {**contract, "status": "partial"}
+        self.assertFalse(attestor.verify(
+            answer, "request-claim", attestation, evidence_ids, sources, changed
+        ))
+        self.assertTrue(attestor.verify(
+            answer, "request-claim", attestation, evidence_ids, sources, contract
+        ))
+
     def test_attestation_binds_source_path_and_extracted_content_hash(self):
         attestor = OutputAttestor(key=b"k" * 32)
         answer = "Tôi là Mộc. Kết quả có bằng chứng [work-a]."
@@ -1022,8 +1065,8 @@ class UnifiedInputContractTests(unittest.TestCase):
         self.assertEqual(contract["retrieval_query"], "Truyện Kiều")
         self.assertEqual(contract["request_query"], original.strip())
         self.assertEqual(contract["subject_query"], "Truyện Kiều")
-        self.assertEqual(contract["query_variants"], ["Truyện Kiều"])
-        self.assertEqual(contract["intent"], "analysis")
+        self.assertEqual(contract["query_variants"], ["Truyện Kiều", "truyen kieu"])
+        self.assertEqual(contract["intent"], "analyze")
         self.assertEqual(contract["ambiguity_status"], "not_evaluated")
         self.assertEqual(contract["entities"], [])
         self.assertEqual(contract["exclude_ids"], [])
@@ -1059,6 +1102,49 @@ class UnifiedInputContractTests(unittest.TestCase):
             "So sánh Bài thơ A và Bài thơ B", store=self.agent.store
         )
         self.assertEqual(comparison["request_contract"]["ambiguity_status"], "clear")
+
+    def test_claim_evidence_contract_maps_metadata_and_exact_body_spans(self):
+        self.agent.ingest(self.corpus, source_root=self.root)
+        result = self.agent.ask("Bài thơ A")
+        contract = result.claim_evidence_contract
+
+        self.assertEqual(contract["version"], "moc.claim-evidence.v1")
+        self.assertEqual(contract["status"], "complete", contract["claims"])
+        self.assertGreater(contract["supported_count"], 0)
+        self.assertEqual(contract["unmapped_count"], 0, contract["claims"])
+
+        title_claim = next(
+            claim for claim in contract["claims"] if "Bài thơ A" in claim["text"]
+        )
+        self.assertTrue(any(
+            "title" in support["fields"] for support in title_claim["supports"]
+        ))
+        self.assertTrue(any(
+            support.get("body_span")
+            for claim in contract["claims"]
+            for support in claim["supports"]
+        ))
+        self.assertIn("claim_evidence_contract", result.reasoning_trace)
+
+    def test_previous_turn_evidence_resolves_a_followup_reference(self):
+        self.agent.ingest(self.corpus, source_root=self.root)
+        first = self.agent.ask("Bài thơ A")
+        self.assertTrue(first.evidence_ids)
+
+        context_entities = self.agent.store.latest_context_entities()
+        self.assertEqual(len(context_entities), 1)
+        self.assertEqual(context_entities[0]["id"], first.evidence_ids[0])
+        self.assertEqual(context_entities[0]["type"], "work")
+
+        follow_up = IntentEngine.prepare(
+            "Tác phẩm này",
+            store=self.agent.store,
+            options={"context_entities": context_entities},
+        )
+        contract = follow_up["request_contract"]
+        self.assertEqual(contract["ambiguity_status"], "clear")
+        self.assertEqual(contract["entities"][0]["id"], first.evidence_ids[0])
+        self.assertEqual(contract["context_entities"], context_entities)
 
     def test_input_contract_forwards_context_entities_and_exclusions(self):
         self.agent.ingest(self.corpus, source_root=self.root)

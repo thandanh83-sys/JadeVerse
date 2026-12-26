@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 665,
     "directoryCount": 106,
-    "referenceEdgeCount": 2124,
+    "referenceEdgeCount": 2131,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -1230,8 +1230,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 5090,
-      "sha256": "9ee7b62deb79839fc9bd6952c3f37c5d0ed5cf4db56612192a41ac483a5756a2"
+      "bytes": 5137,
+      "sha256": "76726a2c20694de632004e0385a27ed3cd28076aed88501282e4e2cb7c5ecf45"
     },
     {
       "id": "file:./.github/workflows/live-browser-e2e.yml",
@@ -1244,8 +1244,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 3305,
-      "sha256": "16a812d669e2403980a2e568c3ae86368ef813b1ac5b2497f89cc38f30d65447"
+      "bytes": 3899,
+      "sha256": "74e7c0d54bf4a9a6421f81118fccfc5574ee41f3bafcdacdc284cfb1431f2759"
     },
     {
       "id": "file:./.github/workflows/moc-local-agent.yml",
@@ -1258,8 +1258,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 14491,
-      "sha256": "7007ff5d0352ac7669b946b2c3c8c08d654a18cccce3e0790800af49afa908a5"
+      "bytes": 16555,
+      "sha256": "4aa0ccb819cb52e356748c72f3355be50c5d344fec2f30682f9ec637054b1e29"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -6872,8 +6872,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 9066,
-      "sha256": "6d3f41411bf8d1f06fee003adeeddaaa61c5a31f699fb27e14e12cd60263dc46"
+      "bytes": 10750,
+      "sha256": "a5c107bd1f2c7616692079b69524152351ebc298d983752aa21dd996d3fcd8b2"
     },
     {
       "id": "file:./docs/ai-collaboration-protocol.md",
@@ -8371,8 +8371,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 63359,
-      "sha256": "eadf45ccae95c5c99e17a41e69254ac9eb6ed82821ed9d9d9a5be863c82b8d8d"
+      "bytes": 66481,
+      "sha256": "fe6ea54f931cd1e02649d2ec4b0fa47e4af9772931c6d8b54940daf46953e447"
     },
     {
       "id": "file:./moc/CONTINUOUS_COLLABORATION_PROTOCOL.md",
@@ -8441,8 +8441,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 27114,
-      "sha256": "d4811b8c6983ce961795dc42fec658282f185a43980b3bbba9639f094351f97e"
+      "bytes": 30559,
+      "sha256": "fd34fe807e48ac00fb645802bb385353cebe8f7363fac03f7f5e6c540c563b0f"
     },
     {
       "id": "file:./moc/agent/UNIFIED_RETRIEVAL_STATUS.md",
@@ -8483,8 +8483,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 10689,
-      "sha256": "0d7e4f1907d3a51c27d22403dbdcb57d4bf1c1ebb5865c4e06ffcd42aa02f079"
+      "bytes": 16636,
+      "sha256": "4ad0b57571e380ab8c733bfd086a15e9999d2f1d3a0001ea99db2719a9614447"
     },
     {
       "id": "file:./moc/agent/evaluation.py",
@@ -8497,8 +8497,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 28860,
-      "sha256": "f7fdab03a8dc59ccee780679e2093a5b1057345cbc5eb42c958696c09eeb2114"
+      "bytes": 29508,
+      "sha256": "bbf5774efd51a3819ca7ff5364fd4601f98b4e8c7febe7f6f0c8ed0a8f2a76c3"
     },
     {
       "id": "file:./moc/agent/language.py",
@@ -8525,8 +8525,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 100152,
-      "sha256": "d1dbe79e1ce4bd0a748cd4ebc71a1a4410acd7298c5111b6fb75ebf80a5635c8"
+      "bytes": 112385,
+      "sha256": "905bbc5f85d43b5a29c8918cee008fccff502e8210d13455ce0fa1b69d17ad06"
     },
     {
       "id": "file:./moc/agent/ranking.py",
@@ -8581,8 +8581,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 21991,
-      "sha256": "64cfc85f995fb62b3c2c5e589ba12f41a7824cf779123169d806bf3afeb14427"
+      "bytes": 22606,
+      "sha256": "addf4c13292a7b0a493043f5501cf7f1aea2267dde0acd33e787f768fb6f9b81"
     },
     {
       "id": "file:./moc/agent/security_skills/LICENSE-APACHE-2.0",
@@ -8749,8 +8749,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 83547,
-      "sha256": "04abdde34776904cada7da05e0dba2fdbd3185ad30342783c5869da881960790"
+      "bytes": 83841,
+      "sha256": "a3184837f32267aa28fadc69042017cc247341aab6db7ce8ca0157cab14b2e67"
     },
     {
       "id": "file:./moc/knowledge/README.md",
@@ -9071,8 +9071,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 46918,
-      "sha256": "b549e59e1bc859cbb69b203484ba528492d3747d72c8395da78bf301b3700d3e"
+      "bytes": 47558,
+      "sha256": "26ea110eef190fc92835e93de351e31976b73a45b1899d429604b61329ea2406"
     },
     {
       "id": "file:./tests/catalog-path-integrity.test.mjs",
@@ -10093,8 +10093,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 4422,
-      "sha256": "a0acee55774a55317fe0c26f680717a404f39a00d09d8efeb021ade1b5bb7701"
+      "bytes": 5911,
+      "sha256": "47aec871137badd5b8d9235b89e071ab5b52dbe9d0ba6c5ca7827a1e02c8717e"
     },
     {
       "id": "file:./tests/test_moc_local_agent.py",
@@ -10107,8 +10107,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 53016,
-      "sha256": "e85c933fcf0975cb651158608979e3449978b95cf390b42e8ca305857e8bc878"
+      "bytes": 56722,
+      "sha256": "61ae0266aad3ac07d5d25c7a5b2f671b6f1d630ac0d6d4827a8ad9dca7b95e9d"
     },
     {
       "id": "file:./tests/test_moc_retrieval.py",
@@ -10135,8 +10135,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 22761,
-      "sha256": "4acfea7d6d27dfb3a8ca157c23abc76fa94b8dae27ce277a487e92fc546fb1c3"
+      "bytes": 23393,
+      "sha256": "b45c7caae1cb536ea89bd10dae64aead5c20eace7c7610f8d3f1d081844c6e88"
     },
     {
       "id": "file:./tests/test_moc_schema_adapter.py",
@@ -10191,8 +10191,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 70787,
-      "sha256": "1add6fc70b542669a09eabd78edcc99203b60df47e5a4d6ba592a7b76b40b5a3"
+      "bytes": 71681,
+      "sha256": "8447296bcfcab04170ddbd989d0b4fa35639fe4560218183bc6fd0e1edf8ebce"
     },
     {
       "id": "file:./tests/test_normalize_all.py",
@@ -10247,8 +10247,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 7593,
-      "sha256": "f5dd0f6c7caab214b00f717a139a0772db433312502fe303fdeebcbbdf60048c"
+      "bytes": 9173,
+      "sha256": "379839ea7b852dc829ebb0cc5be7db4d81fa303faddc217ee39c64a13fbdf092"
     },
     {
       "id": "file:./tests/work-content-routing.test.mjs",
@@ -10289,8 +10289,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 8756,
-      "sha256": "4d9f8f2c0748a91b094dbe4bb7150116dda309c9bc6bf31878400557a5e3bac5"
+      "bytes": 10785,
+      "sha256": "ac31ab06eee910d434fa8d912e4288148ecef7402b475d48944241cc732fd109"
     },
     {
       "id": "file:./tools/auto_fill_content.py",
@@ -10429,8 +10429,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 37625,
-      "sha256": "d8f108717a7a3e5245116c9c142da065f10368068408476c2e3651b5b6ed6df5"
+      "bytes": 38583,
+      "sha256": "5831a7fb7e4e6a26b203d6a17f789a19e994ba203c65ee7dbef4843ac3042895"
     },
     {
       "id": "file:./tools/validate_moc_benchmark.py",
@@ -10792,6 +10792,30 @@
     },
     {
       "from": "file:./.github/workflows/deploy.yml",
+      "to": "dir:./assets",
+      "relation": "workflow-path-literal",
+      "specifier": "assets/**"
+    },
+    {
+      "from": "file:./.github/workflows/deploy.yml",
+      "to": "dir:./css",
+      "relation": "workflow-path-literal",
+      "specifier": "css/**"
+    },
+    {
+      "from": "file:./.github/workflows/deploy.yml",
+      "to": "dir:./data",
+      "relation": "workflow-path-literal",
+      "specifier": "data/**"
+    },
+    {
+      "from": "file:./.github/workflows/deploy.yml",
+      "to": "dir:./js",
+      "relation": "workflow-path-literal",
+      "specifier": "js/**"
+    },
+    {
+      "from": "file:./.github/workflows/deploy.yml",
       "to": "file:./.github/workflows/deploy.yml",
       "relation": "workflow-path-literal",
       "specifier": ".github/workflows/deploy.yml"
@@ -10915,6 +10939,12 @@
       "to": "file:./tools/audit_moc_data_integrity.py",
       "relation": "workflow-path-literal",
       "specifier": "tools/audit_moc_data_integrity.py"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "file:./tools/validate_data.py",
+      "relation": "workflow-path-literal",
+      "specifier": "tools/validate_data.py"
     },
     {
       "from": "file:./.github/workflows/moc-local-agent.yml",
@@ -21676,6 +21706,12 @@
     },
     {
       "from": "file:./moc/CHECKPOINT.md",
+      "to": "file:./js/main.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/main.js"
+    },
+    {
+      "from": "file:./moc/CHECKPOINT.md",
       "to": "file:./js/network/data-hub.js",
       "relation": "markdown-code-path",
       "specifier": "js/network/data-hub.js"
@@ -21721,6 +21757,12 @@
       "to": "file:./tools/validate_data.py",
       "relation": "markdown-code-path",
       "specifier": "tools/validate_data.py"
+    },
+    {
+      "from": "file:./moc/agent/SYSTEM_COMPLETION_PLAN.md",
+      "to": "file:./js/main.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/main.js"
     },
     {
       "from": "file:./moc/agent/SYSTEM_COMPLETION_PLAN.md",

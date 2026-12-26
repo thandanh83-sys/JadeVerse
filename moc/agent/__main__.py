@@ -1,8 +1,11 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import sqlite3
 import sys
+import tempfile
 from pathlib import Path
 
 from .local_agent import MocLocalAgent
@@ -28,24 +31,31 @@ def main() -> int:
     parser.add_argument("--once", help="Xử lý một câu hỏi văn học rồi thoát")
     parser.add_argument("--unified-search", help="Truy xuất hợp nhất và xuất EvidencePack JSON (văn học/tệp nội bộ/hội thoại)")
     parser.add_argument("--evaluate-retrieval", action="store_true",
-                        help="Chạy benchmark truy xuất offline từ bộ nhãn JSONL")
+                        help="Chạy benchmark truy xuất offline từ bộ nhãn JSONL (DataHub bật)")
+    parser.add_argument("--evaluate-datahub-ablation", action="store_true",
+                        help="Chạy benchmark DataHub bật/tắt theo cặp trên cùng SQLite snapshot; chỉ dùng trong CI")
     parser.add_argument("--benchmark", type=Path,
-                        help="JSONL gồm query, nhãn relevant_records/relevant_ids hoặc expect_abstain; dùng với --evaluate-retrieval")
+                        help="JSONL gồm query, nhãn relevant_records/relevant_ids hoặc expect_abstain; dùng với chế độ benchmark")
     args = parser.parse_args()
     if args.once is not None and args.unified_search is not None:
         parser.error("--once và --unified-search không dùng đồng thời")
-    if args.evaluate_retrieval and args.benchmark is None:
-        parser.error("--evaluate-retrieval yêu cầu --benchmark")
-    if args.benchmark is not None and not args.evaluate_retrieval:
-        parser.error("--benchmark chỉ dùng cùng --evaluate-retrieval")
-    if args.evaluate_retrieval and (args.once is not None or args.unified_search is not None):
-        parser.error("--evaluate-retrieval không dùng đồng thời với --once/--unified-search")
+    if (args.evaluate_retrieval or args.evaluate_datahub_ablation) and args.benchmark is None:
+        parser.error("Chế độ benchmark yêu cầu --benchmark")
+    if args.benchmark is not None and not (args.evaluate_retrieval or args.evaluate_datahub_ablation):
+        parser.error("--benchmark chỉ dùng cùng chế độ benchmark")
+    if args.evaluate_retrieval and args.evaluate_datahub_ablation:
+        parser.error("Chọn benchmark thông thường hoặc ablation theo cặp, không dùng đồng thời")
+    if (args.evaluate_retrieval or args.evaluate_datahub_ablation) and (
+        args.once is not None or args.unified_search is not None
+    ):
+        parser.error("Benchmark không dùng đồng thời với --once/--unified-search")
 
     agent = MocLocalAgent(args.db)
     try:
         explicit_action = (
             args.ingest or args.ingest_all or args.ingest_repository or args.stats
-            or args.evaluate_retrieval or args.graph_audit or args.feedback_audit
+            or args.evaluate_retrieval or args.evaluate_datahub_ablation
+            or args.graph_audit or args.feedback_audit
         )
         if not explicit_action and Path(args.data_root).is_dir():
             print("Mộc đang đồng bộ toàn bộ tệp dữ liệu văn học...")
@@ -69,6 +79,105 @@ def main() -> int:
             print(json.dumps(agent.store.feedback_audit_report(), ensure_ascii=False, indent=2))
         if args.graph_audit or args.feedback_audit:
             return 0
+        if args.evaluate_datahub_ablation:
+            from .evaluation import evaluate_retrieval
+
+            cases = []
+            with args.benchmark.expanduser().open("r", encoding="utf-8") as handle:
+                for line_no, line in enumerate(handle, 1):
+                    if not line.strip():
+                        continue
+                    case = json.loads(line)
+                    if not isinstance(case, dict):
+                        raise ValueError(f"Benchmark line {line_no} must be a JSON object")
+                    cases.append(case)
+            if not cases:
+                raise ValueError("DataHub ablation requires at least one labelled case")
+
+            # Snapshot the same already-ingested SQLite corpus before either run.
+            # Each run gets independent conversation turns and identical labels.
+            with tempfile.TemporaryDirectory(prefix="moc-datahub-ablation-") as tmp:
+                disabled_db = Path(tmp) / "datahub-disabled.sqlite3"
+                with sqlite3.connect(str(disabled_db)) as destination:
+                    agent.store.db.backup(destination)
+                snapshot_digest = hashlib.sha256(disabled_db.read_bytes()).hexdigest()
+
+                ablated_agent = MocLocalAgent(
+                    disabled_db, datahub_ablation=True
+                )
+                try:
+                    def make_benchmark_search(target_agent):
+                        def search(query: str):
+                            return target_agent.unified_search(query)
+
+                        def prepare_case(case):
+                            for seed in case.get("context_seed", []):
+                                if not isinstance(seed, dict):
+                                    raise ValueError("context_seed entries must be JSON objects")
+                                target_agent.store.db.execute(
+                                    "INSERT INTO turns(query,answer,intent,evidence_ids) VALUES(?,?,?,?)",
+                                    (
+                                        str(seed.get("query") or ""),
+                                        str(seed.get("answer") or ""),
+                                        str(seed.get("intent") or ""),
+                                        json.dumps(seed.get("evidence_ids", []), ensure_ascii=False),
+                                    ),
+                                )
+                            if case.get("context_seed"):
+                                target_agent.store.db.commit()
+
+                        search.prepare_case = prepare_case
+                        return search
+
+                    enabled_report = evaluate_retrieval(
+                        make_benchmark_search(agent), cases
+                    )
+                    disabled_report = evaluate_retrieval(
+                        make_benchmark_search(ablated_agent), cases
+                    )
+                finally:
+                    ablated_agent.close()
+
+            if enabled_report["case_count"] != disabled_report["case_count"]:
+                raise RuntimeError("DataHub ablation runs did not evaluate the same case count")
+            enabled_queries = [case["query"] for case in enabled_report["cases"]]
+            disabled_queries = [case["query"] for case in disabled_report["cases"]]
+            if enabled_queries != disabled_queries:
+                raise RuntimeError("DataHub ablation query order differs between paired runs")
+            if enabled_report["datahub_policy"] != "mandatory_on":
+                raise RuntimeError("Baseline DataHub run was not fully enabled")
+            if disabled_report["datahub_policy"] != "controlled_off":
+                raise RuntimeError("Ablation run did not fully disable the metadata lane")
+
+            metric_keys = (
+                "recall@1", "recall@3", "record_recall@1", "record_recall@3",
+                "work_recall@1", "work_recall@3", "precision@1", "precision@3",
+                "answer_evidence_accuracy@1", "answer_evidence_accuracy@3",
+                "abstention_accuracy", "false_positive_rate", "mean_latency_ms",
+            )
+            paired_deltas = {}
+            for key in metric_keys:
+                on_value = enabled_report["metrics"].get(key)
+                off_value = disabled_report["metrics"].get(key)
+                paired_deltas[key] = (
+                    round(on_value - off_value, 8)
+                    if isinstance(on_value, (int, float)) and isinstance(off_value, (int, float))
+                    else None
+                )
+
+            print(json.dumps({
+                "version": "moc.datahub-ablation.v1",
+                "mode": "controlled_ci_only",
+                "benchmark_case_count": len(cases),
+                "corpus_snapshot_sha256": snapshot_digest,
+                "label_policy": "inherits supplied fixture; a seed fixture is diagnostic only and is not promoted to human-reviewed ground truth",
+                "datahub_enabled": enabled_report,
+                "datahub_disabled": disabled_report,
+                "paired_delta_enabled_minus_disabled": paired_deltas,
+                "interpretation": "paired diagnostic only; no claim of corpus-wide retrieval quality without independently reviewed labels",
+            }, ensure_ascii=False, indent=2))
+            return 0
+
         if args.evaluate_retrieval:
             from .evaluation import evaluate_retrieval
             cases = []

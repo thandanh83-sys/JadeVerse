@@ -519,16 +519,29 @@ def evaluate_retrieval(
                 case["metrics"][key] for case in work_answerable
             )
 
+    datahub_states = {case.get("datahub_enabled") for case in per_case}
+    if datahub_states == {True}:
+        datahub_policy = "mandatory_on"
+    elif datahub_states == {False}:
+        datahub_policy = "controlled_off"
+    elif datahub_states == {None}:
+        datahub_policy = "unreported"
+    else:
+        datahub_policy = "mixed"
+
     return {
         "case_count": len(per_case),
         "k_values": ks,
         "metrics": aggregate,
         "cases": per_case,
+        "datahub_enabled_case_count": sum(case.get("datahub_enabled") is True for case in per_case),
+        "datahub_disabled_case_count": sum(case.get("datahub_enabled") is False for case in per_case),
+        "datahub_unreported_case_count": sum(case.get("datahub_enabled") is None for case in per_case),
         "ground_truth_required": True,
         "identity_policy": "same_literary_record_must_match_id_and_at_least_one_path",
         "path_policy": "exact_path_or_explicit_data_root_prefix_only",
         "ranking_modified": False,
-        "datahub_policy": "mandatory_on",
+        "datahub_policy": datahub_policy,
         "metric_definitions": {
             "recall@k": "Primary recall at the case's declared evidence_mode: record-level or work-level.",
             "record_recall@k": "Relevant source-record ID+path pairs retrieved in top K divided by all relevant source-record pairs; aggregate includes record-mode cases only.",

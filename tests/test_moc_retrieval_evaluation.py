@@ -158,7 +158,21 @@ class RetrievalEvaluationTests(unittest.TestCase):
         self.assertAlmostEqual(report["metrics"]["mean_latency_ms"], 3.0)
         self.assertTrue(report["ground_truth_required"])
         self.assertFalse(report["ranking_modified"])
-        self.assertEqual(report["datahub_policy"], "mandatory_on")
+        self.assertEqual(report["datahub_policy"], "unreported")
+        self.assertEqual(report["datahub_unreported_case_count"], 2)
+
+    def test_reports_controlled_datahub_disabled_policy_from_diagnostics(self):
+        report = evaluate_retrieval(
+            lambda _query: {
+                "literary_evidence": [],
+                "diagnostics": {"datahub_enabled": False},
+            },
+            [{"query": "no evidence", "expect_abstain": True}],
+            k_values=(1,),
+        )
+        self.assertEqual(report["datahub_policy"], "controlled_off")
+        self.assertEqual(report["datahub_disabled_case_count"], 1)
+        self.assertEqual(report["datahub_enabled_case_count"], 0)
 
     def test_uses_only_literary_items_from_unified_stream(self):
         report = evaluate_retrieval(

@@ -152,6 +152,41 @@ class CatalogueDetailPathTests(unittest.TestCase):
             )
         self.assertTrue(any("conflicting authorId between detail and catalogue" in error for error in ERRORS))
 
+    def test_json_report_is_machine_readable_and_includes_scope_counts(self):
+        import io
+        from contextlib import redirect_stdout
+        from unittest.mock import patch
+        import validate_data
+
+        ERRORS.clear()
+        validate_data.WARNINGS.clear()
+        with (
+            patch("validate_data.catalog", side_effect=[
+                ([{"id": "work-a"}], {"work-a": {"id": "work-a"}}),
+                ([{"id": "author-a"}], {"author-a": {"id": "author-a"}}),
+            ]),
+            patch("validate_data.validate_author_references"),
+            patch("validate_data.load", side_effect=[[], []]),
+            patch("validate_data.validate_genres", return_value=[{"id": "genre-a"}]),
+            patch("validate_data.validate_precise_cross_references"),
+            patch("validate_data.validate_manifests"),
+            patch("validate_data.validate_offline_versions"),
+            patch("validate_data.validate_auxiliary"),
+        ):
+            output = io.StringIO()
+            with redirect_stdout(output):
+                exit_code = validate_data.main(["--json"])
+        report = json.loads(output.getvalue())
+        self.assertEqual(exit_code, 0)
+        self.assertTrue(report["ok"])
+        self.assertEqual(report["schema_version"], "jadeverse.catalog-integrity.v1")
+        self.assertEqual(report["counts"], {
+            "works": 1, "authors": 1, "genres": 1, "theory_volumes": 0,
+            "errors": 0, "warnings": 0,
+        })
+        self.assertEqual(report["errors"], [])
+        self.assertEqual(report["warnings"], [])
+
     def test_work_catalogue_accepts_nested_work_detail_file(self):
         works = json.loads((DATA / "van" / "tac-pham" / "danh-muc.json").read_text(encoding="utf-8"))
         ERRORS.clear()

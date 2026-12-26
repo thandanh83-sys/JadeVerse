@@ -92,11 +92,52 @@ export const SmartInputParser = {
     const boundedSource = sourceText;
     const cleanText = boundedSource.trim();
     if (!cleanText) {
-      return { 
-        raw: '', normalized: '', coreKeyword: '', 
+      const understanding = InputUnderstanding.analyze('', options);
+      const contractEntities = Array.isArray(understanding?.entities)
+        ? understanding.entities
+        : (Array.isArray(understanding?.semanticAxis?.entities)
+          ? understanding.semanticAxis.entities
+          : (Array.isArray(understanding?.entities?.all) ? understanding.entities.all : []));
+      const entities = contractEntities.map(entity => ({
+        id: entity.id || null, name: entity.name || null, type: entity.type || null
+      }));
+      const ambiguityStatus = understanding?.ambiguity?.detected === true
+        || understanding?.semanticAxis?.ambiguity?.detected === true ? 'detected'
+        : (understanding?.ambiguity?.detected === false
+          || understanding?.semanticAxis?.ambiguity?.detected === false ? 'clear' : 'not_evaluated');
+      const excludeIds = Array.isArray(options.excludeIds)
+        ? [...new Set(options.excludeIds.filter(value => typeof value === 'string' && value.trim()))]
+        : [];
+      const contextEntities = Array.isArray(options.contextEntities) ? options.contextEntities : [];
+      return {
+        raw: '', normalized: '', coreKeyword: '',
         intent: 'search', mood: null, isDeepQuery: false, isFactoid: false,
-        understanding: InputUnderstanding.analyze('', options),
-        requestContract: { version: 'moc.input.v1', originalQuery: sourceText, normalizedQuery: '', retrievalQuery: '', intent: 'search', coreKeyword: '', facetQuery: '', queryVariants: [] }
+        understanding,
+        requestContract: {
+          version: 'moc.input.v2',
+          original_query: sourceText,
+          analysis_query: '',
+          retrieval_query: '',
+          request_query: '',
+          subject_query: '',
+          intent: 'search',
+          entities,
+          ambiguity_status: ambiguityStatus,
+          exclude_ids: excludeIds,
+          context_entities: contextEntities,
+          core_keyword: '',
+          facet_query: '',
+          query_variants: [],
+          // Transitional aliases preserve existing JS consumers.
+          originalQuery: sourceText,
+          normalizedQuery: '',
+          retrievalQuery: '',
+          requestQuery: '',
+          subjectQuery: '',
+          coreKeyword: '',
+          facetQuery: '',
+          queryVariants: []
+        }
       };
     }
 

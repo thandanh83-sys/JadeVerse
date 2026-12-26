@@ -39,6 +39,9 @@ The input-to-retrieval handoff is a structured contract, not a second parser:
 - Python resolves work/author/character entities only from already-ingested `knowledge` records. It does not infer names from biography prose; author-profile names come from the explicit author-profile title/path, and work IDs come from catalog/source record metadata.
 - When the local catalogue is absent or empty, Python reports `ambiguity_status: not_evaluated`. With a populated catalogue, it reports `clear` or `detected`; unresolved dangling references are not silently assigned an entity.
 - Python forwards validated `context_entities` and `exclude_ids` through the same snake_case contract fields used by the browser runtime.
+- For a follow-up reference, Python derives context entities only from the preceding turn's persisted evidence IDs and resolves those IDs back to existing `knowledge` records. It does not mine prior answer prose for new literary facts.
+- The input contract's `query_variants` retains the accent-preserving subject query and its normalized form, while `analysis_query` remains the normalized complete request.
+- Python maps common input intents to the browser contract labels (`analyze`, `compare`, `search`) without changing the Python composer’s internal intent labels.
 - Forward `coreKeyword` and `facetQuery` as bounded search variants. The planner does not replace the original question with a lossy normalized form.
 - Forward the parser's intent/focus and Input Understanding's semantic intent. Explicit source-verification, comparison, literary-analysis and poetics intents take precedence over weaker lexical classification.
 - Forward resolved entity ID/name, extracted work/author/character/genre/era entities, reference state and ambiguity state.
@@ -83,6 +86,19 @@ The runtimes may use language-specific field names internally, but evidence cros
 | Retrieval origin | `source_store`, `provenance` | DataHub/VDSearch provenance |
 
 Do not discard identity or path provenance during deduplication, hydration, evidence selection or answer composition.
+
+
+
+## 4A. Claim-to-evidence mapping
+
+Python Local Agent emits `moc.claim-evidence.v1` alongside `moc.evidence.v2`. Each non-empty answer line is represented with a stable line ID and one of four states:
+
+- `supported`: an exact retrieved source field or verbatim source-body span is attached.
+- `derived`: a deterministic observation (for example, body presence, character count, or listed term occurrence) is attached with its transformation name.
+- `non_factual`: the line describes method, uncertainty, or a limitation rather than asserting a corpus fact.
+- `unmapped`: no exact source or declared deterministic transformation was found; it is not marked verified.
+
+The mapping is an audit aid, not a semantic entailment proof. It does not decide whether a literary interpretation is logically entailed by a passage. The HMAC output attestation binds the answer, evidence IDs, source references and the complete claim-evidence contract, so changing the map after signing invalidates verification. A `complete` map means every line is categorized; it does not mean every interpretation is objectively proven.
 
 ## 5. Ranking parity — explicit outstanding gap
 
