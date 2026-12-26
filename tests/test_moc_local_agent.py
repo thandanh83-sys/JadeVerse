@@ -1043,8 +1043,8 @@ class UnifiedInputContractTests(unittest.TestCase):
         self.assertEqual(contract["retrieval_query"], "Truyện Kiều")
         self.assertEqual(contract["request_query"], original.strip())
         self.assertEqual(contract["subject_query"], "Truyện Kiều")
-        self.assertEqual(contract["query_variants"], ["Truyện Kiều"])
-        self.assertEqual(contract["intent"], "analysis")
+        self.assertEqual(contract["query_variants"], ["Truyện Kiều", "truyen kieu"])
+        self.assertEqual(contract["intent"], "analyze")
         self.assertEqual(contract["ambiguity_status"], "not_evaluated")
         self.assertEqual(contract["entities"], [])
         self.assertEqual(contract["exclude_ids"], [])
@@ -1103,6 +1103,26 @@ class UnifiedInputContractTests(unittest.TestCase):
             for support in claim["supports"]
         ))
         self.assertIn("claim_evidence_contract", result.reasoning_trace)
+
+    def test_previous_turn_evidence_resolves_a_followup_reference(self):
+        self.agent.ingest(self.corpus, source_root=self.root)
+        first = self.agent.ask("Bài thơ A")
+        self.assertTrue(first.evidence_ids)
+
+        context_entities = self.agent.store.latest_context_entities()
+        self.assertEqual(len(context_entities), 1)
+        self.assertEqual(context_entities[0]["id"], first.evidence_ids[0])
+        self.assertEqual(context_entities[0]["type"], "work")
+
+        follow_up = IntentEngine.prepare(
+            "Tác phẩm này",
+            store=self.agent.store,
+            options={"context_entities": context_entities},
+        )
+        contract = follow_up["request_contract"]
+        self.assertEqual(contract["ambiguity_status"], "clear")
+        self.assertEqual(contract["entities"][0]["id"], first.evidence_ids[0])
+        self.assertEqual(contract["context_entities"], context_entities)
 
     def test_input_contract_forwards_context_entities_and_exclusions(self):
         self.agent.ingest(self.corpus, source_root=self.root)

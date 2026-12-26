@@ -1236,6 +1236,66 @@ class LocalStore:
                 return True
         return False
 
+    def latest_context_entities(self, limit: int = 5) -> list[dict[str, str]]:
+        """Resolve only exact evidence IDs from the immediately preceding turn."""
+        if isinstance(limit, bool) or not isinstance(limit, int) or limit < 1:
+            return []
+        turn = self.db.execute(
+            "SELECT evidence_ids FROM turns ORDER BY id DESC LIMIT 1"
+        ).fetchone()
+        if not turn:
+            return []
+        try:
+            evidence_ids = json.loads(turn["evidence_ids"] or "[]")
+        except (TypeError, json.JSONDecodeError):
+            return []
+        if not isinstance(evidence_ids, list):
+            return []
+
+        entities: list[dict[str, str]] = []
+        seen: set[tuple[str, str]] = set()
+        for evidence_id in evidence_ids:
+            if not isinstance(evidence_id, str) or not evidence_id:
+                continue
+            row = self.db.execute(
+                "SELECT id,title,raw_json FROM knowledge WHERE id=?",
+                (evidence_id,),
+            ).fetchone()
+            if not row:
+                continue
+            try:
+                raw = json.loads(row["raw_json"] or "{}")
+            except (TypeError, json.JSONDecodeError):
+                raw = {}
+            if not isinstance(raw, dict):
+                raw = {}
+            source_path = str(
+                raw.get("_moc_source_path") or raw.get("_moc_repo_path") or ""
+            ).replace("\\", "/").casefold()
+            canonical_id = str(row["id"])
+            title = str(row["title"] or "").strip()
+            if not title:
+                continue
+
+            if "/tac-gia/" in f"/{source_path}" or canonical_id.rsplit("#", 1)[-1].startswith("tac-gia-"):
+                entity_type = "author"
+                for prefix in ("Chân Dung Tác Giả:", "Chan Dung Tac Gia:"):
+                    if normalize(title).startswith(normalize(prefix)):
+                        title = title[len(prefix):].strip()
+                        break
+            elif "/nhan-vat/" in f"/{source_path}":
+                entity_type = "character"
+            else:
+                entity_type = "work"
+            key = (entity_type, normalize(title))
+            if key in seen:
+                continue
+            seen.add(key)
+            entities.append({"id": canonical_id, "name": title, "type": entity_type})
+            if len(entities) >= limit:
+                break
+        return entities
+
     def latest_turn_id(self) -> int | None:
         row = self.db.execute("SELECT id FROM turns ORDER BY id DESC LIMIT 1").fetchone()
         return int(row["id"]) if row else None
@@ -1619,7 +1679,16 @@ class IntentEngine:
         ))
 
         normalized = normalize(raw)
-        query_variants = list(dict.fromkeys(value for value in (retrieval_query,) if value))[:3]
+        contract_intent = {
+            "analysis": "analyze",
+            "comparison": "compare",
+            "lookup": "search",
+        }.get(intent, intent)
+        core_keyword = normalize(retrieval_query)
+        facet_query = core_keyword
+        query_variants = list(dict.fromkeys(
+            value for value in (retrieval_query, core_keyword, facet_query) if value
+        ))[:3]
         request_contract = {
             "version": "moc.input.v2",
             "original_query": original,
@@ -1627,13 +1696,13 @@ class IntentEngine:
             "retrieval_query": retrieval_query,
             "request_query": raw,
             "subject_query": retrieval_query,
-            "intent": intent,
+            "intent": contract_intent,
             "entities": entities,
             "ambiguity_status": ambiguity_status,
             "exclude_ids": clean_exclude_ids,
             "context_entities": clean_context_entities,
-            "core_keyword": retrieval_query,
-            "facet_query": retrieval_query,
+            "core_keyword": core_keyword,
+            "facet_query": facet_query,
             "query_variants": query_variants,
         }
         return {
@@ -2051,7 +2120,11 @@ class MocLocalAgent:
             # contract as the website runtime. Intent classification remains
             # deterministic; UnifiedRetrieval owns candidate generation,
             # metadata constraints, ID/path matching, deduplication and ranking.
-            input_request = IntentEngine.prepare(original_query, store=self.store)
+            input_request = IntentEngine.prepare(
+                original_query,
+                store=self.store,
+                options={"context_entities": self.store.latest_context_entities()},
+            )
             intent = input_request["intent"]
             gateway_result = self.invoke_tool(
                 "search_literary_corpus",

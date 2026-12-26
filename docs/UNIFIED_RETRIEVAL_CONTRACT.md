@@ -39,6 +39,9 @@ The input-to-retrieval handoff is a structured contract, not a second parser:
 - Python resolves work/author/character entities only from already-ingested `knowledge` records. It does not infer names from biography prose; author-profile names come from the explicit author-profile title/path, and work IDs come from catalog/source record metadata.
 - When the local catalogue is absent or empty, Python reports `ambiguity_status: not_evaluated`. With a populated catalogue, it reports `clear` or `detected`; unresolved dangling references are not silently assigned an entity.
 - Python forwards validated `context_entities` and `exclude_ids` through the same snake_case contract fields used by the browser runtime.
+- For a follow-up reference, Python derives context entities only from the preceding turn's persisted evidence IDs and resolves those IDs back to existing `knowledge` records. It does not mine prior answer prose for new literary facts.
+- The input contract's `query_variants` retains the accent-preserving subject query and its normalized form, while `analysis_query` remains the normalized complete request.
+- Python maps common input intents to the browser contract labels (`analyze`, `compare`, `search`) without changing the Python composer’s internal intent labels.
 - Forward `coreKeyword` and `facetQuery` as bounded search variants. The planner does not replace the original question with a lossy normalized form.
 - Forward the parser's intent/focus and Input Understanding's semantic intent. Explicit source-verification, comparison, literary-analysis and poetics intents take precedence over weaker lexical classification.
 - Forward resolved entity ID/name, extracted work/author/character/genre/era entities, reference state and ambiguity state.
