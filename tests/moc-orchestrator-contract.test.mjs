@@ -491,12 +491,12 @@ test('Bản đồ kiến trúc công bố một cổng gọi chung cho capabilit
     ));
 });
 
-test('Mộc điều phối qua capability registry và xác thực đủ 11 năng lực', () => {
+test('Mộc điều phối qua capability registry và xác thực đủ 14 năng lực', () => {
     const validation = MocAI.validate();
     assert.equal(validation.ok, true, JSON.stringify(validation.errors));
-    assert.equal(validation.totalCapabilities, 11);
+    assert.equal(validation.totalCapabilities, 14);
     assert.deepEqual(validation.capabilityRegistry.invalid, []);
-    assert.equal(MocCapabilityRegistry.getAllCapabilityIds().length, 11);
+    assert.equal(MocCapabilityRegistry.getAllCapabilityIds().length, 14);
 });
 
 test('MocAI.validate gọi capability registry đúng một lần và bắt lỗi tại cùng một cổng', () => {

@@ -38,6 +38,7 @@ import { run as task34 } from './evaluate-expression.js';
 import { run as task35 } from './simulate-math.js';
 import { run as task36 } from './build-chart.js';
 import { run as task37 } from './build-dashboard.js';
+import { run as task38 } from './exact-binomial-probability.js';
 
 const taskAliases = Object.freeze({
     'quick-praise': Object.freeze({ target: 'quick-literary-comment', mode: 'praise' }),
@@ -80,7 +81,8 @@ const tasks = Object.freeze({
     'evaluate-expression': Object.freeze({ id: 'evaluate-expression', run: task34, capabilityId: 'math-simulator', methodName: 'evaluateExpression' }),
     'simulate-math': Object.freeze({ id: 'simulate-math', run: task35, capabilityId: 'math-simulator', methodName: 'simulate' }),
     'build-chart': Object.freeze({ id: 'build-chart', run: task36, capabilityId: 'visualization', methodName: 'buildChart' }),
-    'build-dashboard': Object.freeze({ id: 'build-dashboard', run: task37, capabilityId: 'visualization', methodName: 'buildDashboard' })
+    'build-dashboard': Object.freeze({ id: 'build-dashboard', run: task37, capabilityId: 'visualization', methodName: 'buildDashboard' }),
+    'exact-binomial-probability': Object.freeze({ id: 'exact-binomial-probability', run: task38, capabilityId: 'math-simulator', methodName: 'exactBinomialProbability' })
 });
 
 export const MocTaskRegistry = Object.freeze({

@@ -147,8 +147,8 @@ test('MocAI exposes one canonical owner-controlled API for all native skills', (
     assert.equal(MocAI.runNativeSkill('editorial-review', {genre:'general', text:'Một câu.'}).skill, 'native-editorial-review');
 });
 
-test('Mộc là orchestrator duy nhất và registry 11 năng lực hiện hữu được giữ nguyên', () => {
-    assert.equal(MocCapabilityRegistry.validate().totalCapabilities, 11);
+test('Mộc là orchestrator duy nhất và registry 14 năng lực hiện hữu được giữ nguyên', () => {
+    assert.equal(MocCapabilityRegistry.validate().totalCapabilities, 14);
     const migration = catalog.importedRegistries.claudeSkillsMigration;
     assert.equal(migration.status, 'NATIVE_MOC_SKILL_PORT_IMPLEMENTED_PENDING_FULL_VERIFICATION');
     assert.equal(migration.selection.skills, 91);
