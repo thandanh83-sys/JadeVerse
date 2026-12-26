@@ -444,6 +444,8 @@ class UnifiedRetrievalTests(unittest.TestCase):
 
         engine = UnifiedRetrieval(self.db, FakeIndex())
         self.assertTrue(engine.include_datahub_metadata)
+        with self.assertRaises(AttributeError):
+            engine.include_datahub_metadata = False
         result = engine.retrieve("Nguyễn Trãi")
         self.assertTrue(result["diagnostics"]["datahub_enabled"])
 
