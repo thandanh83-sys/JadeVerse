@@ -112,10 +112,11 @@ class ToolGateway:
                 return self._error("search_failed", "Local literary search failed.")
             hits = result.get("literary_evidence", []) if isinstance(result, Mapping) else []
             records: list[dict[str, Any]] = []
+            literary_evidence: list[dict[str, Any]] = []
             for hit in hits if isinstance(hits, list) else []:
                 if not isinstance(hit, Mapping) or not isinstance(hit.get("record"), Mapping):
                     continue
-                record = hit["record"]
+                record = dict(hit["record"])
                 identity = self._source_identity(record)
                 if identity is None:
                     continue
@@ -129,12 +130,24 @@ class ToolGateway:
                     "attribution_status": hit.get("attribution_status"),
                     "answer_qualification": hit.get("answer_qualification"),
                 })
+                verified_hit = dict(hit)
+                verified_hit["record"] = record
+                verified_hit.update(identity)
+                literary_evidence.append(verified_hit)
                 if len(records) >= limit:
                     break
             return {
                 "status": "success",
                 "tool": tool_name,
-                "data": {"count": len(records), "results": records},
+                "data": {
+                    "count": len(records),
+                    "results": records,
+                    "literary_evidence": literary_evidence,
+                    "ranking_policy": result.get("ranking_policy") if isinstance(result, Mapping) else None,
+                    "graph_status": result.get("graph_status") if isinstance(result, Mapping) else None,
+                    "graph_message": result.get("graph_message") if isinstance(result, Mapping) else None,
+                    "diagnostics": result.get("diagnostics", {}) if isinstance(result, Mapping) else {},
+                },
             }
 
         allowed = {"source_id", "source_path"}
