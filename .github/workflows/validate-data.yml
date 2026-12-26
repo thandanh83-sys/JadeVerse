@@ -2,14 +2,21 @@ name: Validate Data
 
 on:
   push:
-    branches: [feature/moc-gemini-groq-coordinator]
+    branches: [main, feature/moc-gemini-groq-coordinator]
     paths:
       - "data/**"
       - "tools/**"
+      - "moc/agent/**"
+      - "js/ai/**"
+      - "js/runtime/**"
+      - "js/network/data-hub.js"
+      - "tests/test_validate_data.py"
+      - "tests/test_normalize_all.py"
+      - "tests/test_update_manifests.py"
+      - "tests/test_moc_*.py"
       - ".github/workflows/validate-data.yml"
-  # Main-branch validation is dispatched by Auto Update Manifests only
-  # after its generated indexes have been written and pushed successfully.
-  # Feature-branch push and pull-request validation remain independent.
+  # Run the read-only data audit on the same main commit as Mộc code changes;
+  # Auto Update Manifests may also dispatch a second audit after generated maps.
   pull_request:
     branches: [ main, master ]
   workflow_dispatch:
