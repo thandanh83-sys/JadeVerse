@@ -6,6 +6,7 @@ import { normalizeRouteText } from '../utils.js';
  * must never prevent the assistant from answering.
  */
 const MEMORY_KEY = 'vandao_memory_v2';
+const LEGACY_MEMORY_KEY = 'vandao_ai_memory';
 const MAX_HISTORY = 10;
 const MAX_LESSONS = 50;
 const MAX_GAPS = 100;
@@ -100,7 +101,14 @@ export const MemoryEngine = {
       const works = lastTurn.entities.filter(id => !isAuthorEntityId(id));
       selectedEntity = rememberedWork || (works.length === 1 ? works[0] : null);
     } else {
-      selectedEntity = lastTurn.targetEntity || lastTurn.entities[0] || null;
+      const rememberedTarget = typeof lastTurn.targetEntity === 'string'
+        && lastTurn.targetEntity.trim()
+        && lastTurn.entities.includes(lastTurn.targetEntity)
+        ? lastTurn.targetEntity
+        : null;
+      // Never select the first result when the preceding turn contains multiple
+      // candidates and no typed focal entity was persisted.
+      selectedEntity = rememberedTarget || (lastTurn.entities.length === 1 ? lastTurn.entities[0] : null);
     }
 
     // An explicit entity-type reference with no unique matching ID stays unresolved.
@@ -132,17 +140,59 @@ export const MemoryEngine = {
     try {
       if (typeof localStorage === 'undefined') return emptyData();
       const raw = localStorage.getItem(MEMORY_KEY);
-      if (!raw) return emptyData();
-      const parsed = JSON.parse(raw);
-      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return emptyData();
-      return {
-        history: Array.isArray(parsed.history) ? parsed.history.filter(item => item && typeof item === 'object' && !Array.isArray(item)).slice(-MAX_HISTORY) : [],
-        lessons: Array.isArray(parsed.lessons) ? parsed.lessons.filter(item => item && typeof item === 'object' && !Array.isArray(item)).slice(-MAX_LESSONS) : [],
-        gaps: Array.isArray(parsed.gaps) ? parsed.gaps.filter(item => typeof item === 'string').slice(-MAX_GAPS) : []
-      };
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        // A short-lived legacy build stored the history array under the v2 key.
+        if (Array.isArray(parsed)) {
+          const migrated = this._migrateLegacyHistory(parsed);
+          this._saveData(migrated);
+          return migrated;
+        }
+        if (!parsed || typeof parsed !== 'object') return emptyData();
+        return {
+          history: Array.isArray(parsed.history) ? parsed.history.filter(item => item && typeof item === 'object' && !Array.isArray(item)).slice(-MAX_HISTORY) : [],
+          lessons: Array.isArray(parsed.lessons) ? parsed.lessons.filter(item => item && typeof item === 'object' && !Array.isArray(item)).slice(-MAX_LESSONS) : [],
+          gaps: Array.isArray(parsed.gaps) ? parsed.gaps.filter(item => typeof item === 'string').slice(-MAX_GAPS) : []
+        };
+      }
+
+      // Migrate the original array-only browser store. Remove the legacy key
+      // only after the v2 write succeeds, so quota/private-mode failures never
+      // destroy the only surviving copy.
+      const legacyRaw = localStorage.getItem(LEGACY_MEMORY_KEY);
+      if (!legacyRaw) return emptyData();
+      const legacy = JSON.parse(legacyRaw);
+      if (!Array.isArray(legacy)) return emptyData();
+      const migrated = this._migrateLegacyHistory(legacy);
+      if (this._saveData(migrated)) localStorage.removeItem(LEGACY_MEMORY_KEY);
+      return migrated;
     } catch {
       return emptyData();
     }
+  },
+
+  _migrateLegacyHistory(history) {
+    const migratedHistory = history
+      .filter(item => item && typeof item === 'object' && !Array.isArray(item))
+      .slice(-MAX_HISTORY)
+      .map(item => {
+        const entities = Array.isArray(item.entities)
+          ? [...new Set(item.entities
+            .filter(value => typeof value === 'string' && value.trim())
+            .map(value => asText(value.trim(), 200)))]
+          : [];
+        return {
+          query: asText(item.query, 5000),
+          answer: asText(item.answer, MAX_TEXT),
+          entities,
+          targetEntity: entities.length === 1 ? entities[0] : null,
+          targetEntityGroup: null,
+          timestamp: Number.isFinite(item.timestamp) && item.timestamp > 0
+            ? item.timestamp
+            : 0
+        };
+      });
+    return { history: migratedHistory, lessons: [], gaps: [] };
   },
 
   _saveData(data) {
