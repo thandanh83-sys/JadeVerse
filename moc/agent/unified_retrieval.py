@@ -692,7 +692,11 @@ class UnifiedRetrieval:
         unified_results = unified_results[:MAX_UNIFIED_RESULTS]
 
         branches = {
-            "exact": any("exact" in hit["matched_branches"] for hit in literary),
+            "exact": any(
+                any(branch in {"exact", "datahub_exact_id", "datahub_exact_title"}
+                    for branch in hit["matched_branches"])
+                for hit in literary
+            ),
             "exact_path": any("exact_path" in hit["matched_branches"] for hit in literary + internal),
             "bm25_mml": any("bm25_mml" in hit["matched_branches"] for hit in literary + internal),
             "alias": any("alias" in hit["matched_branches"] for hit in literary),
@@ -744,7 +748,8 @@ class UnifiedRetrieval:
                 "unique_candidates_after_dedup": len(unique_keys),
                 "datahub_enriched_candidates": sum(
                     1 for hit in literary
-                    if hit.get("source_path") or hit.get("content_path") or hit.get("metadata_path")
+                    if any(branch.startswith("datahub_") for branch in hit.get("matched_branches", []))
+                    or hit.get("source_path") or hit.get("content_path") or hit.get("metadata_path")
                     or hit["record"].get("source_url")
                 ),
                 "zero_evidence_rate": 1.0 if evidence_count == 0 else 0.0,
