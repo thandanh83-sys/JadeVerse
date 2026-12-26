@@ -131,6 +131,15 @@ def _json_object(value: Any) -> dict[str, Any]:
     return parsed if isinstance(parsed, dict) else {}
 
 
+def _stable_work_id(raw: Mapping[str, Any], fallback: str = "") -> str:
+    """Normalize source IDs that may themselves be stored as path#id."""
+    for key in ("_moc_source_id", "workId", "work_id", "id"):
+        value = str(raw.get(key) or "").strip()
+        if value:
+            return value.rsplit("#", 1)[-1]
+    return str(fallback or "").strip().rsplit("#", 1)[-1]
+
+
 def _first_string(raw: Mapping[str, Any], keys: tuple[str, ...]) -> str:
     for key in keys:
         value = raw.get(key)
@@ -663,7 +672,7 @@ class UnifiedRetrieval:
                 str(row["id"]).rsplit("#", 1)[-1],
                 str(raw.get("_moc_source_id") or "").strip(),
                 str(raw.get("workId") or raw.get("work_id") or "").strip(),
-                str(raw.get("id") or "").strip(),
+                str(raw.get("id") or "").strip().rsplit("#", 1)[-1],
             }
             if not (wanted & stable_ids):
                 continue
@@ -936,10 +945,7 @@ class UnifiedRetrieval:
         work_author_uncertain: set[str] = set()
         for row in rows:
             raw = _json_object(row["raw_json"] if "raw_json" in columns else "{}")
-            work_id = str(
-                raw.get("_moc_source_id") or raw.get("id")
-                or str(row["id"]).rsplit("#", 1)[-1]
-            ).strip()
+            work_id = _stable_work_id(raw, str(row["id"]))
             row_work_ids[str(row["id"])] = work_id
             field_map = work_metadata.setdefault(work_id, {})
             author_status = " ".join(
@@ -1436,10 +1442,7 @@ class UnifiedRetrieval:
             if not isinstance(record, Mapping):
                 return True
             raw = _json_object(record.get("raw_json"))
-            work_id = str(
-                raw.get("_moc_source_id") or raw.get("id")
-                or str(item.get("canonical_id") or "").rsplit("#", 1)[-1]
-            ).strip()
+            work_id = _stable_work_id(raw, str(item.get("canonical_id") or ""))
             attribution_status = " ".join(
                 str(raw.get(key) or "")
                 for key in ("authorshipStatus", "attributionStatus", "_moc_authorship_status")
@@ -1580,10 +1583,7 @@ class UnifiedRetrieval:
             if not source_path:
                 return "record:" + canonical_id
             if "/tac-pham/" in ("/" + source_path.lstrip("/").casefold()):
-                return "work:" + str(
-                    raw.get("_moc_source_id") or raw.get("workId") or raw.get("work_id")
-                    or raw.get("id") or stable_id
-                ).strip()
+                return "work:" + _stable_work_id(raw, stable_id)
             return "record:" + canonical_id
 
         requested_source_types = _requested_source_types(raw_query)
