@@ -462,6 +462,59 @@ class UnifiedRetrievalTests(unittest.TestCase):
         self.assertEqual(tiers["work-a"], 2)
         self.assertEqual(tiers["work-b"], 3)
 
+    def test_low_specificity_bm25_noise_is_rejected_without_changing_store_scores(self):
+        class FakeIndex:
+            def run_pipeline(self, query):
+                return {
+                    "score_data": {
+                        "corpus_rows": [], "exact_scores": {},
+                        "bm25_scores": {"work-a": 1.0}, "lev_scores": {},
+                        "jaccard_scores": {},
+                    },
+                    "breakdowns": {"work-a": {"total": 1.0, "has_evidence": 1.0}},
+                    "graph_hits": [],
+                }
+
+        result = UnifiedRetrieval(self.db, FakeIndex()).retrieve(
+            "quantum blockchain exoplanet 2099"
+        )
+        self.assertEqual(result["literary_evidence"], [])
+        self.assertEqual(result["diagnostics"]["zero_literary_evidence_rate"], 1.0)
+
+    def test_follow_up_query_uses_retrieved_conversation_context(self):
+        self.db.execute("DELETE FROM turns")
+        self.db.execute(
+            "INSERT INTO turns(id,query,answer,intent,created_at) VALUES(?,?,?,?,?)",
+            (2, "Hồ Xuân Hương", "Bánh trôi nước là một tác phẩm thơ của Hồ Xuân Hương.",
+             "author_work_lookup", "2026-12-26"),
+        )
+        self.db.execute("""
+            INSERT INTO knowledge(id,title,author,body,text_status,raw_json)
+            VALUES(?,?,?,?,?,?)
+        """, ("work-b", "Bánh trôi nước", "Hồ Xuân Hương",
+              "Thân em vừa trắng lại vừa tròn", "complete", "{}"))
+        self.db.commit()
+
+        class FakeIndex:
+            def run_pipeline(self, query):
+                exact = {"work-b": 5.0} if "banh troi nuoc" in query.lower() else {}
+                breakdowns = {"work-b": {"total": 5.0}} if exact else {}
+                return {
+                    "score_data": {
+                        "corpus_rows": [], "exact_scores": exact,
+                        "bm25_scores": {}, "lev_scores": {}, "jaccard_scores": {},
+                    },
+                    "breakdowns": breakdowns,
+                    "graph_hits": [],
+                }
+
+        result = UnifiedRetrieval(self.db, FakeIndex()).retrieve(
+            "còn tác phẩm nào khác của bà?"
+        )
+        self.assertTrue(result["diagnostics"]["contextual_query_used"])
+        self.assertEqual(result["literary_evidence"][0]["canonical_id"], "work-b")
+        self.assertTrue(result["conversation_context"])
+
 
 if __name__ == "__main__":
     unittest.main()
