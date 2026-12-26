@@ -8343,8 +8343,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 3741,
-      "sha256": "6ba1cdd8b8d13ab345726aeaf032ab1ecfc06a501eb986163a40ba25f0d14ce2"
+      "bytes": 3803,
+      "sha256": "30f44ee82ff0d0bf0e0ee5ddb75bf8941390a6a8609e623a76e6deb68122dd24"
     },
     {
       "id": "file:./js/runtime/moc-core.js",
