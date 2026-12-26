@@ -24,8 +24,10 @@ class MocBenchmarkContractTests(unittest.TestCase):
             "query_id": "case-1",
             "query": "Tác phẩm kiểm thử",
             "category": "lookup",
+            "evidence_mode": "record",
             "relevant_records": [{
                 "id": "work-a",
+                "work_id": "work-a",
                 "path": "data/work.json",
                 "source_excerpt": "Một đoạn nguồn đã kiểm chứng.",
                 "source_excerpt_sha256": hashlib.sha256("Một đoạn nguồn đã kiểm chứng.".encode("utf-8")).hexdigest(),
@@ -45,8 +47,9 @@ class MocBenchmarkContractTests(unittest.TestCase):
     def test_wrong_source_excerpt_fails_closed(self):
         rows = [{
             "query_id": "case-1", "query": "Tác phẩm kiểm thử", "category": "lookup",
+            "evidence_mode": "record",
             "relevant_records": [{
-                "id": "work-a", "path": "data/work.json",
+                "id": "work-a", "work_id": "work-a", "path": "data/work.json",
                 "source_excerpt": "Đoạn văn bản không tồn tại trong nguồn.",
                 "source_excerpt_sha256": hashlib.sha256("Đoạn văn bản không tồn tại trong nguồn.".encode("utf-8")).hexdigest(),
             }],
@@ -64,7 +67,8 @@ class MocBenchmarkContractTests(unittest.TestCase):
     def test_abstention_case_cannot_claim_relevant_records(self):
         rows = [{
             "query_id": "case-1", "query": "Không có dữ liệu", "category": "lookup",
-            "relevant_records": [{"id": "work-a", "path": "data/work.json",
+            "evidence_mode": "record",
+            "relevant_records": [{"id": "work-a", "work_id": "work-a", "path": "data/work.json",
                                   "source_excerpt": "Một đoạn nguồn đã kiểm chứng.",
                                   "source_excerpt_sha256": hashlib.sha256("Một đoạn nguồn đã kiểm chứng.".encode("utf-8")).hexdigest()}],
             "forbidden_record_ids": [], "expect_abstain": True,
