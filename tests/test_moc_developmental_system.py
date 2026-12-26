@@ -9,7 +9,11 @@ class DevelopmentalSystemTests(unittest.TestCase):
   p=self.db.execute("SELECT payload_json FROM moc_life_events").fetchone()[0]
   self.assertNotIn("câu hỏi bí mật",p); self.assertFalse(self.s.audit()["privacy"]["conversation_is_literary_evidence"])
  def test_personality_requires_explicit_allowed_values(self):
-  self.assertEqual(self.s.set_personality({"detail":"detailed"},reviewer="mentor")["detail"],"detailed")
+  profile=self.s.set_personality({"detail":"detailed"},reviewer="mentor")
+  self.assertEqual(profile["detail"],"detailed")
+  self.assertEqual(profile["persona_count"],1)
+  self.assertEqual(profile["self_reference"],"Mộc")
+  self.assertEqual(profile["identity_id"],"moc.single-childlike.v2")
   with self.assertRaisesRegex(ValueError,"MOC_PERSONALITY_VALUE_INVALID"): self.s.set_personality({"caution":"reckless"},reviewer="mentor")
  def test_research_is_proposal_only(self):
   p=self.s.research_plan({"knowledge_gaps":["missing_source"],"research_questions":["Find source"]},["poem-1"])
