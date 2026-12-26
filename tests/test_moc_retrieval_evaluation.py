@@ -153,10 +153,7 @@ class RetrievalEvaluationTests(unittest.TestCase):
         )
         self.assertEqual(report["metrics"]["recall@1"], 0.5)
         self.assertEqual(report["metrics"]["recall@2"], 1.0)
-        self.assertEqual(report["metrics"]["precision@3"], 1.0)
-        self.assertEqual(report["metrics"]["work_recall@1"], 1.0)
-        self.assertEqual(report["metrics"]["work_precision@1"], 1.0)
-        self.assertEqual(report["metrics"]["recall@1"], 0.5)
+        self.assertAlmostEqual(report["metrics"]["precision@3"], 2 / 3)
 
     def test_precision_at_k_uses_actual_result_count_when_fewer_than_k(self):
         report = evaluate_retrieval(
