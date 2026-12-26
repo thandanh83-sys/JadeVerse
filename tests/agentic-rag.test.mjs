@@ -217,6 +217,71 @@ test('RagEngine resolves an exact file path before title search and hydrates ver
 });
 
 
+
+test('RagEngine marks original-text hydration failures as DataHub degradation', async () => {
+    const engine = new RagEngine();
+    const id = 'work-datahub-failure';
+    const invokeCapability = async (_capability, method) => {
+        if (method === 'resolveIdFromPath') {
+            return { id, group: 'tinh-hoa', matchedPath: 'van-ban/work.json', pathKind: 'content' };
+        }
+        if (method === 'getMetadata') {
+            return {
+                id,
+                group: 'tinh-hoa',
+                data: {
+                    id,
+                    title: 'Tác phẩm cần xác minh',
+                    contentFile: 'van-ban/work.json',
+                    referenceStatus: 'verified'
+                }
+            };
+        }
+        if (method === 'getDetail') return { content: 'Metadata chi tiết chưa thay thế văn bản gốc.' };
+        if (method === 'getWorkContent') throw new Error('source file unavailable');
+        throw new Error('Unexpected DataHub method: ' + method);
+    };
+    const result = await engine.retrieve('data/van-ban/work.json', {
+        invokeCapability,
+        requestContext: {},
+        plan: {
+            intent: 'lookup',
+            graphExpansion: false,
+            limits: { maxPrimaryRecords: 3, maxGraphSeeds: 1, maxRelatedRecords: 1 }
+        }
+    });
+    assert.equal(result.records.length, 1);
+    assert.equal(result.datahub.status, 'degraded');
+    assert.equal(result.datahub.failures.some(item =>
+        item.method === 'getWorkContent' && item.critical === true
+    ), true);
+});
+
+test('RagEngine refuses synthesis after a critical DataHub evidence failure', async () => {
+    const engine = new RagEngine();
+    let synthesisCalled = false;
+    engine.retrieve = async () => ({
+        records: [{ id: 'work-a', title: 'Tác phẩm A', content: 'Unverified fallback text.' }],
+        assessment: { decision: 'synthesize', recordCount: 1, usefulRecordCount: 1 },
+        datahub: {
+            status: 'degraded',
+            failures: [{ method: 'getWorkContent', id: 'work-a', critical: true }]
+        }
+    });
+    engine.moc = {
+        answer: () => {
+            synthesisCalled = true;
+            return { answer: 'Không được phép tổng hợp.', source: 'moc-native-grounded', meta: [] };
+        }
+    };
+    const result = await engine.ask('Phân tích Tác phẩm A');
+    assert.equal(synthesisCalled, false);
+    assert.equal(result.source, 'moc-rag-degraded');
+    assert.equal(result.datahubStatus, 'degraded');
+    assert.match(result.answer, /dừng tổng hợp/i);
+});
+
+
 test('Agentic RAG consumes the structured Input Understanding query, intent, reference and entities', () => {
     const plan = AgenticRagPlanner.plan('Còn nghệ thuật thì sao?', {
         retrievalQuery: 'Còn nghệ thuật thì sao?',
