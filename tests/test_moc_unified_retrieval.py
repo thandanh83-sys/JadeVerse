@@ -1,6 +1,8 @@
 import json
 import sqlite3
+import tempfile
 import unittest
+from pathlib import Path
 
 from moc.agent.local_agent import LocalStore
 from moc.agent.unified_retrieval import normalize_path, path_parts, UnifiedRetrieval
@@ -99,6 +101,35 @@ class UnifiedRetrievalTests(unittest.TestCase):
         self.assertEqual(len(keys), len(set(keys)))
         self.assertTrue(result["conversation_context"])
         self.assertIn("conversation_context", result["conversation_context"][0]["provenance"])
+
+    def test_public_agent_api_returns_three_separate_evidence_lanes(self):
+        from moc.agent.local_agent import MocLocalAgent
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            corpus = root / "corpus.jsonl"
+            corpus.write_text(json.dumps({
+                "id": "integration-work", "title": "Bài thơ tích hợp",
+                "author": "Tác giả A", "text": ["Trăng sáng bên sông"],
+                "textStatus": "complete",
+                "sourcePath": "data/van/tac-pham/danh-gia/thi-ca/integration-work.json"
+            }, ensure_ascii=False), encoding="utf-8")
+            agent = MocLocalAgent(root / "agent.sqlite3")
+            try:
+                agent.ingest(corpus)
+                agent.store.db.execute("""
+                    INSERT INTO internal_files(path,extension,content,content_sha256,byte_size,redactions)
+                    VALUES(?,?,?,?,?,?)
+                """, ("moc/agent/local_agent.py", ".py", "class MocLocalAgent", "digest", 20, 0))
+                agent.store.db.commit()
+                result = agent.unified_search("Bài thơ tích hợp")
+                self.assertEqual(result["literary_evidence"][0]["canonical_id"], "integration-work")
+                self.assertNotIn("moc/agent/local_agent.py", [
+                    item["canonical_id"] for item in result["literary_evidence"]
+                ])
+                self.assertIsInstance(result["internal_references"], list)
+                self.assertIsInstance(result["conversation_context"], list)
+            finally:
+                agent.close()
 
 
 if __name__ == "__main__":
