@@ -1,3 +1,4 @@
+import ast
 import json
 import math
 import sqlite3
@@ -670,6 +671,20 @@ class RetrievalTests(unittest.TestCase):
         )
         self.assertTrue(all(hit.score > 0 and math.isfinite(hit.score) for hit in fts_hits))
         conn.close()
+
+
+    def test_store_has_one_canonical_definition_per_top_level_function(self):
+        store_path = Path(__file__).resolve().parents[1] / "moc" / "agent" / "store.py"
+        tree = ast.parse(store_path.read_text(encoding="utf-8"), filename=str(store_path))
+        definitions = {}
+        for node in tree.body:
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                definitions.setdefault(node.name, []).append(node.lineno)
+        duplicates = {
+            name: lines for name, lines in definitions.items() if len(lines) > 1
+        }
+        self.assertEqual(duplicates, {}, f"Duplicate top-level Store functions: {duplicates}")
+
 
 
 if __name__ == "__main__":
