@@ -111,3 +111,11 @@ finally:
 - diagnostics báo branch hits, branch hit rate, dedup ratio, DataHub enrichment, số lượng từng lane và zero-evidence rate. recall_gain_from_datahub hiện là 0 vì DataHub chỉ hydrate metadata, không tự sinh candidate.
 - Các trường path chuẩn hóa là khóa tra cứu không phân biệt hoa/thường; đường dẫn gốc luôn được giữ để truy vết. Không tự resolve .. hoặc thay đổi đường dẫn gốc.
 - Bộ API hợp nhất không thay đổi ask() và không nới LiteraryOnlyPolicy. Giao diện hỏi đáp văn học hiện hữu chỉ sử dụng bằng chứng văn học; các lane nội bộ/ngữ cảnh được trả riêng để runtime có thể kiểm soát quyền sử dụng.
+### Hợp nhất nhiều truy vấn và chỉ mục đường dẫn
+
+- Query router tạo tối đa 3 biến thể xác định cho truy vấn so sánh hoặc chuỗi truy vấn phân tách; mỗi nhánh gọi lại pipeline văn học v1.2 và lane tệp nội bộ, sau đó UnifiedCandidateMerger hợp nhất theo cặp (source_store, canonical_id).
+- Mỗi candidate giữ provenance theo nhánh và biến thể truy vấn. Tier là thứ tự ưu tiên hiển thị, không sửa công thức S_final.
+- Metadata Jaccard chỉ được ghi nhận như nhánh/provenance, không cộng điểm vào công thức đóng băng. Alias cũng không tự tạo bonus điểm; chúng chỉ tạo nhánh ứng viên tier 2.
+- SimHash64 trả tối đa 3 lexical-neighbour suggestions trong diagnostics với relationship_claimed=false. Gợi ý SimHash không tự tạo cạnh variant_of hoặc khẳng định hai tác phẩm là dị bản.
+- Path columns được đồng bộ bằng SQLite triggers khi knowledge.raw_json hoặc internal_files.path được thêm/cập nhật; index không chỉ backfill lúc khởi tạo.
+- DataHub file field được nhận diện như official metadata/source path cùng với sourcePath/sourceFile; contentFile và metadataFile vẫn là hai trường độc lập.
