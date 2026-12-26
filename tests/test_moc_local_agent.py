@@ -180,6 +180,43 @@ class MocLocalAgentTests(unittest.TestCase):
         self.assertIn("incomplete_transcription_source_gap", result.answer)
         self.assertIn("không tự phục dựng", result.answer)
 
+
+    def test_repeated_query_is_deterministic_across_turns(self):
+        self.agent.ingest(self.corpus)
+        first = self.agent.ask("Bài thơ A")
+        second = self.agent.ask("Bài thơ A")
+        self.assertEqual(first.evidence_ids, second.evidence_ids)
+        self.assertEqual(first.answer, second.answer)
+        self.assertEqual(
+            first.reasoning_trace.get("score_breakdown"),
+            second.reasoning_trace.get("score_breakdown"),
+        )
+        self.assertNotEqual(first.turn_id, second.turn_id)
+
+    def test_concurrent_agent_queries_do_not_leak_evidence_context(self):
+        from concurrent.futures import ThreadPoolExecutor
+
+        database_path = self.root / "concurrent-memory.sqlite3"
+        first_agent = MocLocalAgent(database_path)
+        second_agent = None
+        try:
+            first_agent.ingest(self.corpus)
+            second_agent = MocLocalAgent(database_path)
+            with ThreadPoolExecutor(max_workers=2) as executor:
+                future_a = executor.submit(first_agent.ask, "Bài thơ A")
+                future_b = executor.submit(second_agent.ask, "Bài thơ B")
+                result_a = future_a.result(timeout=20)
+                result_b = future_b.result(timeout=20)
+            self.assertIn("bai-tho-a", result_a.evidence_ids)
+            self.assertIn("bai-tho-b", result_b.evidence_ids)
+            self.assertNotIn("bai-tho-b", result_a.evidence_ids)
+            self.assertNotIn("bai-tho-a", result_b.evidence_ids)
+        finally:
+            if second_agent is not None:
+                second_agent.close()
+            first_agent.close()
+
+
     def test_memory_persists_across_agent_restart(self):
         database_path = self.root / "memory.sqlite3"
         self.agent.ingest(self.corpus)
