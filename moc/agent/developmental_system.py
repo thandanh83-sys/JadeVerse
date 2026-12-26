@@ -61,6 +61,8 @@ class DevelopmentalSystem:
         # Old profile data may retain style preferences, never a second identity.
         for key in IMMUTABLE_IDENTITY_FIELDS:
             merged[key] = DEFAULT[key]
+        if merged.get("voice") not in ALLOWED["voice"]:
+            merged["voice"] = DEFAULT["voice"]
         merged["version"] = DEFAULT["version"]
         return {**merged, "adaptation_mode": "task_focus_only", "automatic_personality_drift": False}
     def set_personality(self, changes: Mapping[str,str], *, reviewer: str):
