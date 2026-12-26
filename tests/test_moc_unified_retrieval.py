@@ -126,6 +126,13 @@ class UnifiedRetrievalTests(unittest.TestCase):
                 self.assertNotIn("moc/agent/local_agent.py", [
                     item["canonical_id"] for item in result["literary_evidence"]
                 ])
+                exact_path = agent.unified_search(
+                    "data/van/tac-pham/danh-gia/thi-ca/integration-work.json"
+                )
+                self.assertEqual(exact_path["literary_evidence"][0]["match_type"], "exact_path")
+                exact_internal = agent.unified_search("moc/agent/local_agent.py")
+                self.assertEqual(exact_internal["internal_references"][0]["match_type"], "exact_path")
+                self.assertEqual(exact_internal["literary_evidence"], [])
                 self.assertIsInstance(result["internal_references"], list)
                 self.assertIsInstance(result["conversation_context"], list)
             finally:
