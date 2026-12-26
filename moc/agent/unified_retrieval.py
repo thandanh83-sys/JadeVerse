@@ -545,11 +545,24 @@ class UnifiedRetrieval:
         # Follow-up pronouns resolve through context; they must not turn a title
         # mentioned in the previous answer into a mandatory title constraint.
         follow_up = bool(FOLLOW_UP_QUERY.search(normalize_text(query)))
+        author_phrases: set[str] = set()
+        for row in rows:
+            raw = _json_object(row["raw_json"] if "raw_json" in columns else "{}")
+            for field_name, values in values_for_row(row, raw):
+                if field_name == "author":
+                    author_phrases.update(
+                        normalize_text(value) for value in values
+                        if normalize_text(value)
+                    )
         query_constraints: set[str] = set()
         for row in rows:
             raw = _json_object(row["raw_json"] if "raw_json" in columns else "{}")
             for field_name, values in values_for_row(row, raw):
                 if follow_up and field_name == "title":
+                    continue
+                if field_name == "title" and any(
+                    normalize_text(value) in author_phrases for value in values
+                ):
                     continue
                 if any(phrase_in_query(value) for value in values if value not in (None, "")):
                     query_constraints.add(field_name)
@@ -564,12 +577,16 @@ class UnifiedRetrieval:
             title_norm = str(row["title_norm"] or "") if "title_norm" in columns else normalize_text(row["title"])
             if id_norm == q_norm:
                 matches.append(("datahub_exact_id", 1, 5.0))
-            if title_norm == q_norm:
+            if title_norm == q_norm and q_norm not in author_phrases:
                 matches.append(("datahub_exact_title", 1, 5.0))
 
             matched_fields: set[str] = set()
             for field_name, values in values_for_row(row, raw):
                 if follow_up and field_name == "title":
+                    continue
+                if field_name == "title" and any(
+                    normalize_text(value) in author_phrases for value in values
+                ):
                     continue
                 if any(phrase_in_query(value) for value in values if value not in (None, "")):
                     matched_fields.add(field_name)
