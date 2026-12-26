@@ -39,22 +39,33 @@ test('Mộc style prompt declares one consistent identity and pronoun set', () =
     assert.match(prompt, /Bạn là Mộc/);
     assert.match(prompt, /Tự xưng "Mộc"/);
     assert.doesNotMatch(prompt, /tự xưng là "Ta"/);
+    assert.match(prompt, /một nhân cách duy nhất/);
+    assert.match(prompt, /tò mò và ham học/);
     assert.equal(Identity.pronouns.self, 'Mộc');
     assert.equal(Identity.pronouns.user, 'Bạn');
 });
 
 test('Mộc personality contract defines values and explicit non-human boundaries', () => {
     assert.equal(MOC_PERSONALITY.name, 'Mộc');
+    assert.equal(MOC_PERSONALITY.personaCount, 1);
+    assert.equal(MOC_PERSONALITY.selfReference, 'Mộc');
     assert.ok(MOC_PERSONALITY.traits.includes('trung thực'));
     assert.ok(MOC_PERSONALITY.boundaries.some(value => value.includes('không tự nhận là con người')));
     assert.ok(MOC_PERSONALITY.boundaries.some(value => value.includes('quan hệ phụ thuộc')));
 });
 
 test('Personality adapts to task without changing core values', () => {
-    assert.equal(resolvePersonalityMode({ intent: 'programming', requestedDepth: 'deep' }).mode, 'technical');
-    assert.equal(resolvePersonalityMode({ intent: 'literature' }).mode, 'literary');
-    assert.equal(resolvePersonalityMode({ intent: 'emotional' }).mode, 'emotional');
-    assert.match(buildRagStylePrompt({ intent: 'math', requestedDepth: 'deep' }), /technical/);
+    const technical = resolvePersonalityMode({ intent: 'programming', requestedDepth: 'deep' });
+    const literary = resolvePersonalityMode({ intent: 'literature' });
+    const emotional = resolvePersonalityMode({ intent: 'emotional' });
+    assert.equal(technical.mode, 'single');
+    assert.equal(literary.mode, 'single');
+    assert.equal(emotional.mode, 'single');
+    assert.equal(technical.personaCount, 1);
+    assert.equal(technical.tone, literary.tone);
+    assert.equal(technical.tone, emotional.tone);
+    assert.equal(technical.taskFocus, 'technical');
+    assert.match(buildRagStylePrompt({ intent: 'math', requestedDepth: 'deep' }), /một nhân cách/);
 });
 
 test('Output filter only rejects false human or dependency claims', () => {
@@ -66,7 +77,7 @@ test('Output filter only rejects false human or dependency claims', () => {
 });
 
 test('Dialogue behavior is consistent and does not force ornamental follow-ups', () => {
-    assert.match(DialogueEngine.generateIntro('local-data', false), /Theo dữ liệu hiện có/);
+    assert.equal(DialogueEngine.generateIntro('local-data', false), '');
     assert.equal(DialogueEngine.generateFollowUp({ source: 'local-data', answer: 'Kết quả.' }), '');
     assert.equal(DialogueEngine.generateOutro(), '');
     assert.match(DialogueEngine.generateFollowUp({ source: 'local-data', answer: 'Kết quả.' }, { includeFollowUp: true }), /Câu hỏi gợi mở/);
