@@ -119,3 +119,10 @@ finally:
 - SimHash64 trả tối đa 3 lexical-neighbour suggestions trong diagnostics với relationship_claimed=false. Gợi ý SimHash không tự tạo cạnh variant_of hoặc khẳng định hai tác phẩm là dị bản.
 - Path columns được đồng bộ bằng SQLite triggers khi knowledge.raw_json hoặc internal_files.path được thêm/cập nhật; index không chỉ backfill lúc khởi tạo.
 - DataHub file field được nhận diện như official metadata/source path cùng với sourcePath/sourceFile; contentFile và metadataFile vẫn là hai trường độc lập.
+### Gọi Unified Retrieval từ CLI
+
+~~~powershell
+python -m moc.agent --unified-search "data/van/tac-pham/danh-gia/thi-ca/ten-tac-pham.json"
+~~~
+
+Trong phiên tương tác, dùng `/unified-search <truy vấn>` để xem EvidencePack JSON gồm ba lane. Lệnh này chỉ truy xuất và hiển thị kết quả; nó không biến internal_references thành bằng chứng cho câu trả lời văn học. `--once` vẫn là đường hỏi đáp văn học và không dùng đồng thời với `--unified-search`.
