@@ -9929,8 +9929,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 15218,
-      "sha256": "e52f63140f1454f6c2cdef06563134e8198b6e8675b192fa21b8fe24fdad5ad3"
+      "bytes": 15087,
+      "sha256": "2bc8d2900a9e48d93180a65cec807ec67176e88d0767110a8807441a6bd67a15"
     },
     {
       "id": "file:./tests/test_normalize_all.py",
