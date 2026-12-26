@@ -229,6 +229,14 @@ class AgentResult:
     reasoning_trace: dict[str, Any] = field(default_factory=dict)
     evidence_sources: list[dict[str, Any]] = field(default_factory=list)
     evidence_contract: dict[str, Any] = field(default_factory=lambda: {"version":"moc.evidence.v1","status":"empty","selectedIds":[],"items":[]})
+    claim_evidence_contract: dict[str, Any] = field(default_factory=lambda: {
+        "version": "moc.claim-evidence.v1",
+        "status": "empty",
+        "claims": [],
+        "supported_count": 0,
+        "derived_count": 0,
+        "unmapped_count": 0,
+    })
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -1635,6 +1643,200 @@ class IntentEngine:
             "request_contract": request_contract,
         }
 
+def _clean_claim_line(value: str) -> str:
+    text = str(value or "").strip().replace("**", "")
+    text = re.sub(r"^\s*[-*]\s+", "", text)
+    return text.strip()
+
+
+def _contains_normalized_phrase(line: str, value: Any) -> bool:
+    phrase = normalize(str(value or ""))
+    haystack = normalize(line)
+    if len(phrase) < 2 or not haystack:
+        return False
+    return bool(re.search(
+        rf"(?<![a-z0-9]){re.escape(phrase)}(?![a-z0-9])",
+        haystack,
+    ))
+
+
+def _build_claim_evidence_contract(
+    answer: str, records: list[dict[str, Any]]
+) -> dict[str, Any]:
+    """Map answer lines to exact source fields/spans or explicitly unmap them.
+
+    This deterministic projection is not semantic proof. Exact source matches
+    and computed observations are distinct; methodological caveats are
+    non-factual, and unmapped lines are never silently marked as verified.
+    """
+    claims: list[dict[str, Any]] = []
+    supported_count = 0
+    derived_count = 0
+    unmapped_count = 0
+    non_factual_count = 0
+
+    for line_number, raw_line in enumerate(str(answer or "").splitlines(), 1):
+        line = _clean_claim_line(raw_line)
+        if not line:
+            continue
+        normalized_line = normalize(line)
+        supports: list[dict[str, Any]] = []
+
+        for record in records:
+            record_id = str(record.get("id") or "")
+            try:
+                raw = json.loads(record.get("raw_json") or "{}")
+            except (TypeError, json.JSONDecodeError):
+                raw = {}
+            if not isinstance(raw, dict):
+                raw = {}
+
+            fields = (
+                ("id", record_id),
+                ("title", record.get("title")),
+                ("author", record.get("author")),
+                ("poem_number", record.get("poem_number")),
+                ("text_status", record.get("text_status")),
+                ("collection_title", raw.get("collectionTitle") or raw.get("collection_title")),
+            )
+            kind = str(record.get("record_kind") or "")
+            kind_labels = {
+                "poem": "Tác phẩm thơ (bài thơ độc lập)",
+                "poetry_collection": "Tập thơ",
+                "literary_work": "Tác phẩm văn học",
+            }
+            if kind in kind_labels:
+                fields = (*fields, ("record_kind", kind_labels[kind]))
+
+            field_matches: list[str] = []
+            for field_name, field_value in fields:
+                if field_value not in (None, "") and _contains_normalized_phrase(line, field_value):
+                    field_matches.append(field_name)
+
+            body = str(record.get("body") or "")
+            body_span = None
+            # A span is attached only when the displayed text occurs verbatim
+            # in the indexed source body; fuzzy overlap is not accepted.
+            if len(line) <= 240:
+                offset = body.find(line)
+                if offset >= 0:
+                    body_span = {
+                        "start_char": offset,
+                        "end_char": offset + len(line),
+                        "text": line,
+                    }
+
+            support_kind = None
+            transformation = None
+            if field_matches or body_span:
+                support_kind = "exact_source"
+            elif (
+                normalized_line.startswith("bang chung hien co")
+                or normalized_line.startswith("toan van:")
+                or normalized_line.startswith("chua co toan van")
+                or normalized_line.startswith("ban ghi tap hien chi chua metadata")
+            ):
+                support_kind = "derived_from_record"
+                transformation = "record_content_presence_or_body_measure"
+                field_matches.append("body_presence_or_absence")
+            elif normalized_line.startswith("mot so tu xuat hien lap trong du lieu"):
+                match = re.search(r":\s*(.+?)(?:\.\s*Đây chỉ|$)", line, flags=re.IGNORECASE)
+                terms = [
+                    item.strip(" .,:;")
+                    for item in (match.group(1).split(",") if match else [])
+                    if item.strip(" .,:;")
+                ]
+                body_norm = normalize(body)
+                term_matches = [
+                    term for term in terms
+                    if _contains_normalized_phrase(body_norm, term)
+                ]
+                if terms and len(term_matches) == len(terms):
+                    support_kind = "derived_from_record"
+                    transformation = "all_listed_terms_observed_in_source_body"
+                    field_matches.append("body.term_occurrence")
+            elif kind == "poetry_collection" and "collectionId" in raw and (
+                "ban ghi tap" in normalized_line or "cac bai tho thanh phan" in normalized_line
+            ):
+                support_kind = "derived_from_record"
+                transformation = "collection_link_metadata"
+                field_matches.append("collectionId")
+            elif (
+                ("chua ghi ro" in normalized_line or "unknown" in normalized_line)
+                and ("tac gia" in normalized_line or "trang thai" in normalized_line)
+            ):
+                support_kind = "derived_from_record"
+                transformation = "explicit_missing_metadata"
+                field_matches.append("field_absence")
+
+            if support_kind:
+                source_ref = _evidence_source_ref(record)
+                supports.append({
+                    "record_id": record_id,
+                    "source_path": source_ref.get("source_path"),
+                    "repository_path": source_ref.get("repository_path"),
+                    "identity_status": source_ref.get("identity_status"),
+                    "fields": sorted(set(field_matches)),
+                    "body_sha256": source_ref.get("extracted_body_sha256"),
+                    "body_span": body_span,
+                    "support_kind": support_kind,
+                    "transformation": transformation,
+                })
+
+        methodology_prefixes = (
+            "toi la moc toi se phan biet",
+            "nhan dinh cua moc",
+            "trich doan lam can cu",
+            "toi la moc toi chua tim thay ban ghi phu hop",
+            "toi la moc toi chua tim thay ban ghi phu hop trong kho tri thuc local",
+            "dieu nay khong chung minh thong tin khong ton tai",
+            "kho hien chua co ban tom tat da kiem chung rieng",
+            "moc khong tu tao noi dung tom tat",
+            "moc khong suy dien noi dung",
+            "can doi chieu them nguon dang tin cay",
+            "moc giu nguyen dau khuyet",
+            "van ban dang luu",
+            "cac ban ghi phu hop trong kho tri thuc",
+        )
+        is_methodology = any(normalized_line.startswith(prefix) for prefix in methodology_prefixes)
+
+        if supports:
+            status = "supported" if any(item["support_kind"] == "exact_source" for item in supports) else "derived"
+        elif is_methodology:
+            status = "non_factual"
+        else:
+            status = "unmapped"
+
+        if status == "supported":
+            supported_count += 1
+        elif status == "derived":
+            derived_count += 1
+        elif status == "non_factual":
+            non_factual_count += 1
+        else:
+            unmapped_count += 1
+
+        claims.append({
+            "claim_id": f"line-{line_number}",
+            "line_number": line_number,
+            "text": line,
+            "status": status,
+            "supports": supports,
+        })
+
+    overall = "empty" if not claims else ("complete" if unmapped_count == 0 else "partial")
+    return {
+        "version": "moc.claim-evidence.v1",
+        "status": overall,
+        "claims": claims,
+        "supported_count": supported_count,
+        "derived_count": derived_count,
+        "non_factual_count": non_factual_count,
+        "unmapped_count": unmapped_count,
+        "policy": "exact source matches and deterministic derivations are distinct; unmapped lines are not verified",
+    }
+
+
 class TextComposer:
     """Template-and-evidence generation, deliberately not an LLM."""
 
@@ -1811,6 +2013,7 @@ class MocLocalAgent:
         if len(original_query) > 5000:
             raise ValueError("MOC_INPUT_TOO_LONG: maximum 5000 Unicode code points")
         query = original_query.strip()
+        evidence_records: list[dict[str, Any]] = []
         if not query:
             raise ValueError("Câu hỏi không được để trống")
         query_inspection = self.untrusted_content_scanner.inspect(query)
@@ -1886,6 +2089,7 @@ class MocLocalAgent:
                     )
                 else:
                     records.append(record)
+            evidence_records = records
             result = TextComposer.compose(
                 query, intent, records,
                 response_style=self.store.get_preference("response_style", "balanced"),
@@ -1991,12 +2195,28 @@ class MocLocalAgent:
             result.evidence_ids = []
             result.source_urls = []
             result.confidence = 0.0
+            evidence_records = []
+            result.evidence_sources = []
+            result.evidence_contract = {
+                "version": "moc.evidence.v2",
+                "status": "empty",
+                "selected_ids": [],
+                "items": [],
+                "selectedIds": [],
+            }
+
+        result.claim_evidence_contract = _build_claim_evidence_contract(
+            result.answer, evidence_records
+        )
+        if result.reasoning_trace:
+            result.reasoning_trace["claim_evidence_contract"] = result.claim_evidence_contract
 
         attestation = self.output_attestor.issue_and_verify(
             result.answer,
             request_id=secrets.token_urlsafe(12),
             evidence_ids=result.evidence_ids,
             evidence_sources=result.evidence_sources,
+            claim_evidence_contract=result.claim_evidence_contract,
         )
         result.verification_code = attestation.code
         result.verified = True
