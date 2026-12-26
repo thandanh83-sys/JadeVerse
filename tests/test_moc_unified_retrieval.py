@@ -444,28 +444,10 @@ class UnifiedRetrievalTests(unittest.TestCase):
 
         engine = UnifiedRetrieval(self.db, FakeIndex())
         self.assertTrue(engine.include_datahub_metadata)
-
-    def test_datahub_metadata_lane_can_be_disabled_for_controlled_ablation(self):
-        class FakeIndex:
-            def run_pipeline(self, query):
-                return {
-                    "score_data": {
-                        "corpus_rows": [], "exact_scores": {},
-                        "bm25_scores": {}, "lev_scores": {},
-                    },
-                    "breakdowns": {}, "graph_hits": [],
-                }
-
-        engine = UnifiedRetrieval(self.db, FakeIndex(), include_datahub_metadata=False)
+        with self.assertRaises(AttributeError):
+            engine.include_datahub_metadata = False
         result = engine.retrieve("Nguyễn Trãi")
-        self.assertFalse(result["diagnostics"]["branch_hits"]["datahub_metadata"])
-        self.assertEqual(result["diagnostics"]["datahub_enriched_candidates"], 0)
-        self.assertEqual(result["diagnostics"]["branch_latency_ms"]["datahub_metadata_ms"], 0.0)
-        self.assertFalse(any(
-            branch.startswith("datahub_")
-            for hit in result["literary_evidence"]
-            for branch in hit.get("matched_branches", [])
-        ))
+        self.assertTrue(result["diagnostics"]["datahub_enabled"])
 
     def test_datahub_normalized_exact_id_keeps_exact_anchor(self):
         class FakeIndex:
@@ -1009,7 +991,7 @@ class UnifiedRetrievalCanonicalWorkRegressionTests(unittest.TestCase):
 
 
 class UnifiedRetrievalAttributionRegressionTests(unittest.TestCase):
-    def test_disputed_author_attribution_is_not_a_hard_author_match(self):
+    def test_disputed_author_attribution_is_retrievable_but_explicitly_qualified(self):
         db = sqlite3.connect(":memory:")
         db.row_factory = sqlite3.Row
         db.executescript("""
@@ -1032,6 +1014,22 @@ class UnifiedRetrievalAttributionRegressionTests(unittest.TestCase):
             INSERT INTO knowledge(id,title,author,body,text_status,raw_json)
             VALUES(?,?,?,?,?,?)
         """, (
+            "van/tac-pham/van-ban/thi-ca/banh-troi-nuoc.json#banh-troi-nuoc",
+            "Bánh Trôi Nước", "Hồ Xuân Hương", "Thân em vừa trắng lại vừa tròn",
+            "complete", json.dumps({
+                "id": "banh-troi-nuoc",
+                "_moc_source_id": "banh-troi-nuoc",
+                "_moc_source_path": "van/tac-pham/van-ban/thi-ca/banh-troi-nuoc.json",
+                "_moc_repo_path": "data/van/tac-pham/van-ban/thi-ca/banh-troi-nuoc.json",
+                "author": "Hồ Xuân Hương",
+                "authorId": "tac-gia-ho-xuan-huong",
+                "loai_hinh": "thi-ca",
+            }, ensure_ascii=False),
+        ))
+        db.execute("""
+            INSERT INTO knowledge(id,title,author,body,text_status,raw_json)
+            VALUES(?,?,?,?,?,?)
+        """, (
             "van/tac-pham/van-ban/thi-ca/luu-huong-ky.json#luu-huong-ky",
             "Lưu Hương Ký",
             "Tác giả được quy thuộc Hồ Xuân Hương; tác quyền còn tranh luận",
@@ -1040,8 +1038,12 @@ class UnifiedRetrievalAttributionRegressionTests(unittest.TestCase):
                 "id": "luu-huong-ky",
                 "_moc_source_id": "luu-huong-ky",
                 "_moc_source_path": "van/tac-pham/van-ban/thi-ca/luu-huong-ky.json",
+                "_moc_repo_path": "data/van/tac-pham/van-ban/thi-ca/luu-huong-ky.json",
                 "author": "Tác giả được quy thuộc Hồ Xuân Hương; tác quyền còn tranh luận",
+                "traditionalAttributionId": "tac-gia-ho-xuan-huong",
+                "authorshipStatus": "disputed",
                 "verificationStatus": "research_source_only",
+                "loai_hinh": "thi-ca",
             }, ensure_ascii=False),
         ))
         db.commit()
@@ -1058,10 +1060,16 @@ class UnifiedRetrievalAttributionRegressionTests(unittest.TestCase):
 
         try:
             result = UnifiedRetrieval(db, FakeIndex()).retrieve("Hồ Xuân Hương")
-            self.assertNotIn(
-                "van/tac-pham/van-ban/thi-ca/luu-huong-ky.json#luu-huong-ky",
-                [item["canonical_id"] for item in result["literary_evidence"]],
+            disputed = next(
+                item for item in result["literary_evidence"]
+                if item["canonical_id"].endswith("#luu-huong-ky")
             )
+            self.assertIn("datahub_disputed_author", disputed["matched_branches"])
+            self.assertEqual(disputed["attribution_status"], "disputed")
+            self.assertEqual(
+                disputed["answer_qualification"], "traditional_attribution_disputed"
+            )
+            self.assertGreaterEqual(disputed["tier"], 3)
         finally:
             db.close()
 

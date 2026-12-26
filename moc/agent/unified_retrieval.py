@@ -174,7 +174,10 @@ class UnifiedCandidateMerger:
                 current["provenance"] = list(dict.fromkeys(
                     current.get("provenance", []) + candidate.get("provenance", [])
                 ))
-                for field in ("source_path", "repository_path", "content_path", "metadata_path"):
+                for field in (
+                    "source_path", "repository_path", "content_path", "metadata_path",
+                    "matched_author", "attribution_status", "answer_qualification",
+                ):
                     if not current.get(field) and candidate.get(field):
                         current[field] = candidate[field]
         return list(merged.values())
@@ -189,14 +192,17 @@ class UnifiedRetrieval:
         literary_index: Any,
         feedback_counts_provider: Any = None,
         now_provider: Any = None,
-        include_datahub_metadata: bool = True,
     ):
         self.db = connection
         self.index = literary_index
         self.feedback_counts_provider = feedback_counts_provider
         self.now_provider = now_provider
-        self.include_datahub_metadata = bool(include_datahub_metadata)
         self._ensure_schema()
+
+    @property
+    def include_datahub_metadata(self) -> bool:
+        """DataHub metadata enrichment is mandatory; there is no runtime OFF switch."""
+        return True
 
     def _ensure_schema(self) -> None:
         knowledge_columns = {
@@ -411,6 +417,7 @@ class UnifiedRetrieval:
         if branches & {
             "datahub_author", "datahub_genre", "datahub_edition",
             "datahub_status", "datahub_script", "datahub_form",
+            "datahub_disputed_author",
         }:
             return True
         # Multiple exact title phrases joined by "and/và" are a comparison,
@@ -750,6 +757,9 @@ class UnifiedRetrieval:
             return [
                 ("title", collect(row["title"], raw.get("title"))),
                 ("author", author_values),
+                ("disputed_author_ids", collect(
+                    raw.get("traditionalAttributionId"), raw.get("traditional_attribution_id")
+                )),
                 ("genre", collect(
                     row["genre"] if "genre" in columns else None,
                     raw.get("genreIds"), raw.get("genre_ids"), raw.get("genre"),
@@ -805,6 +815,32 @@ class UnifiedRetrieval:
                 field_map.setdefault(field_name, []).extend(values)
 
         author_phrases: set[str] = set()
+        author_ids_by_name: dict[str, set[str]] = {}
+        for row in rows:
+            raw = _json_object(row["raw_json"] if "raw_json" in columns else "{}")
+            author_id = str(raw.get("authorId") or raw.get("author_id") or "").strip()
+            author_value = str(
+                row["author"] if "author" in columns else raw.get("author") or ""
+            ).strip()
+            attribution_status = normalize_text(
+                str(raw.get("authorshipStatus") or raw.get("attributionStatus") or "")
+            )
+            if author_id and author_value and not any(
+                marker in attribution_status for marker in ("disputed", "uncertain", "contested")
+            ) and not any(marker in normalize_text(author_value) for marker in (
+                "quy thuoc", "tranh luan", "chua xac dinh", "nghi van",
+            )):
+                author_ids_by_name.setdefault(normalize_text(author_value), set()).add(
+                    normalize_text(author_id)
+                )
+        query_author_names = [
+            name for name in author_ids_by_name if phrase_in_query(name)
+        ]
+        query_author_ids = set().union(*(
+            author_ids_by_name[name] for name in query_author_names
+        )) if query_author_names else set()
+        query_author_name = query_author_names[0] if query_author_names else ""
+
         for field_map in work_metadata.values():
             author_phrases.update(
                 normalize_text(value) for value in field_map.get("author", [])
@@ -853,6 +889,20 @@ class UnifiedRetrieval:
                     matched_fields.add(field_name)
                     matches.append(("datahub_" + field_name, 1, 0.0))
 
+            disputed_author_ids = {
+                normalize_text(value)
+                for value in work_metadata.get(work_id, {}).get("disputed_author_ids", [])
+                if normalize_text(value)
+            }
+            disputed_author_match = bool(
+                query_author_ids and query_author_ids.intersection(disputed_author_ids)
+            )
+            if disputed_author_match:
+                # Keep disputed traditional attribution discoverable, but label
+                # it explicitly and rank it below confirmed author matches.
+                matched_fields.add("author")
+                matches.append(("datahub_disputed_author", 3, 0.0))
+
             if query_constraints and not query_constraints.issubset(matched_fields):
                 # Exact title constraints are alternatives when comparing works;
                 # a row only needs to match one of the title phrases in the query.
@@ -874,8 +924,15 @@ class UnifiedRetrieval:
                 "canonical_id": record_id,
                 # Only exact ID/title anchors are Tier 1. Metadata constraints
                 # admit candidates but must not silently outrank Store-scored matches.
-                "tier": 1 if exact_anchor else 2,
+                "tier": 1 if exact_anchor else (
+                    3 if "datahub_disputed_author" in branches else 2
+                ),
                 "match_type": branches[0],
+                "matched_author": query_author_name if disputed_author_match else "",
+                "attribution_status": "disputed" if disputed_author_match else "",
+                "answer_qualification": (
+                    "traditional_attribution_disputed" if disputed_author_match else ""
+                ),
                 "score": score,
                 "record": dict(row),
                 "repository_path": _first_string(raw, ("_moc_repo_path",)),
@@ -1277,6 +1334,14 @@ class UnifiedRetrieval:
             normalize_text(raw_query)
             if normalize_text(raw_query) in known_author_values else ""
         )
+        if author_scope_query:
+            for item in literary:
+                if "datahub_disputed_author" in item.get("matched_branches", []):
+                    # A disputed traditional attribution remains discoverable,
+                    # but it must rank below confirmed author matches.
+                    item["tier"] = max(3, int(item.get("tier", 99)))
+                    item["attribution_status"] = "disputed"
+                    item["answer_qualification"] = "traditional_attribution_disputed"
         literary = [
             item for item in literary
             if self._passes_query_evidence_gate(
@@ -1294,10 +1359,17 @@ class UnifiedRetrieval:
             and (
                 not author_scope_query
                 or (
-                    normalize_text(
-                        str(item.get("record", {}).get("author") or "").split(";", 1)[0].split("(", 1)[0]
-                    ) == author_scope_query
-                    and is_verified_author_record(item)
+                    (
+                        normalize_text(str(item.get("matched_author") or ""))
+                        == author_scope_query
+                        or normalize_text(
+                            str(item.get("record", {}).get("author") or "").split(";", 1)[0].split("(", 1)[0]
+                        ) == author_scope_query
+                    )
+                    and (
+                        is_verified_author_record(item)
+                        or "datahub_disputed_author" in item.get("matched_branches", [])
+                    )
                 )
             )
             and (
@@ -1483,6 +1555,7 @@ class UnifiedRetrieval:
                 # never report an unmeasured value as a factual zero.
                 "recall_gain_from_datahub": None,
                 "recall_gain_status": "not_measured_without_ground_truth",
+                "datahub_enabled": self.include_datahub_metadata,
                 "candidate_observations_before_dedup": branch_observations,
                 "unique_candidates_after_dedup": len(unique_keys),
                 "datahub_enriched_candidates": sum(

@@ -187,35 +187,19 @@ jobs:
           cat moc-retrieval-realworld-report.json
           python -m moc.agent --db /tmp/moc-retrieval-benchmark.sqlite3 --evaluate-retrieval --benchmark tests/fixtures/moc-retrieval-realworld-40.jsonl > moc-retrieval-realworld-40-report.json
           cat moc-retrieval-realworld-40-report.json
-      - name: Measure paired DataHub metadata ablation
-        run: |
-          python -m moc.agent --ingest-all --data-root data --db /tmp/moc-retrieval-no-datahub.sqlite3
-          python -m moc.agent --db /tmp/moc-retrieval-no-datahub.sqlite3 --disable-datahub-metadata --evaluate-retrieval --benchmark tests/fixtures/moc-retrieval-realworld-40.jsonl > moc-retrieval-realworld-40-no-datahub-report.json
-          cat moc-retrieval-realworld-40-no-datahub-report.json
           python - <<'PY'
           import json
           from pathlib import Path
-          enabled = json.loads(Path("moc-retrieval-realworld-40-report.json").read_text(encoding="utf-8"))
-          disabled = json.loads(Path("moc-retrieval-realworld-40-no-datahub-report.json").read_text(encoding="utf-8"))
-          if enabled["case_count"] != disabled["case_count"]:
-              raise SystemExit("Paired benchmark case counts differ")
-          keys = ("mrr", "coverage", "recall@1", "recall@3", "work_recall@1", "work_recall@3", "precision@3", "work_precision@3", "exact_id_accuracy_at_1", "source_path_accuracy_at_1", "false_positive_rate", "abstention_accuracy", "mean_latency_ms")
-          metrics = {}
-          for key in keys:
-              on_value = enabled["metrics"].get(key)
-              off_value = disabled["metrics"].get(key)
-              metrics[key] = {"datahub_enabled": on_value, "datahub_disabled": off_value,
-                              "delta_enabled_minus_disabled": (on_value - off_value) if isinstance(on_value, (int, float)) and isinstance(off_value, (int, float)) else None}
-          groups = {}
-          for group in sorted(set(enabled["metrics"].get("by_group", {})) | set(disabled["metrics"].get("by_group", {}))):
-              on_group = enabled["metrics"].get("by_group", {}).get(group, {})
-              off_group = disabled["metrics"].get("by_group", {}).get(group, {})
-              groups[group] = {key: {"datahub_enabled": on_group.get(key), "datahub_disabled": off_group.get(key),
-                                     "delta_enabled_minus_disabled": (on_group[key] - off_group[key]) if isinstance(on_group.get(key), (int, float)) and isinstance(off_group.get(key), (int, float)) else None}
-                               for key in ("coverage", "recall@1", "recall@3", "work_recall@1", "work_precision@3", "false_positive_rate", "mean_latency_ms")}
-          report = {"case_count": enabled["case_count"], "comparison": "same reviewed fixture and source corpus; only DataHub metadata candidate lane disabled in control run", "metrics": metrics, "by_group": groups}
-          Path("moc-retrieval-datahub-ablation-report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
-          print(json.dumps(report, ensure_ascii=False, indent=2))
+          for name in (
+              "moc-retrieval-benchmark-report.json",
+              "moc-retrieval-realworld-report.json",
+              "moc-retrieval-realworld-40-report.json",
+          ):
+              report = json.loads(Path(name).read_text(encoding="utf-8"))
+              metrics = report["metrics"]
+              assert report["datahub_policy"] == "mandatory_on", (name, report)
+              assert metrics["datahub_enabled_case_count"] == report["case_count"], (name, metrics)
+              assert metrics["datahub_disabled_case_count"] == 0, (name, metrics)
           PY
       - name: Upload retrieval benchmark report
         if: always()

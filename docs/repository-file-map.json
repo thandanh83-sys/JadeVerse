@@ -29,7 +29,7 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 655,
+    "fileCount": 656,
     "directoryCount": 106,
     "referenceEdgeCount": 2090,
     "unresolvedStaticReferenceCount": 0,
@@ -43,7 +43,7 @@
       "documentation": 17,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
-      "root-or-configuration": 41,
+      "root-or-configuration": 42,
       "styles": 6,
       "tests": 88
     },
@@ -65,12 +65,12 @@
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
-      "system-configuration": 39,
+      "system-configuration": 40,
       "system-maintenance": 10,
       "verification": 88,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 655
+    "filesWithMocFootprint": 656
   },
   "directories": [
     {
@@ -1258,8 +1258,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 15355,
-      "sha256": "fd09b6abcf16656828c2112a2d121c815502c1325e1d6b4c1edc9b7bcdafad63"
+      "bytes": 13222,
+      "sha256": "c6ab3ac64f5b7af0dfdcb8d332134fe116ba3df279d7964c25389a06f7780e54"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -8375,6 +8375,20 @@
       "sha256": "1a8e301d792627db1d691cea3a9685b8ec7a6d4f5b4a899508bce84690af252b"
     },
     {
+      "id": "file:./moc/agent/IDEAL_RETRIEVAL_ACCEPTANCE.md",
+      "path": "./moc/agent/IDEAL_RETRIEVAL_ACCEPTANCE.md",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "md",
+      "bytes": 5691,
+      "sha256": "ec0c2fcfe974b3f1aba4a8b65988a557ad387371aef6c821f8cba45bb0f5ef46"
+    },
+    {
       "id": "file:./moc/agent/MATHEMATICAL_SPEC.md",
       "path": "./moc/agent/MATHEMATICAL_SPEC.md",
       "category": "root-or-configuration",
@@ -8455,8 +8469,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 11009,
-      "sha256": "fa3fa32e59a8d2241235ace5caeb4583ca9f4268211b4acb4ac48a5f49d217b7"
+      "bytes": 10689,
+      "sha256": "0d7e4f1907d3a51c27d22403dbdcb57d4bf1c1ebb5865c4e06ffcd42aa02f079"
     },
     {
       "id": "file:./moc/agent/evaluation.py",
@@ -8469,8 +8483,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 20838,
-      "sha256": "3f9dbf51fbc69393c9626eaf7d668f558e410795d3e003cec868c0be313be51d"
+      "bytes": 25405,
+      "sha256": "fe2a640131a70262f5e0d996cf83c6b8ad51a0c99075da02d1e4eab3982a3f7b"
     },
     {
       "id": "file:./moc/agent/language.py",
@@ -8707,8 +8721,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 72833,
-      "sha256": "894e122ba997b514da64c1a5407f09aca8930db9f3f2dda17fd5df7056ebdca2"
+      "bytes": 76545,
+      "sha256": "5fe1b551adc43337709dee84d238eca20536eaf3b5ab97924911c3f5daa705d0"
     },
     {
       "id": "file:./moc/knowledge/README.md",
@@ -10051,8 +10065,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 17691,
-      "sha256": "2b920da46694d671421309a4c6df166e951aa3613c76cf3b3918c410a647cd8d"
+      "bytes": 20351,
+      "sha256": "d738f170ffa95106ecd59973c6773a05bbe5d1d27d75c5ad57cf973f3d10d846"
     },
     {
       "id": "file:./tests/test_moc_schema_adapter.py",
@@ -10079,8 +10093,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 57107,
-      "sha256": "5258bd71c77e2e4153502148729be7e0539a0b725c80a7fcce9728f966e0d547"
+      "bytes": 57683,
+      "sha256": "1f36ac924299a95469afe8dd4789c240dfff4f09d3e7adf0a60ef974b10b2c96"
     },
     {
       "id": "file:./tests/test_normalize_all.py",
