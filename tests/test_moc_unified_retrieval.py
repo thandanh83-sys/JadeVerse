@@ -96,11 +96,30 @@ class UnifiedRetrievalTests(unittest.TestCase):
             self.assertNotIn("datahub_author", hit["matched_branches"])
 
     def test_uncertainty_on_one_work_copy_blocks_confirmed_author_scope(self):
-        raw = {
+        # The catalogue copy (with authorId) is inserted before the qualified
+        # text copy, matching repository ingestion order.
+        catalogue_raw = json.loads(
+            self.db.execute(
+                "SELECT raw_json FROM knowledge WHERE id='work-a'"
+            ).fetchone()["raw_json"]
+        )
+        catalogue_raw.update({
+            "id": "work-a",
+            "_moc_source_id": "work-a",
+            "_moc_source_path": "van/tac-pham/danh-muc.json",
+            "_moc_repo_path": "data/van/tac-pham/danh-muc.json",
+            "author": "Nguyễn Trãi",
+            "authorId": "tac-gia-nguyen-trai",
+        })
+        self.db.execute(
+            "UPDATE knowledge SET raw_json=? WHERE id='work-a'",
+            (json.dumps(catalogue_raw, ensure_ascii=False),),
+        )
+        text_raw = {
             "id": "work-a", "_moc_source_id": "work-a",
             "_moc_source_path": "van/tac-pham/van-ban/thi-ca/work-a.json",
             "_moc_repo_path": "data/van/tac-pham/van-ban/thi-ca/work-a.json",
-            "authorId": "tac-gia-nguyen-trai",
+            "author": "Nguyễn Trãi (tác phẩm được gán)",
         }
         self.db.execute(
             "INSERT INTO knowledge(id,title,author,body,text_status,raw_json) "
@@ -109,7 +128,7 @@ class UnifiedRetrievalTests(unittest.TestCase):
                 "van/tac-pham/van-ban/thi-ca/work-a.json#work-a",
                 "Bài thơ A", "Nguyễn Trãi (tác phẩm được gán)",
                 "Trăng sáng bên sông", "incomplete",
-                json.dumps(raw, ensure_ascii=False),
+                json.dumps(text_raw, ensure_ascii=False),
             ),
         )
         self.db.commit()
