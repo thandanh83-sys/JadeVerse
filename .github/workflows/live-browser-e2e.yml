@@ -1,17 +1,11 @@
 name: Live Browser E2E — GitHub Pages
 
 on:
-  push:
+  # Run against GitHub Pages only after the exact main-branch deploy succeeds.
+  workflow_run:
+    workflows: ["Deploy to GitHub Pages"]
+    types: [completed]
     branches: [main]
-    paths:
-      - "index.html"
-      - "js/**"
-      - "css/**"
-      - "data/**"
-      - "assets/**"
-      - "sw.js"
-      - "tests/browser-smoke.mjs"
-      - ".github/workflows/live-browser-e2e.yml"
   workflow_dispatch:
 
 permissions:

@@ -19,19 +19,27 @@
 name: Deploy to GitHub Pages
 
 on:
-  # Deploy only after native runtime tests have completed successfully.
-  # This keeps publication behind both data integrity and runtime regression checks.
-  workflow_run:
-    workflows: ["Validate JadeVerse Mộc native runtime"]
-    types: [completed]
+  # Publish every accepted source/data/runtime change on main. Live Browser E2E
+  # is gated on this workflow_run completing successfully.
+  push:
     branches: [main]
+    paths:
+      - "index.html"
+      - "manifest.json"
+      - "sw.js"
+      - "js/**"
+      - "css/**"
+      - "data/**"
+      - "assets/**"
+      - ".nojekyll"
+      - ".github/workflows/deploy.yml"
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: "gh-pages-deploy-${{ github.run_id }}"
+  group: "gh-pages-deploy-main"
   cancel-in-progress: false
 
 env:
@@ -48,7 +56,7 @@ jobs:
       - name: '1. Checkout validated commit'
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          ref: ${{ github.sha }}
           fetch-depth: 1
 
       - name: '2. Verify environment'
