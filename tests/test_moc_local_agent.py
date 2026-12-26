@@ -133,18 +133,27 @@ class MocLocalAgentTests(unittest.TestCase):
         ).fetchall()
         self.assertEqual([row["id"] for row in matches], ["bai-tho-a"])
 
-    def test_v12_agent_requests_eight_primary_records(self):
+    def test_ask_routes_input_through_unified_retrieval(self):
         self.agent.ingest(self.corpus)
-        original_search = self.agent.store.search
+        original_unified_search = self.agent.store.unified_search
         captured = {}
 
-        def observed_search(query, limit=5):
-            captured["limit"] = limit
-            return original_search(query, limit=limit)
+        def observed_unified_search(query):
+            captured["query"] = query
+            return original_unified_search(query)
 
-        self.agent.store.search = observed_search
-        self.agent.ask("Bài thơ A")
-        self.assertEqual(captured["limit"], 8)
+        def legacy_search_must_not_run(*args, **kwargs):
+            raise AssertionError("ask() must use Unified Retrieval, not the legacy search path")
+
+        self.agent.store.unified_search = observed_unified_search
+        self.agent.store.search = legacy_search_must_not_run
+        result = self.agent.ask("Bài thơ A")
+
+        self.assertEqual(captured["query"], "Bài thơ A")
+        self.assertIn("bai-tho-a", result.evidence_ids)
+        self.assertEqual(result.reasoning_trace["input"]["intent"], "lookup")
+        self.assertTrue(result.reasoning_trace["retrieval"]["literary_matches"])
+        self.assertIn("exact", result.reasoning_trace["retrieval"]["literary_matches"][0]["matched_branches"])
 
     def test_incomplete_source_is_not_reconstructed(self):
         self.agent.ingest(self.corpus)
@@ -239,6 +248,25 @@ class MocLocalAgentTests(unittest.TestCase):
         ).fetchone())
         # The internal source index is not part of public literary retrieval.
         self.assertEqual(self.agent.store.search("CoreEngine"), [])
+
+    def test_unified_ask_keeps_internal_and_conversation_lanes_out_of_literary_answer(self):
+        self.agent.ingest(self.corpus)
+        repo_root = self.root / "repo"
+        (repo_root / "internal").mkdir(parents=True)
+        (repo_root / "internal" / "notes.py").write_text(
+            "Bài thơ A is mentioned in this internal source.",
+            encoding="utf-8",
+        )
+        self.agent.ingest_repository(repo_root)
+
+        result = self.agent.ask("Bài thơ A")
+
+        self.assertIn("bai-tho-a", result.evidence_ids)
+        self.assertNotIn("internal/notes.py", result.evidence_ids)
+        self.assertEqual(
+            result.reasoning_trace["retrieval"]["literary_matches"][0]["canonical_id"],
+            "bai-tho-a",
+        )
 
     def test_feedback_and_preferences_persist(self):
         self.agent.ingest(self.corpus)
