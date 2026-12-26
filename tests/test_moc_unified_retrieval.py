@@ -431,6 +431,20 @@ class UnifiedRetrievalTests(unittest.TestCase):
                 self.assertEqual(hit["score"], 0.0)
                 self.assertEqual(hit["tier"], 2)
 
+    def test_datahub_metadata_lane_is_enabled_by_default(self):
+        class FakeIndex:
+            def run_pipeline(self, query):
+                return {
+                    "score_data": {
+                        "corpus_rows": [], "exact_scores": {},
+                        "bm25_scores": {}, "lev_scores": {},
+                    },
+                    "breakdowns": {}, "graph_hits": [],
+                }
+
+        engine = UnifiedRetrieval(self.db, FakeIndex())
+        self.assertTrue(engine.include_datahub_metadata)
+
     def test_datahub_metadata_lane_can_be_disabled_for_controlled_ablation(self):
         class FakeIndex:
             def run_pipeline(self, query):
