@@ -44,6 +44,7 @@ async function getSession(signal) {
 }
 
 function localAgentOptedIn() {
+    if (globalThis.navigator?.onLine === false) return false;
     if (globalThis.MOC_LOCAL_AGENT_ENABLED === true) return true;
     const search = globalThis.location?.search;
     return typeof search === 'string' &&
