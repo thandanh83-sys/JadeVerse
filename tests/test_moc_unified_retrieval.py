@@ -763,6 +763,25 @@ class UnifiedRetrievalTests(unittest.TestCase):
         self.assertFalse(any("tac-gia/" in value for value in ids))
 
 
+    def test_unified_lane_does_not_label_lev_when_bm25_is_positive(self):
+        engine = UnifiedRetrieval(self.db, object())
+        pipeline = {
+            "score_data": {
+                "corpus_rows": [],
+                "exact_scores": {"work-a": 0.0},
+                "bm25_scores": {"work-a": 1.0},
+                "lev_scores": {},
+                "jaccard_scores": {},
+                "body_phrase_ids": set(),
+            },
+            "breakdowns": {"work-a": {"total": 1.0}},
+            "graph_hits": [],
+        }
+        hits = engine._literary_lane("Bài thơ B", pipeline)
+        hit = next(item for item in hits if item["canonical_id"] == "work-a")
+        self.assertIn("bm25_mml", hit["matched_branches"])
+        self.assertNotIn("levenshtein", hit["matched_branches"])
+
 
 class UnifiedRetrievalT1FocusRegressionTests(unittest.TestCase):
     def setUp(self):
