@@ -41,6 +41,64 @@
 Do not award final system acceptance while any of these blockers remains open. Store v1.2-FINAL-MASTER and its ranking weights remain frozen.
 
 
+## Latest implementation and acceptance update — 2026-12-26
+
+### Repository and verified source snapshot
+
+- Repository: `thandanh83-sys/JadeVerse`; branch: `main`.
+- Latest main HEAD when this checkpoint was refreshed: `4a97f7b2ac48161114b88699a43b06df94211176` (automated manifest update after review-protocol commit).
+- Latest fully green **code + CI source SHA**: `96cc549fc655d4834668e0fc8013f883cb142c02`.
+- Full Mộc Local Agent run: [51969542772](https://github.com/thandanh83-sys/JadeVerse/actions/runs/51969542772).
+- On the same source SHA, Browser E2E [51969542746](https://github.com/thandanh83-sys/JadeVerse/actions/runs/51969542746), Live Browser E2E [51969542749](https://github.com/thandanh83-sys/JadeVerse/actions/runs/51969542749), Focused RAG/DataHub [51969542793](https://github.com/thandanh83-sys/JadeVerse/actions/runs/51969542793), Pages deploy [51969542750](https://github.com/thandanh83-sys/JadeVerse/actions/runs/51969542750) and Auto Update Manifests [51969542727](https://github.com/thandanh83-sys/JadeVerse/actions/runs/51969542727) all completed SUCCESS.
+- Review protocol documentation was added at `moc/agent/REVIEW_PROTOCOL.md` (commit `13a3305fc6d02c639b0ad8f7706e68458316d297`). Its own full test/E2E acceptance run [51969973604](https://github.com/thandanh83-sys/JadeVerse/actions/runs/51969973604) plus Browser E2E [51969973531](https://github.com/thandanh83-sys/JadeVerse/actions/runs/51969973531) and Live E2E [51969973540](https://github.com/thandanh83-sys/JadeVerse/actions/runs/51969973540) was still running at this refresh; focused RAG/DataHub [51969973551](https://github.com/thandanh83-sys/JadeVerse/actions/runs/51969973551) and Pages deployment [51969973508](https://github.com/thandanh83-sys/JadeVerse/actions/runs/51969973508) passed. Do not conflate the green `96cc549` run with completion of the later doc-only commit's in-progress runs.
+
+### Implemented changes now covered by automated tests
+
+- JS `SmartInputParser` accepts canonical snake_case and legacy camelCase option names, sanitizes context entities/exclusion IDs consistently with Python, and handles null options.
+- The Mộc workflow runs five Node suites: Agentic RAG, Memory/Dialogue, semantic InputUnderstanding matrix, Language Adaptation, and ledger/cancellation. It also runs Python Local Agent, defensive skills, data validators, ingestion and strict audits.
+- Directory ingestion uses a SQLite savepoint: malformed later input rolls back the whole directory-ingest invocation. Tests cover a non-object JSON array member, a later corrupt JSON file and empty-corpus abstention.
+- Graph review export enumerates the unverified edges read-only; CI checks queue count against Graph audit and requires every decision to remain null/unverified.
+- Evidence Contract v2 and Claim–Evidence structural validators are integrated into the Python response pipeline and persisted before HMAC output attestation. Checks cover canonical source identity/path, content-reference parity, content availability/verification, rights consistency and safe body spans.
+- Source-conflict detection flags retrieved-record author disagreement and explicit disputed/conflict/uncertain markers; it does not choose a winner. The contract deliberately reports `semantic_entailment: not_proven`.
+- Browser memory migrates the legacy array key `vandao_ai_memory` into `vandao_memory_v2` only after a successful write. Multi-entity legacy turns do not select the first result when no focal entity is known.
+- `moc/agent/REVIEW_PROTOCOL.md` now defines the human review process and exact distribution/evidence requirements for the 1,000-case benchmark.
+
+### Exact results from Mộc run 51969542772
+
+- JS runtime regression suites: **88 passed, 0 failed**.
+- Python Mộc Local Agent suite: **224 passed**.
+- Defensive security skills: **9 passed**.
+- Catalogue/data validator tests: **9 passed**.
+- All workflow steps completed SUCCESS, including full ingestion, strict source audit, catalogue integrity, Graph audit, unverified-edge export, feedback audit, repository internal-file index, benchmark, DataHub paired ablation and Nguyễn Trãi unified retrieval smoke test.
+- Source integrity report: **944 records**, **298 source files**, **943 body-bearing records**, 1 collection metadata-only record excluded from body comparison; **0 ID/path/body errors**.
+- Catalogue: **94 works, 82 authors, 24 genres, 18 theory volumes**, **0 errors, 0 warnings**.
+- Internal repo index: **666/666 tracked files**, 0 read errors. Binary entries are indexed using the supported binary metadata/hash handling; this does not assert that binary payloads were decoded as text.
+- Graph: **1,167 nodes**, **31,591 edges**, **944/944 record-node coverage**, 0 structural violations; **1,016 edges remain unverified**.
+- The complete 1,016-edge queue was included in the artifact. Counts by relationship: `author_of=155`, `has_edition=280`, `has_status=418`, `in_genre=8`, `written_by=155`. No unverified edge was automatically promoted.
+- Feedback audit: 0 entries, 0 targets and 0 orphan targets. Store is structurally clean; there is no live feedback sample to measure learning or ranking impact.
+
+### Retrieval diagnostic and artifact
+
+- DataHub paired ablation uses the same 40-case diagnostic fixture and same corpus snapshot. DataHub ON: MRR/top-1 hit 1.0, false-positive rate 0%, mean latency approximately **1,177.998 ms**. DataHub OFF: MRR/top-1 hit 0.96875, work top-1 hit 0.85714, false-positive rate 7.03125%, mean latency approximately **833.537 ms**.
+- ON minus OFF: Recall@1 **+0.015625**, Recall@3 **+0.04166667**, work Recall@1 **+0.07142857**, work Recall@3 **+0.19047619**, Precision@1 **+0.03125**, Precision@3 **+0.09375**, false-positive rate **−0.0703125**, mean latency **+344.460776 ms**. Record Recall@1/@3 unchanged.
+- These are paired **diagnostic** results only. The 40-case fixture is not independently human-reviewed and cannot support a corpus-wide quality claim.
+- The separate 8-case regression benchmark in the same artifact reported false-positive rate **3.125%**; the small regression fixtures remain test seeds, not independent ground truth.
+- Artifact: [moc-retrieval-benchmark-reports — run 51969542772](https://github.com/thandanh83-sys/JadeVerse/actions/runs/51969542772/artifacts/17920915335). SHA-256: `2e58417cb3b43243812b2f1c46780c6e6dd10b059476494c4d61b4c4e5a367b1`.
+
+### Acceptance gates that remain OPEN
+
+1. Human review of all 1,016 Graph edges, with per-edge evidence, reviewer, timestamp and decision. Until then, all remain unverified and excluded from verified factual traversal.
+2. Populate and independently review the 1,000-case benchmark with the exact category distribution and source excerpts/hashes. The conditional CI validator may pass when the file is absent; this does not mean 1,000 cases ran.
+3. Extend JS/Python parity beyond the eight shared regression cases to dialect, abbreviations, correction, ambiguity, follow-up references, abstention and adversarial inputs; independently review labels.
+4. Implement and evaluate semantic claim entailment, cross-source contradiction resolution and disputed authorship decisions. Current structural validation/HMAC does not prove factual truth.
+5. Memory contradiction and cross-session recovery semantics remain open. Migration and ambiguity guards are covered; they do not yet reconcile contradictory remembered facts.
+6. Exercise a real feedback cycle and measure ranking effect; current audit has zero events.
+7. Complete the full adversarial/recovery matrix across both runtimes (timeout, cancellation, corrupted files/database, empty corpus, restart and recovery).
+8. Run the entire acceptance set against one final SHA after the review-protocol documentation update; its Mộc and browser runs were still in progress at this refresh.
+
+Store v1.2-FINAL-MASTER, its ranking weights/formulas and the literary corpus were not changed in this implementation batch. No benchmark labels or Graph decisions were fabricated.
+
+
 > Cập nhật 2026-12-26. Phần lịch sử bên dưới để truy vết; khi mâu thuẫn, mục hiện hành này được ưu tiên.
 
 ## Trạng thái triển khai đã kiểm chứng — 2026-12-26
