@@ -149,6 +149,35 @@ def _evidence_source_ref(record: dict[str, Any]) -> dict[str, Any]:
         identity_status = "missing_provenance"
     body = str(record.get("body") or "")
     excerpt = body[:500]
+    status_values = " ".join(str(raw.get(key) or "") for key in (
+        "sourceStatus", "source_status", "recordStatus", "record_status",
+        "externalTextStatus", "contentReferenceStatus", "content_reference_status",
+        "textStatus", "text_status",
+    )).strip().lower()
+    if any(marker in status_values for marker in ("copyright_restricted", "copyright-restricted")):
+        source_status = "restricted"
+    elif any(marker in status_values for marker in ("catalog_reference_only", "catalog-reference-only")):
+        source_status = "metadata_only"
+    elif body.strip():
+        source_status = "available"
+    elif raw.get("excerpt"):
+        source_status = "excerpt_only"
+    else:
+        source_status = "unknown"
+    rights_note = str(raw.get("rightsNote") or raw.get("rights_note")
+                      or raw.get("license") or record.get("rights_note") or "").strip()
+    explicit_rights_status = str(raw.get("rightsStatus") or raw.get("rights_status") or "").strip().lower()
+    if explicit_rights_status in {"restricted", "public_domain", "licensed", "permission_granted", "unknown"}:
+        rights_status = explicit_rights_status
+    elif "copyright_restricted" in status_values or "copyright-restricted" in status_values:
+        rights_status = "restricted"
+    elif rights_note:
+        rights_status = "declared"
+    else:
+        rights_status = "unknown"
+    content_reference_status = str(
+        raw.get("contentReferenceStatus") or raw.get("content_reference_status") or "unknown"
+    )
     return {
         "record_id": record_id,
         "source_id": source_id or None,
@@ -162,8 +191,21 @@ def _evidence_source_ref(record: dict[str, Any]) -> dict[str, Any]:
         "source_excerpt_end_char": len(excerpt),
         "source_excerpt_sha256": hashlib.sha256(excerpt.encode("utf-8")).hexdigest(),
         "content_available": bool(body.strip()),
-        "content_verified": bool(body.strip()) and str(raw.get("contentReferenceStatus") or raw.get("content_reference_status") or "").strip().lower() == "verified",
-        "content_reference_status": str(raw.get("contentReferenceStatus") or raw.get("content_reference_status") or "unknown"),
+        "content_verified": bool(body.strip()) and content_reference_status.strip().lower() == "verified",
+        "content_reference_status": content_reference_status,
+        "source_store": "sqlite_knowledge",
+        "canonical_id": record_id,
+        "evidence_lane": "literary_evidence",
+        "source_status": source_status,
+        "rights_status": rights_status,
+        "rights_note": rights_note or None,
+        "provenance": {
+            "ingestion_mode": raw.get("_moc_ingestion_mode"),
+            "identity_mode": raw.get("_moc_identity_mode"),
+            "source_id": source_id or None,
+            "source_path": source_path or None,
+            "repository_path": repository_path or None,
+        },
     }
 
 
@@ -1665,7 +1707,41 @@ class MocLocalAgent:
                 for record in records
                 if str(record.get("id") or "") in accepted_ids
             ]
-            result.evidence_contract = {"version":"moc.evidence.v1","status":"available" if result.evidence_sources else "empty","selectedIds":[item["record_id"] for item in result.evidence_sources],"items":[{"id":item["record_id"],"sourceId":item.get("source_id"),"sourcePath":item.get("source_path"),"repositoryPath":item.get("repository_path"),"identityStatus":item.get("identity_status","missing_provenance"),"contentReferenceStatus":item.get("content_reference_status","unknown"),"contentAvailable":item.get("content_available",False),"contentVerified":item.get("content_verified",False),"bodySha256":item.get("extracted_body_sha256"),"bodyChars":item.get("extracted_body_chars",0)} for item in result.evidence_sources]}
+            result.evidence_contract = {
+                "version": "moc.evidence.v2",
+                "status": "available" if result.evidence_sources else "empty",
+                "selected_ids": [item["record_id"] for item in result.evidence_sources],
+                "items": [{
+                    "source_store": item.get("source_store", "sqlite_knowledge"),
+                    "canonical_id": item["record_id"],
+                    "source_id": item.get("source_id"),
+                    "source_path": item.get("source_path"),
+                    "repository_path": item.get("repository_path"),
+                    "evidence_lane": item.get("evidence_lane", "literary_evidence"),
+                    "identity_status": item.get("identity_status", "missing_provenance"),
+                    "source_status": item.get("source_status", "unknown"),
+                    "rights_status": item.get("rights_status", "unknown"),
+                    "rights_note": item.get("rights_note"),
+                    "content_reference_status": item.get("content_reference_status", "unknown"),
+                    "content_available": item.get("content_available", False),
+                    "content_verified": item.get("content_verified", False),
+                    "body_sha256": item.get("extracted_body_sha256"),
+                    "body_chars": item.get("extracted_body_chars", 0),
+                    "provenance": item.get("provenance", {}),
+                    # Compatibility aliases for existing v1 consumers.
+                    "id": item["record_id"],
+                    "sourceId": item.get("source_id"),
+                    "sourcePath": item.get("source_path"),
+                    "repositoryPath": item.get("repository_path"),
+                    "identityStatus": item.get("identity_status", "missing_provenance"),
+                    "contentReferenceStatus": item.get("content_reference_status", "unknown"),
+                    "contentAvailable": item.get("content_available", False),
+                    "contentVerified": item.get("content_verified", False),
+                    "bodySha256": item.get("extracted_body_sha256"),
+                    "bodyChars": item.get("extracted_body_chars", 0),
+                } for item in result.evidence_sources],
+                "selectedIds": [item["record_id"] for item in result.evidence_sources],
+            }
             # Keep the public response grounded only in Literary Evidence.
             # Internal repository files and conversation turns remain isolated
             # in their own lanes and are never passed to TextComposer.
