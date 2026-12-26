@@ -764,7 +764,8 @@ class MocLocalAgentTests(unittest.TestCase):
         )
         genre = self.agent.ask("Thơ Đường Luật")
         self.assertEqual(genre.evidence_ids[0], "the-loai/tho-duong-luat.js#tho-duong-luat")
-        self.assertIn("Niêm luật và đối", genre.answer)
+        self.assertNotIn("Niêm luật và đối", genre.answer)
+        self.assertIn("trạng thái quyền: unknown", genre.answer)
 
 
     def test_mismatched_record_id_and_source_path_is_quarantined(self):
@@ -891,7 +892,7 @@ class MocLocalAgentTests(unittest.TestCase):
         self.assertIn("Tôi là Mộc", result.answer)
         self.assertNotIn("Câu thứ nhất", result.answer)
         self.assertIn("trạng thái quyền: unknown", result.answer)
-        self.assertIn("cần đối chiếu thêm nguồn", result.answer)
+        self.assertIn("cần đối chiếu nguồn đáng tin cậy", result.answer)
 
     def test_duplicate_id_is_rejected(self):
         row = {"id": "same", "title": "A", "text": []}
