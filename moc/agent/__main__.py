@@ -27,6 +27,8 @@ def main() -> int:
                         help="Thư mục repository gốc, mặc định: .")
     parser.add_argument("--stats", action="store_true", help="Hiển thị thống kê local")
     parser.add_argument("--graph-audit", action="store_true", help="Kiểm tra tính toàn vẹn Graph đã nạp")
+    parser.add_argument("--graph-export-unverified", type=Path,
+                        help="Xuất toàn bộ cạnh Graph chưa xác minh thành JSON để duyệt thủ công; không thay đổi trạng thái cạnh")
     parser.add_argument("--feedback-audit", action="store_true", help="Báo cáo vòng đời feedback, không hiển thị ghi chú")
     parser.add_argument("--once", help="Xử lý một câu hỏi văn học rồi thoát")
     parser.add_argument("--unified-search", help="Truy xuất hợp nhất và xuất EvidencePack JSON (văn học/tệp nội bộ/hội thoại)")
@@ -55,7 +57,7 @@ def main() -> int:
         explicit_action = (
             args.ingest or args.ingest_all or args.ingest_repository or args.stats
             or args.evaluate_retrieval or args.evaluate_datahub_ablation
-            or args.graph_audit or args.feedback_audit
+            or args.graph_audit or args.graph_export_unverified is not None or args.feedback_audit
         )
         if not explicit_action and Path(args.data_root).is_dir():
             print("Mộc đang đồng bộ toàn bộ tệp dữ liệu văn học...")
@@ -75,9 +77,27 @@ def main() -> int:
             print(json.dumps(agent.stats(), ensure_ascii=False, indent=2))
         if args.graph_audit:
             print(json.dumps(agent.store.index.graph_integrity_report(), ensure_ascii=False, indent=2))
+        if args.graph_export_unverified is not None:
+            queue = agent.store.index.unverified_edges_review_queue()
+            destination = args.graph_export_unverified.expanduser()
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_text(
+                json.dumps({
+                    "version": "moc.graph-unverified-review.v1",
+                    "review_queue_count": len(queue),
+                    "policy": "read_only_export_no_automatic_verification",
+                    "items": queue,
+                }, ensure_ascii=False, indent=2),
+                encoding="utf-8",
+            )
+            print(json.dumps({
+                "path": str(destination),
+                "review_queue_count": len(queue),
+                "policy": "read_only_export_no_automatic_verification",
+            }, ensure_ascii=False, indent=2))
         if args.feedback_audit:
             print(json.dumps(agent.store.feedback_audit_report(), ensure_ascii=False, indent=2))
-        if args.graph_audit or args.feedback_audit:
+        if args.graph_audit or args.graph_export_unverified is not None or args.feedback_audit:
             return 0
         if args.evaluate_datahub_ablation:
             from .evaluation import evaluate_retrieval
