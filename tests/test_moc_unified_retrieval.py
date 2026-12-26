@@ -555,7 +555,12 @@ class UnifiedRetrievalTests(unittest.TestCase):
             INSERT INTO knowledge(id,title,author,body,text_status,raw_json)
             VALUES(?,?,?,?,?,?)
         """, ("work-nom", "Quốc Âm Thi Tập", "Nguyễn Trãi", "Thơ Nôm",
-              "complete", '{"genreIds":["tho-nom"]}'))
+              "complete", '{"id":"work-nom","the_loai":["Thơ Nôm"]}'))
+        self.db.execute("""
+            INSERT INTO knowledge(id,title,author,body,text_status,raw_json)
+            VALUES(?,?,?,?,?,?)
+        """, ("catalog#work-nom", "Quốc Âm Thi Tập", "Nguyễn Trãi", "",
+              "complete", '{"id":"work-nom","author":"Nguyễn Trãi"}'))
         self.db.execute("""
             INSERT INTO knowledge(id,title,author,body,text_status,raw_json)
             VALUES(?,?,?,?,?,?)
@@ -578,6 +583,7 @@ class UnifiedRetrievalTests(unittest.TestCase):
         )
         ids = {item["canonical_id"] for item in result["literary_evidence"]}
         self.assertIn("work-nom", ids)
+        self.assertIn("catalog#work-nom", ids)
         self.assertNotIn("work-prose", ids)
 
     def test_comparison_router_removes_intent_prefix_from_each_title(self):
