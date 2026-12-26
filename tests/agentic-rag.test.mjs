@@ -241,6 +241,7 @@ test('Agentic RAG consumes the structured Input Understanding query, intent, ref
     assert.equal(plan.input.referenceResolved, true);
     assert.equal(plan.input.ambiguous, false);
     assert.ok(plan.queryVariants[0].includes('Truyện Kiều'), 'follow-up retrieval must retain the resolved work');
+    assert.match(plan.queryVariants[0], /nghệ thuật|tu từ|hình ảnh/, 'the parser focus must shape the entity-aware query');
     assert.ok(plan.queryVariants.some(query => query.includes('nghe thuat')), 'retrieval must include the extracted core/facet query');
     assert.ok(plan.queryVariants.length <= 2);
 });
