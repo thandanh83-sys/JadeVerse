@@ -823,13 +823,27 @@ export const DataHub = {
                 .replace(/\s+/g, ' ')
                 .trim();
             if (!title) return null;
+            const aliases = Array.isArray(data.aliases)
+                ? data.aliases.filter(value => typeof value === 'string' && value.trim()).map(value => value.trim())
+                : (typeof data.aliases === 'string' ? data.aliases.split('|').map(value => value.trim()).filter(Boolean) : []);
+            const sourceReferences = Array.isArray(data.sourceReferences) ? data.sourceReferences : [];
+            const sourceUrl = typeof data.sourceUrl === 'string' && data.sourceUrl.trim()
+                ? data.sourceUrl.trim()
+                : (sourceReferences.find(value => typeof value === 'string' && /^https?:\\/\\//i.test(value)) || '');
             return {
                 id: metadata.id,
                 title,
                 author,
                 type: metadata.group,
                 content: content.substring(0, 800) + (content.length > 800 ? '...' : ''),
-                score: Number.isFinite(hit.score) ? hit.score : 0
+                score: Number.isFinite(hit.score) ? hit.score : 0,
+                sourcePath: data.sourcePath || data.source_path || data.filePath || data.file || '',
+                contentPath: data.contentPath || data.content_path || data.contentFile || data.textFile || '',
+                metadataPath: data.metadataPath || data.metadata_path || data.metadataFile || data.file || '',
+                sourceUrl,
+                recordKind: data.recordKind || data.recordType || data.kind || '',
+                aliases,
+                sha256: data.sha256 || data.contentSha256 || ''
             };
         }).filter(record => record && record.id);
     },
