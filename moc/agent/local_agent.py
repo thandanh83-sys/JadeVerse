@@ -70,13 +70,26 @@ def _pick(item: dict[str, Any], *keys: str) -> str:
 
 
 def _primary_author(value: Any) -> str:
-    """Keep editorial qualification text out of the canonical author field."""
+    """Strip descriptive parentheses, but preserve authorship uncertainty."""
     text = str(value or "").split(";", 1)[0].strip()
+    match = re.search(r"\(([^()]*)\)\s*$", text)
+    if match:
+        qualifier = match.group(1).casefold()
+        uncertainty_markers = (
+            "tác phẩm được gán", "gán cho", "quy thuộc", "tranh luận",
+            "chưa xác định", "nghi vấn", "attributed", "disputed",
+            "uncertain", "possibly", "traditional attribution",
+        )
+        if any(marker in qualifier for marker in uncertainty_markers):
+            return text
     return re.sub(r"\s*\([^()]*\)\s*$", "", text).strip()
 
 
 def _record_kind(item: dict[str, Any]) -> str:
-    explicit = _pick(item, "recordKind", "record_kind", "entityType", "entity_type").lower()
+    explicit = _pick(
+        item, "recordKind", "record_kind", "entityType", "entity_type",
+        "_moc_record_kind",
+    ).lower()
     if explicit in {"poetry_collection", "poem_collection", "collection", "tap_tho"}:
         return "poetry_collection"
     if explicit in {"poem", "poetry_work", "individual_poem", "tac_pham_tho"}:
@@ -544,6 +557,38 @@ class LocalStore:
                     parsed = json.loads(path.read_text(encoding="utf-8"))
                     if isinstance(parsed, list):
                         items = parsed
+                    elif isinstance(parsed, dict) and isinstance(parsed.get("selectedPoems"), list):
+                        # A collection file may contain many independently
+                        # identified poems. Keep a clean collection record and
+                        # index each poem separately; never put all poems into
+                        # the collection body's BM25 text.
+                        collection_id = _pick(parsed, "id", "slug", "key")
+                        collection_title = _pick(parsed, "title", "name", "label")
+                        collection_item = dict(parsed)
+                        collection_item.pop("selectedPoems", None)
+                        collection_item["_moc_record_kind"] = "poetry_collection"
+                        items = [collection_item]
+                        for poem in parsed["selectedPoems"]:
+                            if not isinstance(poem, dict):
+                                items.append(poem)
+                                continue
+                            poem_item = dict(poem)
+                            if collection_id and collection_title:
+                                poem_item.setdefault(
+                                    "collectionId", f"{relative}#{collection_id}"
+                                )
+                                poem_item.setdefault("collectionTitle", collection_title)
+                            poem_item["_moc_record_kind"] = "poem"
+                            items.append(poem_item)
+                    elif (
+                        isinstance(parsed, dict)
+                        and isinstance(parsed.get("groups"), list)
+                        and not _pick(parsed, "id", "slug", "key", "title", "name", "label")
+                    ):
+                        # Generated catalogue indexes are already represented
+                        # by canonical data records. Keep the source file in the
+                        # repository file index, not as a synthetic literary record.
+                        items = []
                     elif isinstance(parsed, dict) and isinstance(parsed.get("records"), list):
                         # Aggregate classification/catalogue files hold the
                         # actual entities under "records". Index those stable
