@@ -2,7 +2,7 @@
  * ==========================================================
  * JADEVERSE — SERVICE WORKER
  * Vị trí: sw.js
- * App version: 0.0.2; static cache revision: v0.0.4.
+ * App version: 0.0.2; static cache revision: v0.0.13.
  * ==========================================================
  *
  * TRIẾT LÝ THIẾT KẾ (DESIGN PHILOSOPHY):
@@ -36,7 +36,7 @@
 // =====================================================================
 // I. KHAI BÁO PHIÊN BẢN (BẮT BUỘC ĐỔI MỖI KHI SỬA CODE)
 // =====================================================================
-const CACHE_VERSION = 'v0.0.12';
+const CACHE_VERSION = 'v0.0.13';
 const PRECACHE_CONCURRENCY = 8;
 // These browser-runtime entry points are required even if a generated manifest
 // is stale or omits a nested module. Install must fail closed if any cannot cache.
@@ -231,7 +231,15 @@ const FALLBACK_ASSETS = [
     './js/ai/capabilities/tasks/explain-allusion.js',
     './js/ai/capabilities/tasks/explain-symbol.js',
     './js/ai/capabilities/tasks/explore.js',
-    './js/ai/capabilities/tasks/extract-symbols.js',
+    './js/ai/capabilities/tasks/extract-symbols.js',    './js/ai/capabilities/tasks/exact-binomial-probability.js',
+    './js/ai/capabilities/tasks/program-architecture.js',
+    './js/ai/capabilities/tasks/review-code-diff.js',
+    './js/ai/capabilities/tasks/map-code-dependencies.js',
+    './js/ai/capabilities/tasks/audit-code-security.js',
+    './js/ai/capabilities/tasks/evaluate-expression.js',
+    './js/ai/capabilities/tasks/simulate-math.js',
+    './js/ai/capabilities/tasks/build-chart.js',
+    './js/ai/capabilities/tasks/build-dashboard.js',
     './js/ai/capabilities/tasks/find-author-info.js',
     './js/ai/capabilities/tasks/find-author-of.js',
     './js/ai/capabilities/tasks/find-authors-by-era.js',
@@ -268,7 +276,8 @@ const FALLBACK_ASSETS = [
     './js/ai/nlp/intent-definitions.js',
     './js/ai/nlp/language-signals.js',
 
-    // ---- Mộc capabilities (11) ----
+    // ---- Mộc capabilities (14) ----
+    './js/ai/algorithms/deterministic.js',
     './js/ai/capabilities/index.js',
     './js/ai/capabilities/semantics.js',
     './js/ai/capabilities/analysis.js',
@@ -279,6 +288,9 @@ const FALLBACK_ASSETS = [
     './js/ai/capabilities/history.js',
     './js/ai/capabilities/khuc-tan-thuong.js',
     './js/ai/capabilities/knowledge.js',
+    './js/ai/capabilities/programming.js',
+    './js/ai/capabilities/math-simulator.js',
+    './js/ai/capabilities/visualization.js',
     './js/ai/capabilities/literature.js',
     './js/ai/capabilities/literature-games.js',
     './js/ai/capabilities/literature-game-catalog.js',
@@ -295,6 +307,7 @@ const FALLBACK_ASSETS = [
 
     // ---- Native Mộc Runtime ----
     './js/runtime/rag-engine.js',
+    './js/runtime/chart-renderer.js',
     './js/runtime/moc-core.js',
 
     // ---- Data ----
