@@ -818,6 +818,7 @@ class UnifiedRetrieval:
         # almost no discriminative lexical terms. In that case, anchor to the
         # newest turn carrying structured evidence IDs instead of matching
         # generic words against old assistant prose.
+        use_evidence_anchor = False
         if not specific_query_tokens:
             evidenced_rows = []
             for row in rows:
@@ -829,6 +830,7 @@ class UnifiedRetrieval:
                     evidenced_rows.append((row, evidence_ids))
             if evidenced_rows:
                 rows = [item[0] for item in evidenced_rows[:MAX_CONVERSATION]]
+                use_evidence_anchor = True
 
         candidates = []
         for row in rows:
@@ -837,19 +839,20 @@ class UnifiedRetrieval:
                 str(row["intent"] or ""),
             ))
             turn_tokens = set(tokenize_text(turn_text))
-            if not specific_query_tokens:
+            if not specific_query_tokens and use_evidence_anchor:
                 try:
                     evidence_ids = json.loads(row["evidence_ids"] or "[]")
                 except (TypeError, ValueError, json.JSONDecodeError):
                     evidence_ids = []
                 similarity = 1.0 if isinstance(evidence_ids, list) and evidence_ids else 0.0
             else:
-                turn_specific_tokens = turn_tokens - GENERIC_RETRIEVAL_TERMS
-                union = specific_query_tokens | turn_specific_tokens
-                similarity = (
-                    len(specific_query_tokens & turn_specific_tokens) / len(union)
-                    if union else 0.0
+                left_tokens = specific_query_tokens or query_tokens
+                right_tokens = (
+                    turn_tokens - GENERIC_RETRIEVAL_TERMS
+                    if specific_query_tokens else turn_tokens
                 )
+                union = left_tokens | right_tokens
+                similarity = len(left_tokens & right_tokens) / len(union) if union else 0.0
             if similarity <= 0:
                 continue
             candidates.append({
