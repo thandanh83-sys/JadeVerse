@@ -153,6 +153,15 @@ class MocLocalAgentTests(unittest.TestCase):
         self.assertEqual(analysis["retrieval_query"], "Bài thơ A")
         self.assertEqual(comparison["intent"], "comparison")
         self.assertEqual(comparison["retrieval_query"], "Bài thơ A và Bài thơ B")
+        canonical = analysis["request_contract"]
+        self.assertEqual(canonical["version"], "moc.input.v2")
+        self.assertEqual(canonical["original_query"], "Phân tích Bài thơ A")
+        self.assertEqual(canonical["analysis_query"], "phan tich bai tho a")
+        self.assertEqual(canonical["intent"], "analysis")
+        self.assertEqual(canonical["ambiguity_status"], "not_evaluated")
+        self.assertEqual(canonical["entities"], [])
+        self.assertEqual(canonical["exclude_ids"], [])
+        self.assertEqual(canonical["context_entities"], [])
 
     def test_ask_routes_input_through_unified_retrieval(self):
         self.agent.ingest(self.corpus, source_root=self.root)
