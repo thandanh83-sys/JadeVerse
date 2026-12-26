@@ -2524,7 +2524,6 @@ class MocLocalAgent:
             evidence_ids=result.evidence_ids,
             speech_profile=self.speech_development.profile(),
             language_profile=self.language_tutor.profile(),
-            language_profile=self.language_tutor.profile(),
         )
         # The validation bundle is embedded before HMAC attestation below.
         result.claim_evidence_contract["validation"] = validation_bundle
@@ -2605,7 +2604,7 @@ class MocLocalAgent:
         return self.store.stats()
 
     def self_model_report(self) -> dict[str, Any]:
-        return {**SelfModel.describe(), "speech_profile": self.speech_development.profile()}
+        return {**SelfModel.describe(), "language_profile": self.language_tutor.profile(), "speech_profile": self.speech_development.profile()}
 
     def memory_audit_report(self) -> dict[str, Any]:
         return MemoryModel.audit(self.store)
