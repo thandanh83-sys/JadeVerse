@@ -8469,8 +8469,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 62083,
-      "sha256": "0dc04e2eb35093d73c40a87e0bf81e0130e5427561df1c190eb52b2c2a3fc257"
+      "bytes": 63581,
+      "sha256": "4950e7a84a11d9e826e1c74a2731e6e4ae2faac74410e9deaf5232e27af87d5a"
     },
     {
       "id": "file:./moc/agent/ranking.py",
@@ -9981,8 +9981,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 24085,
-      "sha256": "42338a07cfdbca281bb3a1426d704db693f8a7dace6448f2fbf2326b759181d0"
+      "bytes": 25434,
+      "sha256": "bb548bb098860ee13234013f6f90aae57a9288cde21efc0c5d2fc5077a053a92"
     },
     {
       "id": "file:./tests/test_moc_retrieval.py",
