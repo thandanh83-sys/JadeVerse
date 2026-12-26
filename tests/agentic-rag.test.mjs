@@ -386,7 +386,7 @@ test('SmartInputParser emits the canonical cross-runtime request contract withou
     assert.equal(parsed.requestContract.original_query, original);
     assert.equal(parsed.requestContract.analysis_query, parsed.normalized);
     assert.equal(parsed.requestContract.retrieval_query, original.trim());
-    assert.equal(parsed.requestContract.subject_query, 'truyen kieu');
+    assert.equal(parsed.requestContract.subject_query, 'Truyện Kiều');
     assert.equal(parsed.requestContract.intent, parsed.intent);
     assert.ok(Array.isArray(parsed.requestContract.entities));
     assert.ok(['detected', 'clear', 'not_evaluated'].includes(parsed.requestContract.ambiguity_status));
