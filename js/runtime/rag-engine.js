@@ -121,18 +121,17 @@ export function buildLocalAgentInputContract(parsedInput, context = {}) {
         return result;
     };
 
-    const currentEntities = collect(context?.inputEntities, source.entities);
-    const contextEntities = collect(
-        [
-            ...(Array.isArray(context?.entities) ? context.entities : []),
-            ...(context?.targetEntity ? [context.targetEntity] : [])
-        ],
-        source.context_entities
-    );
-
+    const currentEntities = collect(context?.inputEntities, Array.isArray(source.entities) ? source.entities : []);
     const ambiguous = context?.inputAmbiguity?.detected === true
         || context?.inputReference?.ambiguous === true;
     const target = ambiguous ? null : contractEntity(context?.targetEntity);
+    const contextEntities = collect(
+        [
+            ...(Array.isArray(context?.entities) ? context.entities : []),
+            ...(target ? [target] : [])
+        ],
+        Array.isArray(source.context_entities) ? source.context_entities : []
+    );
     const targetName = target?.name || '';
     let retrievalQuery = source.retrieval_query.trim() || source.original_query.trim();
     if (targetName && !retrievalQuery.toLocaleLowerCase('vi').includes(targetName.toLocaleLowerCase('vi'))) {

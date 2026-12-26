@@ -6830,8 +6830,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 11096,
-      "sha256": "0e91a304ce5d24c7d9b6b0c81173168305adf8c0b916df27d888f5d71c56d2a0"
+      "bytes": 11433,
+      "sha256": "35c15d3531745dcfec395d30f180cfc04da80810114ae9bef8961c4eeb9446ad"
     },
     {
       "id": "file:./docs/MOC_SKILL_OWNERSHIP_AND_DEDUP_AUDIT.md",
@@ -8371,8 +8371,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 27156,
-      "sha256": "119ba71a35e111ed78790e374aae7f8d08616a16e05748b155f1cef063ff7250"
+      "bytes": 31263,
+      "sha256": "be453b008e058f9eab31c1053bf261893115db626d50d2ba8d751951e41c9dcb"
     },
     {
       "id": "file:./js/runtime/rights-policy.js",
@@ -9169,8 +9169,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 25987,
-      "sha256": "b53b090b9bb2687bdb43ff099da8dd2fa028ab242d7ae80c267a73285612ee76"
+      "bytes": 28086,
+      "sha256": "c45ddf8c0a1af65c49b1b456d4154affe61d75d1898083bf73ae913a5a883570"
     },
     {
       "id": "file:./tests/answer-format.test.mjs",
@@ -10359,8 +10359,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 5981,
-      "sha256": "41cf6e2d4cf7b965924ebccd5416f2103dc98e0b8920deec68b7de1e2c56714c"
+      "bytes": 6031,
+      "sha256": "5b44717ea4cdba87cb6ef900031316db980fbd07fe0bd90e3b8af6016ccf7b2c"
     },
     {
       "id": "file:./tests/test_moc_protected_vault.py",
