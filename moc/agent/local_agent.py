@@ -1180,18 +1180,28 @@ class MocLocalAgent:
                 confidence=0.0,
             )
         else:
+            # The local agent now follows the same input -> unified retrieval
+            # contract as the website runtime. Intent classification remains
+            # deterministic; UnifiedRetrieval owns candidate generation,
+            # metadata constraints, ID/path matching, deduplication and ranking.
             intent = IntentEngine.classify(query)
-            retrieved = self.store.search(query, limit=8)
+            retrieval = self.store.unified_search(query)
+            literary_hits = retrieval.get("literary_evidence", [])
+            retrieved = [
+                hit.get("record")
+                for hit in literary_hits
+                if isinstance(hit, dict) and isinstance(hit.get("record"), dict)
+            ]
             records = []
             quarantined = 0
             for record in retrieved:
                 inspection = self.untrusted_content_scanner.inspect(
-                    (record["body"] or "") + "\n" + (record["raw_json"] or "")
+                    (record.get("body") or "") + "\n" + (record.get("raw_json") or "")
                 )
                 if inspection.suspicious:
                     quarantined += 1
                     self.store.record_security_event(
-                        "quarantined_knowledge_record", record["id"],
+                        "quarantined_knowledge_record", str(record.get("id") or ""),
                         inspection.digest, "quarantined",
                         ",".join(inspection.indicators),
                     )
@@ -1201,16 +1211,34 @@ class MocLocalAgent:
                 query, intent, records,
                 response_style=self.store.get_preference("response_style", "balanced"),
             )
-            if records:
-                trace = dict(self.store.last_reasoning_trace)
-                trace["intent"] = intent
-                trace["evidence_ids"] = list(result.evidence_ids)
-                allowed = set(result.evidence_ids)
-                trace["graph_paths"] = [
-                    path for path in trace.get("graph_paths", [])
-                    if all(edge[0] in allowed or edge[2] in allowed for edge in path)
-                ]
-                result.reasoning_trace = trace
+            # Keep the public response grounded only in Literary Evidence.
+            # Internal repository files and conversation turns remain isolated
+            # in their own lanes and are never passed to TextComposer.
+            result.reasoning_trace = {
+                "intent": intent,
+                "input": {
+                    "raw": query,
+                    "normalized": normalize(query),
+                    "intent": intent,
+                },
+                "evidence_ids": list(result.evidence_ids),
+                "retrieval": {
+                    "ranking_policy": retrieval.get("ranking_policy"),
+                    "graph_status": retrieval.get("graph_status"),
+                    "graph_message": retrieval.get("graph_message"),
+                    "diagnostics": retrieval.get("diagnostics", {}),
+                    "literary_matches": [
+                        {
+                            "canonical_id": hit.get("canonical_id"),
+                            "source_path": hit.get("source_path"),
+                            "repository_path": hit.get("repository_path"),
+                            "matched_branches": list(hit.get("matched_branches", [])),
+                            "provenance": list(hit.get("provenance", [])),
+                        }
+                        for hit in literary_hits
+                    ],
+                },
+            }
             if quarantined and not records:
                 result.answer = (
                     "Tôi là Mộc. Tôi chưa thể xác nhận nội dung văn bản từ nguồn dữ liệu hiện có."
