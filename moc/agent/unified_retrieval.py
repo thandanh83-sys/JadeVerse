@@ -160,7 +160,7 @@ class UnifiedRetrieval:
         self.db.create_function(
             "moc_source_path_norm", 1,
             lambda value: _path_field(value, (
-                "_moc_source_path", "source_path", "sourcePath", "sourceFile", "filePath", "path"
+                "_moc_source_path", "source_path", "sourcePath", "sourceFile", "filePath", "file", "path"
             )), deterministic=True,
         )
         self.db.create_function(
@@ -236,7 +236,7 @@ class UnifiedRetrieval:
             raw = _json_object(row["raw_json"])
             source = _first_string(raw, (
                 "_moc_source_path", "source_path", "sourcePath", "sourceFile",
-                "filePath", "path",
+                "filePath", "file", "path",
             ))
             content = _first_string(raw, (
                 "content_path", "contentPath", "contentFile", "textFile",
@@ -244,7 +244,7 @@ class UnifiedRetrieval:
             ))
             metadata = _first_string(raw, (
                 "metadata_path", "metadataPath", "metadataFile",
-                "metadata_file",
+                "metadata_file", "file",
             ))
             self.db.execute("""
                 UPDATE knowledge SET source_path_norm=?,content_path_norm=?,metadata_path_norm=?
@@ -380,11 +380,11 @@ class UnifiedRetrieval:
         for item in output:
             item["source_path"] = _first_string(
                 _json_object(item["record"].get("raw_json")),
-                ("_moc_source_path", "source_path", "sourcePath", "sourceFile", "filePath", "path"),
+                ("_moc_source_path", "source_path", "sourcePath", "sourceFile", "filePath", "file", "path"),
             )
             raw = _json_object(item["record"].get("raw_json"))
             item["content_path"] = _first_string(raw, ("content_path", "contentPath", "contentFile", "textFile", "text_path", "textPath"))
-            item["metadata_path"] = _first_string(raw, ("metadata_path", "metadataPath", "metadataFile", "metadata_file"))
+            item["metadata_path"] = _first_string(raw, ("metadata_path", "metadataPath", "metadataFile", "metadata_file", "file"))
         return output[:MAX_LITERARY]
 
     def _internal_lane(self, query: str) -> list[dict[str, Any]]:
