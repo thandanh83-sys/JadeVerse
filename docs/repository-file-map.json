@@ -29,7 +29,7 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 678,
+    "fileCount": 680,
     "directoryCount": 106,
     "referenceEdgeCount": 2183,
     "unresolvedStaticReferenceCount": 0,
@@ -43,9 +43,9 @@
       "documentation": 21,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
-      "root-or-configuration": 46,
+      "root-or-configuration": 47,
       "styles": 6,
-      "tests": 98
+      "tests": 99
     },
     "filesByMocRole": {
       "application-organ": 6,
@@ -65,12 +65,12 @@
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
-      "system-configuration": 44,
+      "system-configuration": 45,
       "system-maintenance": 13,
-      "verification": 98,
+      "verification": 99,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 678
+    "filesWithMocFootprint": 680
   },
   "directories": [
     {
@@ -8557,6 +8557,20 @@
       "sha256": "9cbf758391a18279505885a421e4b07d15ec7935825eb727597b3cc122490936"
     },
     {
+      "id": "file:./moc/agent/cognitive_core.py",
+      "path": "./moc/agent/cognitive_core.py",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "py",
+      "bytes": 6139,
+      "sha256": "275e69b0a9b94de4b2188d146e88453c9cf5a42c5aee659675c06e9e59fc4fff"
+    },
+    {
       "id": "file:./moc/agent/evaluation.py",
       "path": "./moc/agent/evaluation.py",
       "category": "root-or-configuration",
@@ -10193,6 +10207,20 @@
       "format": "py",
       "bytes": 1821,
       "sha256": "f49b6658a55f93605764af6123d0c3c6a7b3204fdd72ada64422d40cdc327b0f"
+    },
+    {
+      "id": "file:./tests/test_moc_cognitive_core.py",
+      "path": "./tests/test_moc_cognitive_core.py",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 1961,
+      "sha256": "87063413665df50503104a38f40a17c146d8c9d444d69195912e1a21804354cb"
     },
     {
       "id": "file:./tests/test_moc_data_integrity_audit.py",

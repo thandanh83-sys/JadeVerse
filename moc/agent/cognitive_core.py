@@ -7,6 +7,7 @@ facts from its own generated answers.
 from __future__ import annotations
 
 from typing import Any, Iterable, Mapping
+import json
 
 
 _PLAN_VERSION = "moc.cognitive-plan.v1"
@@ -79,22 +80,18 @@ class CognitiveCore:
                 missing_id += 1
             raw = item.get("raw_json")
             if isinstance(raw, str):
-                # Do not parse arbitrary source payloads here; provenance fields
-                # are supplied by the evidence adapter as explicit record fields.
-                provenance_present = bool(
-                    item.get("source_path") or item.get("repository_path")
-                    or item.get("source_id")
-                )
-            elif isinstance(raw, Mapping):
-                provenance_present = bool(
-                    item.get("source_path") or item.get("repository_path")
-                    or item.get("source_id")
-                )
-            else:
-                provenance_present = bool(
-                    item.get("source_path") or item.get("repository_path")
-                    or item.get("source_id")
-                )
+                try:
+                    raw = json.loads(raw)
+                except (TypeError, ValueError, json.JSONDecodeError):
+                    raw = {}
+            if not isinstance(raw, Mapping):
+                raw = {}
+            provenance_present = bool(
+                item.get("source_path") or item.get("repository_path")
+                or item.get("source_id") or raw.get("_moc_source_path")
+                or raw.get("_moc_repo_path") or raw.get("_moc_source_id")
+                or raw.get("sourcePath") or raw.get("source_path")
+            )
             if not provenance_present:
                 missing_provenance += 1
             if not str(item.get("body") or "").strip():
