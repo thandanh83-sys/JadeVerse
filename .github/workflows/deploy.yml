@@ -32,6 +32,9 @@ on:
       - "data/**"
       - "assets/**"
       - ".nojekyll"
+      - "moc/agent/**"
+      - "tests/test_moc_*.py"
+      - ".github/workflows/moc-local-agent.yml"
       - ".github/workflows/deploy.yml"
   workflow_dispatch:
 
