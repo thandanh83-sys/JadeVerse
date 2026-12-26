@@ -18,7 +18,7 @@ from typing import Any, Mapping
 
 from .language import normalize_text, tokenize_text
 from .store import (
-    EPS, bm25_mml_scores, levenshtein_similarity, q10,
+    EPS, bm25_mml_scores, levenshtein_score, levenshtein_similarity, q10,
     simhash64, simhash_similarity, NO_VERIFIED_RELATIONSHIP,
 )
 
@@ -462,7 +462,10 @@ class UnifiedRetrieval:
         jaccard = data.get("jaccard_scores", {})
         breakdowns = pipeline.get("breakdowns", {})
         graph_ids = {hit.record_id for hit in pipeline.get("graph_hits", [])}
-        corpus_rows = data.get("corpus_rows") or self.db.execute(
+        # Candidate maps may be sparse. Keep the complete local corpus visible
+        # to the Store-owned Levenshtein fallback so a typo cannot disappear
+        # merely because another BM25 candidate occupied the initial window.
+        corpus_rows = self.db.execute(
             "SELECT * FROM knowledge ORDER BY id"
         ).fetchall()
         rows_by_id = {
@@ -504,6 +507,14 @@ class UnifiedRetrieval:
             exact_score = float(exact.get(record_id, 0.0))
             bm25_score = float(bm25.get(record_id, 0.0))
             lev_score = float(lev.get(record_id, 0.0))
+            if (
+                lev_score <= 0.0
+                and exact_score <= 0.0
+                and bm25_score < EPS
+            ):
+                # Reuse the frozen Store v1.2 fallback function only; this
+                # adds candidates without introducing a second ranker.
+                lev_score = levenshtein_score(query, row)
             breakdown = breakdowns.get(record_id, {})
             final_score = float(breakdown.get("total", exact_score + bm25_score + lev_score))
             if exact_score >= 5.0:
@@ -550,7 +561,10 @@ class UnifiedRetrieval:
 
         output = list(candidates.values())
         output.sort(key=lambda item: (
-            item["tier"], -q10(item["score"], 6), item["canonical_id"]
+            item["tier"],
+            0 if "exact_path" in item["matched_branches"] else 1,
+            -q10(item["score"], 6),
+            item["canonical_id"],
         ))
         for item in output:
             raw = _json_object(item["record"].get("raw_json"))
@@ -1067,7 +1081,12 @@ class UnifiedRetrieval:
             )
             and not (work_lookup_query and is_author_profile(item))
         ]
-        literary.sort(key=lambda item: (item["tier"], -q10(item["score"], 6), item["canonical_id"]))
+        literary.sort(key=lambda item: (
+            item["tier"],
+            0 if "exact_path" in item.get("matched_branches", []) else 1,
+            -q10(item["score"], 6),
+            item["canonical_id"],
+        ))
         internal.sort(key=lambda item: (item["tier"], -q10(item["score"], 6), item["canonical_id"]))
         literary = literary[:MAX_LITERARY]
         internal = internal[:MAX_INTERNAL]
