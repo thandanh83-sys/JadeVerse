@@ -152,7 +152,7 @@ try {
         };
     });
     assert.equal(runtime.valid, true, `Mộc validation failed: ${runtime.errors.join('; ')}`);
-    assert.equal(runtime.totalCapabilities, 11, 'Mộc must expose all 11 registered capabilities');
+    assert.equal(runtime.totalCapabilities, 14, 'Mộc must expose all 14 registered capabilities');
     assert.ok(runtime.system.totalModules >= 10, 'Mộc did not register the application modules');
     assert.equal(runtime.system.failed, 0, 'One or more Mộc-owned modules did not become ready: ' + JSON.stringify(runtime.system.modules));
     assert.equal(runtime.footprint.ok, true, 'Repository-wide Mộc footprint did not load: ' + JSON.stringify(runtime.footprint));
@@ -767,7 +767,7 @@ try {
         });
         assert.equal(offlineRuntime.online, false, 'Browser should be in offline mode');
         assert.equal(offlineRuntime.valid, true, 'Mộc facade did not load from cache while offline');
-        assert.equal(offlineRuntime.totalCapabilities, 11);
+        assert.equal(offlineRuntime.totalCapabilities, 14);
         assert.ok(offlineRuntime.works > 0 && offlineRuntime.authors > 0 && offlineRuntime.indexedRecords > 0,
             'Offline bootstrap did not restore the local knowledge records: ' + JSON.stringify({ works: offlineRuntime.works, authors: offlineRuntime.authors, indexedRecords: offlineRuntime.indexedRecords }));
         assert.match(offlineRuntime.answer, /Nguyễn Du/i, 'Mộc could not answer a grounded factoid while offline');

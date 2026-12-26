@@ -19,10 +19,10 @@ const EXPECTED_CAPABILITIES = [
     'khuc-tan-thuong',
     'knowledge',
     'literature',
-    'poetics',
-    'translation',
     'math-simulator',
+    'poetics',
     'programming',
+    'translation',
     'visualization'
 ];
 
@@ -95,7 +95,7 @@ const EXPECTED_TASKS = [
     'compare-entities','find-common-thread','praise-work','open-depth','quick-literary-comment',
     'analyze-work','fortune','translate-work','get-character-info',
     'program-architecture','review-code-diff','map-code-dependencies','audit-code-security',
-    'evaluate-expression','simulate-math','build-chart','build-dashboard'
+    'evaluate-expression','simulate-math','exact-binomial-probability','build-chart','build-dashboard'
 ];
 
 test('Mỗi tác vụ Mộc có module riêng và đúng một entrypoint run', async () => {
@@ -161,7 +161,8 @@ test('Programming, math and visualization capabilities are registered and functi
     assert.equal(program.designArchitecture({goal:'Thiết kế hệ thống truy xuất văn học',tools:['DataHub']}).ok,true);
     const dependencies=program.mapDependencies({tasks:[{id:'retrieve'},{id:'answer',dependsOn:['retrieve']}]});
     assert.deepEqual(dependencies.layers,[['retrieve'],['answer']]);
-    assert.ok(program.reviewCodeDiff({diff:'diff --git a/a.js b/a.js\\n+++ b/a.js\\n+console.log("debug")\\n'}).findings.some(x=>x.code==='DEBUG_OUTPUT'));
+    const diff=['diff --git a/a.js b/a.js','+++ b/a.js','+console.log("debug")',''].join('\\n');
+    assert.ok(program.reviewCodeDiff({diff}).findings.some(x=>x.code==='DEBUG_OUTPUT'));
     assert.ok(program.auditCodeSecurity({files:[{content:'eval(userInput)'}]}).findings.some(x=>x.code==='DYNAMIC_CODE_EXECUTION'));
     const math=MocCapabilityMap['math-simulator'];
     assert.equal(math.evaluateExpression({expression:'2*x+1',variables:{x:3}}).value,7);
@@ -176,7 +177,7 @@ test('All new task IDs route to their canonical capability methods',()=>{
     for(const [id,capability,method] of [
         ['program-architecture','programming','designArchitecture'],['review-code-diff','programming','reviewCodeDiff'],
         ['map-code-dependencies','programming','mapDependencies'],['audit-code-security','programming','auditCodeSecurity'],
-        ['evaluate-expression','math-simulator','evaluateExpression'],['simulate-math','math-simulator','simulate'],
+        ['evaluate-expression','math-simulator','evaluateExpression'],['simulate-math','math-simulator','simulate'],['exact-binomial-probability','math-simulator','exactBinomialProbability'],
         ['build-chart','visualization','buildChart'],['build-dashboard','visualization','buildDashboard']
-    ]){const route=MocCapabilityRegistry.getTaskRoute(id);assert.equal(route.capabilityId,capability);assert.equal(route.methodName,method);}
+    ]){const route=MocTaskRegistry.getTaskRoute(id);assert.equal(route.capabilityId,capability);assert.equal(route.methodName,method);}
 });
