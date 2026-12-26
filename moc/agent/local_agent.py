@@ -1732,7 +1732,7 @@ def _build_claim_evidence_contract(
                 support_kind = "exact_source"
             elif (
                 normalized_line.startswith("bang chung hien co")
-                or normalized_line.startswith("toan van:")
+                or normalized_line.startswith("toan van")
                 or normalized_line.startswith("chua co toan van")
                 or normalized_line.startswith("ban ghi tap hien chi chua metadata")
             ):
