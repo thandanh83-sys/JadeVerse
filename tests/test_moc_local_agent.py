@@ -476,6 +476,13 @@ class MocLocalAgentTests(unittest.TestCase):
         self.assertEqual(result.evidence_sources[0]["repository_path"], "data/tac-pham/work.json")
         self.assertEqual(result.evidence_sources[0]["identity_status"], "verified")
         self.assertEqual(len(result.evidence_sources[0]["extracted_body_sha256"]), 64)
+        self.assertIn("Một đoạn văn bản có nguồn", result.evidence_sources[0]["source_excerpt"])
+        self.assertEqual(result.evidence_sources[0]["source_excerpt_start_char"], 0)
+        self.assertEqual(
+            result.evidence_sources[0]["source_excerpt_end_char"],
+            len(result.evidence_sources[0]["source_excerpt"]),
+        )
+        self.assertEqual(len(result.evidence_sources[0]["source_excerpt_sha256"]), 64)
         self.assertEqual(
             result.reasoning_trace["evidence_sources"],
             result.evidence_sources,
