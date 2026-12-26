@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 665,
     "directoryCount": 106,
-    "referenceEdgeCount": 2133,
+    "referenceEdgeCount": 2154,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -1216,8 +1216,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 3256,
-      "sha256": "32b45f60afce20aa8cee92dad5c6454160ec46cde6cd9d65f23c4ff45a07d065"
+      "bytes": 3406,
+      "sha256": "2cb8c93ad964f049ab3730210ad2c868e0bf3a7fe79c900f4c8f34f195b351ea"
     },
     {
       "id": "file:./.github/workflows/deploy.yml",
@@ -1230,8 +1230,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 5137,
-      "sha256": "76726a2c20694de632004e0385a27ed3cd28076aed88501282e4e2cb7c5ecf45"
+      "bytes": 5238,
+      "sha256": "8ecc8070ea20eb4f74109be1b3f2e4bbacf4ae539ab92e88cfe0cfcaa4edbeec"
     },
     {
       "id": "file:./.github/workflows/live-browser-e2e.yml",
@@ -1244,8 +1244,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 3899,
-      "sha256": "74e7c0d54bf4a9a6421f81118fccfc5574ee41f3bafcdacdc284cfb1431f2759"
+      "bytes": 4093,
+      "sha256": "51ec6f899deded3fcbae0621855f8ecced8f01b540eaf8a935e89f3fbf902f84"
     },
     {
       "id": "file:./.github/workflows/moc-local-agent.yml",
@@ -1258,8 +1258,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 16932,
-      "sha256": "b5b195c58b576d6a14aa98219a6bdb5d46c47a5088baf457b953876d63453978"
+      "bytes": 17361,
+      "sha256": "dffda171ecd503e0d3d8f09e052d3dd2cc6596263dc2ea07b44b0be30c907091"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -1314,8 +1314,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 2419,
-      "sha256": "4332cc193362f4ccf9a354ae255e1137aa089419d3c15da59eed490ed2ecd0e9"
+      "bytes": 2520,
+      "sha256": "127d25ce998a812a06638f8742250752e009967e91e38786d647897d5d5ac947"
     },
     {
       "id": "file:./.gitignore",
@@ -10762,9 +10762,27 @@
     },
     {
       "from": "file:./.github/workflows/browser-e2e.yml",
+      "to": "dir:./tests",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/test_moc_*.py"
+    },
+    {
+      "from": "file:./.github/workflows/browser-e2e.yml",
       "to": "file:./.github/workflows/browser-e2e.yml",
       "relation": "workflow-path-literal",
       "specifier": ".github/workflows/browser-e2e.yml"
+    },
+    {
+      "from": "file:./.github/workflows/browser-e2e.yml",
+      "to": "file:./.github/workflows/moc-local-agent.yml",
+      "relation": "workflow-path-literal",
+      "specifier": ".github/workflows/moc-local-agent.yml"
+    },
+    {
+      "from": "file:./.github/workflows/browser-e2e.yml",
+      "to": "file:./.github/workflows/validate-runtime.yml",
+      "relation": "workflow-path-literal",
+      "specifier": ".github/workflows/validate-runtime.yml"
     },
     {
       "from": "file:./.github/workflows/browser-e2e.yml",
@@ -10816,9 +10834,21 @@
     },
     {
       "from": "file:./.github/workflows/deploy.yml",
+      "to": "dir:./tests",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/test_moc_*.py"
+    },
+    {
+      "from": "file:./.github/workflows/deploy.yml",
       "to": "file:./.github/workflows/deploy.yml",
       "relation": "workflow-path-literal",
       "specifier": ".github/workflows/deploy.yml"
+    },
+    {
+      "from": "file:./.github/workflows/deploy.yml",
+      "to": "file:./.github/workflows/moc-local-agent.yml",
+      "relation": "workflow-path-literal",
+      "specifier": ".github/workflows/moc-local-agent.yml"
     },
     {
       "from": "file:./.github/workflows/deploy.yml",
@@ -10852,9 +10882,33 @@
     },
     {
       "from": "file:./.github/workflows/live-browser-e2e.yml",
+      "to": "dir:./tests",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/test_moc_*.py"
+    },
+    {
+      "from": "file:./.github/workflows/live-browser-e2e.yml",
+      "to": "file:./.github/workflows/browser-e2e.yml",
+      "relation": "workflow-path-literal",
+      "specifier": ".github/workflows/browser-e2e.yml"
+    },
+    {
+      "from": "file:./.github/workflows/live-browser-e2e.yml",
       "to": "file:./.github/workflows/live-browser-e2e.yml",
       "relation": "workflow-path-literal",
       "specifier": ".github/workflows/live-browser-e2e.yml"
+    },
+    {
+      "from": "file:./.github/workflows/live-browser-e2e.yml",
+      "to": "file:./.github/workflows/moc-local-agent.yml",
+      "relation": "workflow-path-literal",
+      "specifier": ".github/workflows/moc-local-agent.yml"
+    },
+    {
+      "from": "file:./.github/workflows/live-browser-e2e.yml",
+      "to": "file:./.github/workflows/validate-runtime.yml",
+      "relation": "workflow-path-literal",
+      "specifier": ".github/workflows/validate-runtime.yml"
     },
     {
       "from": "file:./.github/workflows/live-browser-e2e.yml",
@@ -10888,6 +10942,12 @@
     },
     {
       "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "dir:./js/runtime",
+      "relation": "workflow-path-literal",
+      "specifier": "js/runtime/**"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
       "to": "dir:./tests",
       "relation": "workflow-path-literal",
       "specifier": "tests/test_moc_*.py"
@@ -10900,15 +10960,51 @@
     },
     {
       "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "file:./.github/workflows/browser-e2e.yml",
+      "relation": "workflow-path-literal",
+      "specifier": ".github/workflows/browser-e2e.yml"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "file:./.github/workflows/deploy.yml",
+      "relation": "workflow-path-literal",
+      "specifier": ".github/workflows/deploy.yml"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "file:./.github/workflows/live-browser-e2e.yml",
+      "relation": "workflow-path-literal",
+      "specifier": ".github/workflows/live-browser-e2e.yml"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
       "to": "file:./.github/workflows/moc-local-agent.yml",
       "relation": "workflow-path-literal",
       "specifier": ".github/workflows/moc-local-agent.yml"
     },
     {
       "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "file:./.github/workflows/validate-runtime.yml",
+      "relation": "workflow-path-literal",
+      "specifier": ".github/workflows/validate-runtime.yml"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "file:./js/ai.js",
+      "relation": "workflow-path-literal",
+      "specifier": "js/ai/**"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
       "to": "file:./js/ai/smart-input-parser.js",
       "relation": "workflow-path-literal",
       "specifier": "js/ai/smart-input-parser.js"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "file:./js/network/data-hub.js",
+      "relation": "workflow-path-literal",
+      "specifier": "js/network/data-hub.js"
     },
     {
       "from": "file:./.github/workflows/moc-local-agent.yml",
@@ -10921,6 +11017,12 @@
       "to": "file:./tests/agentic-rag.test.mjs",
       "relation": "workflow-path-literal",
       "specifier": "tests/agentic-rag.test.mjs"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "file:./tests/data-hub-rag-search.test.mjs",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/data-hub-rag-search.test.mjs"
     },
     {
       "from": "file:./.github/workflows/moc-local-agent.yml",
@@ -10939,6 +11041,18 @@
       "to": "file:./tests/fixtures/moc-retrieval-realworld.jsonl",
       "relation": "workflow-path-literal",
       "specifier": "tests/fixtures/moc-retrieval-realworld.jsonl"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "file:./tests/rag-context-forwarding.test.mjs",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/rag-context-forwarding.test.mjs"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "file:./tests/rag-optional-moc.test.mjs",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/rag-optional-moc.test.mjs"
     },
     {
       "from": "file:./.github/workflows/moc-local-agent.yml",
@@ -11053,6 +11167,18 @@
       "to": "dir:./js/runtime",
       "relation": "workflow-path-literal",
       "specifier": "js/runtime/**"
+    },
+    {
+      "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "dir:./tests",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/test_moc_*.py"
+    },
+    {
+      "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "file:./.github/workflows/moc-local-agent.yml",
+      "relation": "workflow-path-literal",
+      "specifier": ".github/workflows/moc-local-agent.yml"
     },
     {
       "from": "file:./.github/workflows/validate-runtime.yml",
