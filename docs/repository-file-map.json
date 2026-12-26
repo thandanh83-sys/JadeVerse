@@ -1258,8 +1258,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 14354,
-      "sha256": "da4de9947e2eecac43ac17762b645defca970edc225d246634b0aca184b718a3"
+      "bytes": 14491,
+      "sha256": "7007ff5d0352ac7669b946b2c3c8c08d654a18cccce3e0790800af49afa908a5"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -8581,8 +8581,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 21982,
-      "sha256": "3d77358e235505d755b5a1082b97160c1f4cac6e0f35e4166e6aee3f361d740f"
+      "bytes": 21991,
+      "sha256": "64cfc85f995fb62b3c2c5e589ba12f41a7824cf779123169d806bf3afeb14427"
     },
     {
       "id": "file:./moc/agent/security_skills/LICENSE-APACHE-2.0",
