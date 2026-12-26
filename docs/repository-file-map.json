@@ -29,9 +29,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 665,
+    "fileCount": 669,
     "directoryCount": 106,
-    "referenceEdgeCount": 2154,
+    "referenceEdgeCount": 2155,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -43,9 +43,9 @@
       "documentation": 18,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
-      "root-or-configuration": 43,
+      "root-or-configuration": 44,
       "styles": 6,
-      "tests": 93
+      "tests": 96
     },
     "filesByMocRole": {
       "application-organ": 6,
@@ -65,12 +65,12 @@
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
-      "system-configuration": 41,
+      "system-configuration": 42,
       "system-maintenance": 12,
-      "verification": 93,
+      "verification": 96,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 665
+    "filesWithMocFootprint": 669
   },
   "directories": [
     {
@@ -8501,6 +8501,20 @@
       "sha256": "bbf5774efd51a3819ca7ff5364fd4601f98b4e8c7febe7f6f0c8ed0a8f2a76c3"
     },
     {
+      "id": "file:./moc/agent/evidence_validation.py",
+      "path": "./moc/agent/evidence_validation.py",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "py",
+      "bytes": 10662,
+      "sha256": "dd066071e4526f6c9f4cd0bc0ee01a6182f6537f18f5a785a411b11f33c3580a"
+    },
+    {
       "id": "file:./moc/agent/language.py",
       "path": "./moc/agent/language.py",
       "category": "root-or-configuration",
@@ -8525,8 +8539,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 112889,
-      "sha256": "7483e23ea63fe698e1493efc53fe0a51878cad297aafcc72565bc2d491a830e2"
+      "bytes": 113732,
+      "sha256": "a3b43c5133687081eec3efdb57b5c8b3cfe98072ba4eab78e3cd094037cd080a"
     },
     {
       "id": "file:./moc/agent/ranking.py",
@@ -9015,8 +9029,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 24123,
-      "sha256": "a8495ff689fa60b4c923e55529a2a7485e1c7aca5812bade9a3b6cc320da579b"
+      "bytes": 25251,
+      "sha256": "22ac49e9973d62f62d16db7765c9bf6a53093e86d58c397cd7649df6655548c6"
     },
     {
       "id": "file:./tests/answer-format.test.mjs",
@@ -9143,6 +9157,20 @@
       "format": "mjs",
       "bytes": 1577,
       "sha256": "77573ef879d0451fb40eb3f0724af0ba9640e0bbc010e1a31b5fd35a57e8ad66"
+    },
+    {
+      "id": "file:./tests/fixtures/moc-input-contract-parity.json",
+      "path": "./tests/fixtures/moc-input-contract-parity.json",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "json",
+      "bytes": 3493,
+      "sha256": "3e1fac907b5864f9629c0b89791eda77ed31f5bab83a6cf0c9f49e0a8d028656"
     },
     {
       "id": "file:./tests/fixtures/moc-retrieval-1000.manifest.json",
@@ -10095,6 +10123,34 @@
       "format": "py",
       "bytes": 5911,
       "sha256": "47aec871137badd5b8d9235b89e071ab5b52dbe9d0ba6c5ca7827a1e02c8717e"
+    },
+    {
+      "id": "file:./tests/test_moc_evidence_validation.py",
+      "path": "./tests/test_moc_evidence_validation.py",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 3343,
+      "sha256": "75e1a9e536e037fed80dfcb4d2c560b54ef23377a8173a9f902e1470f0df15bd"
+    },
+    {
+      "id": "file:./tests/test_moc_input_contract_parity.py",
+      "path": "./tests/test_moc_input_contract_parity.py",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 1245,
+      "sha256": "da9cc079fc9797a1373452cb030d976ad795b87100ec65ce82ca30920025ae37"
     },
     {
       "id": "file:./tests/test_moc_local_agent.py",
@@ -21955,6 +22011,12 @@
       "to": "file:./moc/agent/local_agent.py",
       "relation": "python-import",
       "specifier": "moc/agent/local_agent.py"
+    },
+    {
+      "from": "file:./moc/agent/local_agent.py",
+      "to": "file:./moc/agent/evidence_validation.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/evidence_validation.py"
     },
     {
       "from": "file:./moc/agent/local_agent.py",
