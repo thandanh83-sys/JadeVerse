@@ -70,6 +70,15 @@ def _first_string(raw: Mapping[str, Any], keys: tuple[str, ...]) -> str:
     return ""
 
 
+def _path_field(raw_json: Any, keys: tuple[str, ...]) -> str:
+    return normalize_path(_first_string(_json_object(raw_json), keys))
+
+
+def _internal_path_field(value: Any, part: str) -> str:
+    _normalized, filename, _extension, directory = path_parts(value)
+    return {"path": _normalized, "filename": filename, "directory": directory}.get(part, "")
+
+
 def _aliases(raw: Mapping[str, Any], stored: Any = "") -> list[str]:
     value = raw.get("aliases", raw.get("alias", stored or []))
     if isinstance(value, str):
@@ -105,6 +114,36 @@ class UnifiedRetrieval:
         for name in ("path_norm", "filename_norm", "directory_norm"):
             if name not in file_columns:
                 self.db.execute(f"ALTER TABLE internal_files ADD COLUMN {name} TEXT NOT NULL DEFAULT ''")
+        self.db.create_function(
+            "moc_source_path_norm", 1,
+            lambda value: _path_field(value, (
+                "_moc_source_path", "source_path", "sourcePath", "sourceFile", "filePath", "path"
+            )), deterministic=True,
+        )
+        self.db.create_function(
+            "moc_content_path_norm", 1,
+            lambda value: _path_field(value, (
+                "content_path", "contentPath", "contentFile", "textFile", "text_path", "textPath"
+            )), deterministic=True,
+        )
+        self.db.create_function(
+            "moc_metadata_path_norm", 1,
+            lambda value: _path_field(value, (
+                "metadata_path", "metadataPath", "metadataFile", "metadata_file"
+            )), deterministic=True,
+        )
+        self.db.create_function(
+            "moc_internal_path_norm", 1,
+            lambda value: _internal_path_field(value, "path"), deterministic=True,
+        )
+        self.db.create_function(
+            "moc_internal_filename_norm", 1,
+            lambda value: _internal_path_field(value, "filename"), deterministic=True,
+        )
+        self.db.create_function(
+            "moc_internal_directory_norm", 1,
+            lambda value: _internal_path_field(value, "directory"), deterministic=True,
+        )
         self.db.executescript("""
             CREATE INDEX IF NOT EXISTS idx_knowledge_source_path_norm ON knowledge(source_path_norm);
             CREATE INDEX IF NOT EXISTS idx_knowledge_content_path_norm ON knowledge(content_path_norm);
@@ -112,6 +151,43 @@ class UnifiedRetrieval:
             CREATE INDEX IF NOT EXISTS idx_internal_files_path_norm ON internal_files(path_norm);
             CREATE INDEX IF NOT EXISTS idx_internal_files_filename_norm ON internal_files(filename_norm);
             CREATE INDEX IF NOT EXISTS idx_internal_files_directory_norm ON internal_files(directory_norm);
+
+            CREATE TRIGGER IF NOT EXISTS trg_unified_knowledge_paths_insert
+            AFTER INSERT ON knowledge
+            BEGIN
+                UPDATE knowledge SET
+                    source_path_norm=moc_source_path_norm(NEW.raw_json),
+                    content_path_norm=moc_content_path_norm(NEW.raw_json),
+                    metadata_path_norm=moc_metadata_path_norm(NEW.raw_json)
+                WHERE id=NEW.id;
+            END;
+            CREATE TRIGGER IF NOT EXISTS trg_unified_knowledge_paths_update
+            AFTER UPDATE OF raw_json ON knowledge
+            BEGIN
+                UPDATE knowledge SET
+                    source_path_norm=moc_source_path_norm(NEW.raw_json),
+                    content_path_norm=moc_content_path_norm(NEW.raw_json),
+                    metadata_path_norm=moc_metadata_path_norm(NEW.raw_json)
+                WHERE id=NEW.id;
+            END;
+            CREATE TRIGGER IF NOT EXISTS trg_unified_internal_path_insert
+            AFTER INSERT ON internal_files
+            BEGIN
+                UPDATE internal_files SET
+                    path_norm=moc_internal_path_norm(NEW.path),
+                    filename_norm=moc_internal_filename_norm(NEW.path),
+                    directory_norm=moc_internal_directory_norm(NEW.path)
+                WHERE path=NEW.path;
+            END;
+            CREATE TRIGGER IF NOT EXISTS trg_unified_internal_path_update
+            AFTER UPDATE OF path ON internal_files
+            BEGIN
+                UPDATE internal_files SET
+                    path_norm=moc_internal_path_norm(NEW.path),
+                    filename_norm=moc_internal_filename_norm(NEW.path),
+                    directory_norm=moc_internal_directory_norm(NEW.path)
+                WHERE path=NEW.path;
+            END;
         """)
         for row in self.db.execute("SELECT id,raw_json FROM knowledge").fetchall():
             raw = _json_object(row["raw_json"])
@@ -251,13 +327,15 @@ class UnifiedRetrieval:
 
     def _internal_lane(self, query: str) -> list[dict[str, Any]]:
         rows = self.db.execute("""
-            SELECT path,extension,content,content_sha256,byte_size,redactions
+            SELECT path,extension,content,content_sha256,byte_size,redactions,
+                   path_norm,filename_norm,directory_norm
             FROM internal_files ORDER BY path
         """).fetchall()
         if not rows or not str(query or "").strip():
             return []
         q = normalize_text(query)
         q_path = normalize_path(query)
+        q_filename = q_path
         q_tokens = tokenize_text(query)
         synthetic = [{
             "id": str(row["path"]),
@@ -266,6 +344,16 @@ class UnifiedRetrieval:
             "body": str(row["content"]),
         } for row in rows]
         bm25 = bm25_mml_scores(synthetic, query) if q_tokens else {}
+        exact_path_ids = {
+            str(row["path"]) for row in self.db.execute(
+                "SELECT path FROM internal_files WHERE path_norm=?", (q_path,)
+            ).fetchall()
+        } if q_path else set()
+        exact_filename_ids = {
+            str(row["path"]) for row in self.db.execute(
+                "SELECT path FROM internal_files WHERE filename_norm=?", (q_filename,)
+            ).fetchall()
+        } if q_filename else set()
         candidates: dict[str, dict[str, Any]] = {}
 
         def add(row: Any, match_type: str, tier: int, score: float, branch: str) -> None:
@@ -306,10 +394,12 @@ class UnifiedRetrieval:
         for row in rows:
             path = str(row["path"])
             normalized, filename, _extension, _directory = path_parts(path)
-            if q_path and q_path == normalized:
+            normalized = str(row["path_norm"] or normalized)
+            filename = str(row["filename_norm"] or filename)
+            if path in exact_path_ids:
                 add(row, "exact_path", 1, 5.0, "exact_path")
                 continue
-            if q and q == normalize_text(filename):
+            if path in exact_filename_ids or (q and q == normalize_text(filename)):
                 add(row, "exact_filename", 2, 4.0, "filename")
                 continue
             content_text = str(row["content"] or "")
@@ -386,12 +476,15 @@ class UnifiedRetrieval:
             "internal_files": bool(internal),
             "conversation_context": bool(conversation),
         }
-        total_before = len(literary) + len(internal) + len(conversation)
         unique_keys = {
             (hit["source_store"], hit["canonical_id"])
             for hit in literary + internal + conversation
         }
-        duplicates = max(0, total_before - len(unique_keys))
+        branch_observations = sum(
+            len(hit["matched_branches"])
+            for hit in literary + internal + conversation
+        )
+        duplicates = max(0, branch_observations - len(unique_keys))
         evidence_count = len(literary) + len(conversation)
         return {
             "query": raw_query,
@@ -405,7 +498,7 @@ class UnifiedRetrieval:
                     if branches else 0.0
                 ),
                 "branch_hits": branches,
-                "dedup_ratio": duplicates / total_before if total_before else 0.0,
+                "dedup_ratio": duplicates / branch_observations if branch_observations else 0.0,
                 # DataHub is a metadata/content hydrator, not a second candidate ranker.
                 "recall_gain_from_datahub": 0.0,
                 "datahub_enriched_candidates": sum(
