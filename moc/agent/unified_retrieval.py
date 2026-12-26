@@ -511,10 +511,15 @@ class UnifiedRetrieval:
             lev_score = float(lev.get(record_id, 0.0))
             raw_record = _json_object(row["raw_json"])
             exact_metadata_values = {
-                normalize_text(str(row["title"] or "")),
-                normalize_text(str(row["author"] or "")),
-                normalize_text(str(raw_record.get("edition") or raw_record.get("sourceEdition") or "")),
-                normalize_text(str(raw_record.get("verificationStatus") or raw_record.get("textStatus") or "")),
+                normalize_text(str(value))
+                for value in (
+                    row["title"], row["author"],
+                    raw_record.get("title"), raw_record.get("author"),
+                    raw_record.get("genre"), raw_record.get("genreName"),
+                    raw_record.get("edition"), raw_record.get("sourceEdition"),
+                    raw_record.get("verificationStatus"), raw_record.get("textStatus"),
+                )
+                if value not in (None, "")
             }
             query_norm = normalize_text(query)
             if (
