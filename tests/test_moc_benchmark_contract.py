@@ -1,0 +1,86 @@
+import hashlib
+import tempfile
+import unittest
+from pathlib import Path
+
+from tools.validate_moc_benchmark import validate_benchmark_rows
+
+
+class MocBenchmarkContractTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        (self.root / "data").mkdir()
+        (self.root / "data" / "work.json").write_text(
+            '{"id":"work-a","title":"Tác phẩm kiểm thử","content":"Một đoạn nguồn đã kiểm chứng."}',
+            encoding="utf-8",
+        )
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def test_valid_case_requires_exact_source_excerpt_and_acceptance_rule(self):
+        rows = [{
+            "query_id": "case-1",
+            "query": "Tác phẩm kiểm thử",
+            "category": "lookup",
+            "evidence_mode": "record",
+            "relevant_records": [{
+                "id": "work-a",
+                "work_id": "work-a",
+                "path": "data/work.json",
+                "source_excerpt": "Một đoạn nguồn đã kiểm chứng.",
+                "source_excerpt_sha256": hashlib.sha256("Một đoạn nguồn đã kiểm chứng.".encode("utf-8")).hexdigest(),
+            }],
+            "forbidden_record_ids": ["work-b"],
+            "expect_abstain": False,
+            "acceptance": "work-a must be returned with its source path.",
+            "review_status": "approved",
+            "reviewed_at": "2026-12-26",
+        }]
+        report = validate_benchmark_rows(
+            rows, self.root, expected_total=1, expected_distribution={"lookup": 1}
+        )
+        self.assertTrue(report["ok"], report["errors"])
+        self.assertEqual(report["source_excerpt_checks"], 1)
+
+    def test_wrong_source_excerpt_fails_closed(self):
+        rows = [{
+            "query_id": "case-1", "query": "Tác phẩm kiểm thử", "category": "lookup",
+            "evidence_mode": "record",
+            "relevant_records": [{
+                "id": "work-a", "work_id": "work-a", "path": "data/work.json",
+                "source_excerpt": "Đoạn văn bản không tồn tại trong nguồn.",
+                "source_excerpt_sha256": hashlib.sha256("Đoạn văn bản không tồn tại trong nguồn.".encode("utf-8")).hexdigest(),
+            }],
+            "forbidden_record_ids": [], "expect_abstain": False,
+            "acceptance": "Exact source excerpt must be present.",
+            "review_status": "approved",
+            "reviewed_at": "2026-12-26",
+        }]
+        report = validate_benchmark_rows(
+            rows, self.root, expected_total=1, expected_distribution={"lookup": 1}
+        )
+        self.assertFalse(report["ok"])
+        self.assertIn("source_excerpt_not_found", {x["code"] for x in report["errors"]})
+
+    def test_abstention_case_cannot_claim_relevant_records(self):
+        rows = [{
+            "query_id": "case-1", "query": "Không có dữ liệu", "category": "lookup",
+            "evidence_mode": "record",
+            "relevant_records": [{"id": "work-a", "work_id": "work-a", "path": "data/work.json",
+                                  "source_excerpt": "Một đoạn nguồn đã kiểm chứng.",
+                                  "source_excerpt_sha256": hashlib.sha256("Một đoạn nguồn đã kiểm chứng.".encode("utf-8")).hexdigest()}],
+            "forbidden_record_ids": [], "expect_abstain": True,
+            "acceptance": "Must abstain.",
+            "review_status": "approved",
+            "reviewed_at": "2026-12-26",
+        }]
+        report = validate_benchmark_rows(
+            rows, self.root, expected_total=1, expected_distribution={"lookup": 1}
+        )
+        self.assertIn("abstention_has_relevant_records", {x["code"] for x in report["errors"]})
+
+
+if __name__ == "__main__":
+    unittest.main()

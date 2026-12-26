@@ -70,21 +70,35 @@ test('manifest workflow builds the system map after finalizing data-version path
 });
 
 
-test('repository file-map validation waits until manifest generation has completed on push', () => {
+test('repository file-map validation is dispatched only after manifest generation', () => {
     const workflow = readRepoFile('../.github/workflows/validate-data.yml');
+    const manifestWorkflow = readRepoFile('../.github/workflows/auto-update-manifests.yml');
     const stepStart = workflow.indexOf('name: Verify repository-wide file and path map is current');
     assert.ok(stepStart >= 0, 'data validation must retain the strict repository map check');
     const step = workflow.slice(stepStart, workflow.indexOf('run: python tools/build_repository_map.py --check --strict', stepStart) + 90);
-    assert.match(step, /github\.event_name == 'workflow_run'/,
-        'the generated file map must be checked after Auto Update Manifests completes');
+    assert.doesNotMatch(workflow, /^\s*workflow_run:/m,
+        'validation must not run for stale workflow_run events from older manifest jobs');
     assert.match(step, /github\.event_name == 'workflow_dispatch'/,
-        'manual validation must still check the current repository map');
+        'post-generation validation must check the finalized main branch');
     assert.match(step, /github\.event_name == 'pull_request'/,
         'pull request validation must still check the current repository map');
     assert.match(step, /hashFiles\('docs\/repository-file-map\.json'\)/,
         'the strict map check must remain conditional on the map being present');
-    assert.match(workflow, /workflows:\s*\[\"Auto Update Manifests\"\]/,
-        'the post-generation validation event must remain connected to manifest generation');
+
+    const dispatchIndex = manifestWorkflow.indexOf("name: '11. Dispatch read-only data validation after manifest generation'");
+    const commitIndex = manifestWorkflow.indexOf("name: '10. Commit and Push'");
+    assert.ok(commitIndex >= 0 && dispatchIndex > commitIndex,
+        'the data validation dispatch must follow manifest generation and commit/push');
+    assert.match(manifestWorkflow, /gh workflow run validate-data\.yml --ref main/,
+        'manifest workflow must dispatch data validation against finalized main');
+    assert.match(manifestWorkflow, /id: commit-push/,
+        'manifest publication must expose whether this run actually pushed a new commit');
+    assert.match(manifestWorkflow, /echo "updated=false" >> "\$GITHUB_OUTPUT"/,
+        'a no-op regeneration must explicitly report that no manifest was published');
+    assert.match(manifestWorkflow, /echo "updated=true" >> "\$GITHUB_OUTPUT"/,
+        'a successful manifest push must report that the generated map was published');
+    assert.match(manifestWorkflow, /steps\.commit-push\.outputs\.updated == 'true'/,
+        'push-triggered validation must run only after this run publishes a new manifest commit');
 });
 
 test('GitHub Pages deploys only after Native Runtime validates the exact commit', () => {

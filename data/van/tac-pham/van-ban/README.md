@@ -10,3 +10,10 @@ Thư mục này dành riêng cho **văn bản tác phẩm gốc hoặc bản d�
 - Bản chép, dị bản và bản dịch khác nhau phải được phân biệt; không ghi đè lẫn nhau.
 
 Hiện thư mục này chỉ chứa hướng dẫn cấu trúc. Không có văn bản nguyên tác nào được tạo hoặc chuyển giả định trong đợt tái cấu trúc này.
+
+## Bản kể lại biên soạn
+
+- Có thể lưu bản kể lại mới của truyện dân gian trong hồ sơ văn bản, nhưng bắt buộc đặt `textType: "editorial-retelling"`, mô tả rõ đây không phải bản chép nguyên văn và ghi nguồn dị bản đã đối chiếu.
+- Bản kể lại không được đánh dấu là nguyên tác đã xác minh; không đặt `contentFile` và không đổi `contentReferenceStatus` sang `verified` chỉ vì đã có bản kể lại.
+- Khi có bản sưu tầm/nguyên tác xác định được ấn bản và quyền sử dụng, lưu thành phiên bản riêng; không ghi đè bản kể lại hoặc trộn các dị bản.
+

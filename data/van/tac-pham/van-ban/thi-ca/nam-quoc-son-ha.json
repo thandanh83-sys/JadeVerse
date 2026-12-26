@@ -2,25 +2,20 @@
   "id": "nam-quoc-son-ha",
   "title": "Nam Quốc Sơn Hà",
   "author": "Khuyết danh (quy thuộc tác giả còn tranh luận)",
-  "language": "Chữ Hán và phiên âm Hán Việt",
-  "edition": "Bản chữ Hán và phiên âm phổ biến; có dị bản",
+  "language": "Quốc ngữ (phiên âm Hán-Việt)",
+  "edition": "Bản phiên âm Hán-Việt phổ biến; tác giả và một số câu có dị bản.",
   "sourceReferences": [
-    "https://hannom.vass.gov.vn/web/tchn/DATA1/0201v.htm",
-    "https://nguvan.hnue.edu.vn/Nghi%C3%AAn-c%E1%BB%A9u/V%C4%83n-h%E1%BB%8Dc-Vi%E1%BB%87t-Nam-trung-%C4%91%E1%BA%A1i/p/nen-chon-tac-pham-nao-la-som-nhat-cua-van-hoc-trung-dai-viet-nam-378"
+    "https://vi.wikisource.org/wiki/Nam_qu%E1%BB%91c_s%C6%A1n_h%C3%A0",
+    "https://nguvan.hnue.edu.vn/Nghi%C3%AAn-c%E1%BB%A9u/Ng%E1%BB%AF-v%C4%83n-H%C3%A1n-N%C3%B4m/p/998"
   ],
-  "verificationStatus": "needs_source_edition_review",
+  "verificationStatus": "quoc_ngu_phien_am_added_attribution_and_variants_noted",
   "content": {
-    "han_van": [
-      "南國山河南帝居",
-      "截然定分在天書",
-      "如何逆虜來侵犯",
-      "汝等行看取敗虛"
-    ],
     "phien_am": [
       "Nam quốc sơn hà Nam đế cư,",
       "Tiệt nhiên định phận tại thiên thư.",
       "Như hà nghịch lỗ lai xâm phạm,",
       "Nhữ đẳng hành khan thủ bại hư."
     ]
-  }
+  },
+  "notes": "Bài thơ khuyết danh hoặc có nhiều cách quy thuộc; không khẳng định chắc chắn Lý Thường Kiệt là tác giả. Có dị bản ở câu 2–4 và ở cách đọc Hán-Việt; nội dung lưu theo bản phiên âm được Wikisource ghi nhận."
 }

@@ -13,8 +13,9 @@ const page = await context.newPage();
 const pageErrors = [];
 const consoleErrors = [];
 const offlineCacheMisses = [];
+const resourceFailures = [];
 let offlineFallbackActive = false;
-const report = { title: 'Browser E2E — Mộc and public UI', baseURL, startedAt: new Date().toISOString(), status: 'running', pageErrors, consoleErrors, offlineCacheMisses, accessibility: null, answers: [], error: null };
+const report = { title: 'Browser E2E — Mộc and public UI', baseURL, startedAt: new Date().toISOString(), status: 'running', pageErrors, consoleErrors, resourceFailures, offlineCacheMisses, accessibility: null, answers: [], error: null };
 page.on('console', message => {
     if (message.type() !== 'error') return;
     const text = message.text();
@@ -28,6 +29,16 @@ await context.tracing.start({ screenshots: true, snapshots: true, sources: true 
 let failed = false;
 let videoPath = null;
 page.on('pageerror', error => pageErrors.push(error.message));
+page.on('response', response => {
+    const request = response.request();
+    const resourceType = request.resourceType();
+    let sameOrigin = false;
+    try { sameOrigin = new URL(response.url()).origin === new URL(baseURL).origin; } catch {}
+    if (sameOrigin && response.status() >= 400
+        && ['script', 'stylesheet', 'font', 'image'].includes(resourceType)) {
+        resourceFailures.push({ status: response.status(), resourceType, url: response.url() });
+    }
+});
 
 try {
     const response = await page.goto(baseURL, { waitUntil: 'domcontentloaded' });
@@ -124,8 +135,8 @@ try {
 
     const runtime = await page.evaluate(async () => {
         const [{ MocAI }, { APP_DATA, STATE }] = await Promise.all([
-            import('/js/ai.js'),
-            import('/js/config.js')
+            import(new URL('./js/ai.js', location.href).href),
+            import(new URL('./js/config.js', location.href).href)
         ]);
         const validation = MocAI.validate();
         return {
@@ -150,7 +161,7 @@ try {
 
     // Exercise the browser-only DOMParser allowlist branch of the production sanitizer.
     const sanitizerResult = await page.evaluate(async () => {
-        const { sanitizeHTML } = await import('/js/ai/html-sanitizer.js');
+        const { sanitizeHTML } = await import(new URL('./js/ai/html-sanitizer.js', location.href).href);
         window.__sanitizerExecutedPayload = false;
         const sanitized = sanitizeHTML(
             '<p onclick="window.__sanitizerExecutedPayload=true">Giữ <strong>định dạng</strong></p>'
@@ -238,6 +249,8 @@ try {
     assert.ok(firstUiAnswer.trim(), 'Public Q&A UI did not render the grounded RAG answer');
     assert.match(firstUiAnswer, /Truyện Kiều/i,
         'Public RAG answered from records unrelated to the named work');
+    assert.match(firstUiAnswer, /hannom\.vass\.gov\.vn|vienvanhoc\.vass\.gov\.vn|nomfoundation\.org/i,
+        'Public RAG omitted the source references recorded for Truyện Kiều');
     assert.doesNotMatch(firstUiAnswer, /\bAesop\b|Lão Tử/i,
         'Public RAG must not substitute unrelated author profiles for Truyện Kiều');
     report.answers.push({ stage: 'public-ui', question: 'Nguồn nào xác nhận thông tin về Truyện Kiều?', answer: firstUiAnswer });
@@ -259,8 +272,8 @@ try {
     // Verify a grounded factoid and a subsequent entity-reference turn.
     const memoryFlow = await page.evaluate(async () => {
         const [{ MocAI }, { MemoryEngine }] = await Promise.all([
-            import('/js/ai.js'),
-            import('/js/ai/memory-engine.js')
+            import(new URL('./js/ai.js', location.href).href),
+            import(new URL('./js/ai/memory-engine.js', location.href).href)
         ]);
         MocAI.clearConversationMemory();
         const first = await MocAI.dispatch('Ai viết Truyện Kiều?');
@@ -275,6 +288,10 @@ try {
         };
     });
     assert.match(memoryFlow.firstAnswer, /Nguyễn Du/i, 'Mộc did not identify the recorded author');
+    assert.doesNotMatch(memoryFlow.firstAnswer, /Liên kết authorId|Hồ sơ liên kết ID tác giả/i,
+        'Mộc exposed an internal catalogue implementation label in the author answer');
+    assert.ok((memoryFlow.firstAnswer.match(/chưa[^.]{0,100}(?:xác minh|xác nhận|tác quyền)/gi) || []).length <= 1,
+        'Mộc repeated the same authorship verification caveat');
     assert.ok(memoryFlow.context?.isFollowUp, 'Conversation memory did not resolve the work reference');
     assert.ok(memoryFlow.followUpAnswer.trim(), 'Mộc returned an empty follow-up answer');
     assert.ok(memoryFlow.historyLength >= 2, 'Conversation turns were not persisted locally');
@@ -286,8 +303,8 @@ try {
     // Verify that Mộc owns the RAG route and emits retrieval progress.
     const ragFlow = await page.evaluate(async () => {
         const [{ MocAI }, { RagEngine }] = await Promise.all([
-            import('/js/ai.js'),
-            import('/js/runtime/rag-engine.js')
+            import(new URL('./js/ai.js', location.href).href),
+            import(new URL('./js/runtime/rag-engine.js', location.href).href)
         ]);
         const question = 'Nguồn nào xác nhận thông tin về Truyện Kiều?';
         const parsed = MocAI.parseIntent(question);
@@ -308,6 +325,8 @@ try {
     assert.ok(ragFlow.stages.includes('retrieval'), 'RAG did not emit retrieval progress');
     assert.equal(ragFlow.source, 'moc-native-grounded', `Expected the native grounded RAG result, got ${ragFlow.source}`);
     assert.ok(ragFlow.answer.trim(), 'RAG returned an empty answer');
+    assert.match(ragFlow.answer, /hannom\.vass\.gov\.vn|vienvanhoc\.vass\.gov\.vn|nomfoundation\.org/i,
+        'Native RAG omitted the work source references');
     report.answers.push({ stage: 'rag', question: 'Nguồn nào xác nhận thông tin về Truyện Kiều?', answer: ragFlow.answer, source: ragFlow.source, stages: ragFlow.stages });
 
     // Văn Trí replaces the former Thi Pháp page. The page must render the
@@ -592,36 +611,92 @@ try {
     await page.locator('#btn-close-settings').click();
     await page.waitForFunction(() => document.querySelector('#settings-modal')?.open === false);
 
-    // Service Worker cache validation uses the version actually declared by sw.js.
+    // Verify the active controller revision, not merely the newest sw.js on disk.
+    // Then wait for the matching cache and all mandatory shell modules to exist.
     await page.waitForFunction(
-        () => Boolean(navigator.serviceWorker?.controller),
+        async () => {
+            const controller = navigator.serviceWorker?.controller;
+            if (!controller) return false;
+
+            const source = await fetch('./sw.js?moc-cache-check=' + Date.now(), {
+                cache: 'no-store'
+            }).then(response => response.text());
+            const expectedVersion = source.match(/const CACHE_VERSION = ['"]([^'"]+)['"]/)?.[1];
+            if (!expectedVersion) return false;
+
+            const activeVersion = await new Promise(resolve => {
+                const channel = new MessageChannel();
+                const timeout = setTimeout(() => resolve(null), 3000);
+                channel.port1.onmessage = event => {
+                    clearTimeout(timeout);
+                    resolve(event.data?.version || null);
+                    channel.port1.close();
+                };
+                controller.postMessage({ type: 'MOC_GET_CACHE_VERSION' }, [channel.port2]);
+            });
+            if (activeVersion !== expectedVersion) return false;
+
+            const cacheNames = await caches.keys();
+            if (!cacheNames.includes('jadeverse-static-' + expectedVersion)) return false;
+            const cache = await caches.open('jadeverse-static-' + expectedVersion);
+            const absolute = path => new URL(path, location.href).href;
+            const required = [
+                './index.html',
+                './js/ai.js',
+                './js/ai/moc-master.js',
+                './js/runtime/rag-engine.js',
+                './js/network/data-hub.js'
+            ];
+            const matches = await Promise.all(required.map(path => cache.match(absolute(path))));
+            return matches.every(Boolean);
+        },
         null,
-        { timeout: 30000 }
+        { timeout: 60000 }
     );
+
     const cacheState = await page.evaluate(async () => {
-        const source = await fetch('./sw.js', { cache: 'no-store' }).then(response => response.text());
+        const source = await fetch('./sw.js?moc-cache-report=' + Date.now(), {
+            cache: 'no-store'
+        }).then(response => response.text());
         const version = source.match(/const CACHE_VERSION = ['"]([^'"]+)['"]/)?.[1];
-        if (!version) return { version: null, staticCache: false, appModule: false, masterModule: false };
-        const cache = await caches.open(`jadeverse-static-${version}`);
+        if (!version) return { version: null, activeVersion: null, appModule: false, masterModule: false };
+        const activeVersion = await new Promise(resolve => {
+            const channel = new MessageChannel();
+            const timeout = setTimeout(() => resolve(null), 3000);
+            channel.port1.onmessage = event => {
+                clearTimeout(timeout);
+                resolve(event.data?.version || null);
+                channel.port1.close();
+            };
+            navigator.serviceWorker.controller.postMessage(
+                { type: 'MOC_GET_CACHE_VERSION' }, [channel.port2]
+            );
+        });
+        const cache = await caches.open('jadeverse-static-' + version);
         const absolute = path => new URL(path, location.href).href;
         return {
             version,
-            staticCache: true,
+            activeVersion,
             appModule: Boolean(await cache.match(absolute('./js/ai.js'))),
             masterModule: Boolean(await cache.match(absolute('./js/ai/moc-master.js'))),
+            ragEngine: Boolean(await cache.match(absolute('./js/runtime/rag-engine.js'))),
+            dataHub: Boolean(await cache.match(absolute('./js/network/data-hub.js'))),
             html: Boolean(await cache.match(absolute('./index.html')))
         };
     });
-    assert.ok(cacheState.version, 'Could not read the active Service Worker cache version');
+    assert.ok(cacheState.version, 'Could not read the deployed Service Worker cache version');
+    assert.equal(cacheState.activeVersion, cacheState.version, 'Active Service Worker revision does not match deployed sw.js');
     assert.equal(cacheState.appModule, true, 'Mộc public facade is missing from static precache');
     assert.equal(cacheState.masterModule, true, 'Mộc orchestrator is missing from static precache');
+    assert.equal(cacheState.ragEngine, true, 'Unified RAG runtime is missing from static precache');
+    assert.equal(cacheState.dataHub, true, 'DataHub is missing from static precache');
     assert.equal(cacheState.html, true, 'Homepage is missing from static precache');
 
     // Warm the current page's data cache before simulating a network outage.
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#view-home');
     await page.waitForFunction(async () => {
-        const { APP_DATA, STATE } = await import('/js/config.js');
+        const { APP_DATA, STATE } = await import(new URL('./js/config.js', location.href).href);
         return APP_DATA.WORKS_DATA.length > 0
             && APP_DATA.AUTHOR_DATA.length > 0
             && STATE.GLOBAL_RECORDS.length > 0;
@@ -657,7 +732,7 @@ try {
             { timeout: 30000 }
         );
         await page.waitForFunction(async () => {
-            const { APP_DATA, STATE } = await import('/js/config.js');
+            const { APP_DATA, STATE } = await import(new URL('./js/config.js', location.href).href);
             return APP_DATA.WORKS_DATA.length > 0
                 && APP_DATA.AUTHOR_DATA.length > 0
                 && STATE.GLOBAL_RECORDS.length > 0;
@@ -665,8 +740,8 @@ try {
 
         const offlineRuntime = await page.evaluate(async () => {
             const [{ MocAI }, { APP_DATA, STATE }] = await Promise.all([
-                import('/js/ai.js'),
-                import('/js/config.js')
+                import(new URL('./js/ai.js', location.href).href),
+                import(new URL('./js/config.js', location.href).href)
             ]);
             const validation = MocAI.validate();
             const answer = await MocAI.dispatch('Ai viết Truyện Kiều?');
@@ -696,6 +771,7 @@ try {
 
     assert.deepEqual(pageErrors, [], `Uncaught browser errors: ${pageErrors.join('; ')}`);
     assert.deepEqual(consoleErrors, [], `Browser console errors: ${consoleErrors.join('; ')}`);
+    assert.deepEqual(resourceFailures, [], `First-party asset requests failed: ${JSON.stringify(resourceFailures)}`);
     console.log(JSON.stringify({
         status: 'passed',
         runtime,

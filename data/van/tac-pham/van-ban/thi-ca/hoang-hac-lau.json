@@ -2,16 +2,23 @@
   "id": "hoang-hac-lau",
   "title": "Hoàng Hạc Lâu",
   "author": "Thôi Hiệu",
-  "language": "Chữ Hán",
-  "edition": "Nguyên tác chữ Hán; bản dịch Việt phải ghi riêng dịch giả",
+  "language": "Quốc ngữ (phiên âm Hán-Việt)",
+  "edition": "Bản phiên âm Hán-Việt của nguyên tác Thôi Hiệu; không phải bản dịch nghĩa hoặc dịch thơ.",
   "sourceReferences": [
+    "https://dieungu.org/images/file/7bwtmJ1G0QgQAHgD/mot-tram-bai-tho-duong.pdf",
+    "https://www.nongnghiephaingoai.com/wp-content/uploads/2017/04/TuyenTapThoDuong.pdf",
     "https://vi.wikisource.org/wiki/Ho%C3%A0ng_H%E1%BA%A1c_l%C3%A2u_(Th%C3%B4i_Hi%E1%BB%87u,_T%E1%BA%A3n_%C4%90%C3%A0_d%E1%BB%8Bch)"
   ],
-  "verificationStatus": "needs_source_edition_review",
+  "verificationStatus": "quoc_ngu_han_viet_transcription_added_source_cross_checked",
   "content": [
-    "昔人已乘黃鶴去，此地空餘黃鶴樓。",
-    "黃鶴一去不復返，白雲千載空悠悠。",
-    "晴川歷歷漢陽樹，芳草萋萋鸚鵡洲。",
-    "日暮鄉關何處是？煙波江上使人愁。"
-  ]
+    "Tích nhân dĩ thừa hoàng hạc khứ,",
+    "Thử địa không dư Hoàng Hạc lâu.",
+    "Hoàng hạc nhất khứ bất phục phản,",
+    "Bạch vân thiên tải không du du.",
+    "Tình xuyên lịch lịch Hán Dương thụ,",
+    "Phương thảo thê thê Anh Vũ châu.",
+    "Nhật mộ hương quan hà xứ thị,",
+    "Yên ba giang thượng sử nhân sầu."
+  ],
+  "notes": "Nội dung là phiên âm Hán-Việt bằng chữ Quốc ngữ, không phải bản dịch tiếng Việt. Bản dịch thơ (ví dụ Tản Đà, Ngô Tất Tố) không được nhập lẫn vào trường content."
 }

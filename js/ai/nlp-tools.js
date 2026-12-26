@@ -13,6 +13,7 @@
 
 import { MathUtils } from './math-utils.js';
 import { STATE } from '../config.js';
+import { removeAccents } from '../utils.js';
 
 // =====================================================================
 // PHẦN 1: DYNAMIC VOCABULARY ENGINE
@@ -63,11 +64,7 @@ export function invalidateVocabulary() {
 // PHẦN 2: CHUẨN HÓA VĂN BẢN (TEXT NORMALIZER)
 // =====================================================================
 function basicNormalize(text) {
-    return String(text)
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .toLowerCase()
-        .replace(/đ/g, 'd');
+    return removeAccents(String(text)).toLowerCase();
 }
 
 function normalizeRepeatedChars(text) {

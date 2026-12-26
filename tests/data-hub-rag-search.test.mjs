@@ -168,7 +168,17 @@ test('DataHub delegates production ranking to the request-scoped Mộc Search ad
     const record = {
         id: 'moc-search-adapter-fixture',
         group: 'tinh-hoa',
-        data: { title: 'Tìm kiếm qua Mộc', desc: 'Bản ghi kiểm tra adapter.' }
+        data: {
+            title: 'Tìm kiếm qua Mộc',
+            desc: 'Bản ghi kiểm tra adapter.',
+            file: 'van/tac-pham/danh-gia/thi-ca/moc-search-adapter-fixture.json',
+            contentFile: 'van/tac-pham/van-ban/thi-ca/moc-search-adapter-fixture.json',
+            metadataFile: 'van/tac-pham/danh-gia/thi-ca/moc-search-adapter-fixture.json',
+            aliases: ['Tên gọi khác'],
+            recordKind: 'poem',
+            sha256: 'fixture-sha256',
+            sourceUrl: 'https://example.org/source'
+        }
     };
     const calls = [];
     const mocServices = {
@@ -188,6 +198,13 @@ test('DataHub delegates production ranking to the request-scoped Mộc Search ad
         assert.equal(results.length, 1);
         assert.equal(results[0].id, record.id);
         assert.equal(results[0].score, 777);
+        assert.equal(results[0].sourcePath, record.data.file);
+        assert.equal(results[0].contentPath, record.data.contentFile);
+        assert.equal(results[0].metadataPath, record.data.metadataFile);
+        assert.equal(results[0].recordKind, 'poem');
+        assert.deepEqual(results[0].aliases, ['Tên gọi khác']);
+        assert.equal(results[0].sha256, 'fixture-sha256');
+        assert.equal(results[0].sourceUrl, 'https://example.org/source');
     } finally {
         STATE.GLOBAL_RECORDS = originalRecords;
         STATE.GLOBAL_INDEX = originalIndex;
@@ -269,14 +286,14 @@ test('DataHub entity projection ignores inherited object properties', async () =
     }
 });
 
-test('DataHub resolves verified original text through the exact textRecordFile ID path', async () => {
+test('DataHub resolves verified original text only through the exact contentFile ID path', async () => {
     const original = {
         records: STATE.GLOBAL_RECORDS,
         index: STATE.GLOBAL_INDEX,
         fetch: globalThis.fetch
     };
     const id = 'work-content-reference-fixture';
-    const textRecordFile = `van/tac-pham/van-ban/thi-ca/${id}.json`;
+    const contentFile = `van/tac-pham/van-ban/thi-ca/${id}.json`;
     const record = {
         id,
         group: 'tinh-hoa',
@@ -287,13 +304,13 @@ test('DataHub resolves verified original text through the exact textRecordFile I
             loai_hinh: 'thi-ca',
             referenceStatus: 'verified',
             contentReferenceStatus: 'verified',
-            textRecordFile
+            contentFile
         }
     };
     STATE.GLOBAL_RECORDS = [record];
     STATE.GLOBAL_INDEX = new Map([[id, record]]);
     globalThis.fetch = async url => {
-        assert.equal(url, `./data/${textRecordFile}`);
+        assert.equal(url, `./data/${contentFile}`);
         return new Response(JSON.stringify({
             id,
             title: record.data.title,
@@ -305,7 +322,7 @@ test('DataHub resolves verified original text through the exact textRecordFile I
     try {
         const result = await DataHub.getWorkContent(id);
         assert.equal(result.id, id);
-        assert.equal(result.sourceFile, textRecordFile);
+        assert.equal(result.sourceFile, contentFile);
         assert.equal(result.sourceType, 'original-text');
         assert.equal(result.content, 'Văn bản gốc đã xác minh.');
 
@@ -707,6 +724,64 @@ test('DataHub resolves work-side disputed, unverified, collective, collection an
         STATE.GLOBAL_INDEX = originalIndex;
         APP_DATA.WORKS_DATA = originalWorks;
         APP_DATA.AUTHOR_DATA = originalAuthors;
+        DataHub.clearCache();
+    }
+});
+
+
+test('DataHub resolves exact source, metadata and content paths through one canonical record ID', () => {
+    const originalRecords = STATE.GLOBAL_RECORDS;
+    const originalIndex = STATE.GLOBAL_INDEX;
+    const id = 'work-exact-path-resolution';
+    const record = {
+        id,
+        group: 'tinh-hoa',
+        data: {
+            title: 'Tác phẩm định tuyến theo đường dẫn',
+            file: `van/tac-pham/danh-gia/thi-ca/${id}.json`,
+            metadataFile: `van/tac-pham/danh-gia/thi-ca/${id}.json`,
+            contentFile: `van/tac-pham/van-ban/thi-ca/${id}.json`
+        }
+    };
+    try {
+        STATE.GLOBAL_RECORDS = [record];
+        STATE.GLOBAL_INDEX = new Map([[id, record]]);
+        DataHub.clearCache();
+
+        assert.deepEqual(DataHub.resolveIdFromPath(`data/${record.data.file}`), {
+            id,
+            group: 'tinh-hoa',
+            matchedPath: record.data.file,
+            pathKind: 'source'
+        });
+        assert.deepEqual(DataHub.resolveIdFromPath(record.data.contentFile.replaceAll('/', String.fromCharCode(92))), {
+            id,
+            group: 'tinh-hoa',
+            matchedPath: record.data.contentFile,
+            pathKind: 'content'
+        });
+        assert.deepEqual(DataHub.resolveIdFromPath(`Đọc văn bản tại data/${record.data.contentFile}`), {
+            id,
+            group: 'tinh-hoa',
+            matchedPath: record.data.contentFile,
+            pathKind: 'content'
+        }, 'a full exact path embedded in a natural-language request must resolve');
+        assert.equal(DataHub.resolveIdFromPath(`${id}.json`), null, 'basename-only matches are not exact paths');
+        assert.equal(DataHub.resolveIdFromPath('../' + record.data.file), null, 'path traversal is rejected');
+        assert.equal(DataHub.resolveIdFromPath('/' + record.data.file), null, 'absolute paths are rejected');
+
+        const duplicate = {
+            id: 'work-exact-path-duplicate',
+            group: 'tinh-hoa',
+            data: { title: 'Bản ghi trùng đường dẫn', file: record.data.file }
+        };
+        STATE.GLOBAL_RECORDS = [record, duplicate];
+        STATE.GLOBAL_INDEX = new Map([[id, record], [duplicate.id, duplicate]]);
+        DataHub.clearCache();
+        assert.equal(DataHub.resolveIdFromPath(record.data.file), null, 'ambiguous paths remain unresolved');
+    } finally {
+        STATE.GLOBAL_RECORDS = originalRecords;
+        STATE.GLOBAL_INDEX = originalIndex;
         DataHub.clearCache();
     }
 });

@@ -8,6 +8,8 @@
  * Triết lý: Tôn trọng sự thật, không phán xét sự đa nghĩa của lịch sử.
  */
 
+import { removeAccents } from '../utils.js';
+
 /**
  * @readonly
  * @enum {string}
@@ -38,7 +40,7 @@ const ANONYMOUS_ATTRIBUTION_LABELS = new Set(['khuyet danh', 'vo danh']);
 
 function normalizeAttributionLabel(value) {
   return typeof value === 'string'
-    ? value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('vi').replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, ' ').trim()
+    ? removeAccents(value).toLocaleLowerCase('vi').replace(/[^a-z0-9]+/g, ' ').trim()
     : '';
 }
 

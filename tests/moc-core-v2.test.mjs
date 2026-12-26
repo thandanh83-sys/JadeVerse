@@ -39,6 +39,8 @@ test('Mộc carries prior entity context into its internal interpretation withou
         sample('work-a','Truyện A')
     ],{targetEntity:{id:'work-a',name:'Truyện A'},conversationContext:'Câu hỏi tiếp nối.'});
     assert.equal(result.internalContext.contextEntityId,'work-a');
+    assert.equal(result.contextEntityId,'work-a');
+    assert.equal(result.contextEntityGroup,'tinh-hoa');
     assert.equal(result.internalContext.hasConversationContext,true);
     assert.deepEqual(result.evidenceIds,['work-a']);
     assert.equal(result.engine,MOC_CORE_VERSION);
@@ -66,6 +68,20 @@ test('Evidence selection matches whole normalized tokens, not substrings inside 
     assert.deepEqual(result.map(item => item.id), ['hoa']);
 });
 
+
+test('Native Mộc includes recorded HTTPS source references in grounded answers without accepting unsafe URLs', () => {
+    const result = new NativeMocCore().answer('Nguồn nào xác nhận thông tin về Truyện A?', [
+        sample('work-a', 'Truyện A', {
+            sourceReferences: ['https://example.org/source', 'javascript:alert(1)', 'http://insecure.example/source'],
+            referenceStatus: 'verified'
+        })
+    ]);
+    assert.equal(result.source, 'moc-native-grounded');
+    assert.match(result.answer, /Nguồn tham khảo được ghi trong hồ sơ/);
+    assert.match(result.answer, /https:\/\/example\.org\/source/);
+    assert.match(result.answer, /trạng thái ghi trong hồ sơ: verified/);
+    assert.doesNotMatch(result.answer, /javascript:|http:\/\/insecure\.example/);
+});
 
 test('Mộc does not claim a shared era when one compared record has no era metadata', () => {
     const result = new NativeMocCore().answer('So sánh Truyện A và Truyện B', [

@@ -48,6 +48,7 @@ def run(checkpoint: str, requested_device: str) -> int:
         "model": "moc-native-model",
         "display_name": "Mộc",
         "device": str(device),
+        "context_window": int(model.config.max_seq_len),
         "completed_steps": training.get("completed_steps", training.get("steps")) if isinstance(training, dict) else None
     }, ensure_ascii=False), flush=True)
 

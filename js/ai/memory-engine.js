@@ -24,6 +24,9 @@ export const MemoryEngine = {
     const targetEntityId = typeof context?.targetEntity?.id === 'string'
       ? context.targetEntity.id.trim()
       : (typeof result.contextEntityId === 'string' ? result.contextEntityId.trim() : '');
+    const targetEntityGroup = typeof context?.targetEntity?.group === 'string'
+      ? context.targetEntity.group.trim()
+      : (typeof result.contextEntityGroup === 'string' ? result.contextEntityGroup.trim() : '');
     const evidenceEntities = Array.isArray(result.meta)
       ? result.meta.filter(item => item && item.id != null).slice(0, 30).map(item => asText(item.id, 200))
       : [];
@@ -34,6 +37,7 @@ export const MemoryEngine = {
       answer: asText(result.answer ?? result.commentary ?? '', MAX_TEXT),
       entities,
       targetEntity: targetEntityId || null,
+      targetEntityGroup: targetEntityGroup || null,
       timestamp: Date.now()
     });
     if (data.history.length > MAX_HISTORY) data.history.splice(0, data.history.length - MAX_HISTORY);
@@ -88,8 +92,13 @@ export const MemoryEngine = {
       const authors = lastTurn.entities.filter(isAuthorEntityId);
       selectedEntity = rememberedAuthor || (authors.length === 1 ? authors[0] : null);
     } else if (wantsWork) {
+      const rememberedWork = lastTurn.targetEntityGroup === 'tinh-hoa'
+        && typeof lastTurn.targetEntity === 'string'
+        && lastTurn.targetEntity.trim()
+        ? lastTurn.targetEntity
+        : null;
       const works = lastTurn.entities.filter(id => !isAuthorEntityId(id));
-      selectedEntity = works.length === 1 ? works[0] : null;
+      selectedEntity = rememberedWork || (works.length === 1 ? works[0] : null);
     } else {
       selectedEntity = lastTurn.targetEntity || lastTurn.entities[0] || null;
     }

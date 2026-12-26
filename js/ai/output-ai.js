@@ -53,7 +53,7 @@
  * ==========================================================
  */
 
-import { escapeHTML } from '../utils.js';
+import { escapeHTML, removeAccents } from '../utils.js';
 import { DialogueEngine } from './dialogue-engine.js';
 import { Identity } from './identity.js';
 import { sanitizeHTML } from './html-sanitizer.js';
@@ -126,10 +126,7 @@ const COPY_SVG = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" st
  * hoặc chưa xác minh.
  */
 function normalizeAuthorMatchText(value) {
-    return String(value ?? '')
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .replace(/đ/g, 'd')
+    return removeAccents(String(value ?? ''))
         .toLocaleLowerCase('vi')
         .replace(/[^\p{L}\p{N}]+/gu, ' ')
         .trim();
@@ -141,9 +138,10 @@ function appendVerificationCaveat(answer, result) {
         return answer;
     }
 
-    const normalizedAnswer = String(answer ?? '').toLocaleLowerCase('vi');
-    if (normalizedAnswer.includes(detail.toLocaleLowerCase('vi'))) return answer;
-    return String(answer ?? '').trim() + '\n\nLưu ý kiểm chứng: ' + detail;
+    const answerText = String(answer ?? '').trim();
+    const alreadyQualified = /(?:chưa|không đủ|cần|đang|còn|tranh luận|không thể)[\s\S]{0,120}(?:kiểm chứng|xác minh|nguồn|tác quyền|quy thuộc|rà soát)|(?:kiểm chứng|xác minh|nguồn|tác quyền|quy thuộc|rà soát)[\s\S]{0,120}(?:chưa|không đủ|cần|đang|còn|tranh luận|không thể)/i.test(answerText);
+    if (alreadyQualified || answerText.toLocaleLowerCase('vi').includes(detail.toLocaleLowerCase('vi'))) return answer;
+    return answerText + '\n\nLưu ý kiểm chứng: ' + detail;
 }
 
 function normalizeAuthorLookupAnswer(answer, result, query) {

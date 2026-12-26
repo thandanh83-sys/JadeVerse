@@ -29,48 +29,48 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 611,
-    "directoryCount": 96,
-    "referenceEdgeCount": 2002,
+    "fileCount": 665,
+    "directoryCount": 106,
+    "referenceEdgeCount": 2124,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
-      "application-code": 92,
+      "application-code": 93,
       "assets": 12,
-      "automation": 12,
-      "build-and-validation-tools": 10,
-      "data": 351,
-      "documentation": 15,
+      "automation": 13,
+      "build-and-validation-tools": 12,
+      "data": 363,
+      "documentation": 18,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
-      "root-or-configuration": 24,
+      "root-or-configuration": 43,
       "styles": 6,
-      "tests": 77
+      "tests": 93
     },
     "filesByMocRole": {
       "application-organ": 6,
-      "architectural-memory": 16,
+      "architectural-memory": 19,
       "capability-registry": 1,
       "central-intelligence": 1,
       "cognitive-engine": 27,
       "experience-surface": 20,
       "knowledge-access": 1,
       "knowledge-network": 4,
-      "knowledge-substrate": 351,
-      "lifecycle-governance": 12,
+      "knowledge-substrate": 363,
+      "lifecycle-governance": 13,
       "native-model-runtime": 11,
-      "native-runtime-engine": 3,
+      "native-runtime-engine": 4,
       "navigation-adapter": 1,
       "owned-capability": 43,
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
-      "system-configuration": 22,
-      "system-maintenance": 10,
-      "verification": 77,
+      "system-configuration": 41,
+      "system-maintenance": 12,
+      "verification": 93,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 611
+    "filesWithMocFootprint": 665
   },
   "directories": [
     {
@@ -954,8 +954,98 @@
       }
     },
     {
-      "id": "dir:./moc/coordinator",
-      "path": "./moc/coordinator/",
+      "id": "dir:./moc/agent",
+      "path": "./moc/agent/",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      }
+    },
+    {
+      "id": "dir:./moc/agent/security_skills",
+      "path": "./moc/agent/security_skills/",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      }
+    },
+    {
+      "id": "dir:./moc/agent/security_skills/detecting-indirect-prompt-injection",
+      "path": "./moc/agent/security_skills/detecting-indirect-prompt-injection/",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      }
+    },
+    {
+      "id": "dir:./moc/agent/security_skills/hardening-ci-cd-supply-chain",
+      "path": "./moc/agent/security_skills/hardening-ci-cd-supply-chain/",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      }
+    },
+    {
+      "id": "dir:./moc/agent/security_skills/protecting-secrets-and-sensitive-data",
+      "path": "./moc/agent/security_skills/protecting-secrets-and-sensitive-data/",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      }
+    },
+    {
+      "id": "dir:./moc/agent/security_skills/responding-to-security-incidents",
+      "path": "./moc/agent/security_skills/responding-to-security-incidents/",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      }
+    },
+    {
+      "id": "dir:./moc/agent/security_skills/securing-agent-tool-boundary",
+      "path": "./moc/agent/security_skills/securing-agent-tool-boundary/",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      }
+    },
+    {
+      "id": "dir:./moc/agent/security_skills/verifying-output-and-audit-integrity",
+      "path": "./moc/agent/security_skills/verifying-output-and-audit-integrity/",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      }
+    },
+    {
+      "id": "dir:./moc/knowledge",
+      "path": "./moc/knowledge/",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      }
+    },
+    {
+      "id": "dir:./moc/knowledge/corpora",
+      "path": "./moc/knowledge/corpora/",
       "mocFootprint": {
         "owner": "moc",
         "role": "system-configuration",
@@ -1001,6 +1091,16 @@
         "role": "system-configuration",
         "relation": "application-packaging-or-project-governance",
         "runtime": "configuration"
+      }
+    },
+    {
+      "id": "dir:./tests/fixtures",
+      "path": "./tests/fixtures/",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
       }
     },
     {
@@ -1102,8 +1202,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 14038,
-      "sha256": "208af3bc2f99a3a0be9323f8148d3c9b458d3150aed8a6d248deb47ee852702b"
+      "bytes": 14572,
+      "sha256": "a967ce55ea6efeaddce9df57f053376da43e7b46c4a7288088a0dbcaeeee1727"
     },
     {
       "id": "file:./.github/workflows/browser-e2e.yml",
@@ -1116,8 +1216,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 2785,
-      "sha256": "6cd94c52e6876ed09bbcbce00ab2d970107e9e14cbd64c5324adc1f33f36882e"
+      "bytes": 3256,
+      "sha256": "32b45f60afce20aa8cee92dad5c6454160ec46cde6cd9d65f23c4ff45a07d065"
     },
     {
       "id": "file:./.github/workflows/deploy.yml",
@@ -1134,8 +1234,8 @@
       "sha256": "9ee7b62deb79839fc9bd6952c3f37c5d0ed5cf4db56612192a41ac483a5756a2"
     },
     {
-      "id": "file:./.github/workflows/moc-agents.yml",
-      "path": "./.github/workflows/moc-agents.yml",
+      "id": "file:./.github/workflows/live-browser-e2e.yml",
+      "path": "./.github/workflows/live-browser-e2e.yml",
       "category": "automation",
       "mocFootprint": {
         "owner": "moc",
@@ -1144,8 +1244,22 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 1983,
-      "sha256": "91aa9aea469f293122801b3d7b18a1cab453c91a9b4b544fa8fad883773720ef"
+      "bytes": 3305,
+      "sha256": "16a812d669e2403980a2e568c3ae86368ef813b1ac5b2497f89cc38f30d65447"
+    },
+    {
+      "id": "file:./.github/workflows/moc-local-agent.yml",
+      "path": "./.github/workflows/moc-local-agent.yml",
+      "category": "automation",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "lifecycle-governance",
+        "relation": "build-validation-and-deployment",
+        "runtime": "automation"
+      },
+      "format": "yml",
+      "bytes": 14491,
+      "sha256": "7007ff5d0352ac7669b946b2c3c8c08d654a18cccce3e0790800af49afa908a5"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -1186,8 +1300,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 3133,
-      "sha256": "520410aab13da6a8452c1f11b211e7c326530dbc70e272074071b95cc9781553"
+      "bytes": 2960,
+      "sha256": "7f22203a67784a7d94155219d6b11705df32c891b35d1b9a3d616949ce0dc605"
     },
     {
       "id": "file:./.github/workflows/validate-runtime.yml",
@@ -1200,8 +1314,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 5119,
-      "sha256": "ddff10b2f3854d1ae6b6f7d9139a22e8fa514d824cbede0a106408c2cbb69ee3"
+      "bytes": 2419,
+      "sha256": "4332cc193362f4ccf9a354ae255e1137aa089419d3c15da59eed490ed2ecd0e9"
     },
     {
       "id": "file:./.gitignore",
@@ -1256,8 +1370,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 17790,
-      "sha256": "ea27580a03b71bf042ce77b153e1c8e860179ee50480123608cc8f0ed64a8f0a"
+      "bytes": 18929,
+      "sha256": "3ec93575af9498e41346bf50302e399cf93fab6771b82ac343f36c23d2057cb4"
     },
     {
       "id": "file:./SECURITY.md",
@@ -1274,6 +1388,20 @@
       "sha256": "bf05b1f4b8c3a9df542925171f34ec01c167aa3f8aa32ce6d0f3145e79ac5342"
     },
     {
+      "id": "file:./Start-Moc-Agent.ps1",
+      "path": "./Start-Moc-Agent.ps1",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "ps1",
+      "bytes": 1092,
+      "sha256": "3b37e4b74de0f343d3128167e9caee33f6b701c86f190f6cfd1aa624d8a4f53d"
+    },
+    {
       "id": "file:./Start-Moc.ps1",
       "path": "./Start-Moc.ps1",
       "category": "root-or-configuration",
@@ -1284,8 +1412,8 @@
         "runtime": "configuration"
       },
       "format": "ps1",
-      "bytes": 7461,
-      "sha256": "1f1b3e077a0cea46ee147e5040dfe1531234ef4daa44cf503366faa16b8003d6"
+      "bytes": 3661,
+      "sha256": "b8e3bcae955aff4a65ffaa82170a5952adeb0cb12046591eefbfc617a510dabb"
     },
     {
       "id": "file:./VERSION",
@@ -1606,8 +1734,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 35706,
-      "sha256": "6b6ebcd060f213b31533d0fb7e0e2cb0e9961193c1e5a936d13fc6c553ffced9"
+      "bytes": 37117,
+      "sha256": "aa33177102798598829aaaa9db95e3e75d4dfd3ccde9795448ec9761889bdd6d"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1690,8 +1818,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 24000,
-      "sha256": "61a9e0fe14e70d7ad03d932cfb14e2083a7a3ed82720af1f27325c77f8116622"
+      "bytes": 24918,
+      "sha256": "eda4b84545cdd65828c841e995b8b1ba25a7ce4d146e69b487136e540cbc8851"
     },
     {
       "id": "file:./data/manifests/system-map.json",
@@ -1704,8 +1832,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 623519,
-      "sha256": "17b51e385400e747ceb733fdef3a1df9f1756c1218e8ba74b414ddf71eb3441b"
+      "bytes": 640673,
+      "sha256": "aa347b08c5b528dcc1bedccf4b6e4c028643a2ff0a7e02f5370a14149a5bb4f0"
     },
     {
       "id": "file:./data/van/README.md",
@@ -1718,8 +1846,8 @@
         "runtime": "data"
       },
       "format": "md",
-      "bytes": 2518,
-      "sha256": "0d8277fcd258b96d75a7cd868a8dcffe4590483e93283792b4e035af76be2736"
+      "bytes": 4834,
+      "sha256": "e5f6935fe9cc15ebc432adb371d7ff536bcd3c292038b408608290d390114e3a"
     },
     {
       "id": "file:./data/van/tac-gia/danh-muc.json",
@@ -2586,8 +2714,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 14777,
-      "sha256": "c1fc77b04c04f7a9c76b7171ea487737b177de45f4eed24cae700f79d3be7803"
+      "bytes": 16152,
+      "sha256": "c69aaa9b53c21763d89bc4945e0676d04d507da3568d7f9ed3b580d7e91b422f"
     },
     {
       "id": "file:./data/van/tac-gia/tac-gia-pham-tien-duat.json",
@@ -4784,8 +4912,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 42590,
-      "sha256": "8a19bbb80338b4ff998d4d67410f5dad986d351ca9d924fab3aa1825bebe30f7"
+      "bytes": 45142,
+      "sha256": "8784253d384e87830d6735b697c447db02f3bf9016a8447a6774f5e373c63725"
     },
     {
       "id": "file:./data/van/tac-pham/muc-luc.json",
@@ -4812,8 +4940,8 @@
         "runtime": "data"
       },
       "format": "md",
-      "bytes": 1227,
-      "sha256": "baa2eb2757520f4e0d1cd3bbf9f77c3f88f56f98db6cfddb0ee14367bd94e4a0"
+      "bytes": 1923,
+      "sha256": "6a69e7aec0ccd1f8a68e28a5c493407b1822d32f743f48606cc02084d76a1079"
     },
     {
       "id": "file:./data/van/tac-pham/van-ban/am-nhac-mua/.gitkeep",
@@ -4966,8 +5094,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 769,
-      "sha256": "6252d478ee549639603e9713dcb3ee1f1268e6d8d65ff10bec00a5c134b4eabc"
+      "bytes": 1126,
+      "sha256": "33d258e01e8839939543c5e2747d22f29dd4daa9d1eb0c402cb844c94e9f4352"
     },
     {
       "id": "file:./data/van/tac-pham/van-ban/thi-ca/banh-troi-nuoc.json",
@@ -4994,8 +5122,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 1219,
-      "sha256": "d6da4a9c09e8307895c3ff728b6e0c95982dc65795a67f4215f0f1342992189d"
+      "bytes": 21963,
+      "sha256": "ea3edec8b76eb784ac6a6099c795d48c6d112c656574fac84fc9eac4dfb40454"
     },
     {
       "id": "file:./data/van/tac-pham/van-ban/thi-ca/cung-oan-ngam-khuc.json",
@@ -5008,8 +5136,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 1308,
-      "sha256": "6d5d186ecab588af8ad7bfcad66b8907d82a7235a2ff53c5ba5a7afd3ebaf9ec"
+      "bytes": 18422,
+      "sha256": "7a4a2b09471ac32a149b559b40f62e20d700b6f8b229a396ac103a27042e7060"
     },
     {
       "id": "file:./data/van/tac-pham/van-ban/thi-ca/dat-nuoc.json",
@@ -5064,8 +5192,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 668,
-      "sha256": "18412dfa5b16b011528af906f15619e9b09adb029a9f0f6f4927ef026960b34a"
+      "bytes": 1346,
+      "sha256": "f7bbdd79a6632e9cb5c349fd84c4594610852d3b70a96f9a48c425ebaf414b85"
     },
     {
       "id": "file:./data/van/tac-pham/van-ban/thi-ca/luc-van-tien.json",
@@ -5078,8 +5206,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 1053,
-      "sha256": "b0c4263fd5736943abf2d60e2c1043b5ca9d13b14a4f187b312525568f6e057e"
+      "bytes": 2192,
+      "sha256": "3441a5314696c3b580e2e34acd5de53126231e86ac67955c4374da1850b9873f"
     },
     {
       "id": "file:./data/van/tac-pham/van-ban/thi-ca/luu-huong-ky.json",
@@ -5134,8 +5262,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 991,
-      "sha256": "032844e7202a5dfca006fda4c59c09a6c9ed1c55a5a6a16b65cfed7d89dc018b"
+      "bytes": 1109,
+      "sha256": "eefd57f249ddeccdbd7211a28474b365b9949bd99a7f069c1691fbf5b86fb58f"
     },
     {
       "id": "file:./data/van/tac-pham/van-ban/thi-ca/nho-dong.json",
@@ -5190,8 +5318,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 779,
-      "sha256": "b1173368e15d94fc314de1ff77ff9616920847b9304b6daddab02211965acfe0"
+      "bytes": 1108,
+      "sha256": "fb57feb66f35bb100e7a01324e859981b005794bed2f603412bcde9cbae47952"
     },
     {
       "id": "file:./data/van/tac-pham/van-ban/thi-ca/quoc-am-thi-tap.json",
@@ -5204,8 +5332,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 1236,
-      "sha256": "5779a85e12939edaa0fb5cf4fe3612e44b5bdb2497e3c49595156ea38e1c75fe"
+      "bytes": 295686,
+      "sha256": "ee1f74b8ec9d49120a2e0e23a44c0e50f770d535ee275b35d320e4cad48f370c"
     },
     {
       "id": "file:./data/van/tac-pham/van-ban/thi-ca/sang-thu.json",
@@ -5302,8 +5430,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 758,
-      "sha256": "226cdf422787e34e92c38aebbd4c510819b01816e16b91caf1d688126388b2a2"
+      "bytes": 975,
+      "sha256": "579b136a14747a77cd0336a31b42128dfbb718a5f007d0a879621d912dfddcd5"
     },
     {
       "id": "file:./data/van/tac-pham/van-ban/thi-ca/tieu-doi-xe-khong-kinh.json",
@@ -5330,8 +5458,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 922,
-      "sha256": "7b36c1b625c66494e65e9a7c49b88fda6d17d771b34713a128adf1fccb9290d3"
+      "bytes": 1039,
+      "sha256": "a6026d8a59daa532544437c9ad0ff90ea9c31ab5d7a99cd26cb0d03e479760e6"
     },
     {
       "id": "file:./data/van/tac-pham/van-ban/thi-ca/truyen-kieu.json",
@@ -5344,8 +5472,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 972,
-      "sha256": "6b2957bcac4e1a67933612051746f27013a3221f14ee43bc98e01c9eb4067375"
+      "bytes": 2238,
+      "sha256": "5f967afc02edafad614b9b93ed26741d35cd28c74c0ff0bb4b3c84915ead34fd"
     },
     {
       "id": "file:./data/van/tac-pham/van-ban/thi-ca/tu-tinh.json",
@@ -5458,6 +5586,174 @@
       "format": "json",
       "bytes": 475,
       "sha256": "e30462150890376765abc88b275b0a3340e1fa6ceecc28fe24dd3563caf23b6e"
+    },
+    {
+      "id": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/cay-tre-tram-dot.json",
+      "path": "./data/van/tac-pham/van-ban/van-hoc-dan-gian/cay-tre-tram-dot.json",
+      "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
+      "format": "json",
+      "bytes": 2915,
+      "sha256": "e3738302c35d7664c593f77827c0e20ebe58fd0439d4c0999f06da73ed04bd26"
+    },
+    {
+      "id": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/con-rong-chau-tien.json",
+      "path": "./data/van/tac-pham/van-ban/van-hoc-dan-gian/con-rong-chau-tien.json",
+      "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
+      "format": "json",
+      "bytes": 2554,
+      "sha256": "d4b37105f9297437e123ac207bdf93c2cf6ac4f39078c6c278e6732100fab650"
+    },
+    {
+      "id": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/ech-ngoi-day-gieng.json",
+      "path": "./data/van/tac-pham/van-ban/van-hoc-dan-gian/ech-ngoi-day-gieng.json",
+      "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
+      "format": "json",
+      "bytes": 2043,
+      "sha256": "64d7206731e7b56993207a020a0d6a9437468e855d86b764d8d46283011a8410"
+    },
+    {
+      "id": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/son-tinh-thuy-tinh.json",
+      "path": "./data/van/tac-pham/van-ban/van-hoc-dan-gian/son-tinh-thuy-tinh.json",
+      "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
+      "format": "json",
+      "bytes": 2926,
+      "sha256": "3854a57fa3438c26fc0e3898c35bd05d41bf6c36223fcc1cc37f2100221f61aa"
+    },
+    {
+      "id": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/su-tich-banh-chung-banh-giay.json",
+      "path": "./data/van/tac-pham/van-ban/van-hoc-dan-gian/su-tich-banh-chung-banh-giay.json",
+      "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
+      "format": "json",
+      "bytes": 2163,
+      "sha256": "35babc7fbf12a9e59b6f7356ed9f2db71a9433076e0d8c939dd22d6e693d1da6"
+    },
+    {
+      "id": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/su-tich-dua-hau.json",
+      "path": "./data/van/tac-pham/van-ban/van-hoc-dan-gian/su-tich-dua-hau.json",
+      "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
+      "format": "json",
+      "bytes": 2088,
+      "sha256": "efdd4f507d261377864f186a69fb2a2dc5e11f2ba0c9ed4bf9ec57f5ce2e5d5b"
+    },
+    {
+      "id": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/su-tich-trau-cau.json",
+      "path": "./data/van/tac-pham/van-ban/van-hoc-dan-gian/su-tich-trau-cau.json",
+      "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
+      "format": "json",
+      "bytes": 2080,
+      "sha256": "0a7787d2025bb3b98dc9903ada93e33d618960c09186109ea36629bca81a856a"
+    },
+    {
+      "id": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/tam-cam.json",
+      "path": "./data/van/tac-pham/van-ban/van-hoc-dan-gian/tam-cam.json",
+      "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
+      "format": "json",
+      "bytes": 3003,
+      "sha256": "a9799a75fceb5a9a513b98a4d3a7f7d4044794ec4a21540bc361c77005f54ac8"
+    },
+    {
+      "id": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/thach-sanh.json",
+      "path": "./data/van/tac-pham/van-ban/van-hoc-dan-gian/thach-sanh.json",
+      "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
+      "format": "json",
+      "bytes": 3365,
+      "sha256": "08733eeb3d4d16e3ccfd21c1b8ba8c1a877885d6198fb667df12d4781094b2d8"
+    },
+    {
+      "id": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/thanh-giong.json",
+      "path": "./data/van/tac-pham/van-ban/van-hoc-dan-gian/thanh-giong.json",
+      "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
+      "format": "json",
+      "bytes": 2216,
+      "sha256": "f2139777ca7ed9892fb35cf9105688bb3ed200a65c877b591d19371795f138b6"
+    },
+    {
+      "id": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/thay-boi-xem-voi.json",
+      "path": "./data/van/tac-pham/van-ban/van-hoc-dan-gian/thay-boi-xem-voi.json",
+      "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
+      "format": "json",
+      "bytes": 2126,
+      "sha256": "5b195e5fb9da1176e25c3697b6a6a11dc95cd87499e318c69ad72008d576f97e"
+    },
+    {
+      "id": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/truyen-cay-khe.json",
+      "path": "./data/van/tac-pham/van-ban/van-hoc-dan-gian/truyen-cay-khe.json",
+      "category": "data",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "knowledge-substrate",
+        "relation": "retrieved-and-governed-as-evidence",
+        "runtime": "data"
+      },
+      "format": "json",
+      "bytes": 2051,
+      "sha256": "c806781a79d707d4104af0422d0198341cb40714fe3a9f554e4c958a2cc01a6a"
     },
     {
       "id": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/tuc-ngu-ve-thien-nhien.json",
@@ -6496,6 +6792,20 @@
       "sha256": "6cf81b1f98b438c7104e4143932f4c6f9b5c5290add99f6aed4e9908d7effae3"
     },
     {
+      "id": "file:./docs/MOC_SKILL_OWNERSHIP_AND_DEDUP_AUDIT.md",
+      "path": "./docs/MOC_SKILL_OWNERSHIP_AND_DEDUP_AUDIT.md",
+      "category": "documentation",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "architectural-memory",
+        "relation": "system-contracts-and-maintainer-guidance",
+        "runtime": "documentation"
+      },
+      "format": "md",
+      "bytes": 5728,
+      "sha256": "d817a3fa3a9469b27f7b9b95b83e535cbb2dc4f333fcb4bfae48157796b8b0b4"
+    },
+    {
       "id": "file:./docs/OPENMIND_TRAINING_INTEGRATION.md",
       "path": "./docs/OPENMIND_TRAINING_INTEGRATION.md",
       "category": "documentation",
@@ -6550,6 +6860,20 @@
       "format": "md",
       "bytes": 9572,
       "sha256": "fd268f88705dc8a356a076fa214c249846883d9eee38db72aea300cf7442dd19"
+    },
+    {
+      "id": "file:./docs/UNIFIED_RETRIEVAL_CONTRACT.md",
+      "path": "./docs/UNIFIED_RETRIEVAL_CONTRACT.md",
+      "category": "documentation",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "architectural-memory",
+        "relation": "system-contracts-and-maintainer-guidance",
+        "runtime": "documentation"
+      },
+      "format": "md",
+      "bytes": 9066,
+      "sha256": "6d3f41411bf8d1f06fee003adeeddaaa61c5a31f699fb27e14e12cd60263dc46"
     },
     {
       "id": "file:./docs/ai-collaboration-protocol.md",
@@ -6677,6 +7001,20 @@
       "format": "md",
       "bytes": 6060,
       "sha256": "e9a3912563e33bfdcc5692dc8aed88b1987b65617a4bf5a10e27b15eab921f13"
+    },
+    {
+      "id": "file:./docs/thi-ca-quoc-ngu-import-audit-2026-12-25.md",
+      "path": "./docs/thi-ca-quoc-ngu-import-audit-2026-12-25.md",
+      "category": "documentation",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "architectural-memory",
+        "relation": "system-contracts-and-maintainer-guidance",
+        "runtime": "documentation"
+      },
+      "format": "md",
+      "bytes": 4903,
+      "sha256": "e5ee42b97be6246b2af4633063169b94d75f9569fb80c841858a579b04eeb67a"
     },
     {
       "id": "file:./docs/van-hien-remediation-audit-2026-12-04.md",
@@ -6927,8 +7265,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 21271,
-      "sha256": "3350d2ef5f266238ce0770703975c763d0b017a0745620089fd27622835d84d3"
+      "bytes": 21662,
+      "sha256": "46ac6471a163f3161eee4716a02aba202ce074312045fcf202350a4bd59cd5a7"
     },
     {
       "id": "file:./js/ai/capabilities/poetics.js",
@@ -7529,8 +7867,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 6585,
-      "sha256": "b85400be67f4a2a84945e023c3188127788b8115a6eedb99c359b9c4008b4c7f"
+      "bytes": 7087,
+      "sha256": "f55d32664f40d781841ec8ef0c97cdfa095341b9349dc4d5d4db265bcbdab8a1"
     },
     {
       "id": "file:./js/ai/moc-hybrid.js",
@@ -7557,8 +7895,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 151788,
-      "sha256": "c9ddb75cf12b311ce00d570e47afdc103a75c27cf5442f1cc6c7815a54d496f2"
+      "bytes": 155965,
+      "sha256": "eae437f2530e8834f15f2466775e4db6e3cfb07a04aa1d8a8f29d080f002f2a8"
     },
     {
       "id": "file:./js/ai/moc-style.js",
@@ -7627,8 +7965,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 6874,
-      "sha256": "8a2d09da0a1c7db02ff33fc0df5d621a7f948b60ad723ba35e5ec6cb3a46d31d"
+      "bytes": 6829,
+      "sha256": "1f1fcd8d2be406a11ab6b158f0c7a44a3c610f0d59baba25ab9414f9fb277bb5"
     },
     {
       "id": "file:./js/ai/nlp/entity-extractor.js",
@@ -7683,8 +8021,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 36128,
-      "sha256": "04106099001acf4d3ac98e476a2ca8bc509af695d507c56b9753fb31cf4aff22"
+      "bytes": 36410,
+      "sha256": "b138dba30b9e3c41883ba494180b375aeef203d35c709eaa3eccdf6514dfe533"
     },
     {
       "id": "file:./js/ai/skills-engine.js",
@@ -7711,8 +8049,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 13231,
-      "sha256": "2ddcb4fd8a973088d8aeac7faea993a9eb5aa359561e1e548babdc52e984b5ef"
+      "bytes": 16260,
+      "sha256": "5efda93d696aa3d84a790cb675137e32968852452116ee4e5b38a41a997fbf9c"
     },
     {
       "id": "file:./js/ai/validators/insight-validator.js",
@@ -7739,8 +8077,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 9523,
-      "sha256": "88eefb59d23c9b04827291fecf6c013e74425627b2b8f8b6a9e1d1ba57d89c13"
+      "bytes": 9515,
+      "sha256": "6caec2e84050284e9719e1de3696dc464e70ce70e781a68a6b65406bb7394d33"
     },
     {
       "id": "file:./js/ask-dao.js",
@@ -7851,8 +8189,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 44160,
-      "sha256": "a2512b382f60498fa6aaf4f3e692f9b60d1ef608851bed6fbb29474c3707c1e5"
+      "bytes": 48923,
+      "sha256": "b4095bd852ad0d8bf4c8f856e8b7b071ad5dcb121553f2c923f4e0f5a12d0fa9"
     },
     {
       "id": "file:./js/network/dictionary-db.js",
@@ -7907,8 +8245,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 78346,
-      "sha256": "24c198b81630ed4b2b7be141660f52039729285db5e12cd69827f801343f826a"
+      "bytes": 78877,
+      "sha256": "c4a8b0dddfc4e6219a8764890925583a6dd81a7a18a56e2d0aaab2f9810caf71"
     },
     {
       "id": "file:./js/router.js",
@@ -7935,8 +8273,22 @@
         "runtime": "active"
       },
       "format": "md",
-      "bytes": 5369,
-      "sha256": "7e85e9c5b2449db90e0462c371cbb43bb33653a69e70964e8ddda13d2dc7582e"
+      "bytes": 6415,
+      "sha256": "990f92afc071ad538f112552184d6a806b5278522b7ee0a3c3155f6b4a7af922"
+    },
+    {
+      "id": "file:./js/runtime/agentic-rag.js",
+      "path": "./js/runtime/agentic-rag.js",
+      "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "native-runtime-engine",
+        "relation": "retrieval-evidence-and-synthesis-subsystem",
+        "runtime": "active"
+      },
+      "format": "js",
+      "bytes": 17530,
+      "sha256": "4ee8856d8bfd79197aeebbd63f080f76d9fe651e1234efb7209cbcc6c1f00159"
     },
     {
       "id": "file:./js/runtime/moc-core.js",
@@ -7949,8 +8301,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 27520,
-      "sha256": "2c60241c3a9e3c46142b3f0fa8e0ab4969da8bacc2d54a484ffa1f8e8b2c6781"
+      "bytes": 29114,
+      "sha256": "1b4eeab6db50e7c47ef6b23d34260bf48dbef35b112cbe53d3af254c4ba28a45"
     },
     {
       "id": "file:./js/runtime/rag-engine.js",
@@ -7963,8 +8315,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 8488,
-      "sha256": "793921a6608df5c9579916fd9b113035d20fb6bc9beda80e1e8629dfe2a4c263"
+      "bytes": 26856,
+      "sha256": "8b4a10f595b2dd01f0484eefb827dc537455f3ae104438f91583164b0b1c2b6f"
     },
     {
       "id": "file:./js/search.js",
@@ -8019,8 +8371,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 19420,
-      "sha256": "26aa2aeba10973cab2c09f239150f72eaf54f573fd2a737b0d828b459b7946c1"
+      "bytes": 63359,
+      "sha256": "eadf45ccae95c5c99e17a41e69254ac9eb6ed82821ed9d9d9a5be863c82b8d8d"
     },
     {
       "id": "file:./moc/CONTINUOUS_COLLABORATION_PROTOCOL.md",
@@ -8037,22 +8389,8 @@
       "sha256": "1a8e301d792627db1d691cea3a9685b8ec7a6d4f5b4a899508bce84690af252b"
     },
     {
-      "id": "file:./moc/coordinator/.env.example",
-      "path": "./moc/coordinator/.env.example",
-      "category": "root-or-configuration",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "system-configuration",
-        "relation": "application-packaging-or-project-governance",
-        "runtime": "configuration"
-      },
-      "format": "example",
-      "bytes": 235,
-      "sha256": "8e52c5a4a5325a91d0d3908b91f48ee007e91cf346169309dd70b57ae857599d"
-    },
-    {
-      "id": "file:./moc/coordinator/AGENT_AUDIT_REQUEST.md",
-      "path": "./moc/coordinator/AGENT_AUDIT_REQUEST.md",
+      "id": "file:./moc/agent/IDEAL_RETRIEVAL_ACCEPTANCE.md",
+      "path": "./moc/agent/IDEAL_RETRIEVAL_ACCEPTANCE.md",
       "category": "root-or-configuration",
       "mocFootprint": {
         "owner": "moc",
@@ -8061,12 +8399,12 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 1168,
-      "sha256": "8c639f6511880d6aac0ac86363d99ef00dec78b714c846d680cb11c83cd1bf82"
+      "bytes": 5691,
+      "sha256": "ec0c2fcfe974b3f1aba4a8b65988a557ad387371aef6c821f8cba45bb0f5ef46"
     },
     {
-      "id": "file:./moc/coordinator/README.md",
-      "path": "./moc/coordinator/README.md",
+      "id": "file:./moc/agent/MATHEMATICAL_SPEC.md",
+      "path": "./moc/agent/MATHEMATICAL_SPEC.md",
       "category": "root-or-configuration",
       "mocFootprint": {
         "owner": "moc",
@@ -8075,12 +8413,54 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 3607,
-      "sha256": "d1eb186fa4475a5a6cc988a91439ac52dacf49ea53226701ee1d0ce2b9190856"
+      "bytes": 22358,
+      "sha256": "6a24d025bbe30f84ebfbce5de97bbe9b6088b7b5618a12852d193f0873d65d7e"
     },
     {
-      "id": "file:./moc/coordinator/__init__.py",
-      "path": "./moc/coordinator/__init__.py",
+      "id": "file:./moc/agent/README.md",
+      "path": "./moc/agent/README.md",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "md",
+      "bytes": 13695,
+      "sha256": "e19aaf78bf84faf68bc72abe867491ab1bdbfdc80fdd104e55fd8ae39d75dfc3"
+    },
+    {
+      "id": "file:./moc/agent/SYSTEM_COMPLETION_PLAN.md",
+      "path": "./moc/agent/SYSTEM_COMPLETION_PLAN.md",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "md",
+      "bytes": 27114,
+      "sha256": "d4811b8c6983ce961795dc42fec658282f185a43980b3bbba9639f094351f97e"
+    },
+    {
+      "id": "file:./moc/agent/UNIFIED_RETRIEVAL_STATUS.md",
+      "path": "./moc/agent/UNIFIED_RETRIEVAL_STATUS.md",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "md",
+      "bytes": 22827,
+      "sha256": "0536d6a09d3de193b48c78fef01b189107c78e60f39380568367dee1c58d5598"
+    },
+    {
+      "id": "file:./moc/agent/__init__.py",
+      "path": "./moc/agent/__init__.py",
       "category": "root-or-configuration",
       "mocFootprint": {
         "owner": "moc",
@@ -8089,12 +8469,12 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 87,
-      "sha256": "0ba565a4e98594416d2648db73035a53e96e698b07f5faa49ad86c311e498e73"
+      "bytes": 168,
+      "sha256": "859163177db1bc50019be11f9c74012e150cbbbbc4613cd046ac029e084bde27"
     },
     {
-      "id": "file:./moc/coordinator/config.py",
-      "path": "./moc/coordinator/config.py",
+      "id": "file:./moc/agent/__main__.py",
+      "path": "./moc/agent/__main__.py",
       "category": "root-or-configuration",
       "mocFootprint": {
         "owner": "moc",
@@ -8103,12 +8483,12 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 1405,
-      "sha256": "7a4e4ff14aba82bdba476d8bf89f30b2e734d141a2c9c8b55e9ef9c60123ec7a"
+      "bytes": 10689,
+      "sha256": "0d7e4f1907d3a51c27d22403dbdcb57d4bf1c1ebb5865c4e06ffcd42aa02f079"
     },
     {
-      "id": "file:./moc/coordinator/full_audit.py",
-      "path": "./moc/coordinator/full_audit.py",
+      "id": "file:./moc/agent/evaluation.py",
+      "path": "./moc/agent/evaluation.py",
       "category": "root-or-configuration",
       "mocFootprint": {
         "owner": "moc",
@@ -8117,12 +8497,12 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 8249,
-      "sha256": "c8e76f2f6c3ed9a816eb6f12f69b6920665a13a561b136006f288e920bb452ae"
+      "bytes": 28860,
+      "sha256": "f7fdab03a8dc59ccee780679e2093a5b1057345cbc5eb42c958696c09eeb2114"
     },
     {
-      "id": "file:./moc/coordinator/main.py",
-      "path": "./moc/coordinator/main.py",
+      "id": "file:./moc/agent/language.py",
+      "path": "./moc/agent/language.py",
       "category": "root-or-configuration",
       "mocFootprint": {
         "owner": "moc",
@@ -8131,12 +8511,12 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 5468,
-      "sha256": "de0c4322da5a12d83c0ed485e3c4afdda446c3f7afa9123ed96f97d12cc43743"
+      "bytes": 3133,
+      "sha256": "5d94bcf0a58083ec98bb713c1d21a70db975a920e347c4487ef95f38b8f22c5b"
     },
     {
-      "id": "file:./moc/coordinator/orchestrator.py",
-      "path": "./moc/coordinator/orchestrator.py",
+      "id": "file:./moc/agent/local_agent.py",
+      "path": "./moc/agent/local_agent.py",
       "category": "root-or-configuration",
       "mocFootprint": {
         "owner": "moc",
@@ -8145,12 +8525,12 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 3912,
-      "sha256": "5371efe1ac1a07ebab52a0407fcea92b9bf76e6c43a991e18e78fcb86a07dba3"
+      "bytes": 100152,
+      "sha256": "d1dbe79e1ce4bd0a748cd4ebc71a1a4410acd7298c5111b6fb75ebf80a5635c8"
     },
     {
-      "id": "file:./moc/coordinator/providers.py",
-      "path": "./moc/coordinator/providers.py",
+      "id": "file:./moc/agent/ranking.py",
+      "path": "./moc/agent/ranking.py",
       "category": "root-or-configuration",
       "mocFootprint": {
         "owner": "moc",
@@ -8159,12 +8539,12 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 6287,
-      "sha256": "4c8180892035c32215a23081d8f08682ce488b45744691dad7e132decd691e64"
+      "bytes": 5124,
+      "sha256": "5dabaf1700e1c1b5ff1f4883364af8731cc43639da44be8c1a33e87813a18e06"
     },
     {
-      "id": "file:./moc/coordinator/test_coordinator.py",
-      "path": "./moc/coordinator/test_coordinator.py",
+      "id": "file:./moc/agent/reasoning.py",
+      "path": "./moc/agent/reasoning.py",
       "category": "root-or-configuration",
       "mocFootprint": {
         "owner": "moc",
@@ -8173,12 +8553,12 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 7788,
-      "sha256": "97639006b87d26945378d2ae1db20a6daba0030a6eeaf02d84b74ba1ea6c28f8"
+      "bytes": 2275,
+      "sha256": "34dbb5dbefb8403382897bedd621ff98b7c4dfb9b763730278abf4aff254aaba"
     },
     {
-      "id": "file:./moc/coordinator/test_full_audit.py",
-      "path": "./moc/coordinator/test_full_audit.py",
+      "id": "file:./moc/agent/retrieval.py",
+      "path": "./moc/agent/retrieval.py",
       "category": "root-or-configuration",
       "mocFootprint": {
         "owner": "moc",
@@ -8187,8 +8567,232 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 2068,
-      "sha256": "f8b0ada82d3e30b7191f98558a4863afbdf19f5c4c41d07a969b0ca72f9c152c"
+      "bytes": 47982,
+      "sha256": "6c3f655758f269cce20fd53bd407fed3208623c253315b48489fe35ae58d7296"
+    },
+    {
+      "id": "file:./moc/agent/security.py",
+      "path": "./moc/agent/security.py",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "py",
+      "bytes": 21991,
+      "sha256": "64cfc85f995fb62b3c2c5e589ba12f41a7824cf779123169d806bf3afeb14427"
+    },
+    {
+      "id": "file:./moc/agent/security_skills/LICENSE-APACHE-2.0",
+      "path": "./moc/agent/security_skills/LICENSE-APACHE-2.0",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "0",
+      "bytes": 11255,
+      "sha256": "a941b58ef0ba43a31e24ae7ece1b743a585efed9e37792b9ca063e0798be1cbe"
+    },
+    {
+      "id": "file:./moc/agent/security_skills/README.md",
+      "path": "./moc/agent/security_skills/README.md",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "md",
+      "bytes": 2043,
+      "sha256": "9b20c4a765c9195572895b086c10d789567c0d2d9838b446eb6db1761f583e7f"
+    },
+    {
+      "id": "file:./moc/agent/security_skills/SOURCES.md",
+      "path": "./moc/agent/security_skills/SOURCES.md",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "md",
+      "bytes": 947,
+      "sha256": "ba655fae7483b6e8f6263fa1a5714505f35713180070654a6205bb6f001c1430"
+    },
+    {
+      "id": "file:./moc/agent/security_skills/detecting-indirect-prompt-injection/SKILL.md",
+      "path": "./moc/agent/security_skills/detecting-indirect-prompt-injection/SKILL.md",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "md",
+      "bytes": 2249,
+      "sha256": "bcfd922ca1e5b5fc167c9a0a6ac4664814c53cff7626ad72d08382e2ea2c54ad"
+    },
+    {
+      "id": "file:./moc/agent/security_skills/hardening-ci-cd-supply-chain/SKILL.md",
+      "path": "./moc/agent/security_skills/hardening-ci-cd-supply-chain/SKILL.md",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "md",
+      "bytes": 2022,
+      "sha256": "04b45b821364331b50b108a64939f65eef6cbf0d4dc10f33528f9b949477ebeb"
+    },
+    {
+      "id": "file:./moc/agent/security_skills/protecting-secrets-and-sensitive-data/SKILL.md",
+      "path": "./moc/agent/security_skills/protecting-secrets-and-sensitive-data/SKILL.md",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "md",
+      "bytes": 2073,
+      "sha256": "42c5eb733d422e3b0a87497cfd0e9308884604f6212a885cc286aa092677005f"
+    },
+    {
+      "id": "file:./moc/agent/security_skills/responding-to-security-incidents/SKILL.md",
+      "path": "./moc/agent/security_skills/responding-to-security-incidents/SKILL.md",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "md",
+      "bytes": 1990,
+      "sha256": "df31bd501f8cb8f31f0bcee3093648a991c09609ad0ed0742e2a26ed852f279b"
+    },
+    {
+      "id": "file:./moc/agent/security_skills/securing-agent-tool-boundary/SKILL.md",
+      "path": "./moc/agent/security_skills/securing-agent-tool-boundary/SKILL.md",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "md",
+      "bytes": 2150,
+      "sha256": "051d134c463cdc39e55422e118810c9b070bcc3a1a737e22cac2a455524a1bc6"
+    },
+    {
+      "id": "file:./moc/agent/security_skills/verifying-output-and-audit-integrity/SKILL.md",
+      "path": "./moc/agent/security_skills/verifying-output-and-audit-integrity/SKILL.md",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "md",
+      "bytes": 1975,
+      "sha256": "28d0de9061ca02fc150276a1953e90e27208ce212fcf74d9074ee483cb9d9179"
+    },
+    {
+      "id": "file:./moc/agent/store.py",
+      "path": "./moc/agent/store.py",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "py",
+      "bytes": 27647,
+      "sha256": "36e73dbd7e36d24b6b4d743f6cad53466eb6113e438c97d93c5fe9e43a6b6d1e"
+    },
+    {
+      "id": "file:./moc/agent/tool_gateway.py",
+      "path": "./moc/agent/tool_gateway.py",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "py",
+      "bytes": 10755,
+      "sha256": "fec56d168cc3022ea8b2c0a94d249c2d8f0cc68d0cfd0a7f6dda32606c2c410d"
+    },
+    {
+      "id": "file:./moc/agent/unified_retrieval.py",
+      "path": "./moc/agent/unified_retrieval.py",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "py",
+      "bytes": 83547,
+      "sha256": "04abdde34776904cada7da05e0dba2fdbd3185ad30342783c5869da881960790"
+    },
+    {
+      "id": "file:./moc/knowledge/README.md",
+      "path": "./moc/knowledge/README.md",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "md",
+      "bytes": 2759,
+      "sha256": "e7c5e6ef6caca84f1f2e4b6e26ab210de0f3fd5c570652bb084e55a4159d44aa"
+    },
+    {
+      "id": "file:./moc/knowledge/corpora/manifest.json",
+      "path": "./moc/knowledge/corpora/manifest.json",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "json",
+      "bytes": 1815,
+      "sha256": "c0e03ece8f64d3134087a26742562959e4abb7386b812f5452e2fedb28164d57"
+    },
+    {
+      "id": "file:./moc/knowledge/corpora/quoc-am-thi-tap.jsonl",
+      "path": "./moc/knowledge/corpora/quoc-am-thi-tap.jsonl",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "jsonl",
+      "bytes": 320078,
+      "sha256": "aff469c36e867ef846b10c8f4d86c60662a41624f569dc547f70382eb826e5a6"
     },
     {
       "id": "file:./moc/native/om0/README.md",
@@ -8215,8 +8819,8 @@
         "runtime": "native-host"
       },
       "format": "mjs",
-      "bytes": 35484,
-      "sha256": "795e36ffdb1e02f98dc77eb2d508a411be6fdd8a3857d4faf283a78fb27653fb"
+      "bytes": 35588,
+      "sha256": "3c735d6c685b21f6f10f272617edc9a2ea50e03ca17b3e60888cb410a2be873e"
     },
     {
       "id": "file:./moc/native/om0/model/moc_native_lm.py",
@@ -8299,8 +8903,8 @@
         "runtime": "native-host"
       },
       "format": "py",
-      "bytes": 5817,
-      "sha256": "17f01bdcc95c7a477c77a842dc809c8319ded9f8ac6c6d6961c7e841b5945d79"
+      "bytes": 5874,
+      "sha256": "eae70a7772e99f88073eaec53f21a5241ec63bc319f8a259a8ee11a646d598c6"
     },
     {
       "id": "file:./moc/native/om0/model/teacher_data_pipeline.py",
@@ -8369,8 +8973,8 @@
         "runtime": "configuration"
       },
       "format": "js",
-      "bytes": 28217,
-      "sha256": "982a5d02c5461ec07b3050226867da7bc5239046db5a16f0fb329262a4d2bef7"
+      "bytes": 30715,
+      "sha256": "a0eb588352d42d9852e88bbbebb8cd4dd318421983e94fda263e9080e0bc9210"
     },
     {
       "id": "file:./tests/accordion-request-race.test.mjs",
@@ -8399,6 +9003,20 @@
       "format": "mjs",
       "bytes": 37471,
       "sha256": "5a8d1bcd58f4870f071ccdae11e9f05ecd1471259f8ac5fadd50e9d2400acc9e"
+    },
+    {
+      "id": "file:./tests/agentic-rag.test.mjs",
+      "path": "./tests/agentic-rag.test.mjs",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "mjs",
+      "bytes": 21780,
+      "sha256": "1255a4ee3654f8fb1bf9dcdd7e99ecc0589c91c104b741fb4f55760f8eecac4b"
     },
     {
       "id": "file:./tests/answer-format.test.mjs",
@@ -8453,8 +9071,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 42400,
-      "sha256": "03dadbb429fb19d6941c6489dc35cda29cfcd243571ffb0c8341243def5aae07"
+      "bytes": 46918,
+      "sha256": "b549e59e1bc859cbb69b203484ba528492d3747d72c8395da78bf301b3700d3e"
     },
     {
       "id": "file:./tests/catalog-path-integrity.test.mjs",
@@ -8495,8 +9113,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 31049,
-      "sha256": "82de848c7ed2d8acf9c059832dabf62b2e0f75a3b882ba93c7683ca37a1a952f"
+      "bytes": 34466,
+      "sha256": "12b07b96aae34121eef7e971a165f750083c89bf52c3cf27b94706857c297043"
     },
     {
       "id": "file:./tests/dictionary-db.test.mjs",
@@ -8525,6 +9143,62 @@
       "format": "mjs",
       "bytes": 1577,
       "sha256": "77573ef879d0451fb40eb3f0724af0ba9640e0bbc010e1a31b5fd35a57e8ad66"
+    },
+    {
+      "id": "file:./tests/fixtures/moc-retrieval-1000.manifest.json",
+      "path": "./tests/fixtures/moc-retrieval-1000.manifest.json",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "json",
+      "bytes": 2017,
+      "sha256": "f75fcaad7e9435b52b50bcc66539b5877728a9cfbe8ddc05a90689c668f0437b"
+    },
+    {
+      "id": "file:./tests/fixtures/moc-retrieval-benchmark.jsonl",
+      "path": "./tests/fixtures/moc-retrieval-benchmark.jsonl",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "jsonl",
+      "bytes": 3945,
+      "sha256": "c9feb685c16b2cbb7034749e3b0a0263a883f94556dc874630a4602922544ff8"
+    },
+    {
+      "id": "file:./tests/fixtures/moc-retrieval-realworld-40.jsonl",
+      "path": "./tests/fixtures/moc-retrieval-realworld-40.jsonl",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "jsonl",
+      "bytes": 9960,
+      "sha256": "03a29261a4a8cb076afd7068f24d8f9d2e7306cce81242aeb23c2c42bc98fcd5"
+    },
+    {
+      "id": "file:./tests/fixtures/moc-retrieval-realworld.jsonl",
+      "path": "./tests/fixtures/moc-retrieval-realworld.jsonl",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "jsonl",
+      "bytes": 2595,
+      "sha256": "e58a16b65b0d586c5b39c7f1eba56dc27ccb107286d2ac47abb05bb8ba59a7d9"
     },
     {
       "id": "file:./tests/fortune-reflection-ui.test.mjs",
@@ -8621,8 +9295,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 19228,
-      "sha256": "5c6ef143340dd9e12f6d2632caa8be0923fa61d2f30e873a6f2ebcb1c34ed5f2"
+      "bytes": 21035,
+      "sha256": "a8d18d7bfbb2e1c6b418b49bce9049283de460e20163e35992f1a1d415d97e3f"
     },
     {
       "id": "file:./tests/master-skill-registry.test.mjs",
@@ -8649,8 +9323,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 7802,
-      "sha256": "bbf3afa552ceb31e0c9ed458abc3230dbab753a2e0084b978f242b16537a0962"
+      "bytes": 9646,
+      "sha256": "d59fd48c35023229739c7bb7063d3cfd52818a4013d873c1a1c85af65209d337"
     },
     {
       "id": "file:./tests/moc-ai-ecosystem.test.mjs",
@@ -8705,8 +9379,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 10030,
-      "sha256": "9a887446729f72f6eed76e9ed12a471d618d50bca853f64890ecb447549ff4ee"
+      "bytes": 10956,
+      "sha256": "ab95315bb9bfe3d22aacca82691c054ac4e580840cf61e39db999a9f5beeb9cc"
     },
     {
       "id": "file:./tests/moc-core-v2.test.mjs",
@@ -8719,8 +9393,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 4095,
-      "sha256": "fea33017db80134cc9ac28e8d3f7d9fa15297f7b1a140f4ae48616d4e778907b"
+      "bytes": 5019,
+      "sha256": "ae1dec5996da5f845ff08116aa60a3b666a3e4dff34a86a45aae0f6bc27ea9e7"
     },
     {
       "id": "file:./tests/moc-core.test.mjs",
@@ -9111,8 +9785,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 13828,
-      "sha256": "8fa7e396284dafe7b070d1f744f29f8e2c34423e793bf2a156c30f57a759145d"
+      "bytes": 14934,
+      "sha256": "5c31b8a530d0c9b4ffb35499155d2a7784e258b1364d22b0c299dd23c3e7c07b"
     },
     {
       "id": "file:./tests/om0/assistant.test.mjs",
@@ -9125,8 +9799,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 16482,
-      "sha256": "036ededd00b511d5f2efd770902140c4d5fe980c483aa3b776ac6a3fcd8caf1c"
+      "bytes": 17515,
+      "sha256": "bee3f5ae488110a9429745905919daa4b0fd5c0cb6072750ef78bc198e9b225c"
     },
     {
       "id": "file:./tests/om0/test_cli_path_safety.py",
@@ -9209,8 +9883,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 13695,
-      "sha256": "91768b1d6d2210b88b8fd576b692fe0ffab55ee1454307ae8100ed474f80c787"
+      "bytes": 19577,
+      "sha256": "2cc34b0571cc0eba4fa838fe900d3dbb334d6dafcb56e19c2ecaecf60afd401c"
     },
     {
       "id": "file:./tests/rag-optional-moc.test.mjs",
@@ -9279,8 +9953,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 40274,
-      "sha256": "4ac3d21f3b9c3fb1434dbcdb976337c4b62957cdf8971a232500eff4800ac4f0"
+      "bytes": 40395,
+      "sha256": "7fa1784636c7c3f295d453a6b4ad2e0f4a1c06038457ef2aea7a570587e267ea"
     },
     {
       "id": "file:./tests/search-regression-matrix.test.mjs",
@@ -9321,8 +9995,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 11946,
-      "sha256": "5be2d806494458aace4a37e3b9a9f8b1b504a35a7e2045757acf27ac6a6b0e34"
+      "bytes": 17027,
+      "sha256": "6f13afbb47d32eaae97df406cc9442bbb349ee54207d6777d8e5bc9271f38a80"
     },
     {
       "id": "file:./tests/skills-engine.test.mjs",
@@ -9381,6 +10055,146 @@
       "sha256": "626fce9f583918e5dcb6670d706ac6b0de8125b0bc1d6139271c75086a972af3"
     },
     {
+      "id": "file:./tests/test_moc_benchmark_contract.py",
+      "path": "./tests/test_moc_benchmark_contract.py",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 3839,
+      "sha256": "14a7298ac00177bc1b1b2f92ab782501082d535a6f2fe91abcbf3f636bfe135e"
+    },
+    {
+      "id": "file:./tests/test_moc_cli.py",
+      "path": "./tests/test_moc_cli.py",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 1821,
+      "sha256": "f49b6658a55f93605764af6123d0c3c6a7b3204fdd72ada64422d40cdc327b0f"
+    },
+    {
+      "id": "file:./tests/test_moc_data_integrity_audit.py",
+      "path": "./tests/test_moc_data_integrity_audit.py",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 4422,
+      "sha256": "a0acee55774a55317fe0c26f680717a404f39a00d09d8efeb021ade1b5bb7701"
+    },
+    {
+      "id": "file:./tests/test_moc_local_agent.py",
+      "path": "./tests/test_moc_local_agent.py",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 53016,
+      "sha256": "e85c933fcf0975cb651158608979e3449978b95cf390b42e8ca305857e8bc878"
+    },
+    {
+      "id": "file:./tests/test_moc_retrieval.py",
+      "path": "./tests/test_moc_retrieval.py",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 35120,
+      "sha256": "284ab332744e514ec2d23780c51fa9bcbf109f7e1f9c6002125e711d05601766"
+    },
+    {
+      "id": "file:./tests/test_moc_retrieval_evaluation.py",
+      "path": "./tests/test_moc_retrieval_evaluation.py",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 22761,
+      "sha256": "4acfea7d6d27dfb3a8ca157c23abc76fa94b8dae27ce277a487e92fc546fb1c3"
+    },
+    {
+      "id": "file:./tests/test_moc_schema_adapter.py",
+      "path": "./tests/test_moc_schema_adapter.py",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 3026,
+      "sha256": "6207eb787e22f25cfc8b7d5ae2b6c4ab193226b776f052b63db8de3716b0e424"
+    },
+    {
+      "id": "file:./tests/test_moc_security_skills.py",
+      "path": "./tests/test_moc_security_skills.py",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 6146,
+      "sha256": "4113129638d32c9fbfc504913bdf9b919a8d47c4776915eb9680d49395a88f5b"
+    },
+    {
+      "id": "file:./tests/test_moc_tool_gateway.py",
+      "path": "./tests/test_moc_tool_gateway.py",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 7614,
+      "sha256": "620a153914934ee4b445ec66b91c508e2fef6d2bb6fc52f224d37017216c2f32"
+    },
+    {
+      "id": "file:./tests/test_moc_unified_retrieval.py",
+      "path": "./tests/test_moc_unified_retrieval.py",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 70787,
+      "sha256": "1add6fc70b542669a09eabd78edcc99203b60df47e5a4d6ba592a7b76b40b5a3"
+    },
+    {
       "id": "file:./tests/test_normalize_all.py",
       "path": "./tests/test_normalize_all.py",
       "category": "tests",
@@ -9437,6 +10251,20 @@
       "sha256": "f5dd0f6c7caab214b00f717a139a0772db433312502fe303fdeebcbbdf60048c"
     },
     {
+      "id": "file:./tests/work-content-routing.test.mjs",
+      "path": "./tests/work-content-routing.test.mjs",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "mjs",
+      "bytes": 3320,
+      "sha256": "1fe859634e19affeef179706e8d4ad8aa5a28683368f0b33a58c51a0e579c8eb"
+    },
+    {
       "id": "file:./tests/work-policy.test.mjs",
       "path": "./tests/work-policy.test.mjs",
       "category": "tests",
@@ -9449,6 +10277,20 @@
       "format": "mjs",
       "bytes": 11120,
       "sha256": "20a7e88124f5a8c91216b5996203e66e1d7ca84c70b27983ed0dfa2d29c50170"
+    },
+    {
+      "id": "file:./tools/audit_moc_data_integrity.py",
+      "path": "./tools/audit_moc_data_integrity.py",
+      "category": "build-and-validation-tools",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-maintenance",
+        "relation": "build-audit-and-integrity-tools",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 8756,
+      "sha256": "4d9f8f2c0748a91b094dbe4bb7150116dda309c9bc6bf31878400557a5e3bac5"
     },
     {
       "id": "file:./tools/auto_fill_content.py",
@@ -9589,6 +10431,20 @@
       "format": "py",
       "bytes": 37625,
       "sha256": "d8f108717a7a3e5245116c9c142da065f10368068408476c2e3651b5b6ed6df5"
+    },
+    {
+      "id": "file:./tools/validate_moc_benchmark.py",
+      "path": "./tools/validate_moc_benchmark.py",
+      "category": "build-and-validation-tools",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-maintenance",
+        "relation": "build-audit-and-integrity-tools",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 8340,
+      "sha256": "69e09226b83456094322f36a568af726bcc1c9f0143f7c4cafc8e232d53e91a7"
     }
   ],
   "references": [
@@ -9912,9 +10768,27 @@
     },
     {
       "from": "file:./.github/workflows/browser-e2e.yml",
+      "to": "file:./tests/agentic-rag.test.mjs",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/agentic-rag.test.mjs"
+    },
+    {
+      "from": "file:./.github/workflows/browser-e2e.yml",
       "to": "file:./tests/browser-smoke.mjs",
       "relation": "workflow-path-literal",
       "specifier": "tests/browser-smoke.mjs"
+    },
+    {
+      "from": "file:./.github/workflows/browser-e2e.yml",
+      "to": "file:./tests/master-agent-dispatch.test.mjs",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/master-agent-dispatch.test.mjs"
+    },
+    {
+      "from": "file:./.github/workflows/browser-e2e.yml",
+      "to": "file:./tests/service-worker-cache.test.mjs",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/service-worker-cache.test.mjs"
     },
     {
       "from": "file:./.github/workflows/deploy.yml",
@@ -9929,10 +10803,124 @@
       "specifier": "data/manifests/static-assets.json"
     },
     {
-      "from": "file:./.github/workflows/moc-agents.yml",
-      "to": "file:./.github/workflows/moc-agents.yml",
+      "from": "file:./.github/workflows/live-browser-e2e.yml",
+      "to": "dir:./assets",
       "relation": "workflow-path-literal",
-      "specifier": ".github/workflows/moc-agents.yml"
+      "specifier": "assets/**"
+    },
+    {
+      "from": "file:./.github/workflows/live-browser-e2e.yml",
+      "to": "dir:./css",
+      "relation": "workflow-path-literal",
+      "specifier": "css/**"
+    },
+    {
+      "from": "file:./.github/workflows/live-browser-e2e.yml",
+      "to": "dir:./data",
+      "relation": "workflow-path-literal",
+      "specifier": "data/**"
+    },
+    {
+      "from": "file:./.github/workflows/live-browser-e2e.yml",
+      "to": "dir:./js",
+      "relation": "workflow-path-literal",
+      "specifier": "js/**"
+    },
+    {
+      "from": "file:./.github/workflows/live-browser-e2e.yml",
+      "to": "file:./.github/workflows/live-browser-e2e.yml",
+      "relation": "workflow-path-literal",
+      "specifier": ".github/workflows/live-browser-e2e.yml"
+    },
+    {
+      "from": "file:./.github/workflows/live-browser-e2e.yml",
+      "to": "file:./js/main.js",
+      "relation": "workflow-path-literal",
+      "specifier": "js/main.js"
+    },
+    {
+      "from": "file:./.github/workflows/live-browser-e2e.yml",
+      "to": "file:./js/main.js",
+      "relation": "workflow-path-literal",
+      "specifier": "js/main.js?live-e2e"
+    },
+    {
+      "from": "file:./.github/workflows/live-browser-e2e.yml",
+      "to": "file:./tests/browser-smoke.mjs",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/browser-smoke.mjs"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "dir:./data",
+      "relation": "workflow-path-literal",
+      "specifier": "data"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "dir:./data",
+      "relation": "workflow-path-literal",
+      "specifier": "data/"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "dir:./tests",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/test_moc_*.py"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "dir:./tests/fixtures",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/fixtures"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "file:./.github/workflows/moc-local-agent.yml",
+      "relation": "workflow-path-literal",
+      "specifier": ".github/workflows/moc-local-agent.yml"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "file:./js/runtime/rag-engine.js",
+      "relation": "workflow-path-literal",
+      "specifier": "js/runtime/rag-engine.js"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "file:./tests/fixtures/moc-retrieval-benchmark.jsonl",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/fixtures/moc-retrieval-benchmark.jsonl"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "file:./tests/fixtures/moc-retrieval-realworld-40.jsonl",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/fixtures/moc-retrieval-realworld-40.jsonl"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "file:./tests/fixtures/moc-retrieval-realworld.jsonl",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/fixtures/moc-retrieval-realworld.jsonl"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "file:./tests/test_moc_local_agent.py",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/test_moc_local_agent.py"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "file:./tools/audit_moc_data_integrity.py",
+      "relation": "workflow-path-literal",
+      "specifier": "tools/audit_moc_data_integrity.py"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "file:./tools/validate_moc_benchmark.py",
+      "relation": "workflow-path-literal",
+      "specifier": "tools/validate_moc_benchmark.py"
     },
     {
       "from": "file:./.github/workflows/normalize-data.yml",
@@ -10020,69 +11008,9 @@
     },
     {
       "from": "file:./.github/workflows/validate-runtime.yml",
-      "to": "dir:./assets",
+      "to": "dir:./js/runtime",
       "relation": "workflow-path-literal",
-      "specifier": "assets/**"
-    },
-    {
-      "from": "file:./.github/workflows/validate-runtime.yml",
-      "to": "dir:./css",
-      "relation": "workflow-path-literal",
-      "specifier": "css/**"
-    },
-    {
-      "from": "file:./.github/workflows/validate-runtime.yml",
-      "to": "dir:./data",
-      "relation": "workflow-path-literal",
-      "specifier": "data"
-    },
-    {
-      "from": "file:./.github/workflows/validate-runtime.yml",
-      "to": "dir:./data",
-      "relation": "workflow-path-literal",
-      "specifier": "data/**"
-    },
-    {
-      "from": "file:./.github/workflows/validate-runtime.yml",
-      "to": "dir:./js",
-      "relation": "workflow-path-literal",
-      "specifier": "js"
-    },
-    {
-      "from": "file:./.github/workflows/validate-runtime.yml",
-      "to": "dir:./js",
-      "relation": "workflow-path-literal",
-      "specifier": "js/**"
-    },
-    {
-      "from": "file:./.github/workflows/validate-runtime.yml",
-      "to": "dir:./tests",
-      "relation": "workflow-path-literal",
-      "specifier": "tests"
-    },
-    {
-      "from": "file:./.github/workflows/validate-runtime.yml",
-      "to": "dir:./tests",
-      "relation": "workflow-path-literal",
-      "specifier": "tests/**"
-    },
-    {
-      "from": "file:./.github/workflows/validate-runtime.yml",
-      "to": "dir:./tests",
-      "relation": "workflow-path-literal",
-      "specifier": "tests/."
-    },
-    {
-      "from": "file:./.github/workflows/validate-runtime.yml",
-      "to": "dir:./tests/om0",
-      "relation": "workflow-path-literal",
-      "specifier": "tests/om0"
-    },
-    {
-      "from": "file:./.github/workflows/validate-runtime.yml",
-      "to": "dir:./tools",
-      "relation": "workflow-path-literal",
-      "specifier": "tools/**"
+      "specifier": "js/runtime/**"
     },
     {
       "from": "file:./.github/workflows/validate-runtime.yml",
@@ -10098,27 +11026,123 @@
     },
     {
       "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "file:./data/ai/claude-skills-index.json",
+      "relation": "workflow-path-literal",
+      "specifier": "data/ai/claude-skills-index.json"
+    },
+    {
+      "from": "file:./.github/workflows/validate-runtime.yml",
       "to": "file:./js/ai.js",
       "relation": "workflow-path-literal",
       "specifier": "js/ai/**"
     },
     {
       "from": "file:./.github/workflows/validate-runtime.yml",
-      "to": "file:./js/network/index.js",
+      "to": "file:./js/ai/capabilities/index.js",
       "relation": "workflow-path-literal",
-      "specifier": "js/network/**"
+      "specifier": "js/ai/capabilities/index.js"
     },
     {
-      "from": "file:./README.md",
-      "to": "file:./.github/workflows/validate-runtime.yml",
-      "relation": "markdown-code-path",
-      "specifier": ".github/workflows/validate-runtime.yml"
+      "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "file:./js/ai/moc-master.js",
+      "relation": "workflow-path-literal",
+      "specifier": "js/ai/moc-master.js"
+    },
+    {
+      "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "file:./js/ai/skills-engine.js",
+      "relation": "workflow-path-literal",
+      "specifier": "js/ai/skills-engine.js"
+    },
+    {
+      "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "file:./js/network/data-hub.js",
+      "relation": "workflow-path-literal",
+      "specifier": "js/network/data-hub.js"
+    },
+    {
+      "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "file:./js/runtime/agentic-rag.js",
+      "relation": "workflow-path-literal",
+      "specifier": "js/runtime/agentic-rag.js"
+    },
+    {
+      "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "file:./js/runtime/rag-engine.js",
+      "relation": "workflow-path-literal",
+      "specifier": "js/runtime/rag-engine.js"
+    },
+    {
+      "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "file:./tests/agentic-rag.test.mjs",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/agentic-rag.test.mjs"
+    },
+    {
+      "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "file:./tests/data-hub-rag-search.test.mjs",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/data-hub-rag-search.test.mjs"
+    },
+    {
+      "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "file:./tests/master-skill-registry.test.mjs",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/master-skill-registry.test.mjs"
+    },
+    {
+      "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "file:./tests/moc-capability-registry.test.mjs",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/moc-capability-registry.test.mjs"
+    },
+    {
+      "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "file:./tests/moc-claude-skills-import.test.mjs",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/moc-claude-skills-import.test.mjs"
+    },
+    {
+      "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "file:./tests/om0/assistant.test.mjs",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/om0/assistant.test.mjs"
+    },
+    {
+      "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "file:./tests/rag-context-forwarding.test.mjs",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/rag-context-forwarding.test.mjs"
+    },
+    {
+      "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "file:./tests/rag-optional-moc.test.mjs",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/rag-optional-moc.test.mjs"
     },
     {
       "from": "file:./README.md",
       "to": "file:./data/manifests/data-version.json",
       "relation": "markdown-code-path",
       "specifier": "data/manifests/data-version.json"
+    },
+    {
+      "from": "file:./README.md",
+      "to": "file:./tests/data-hub-rag-search.test.mjs",
+      "relation": "markdown-code-path",
+      "specifier": "tests/data-hub-rag-search.test.mjs"
+    },
+    {
+      "from": "file:./README.md",
+      "to": "file:./tests/rag-context-forwarding.test.mjs",
+      "relation": "markdown-code-path",
+      "specifier": "tests/rag-context-forwarding.test.mjs"
+    },
+    {
+      "from": "file:./README.md",
+      "to": "file:./tests/rag-optional-moc.test.mjs",
+      "relation": "markdown-code-path",
+      "specifier": "tests/rag-optional-moc.test.mjs"
     },
     {
       "from": "file:./README.md",
@@ -12033,6 +13057,78 @@
       "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/ca-dao-tinh-yeu.json",
       "relation": "json-path-literal",
       "specifier": "./data/van/tac-pham/van-ban/van-hoc-dan-gian/ca-dao-tinh-yeu.json"
+    },
+    {
+      "from": "file:./data/manifests/data-version.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/cay-tre-tram-dot.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/van/tac-pham/van-ban/van-hoc-dan-gian/cay-tre-tram-dot.json"
+    },
+    {
+      "from": "file:./data/manifests/data-version.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/con-rong-chau-tien.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/van/tac-pham/van-ban/van-hoc-dan-gian/con-rong-chau-tien.json"
+    },
+    {
+      "from": "file:./data/manifests/data-version.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/ech-ngoi-day-gieng.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/van/tac-pham/van-ban/van-hoc-dan-gian/ech-ngoi-day-gieng.json"
+    },
+    {
+      "from": "file:./data/manifests/data-version.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/son-tinh-thuy-tinh.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/van/tac-pham/van-ban/van-hoc-dan-gian/son-tinh-thuy-tinh.json"
+    },
+    {
+      "from": "file:./data/manifests/data-version.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/su-tich-banh-chung-banh-giay.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/van/tac-pham/van-ban/van-hoc-dan-gian/su-tich-banh-chung-banh-giay.json"
+    },
+    {
+      "from": "file:./data/manifests/data-version.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/su-tich-dua-hau.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/van/tac-pham/van-ban/van-hoc-dan-gian/su-tich-dua-hau.json"
+    },
+    {
+      "from": "file:./data/manifests/data-version.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/su-tich-trau-cau.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/van/tac-pham/van-ban/van-hoc-dan-gian/su-tich-trau-cau.json"
+    },
+    {
+      "from": "file:./data/manifests/data-version.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/tam-cam.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/van/tac-pham/van-ban/van-hoc-dan-gian/tam-cam.json"
+    },
+    {
+      "from": "file:./data/manifests/data-version.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/thach-sanh.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/van/tac-pham/van-ban/van-hoc-dan-gian/thach-sanh.json"
+    },
+    {
+      "from": "file:./data/manifests/data-version.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/thanh-giong.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/van/tac-pham/van-ban/van-hoc-dan-gian/thanh-giong.json"
+    },
+    {
+      "from": "file:./data/manifests/data-version.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/thay-boi-xem-voi.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/van/tac-pham/van-ban/van-hoc-dan-gian/thay-boi-xem-voi.json"
+    },
+    {
+      "from": "file:./data/manifests/data-version.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/truyen-cay-khe.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/van/tac-pham/van-ban/van-hoc-dan-gian/truyen-cay-khe.json"
     },
     {
       "from": "file:./data/manifests/data-version.json",
@@ -14238,6 +15334,78 @@
     },
     {
       "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/cay-tre-tram-dot.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/van/tac-pham/van-ban/van-hoc-dan-gian/cay-tre-tram-dot.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/con-rong-chau-tien.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/van/tac-pham/van-ban/van-hoc-dan-gian/con-rong-chau-tien.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/ech-ngoi-day-gieng.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/van/tac-pham/van-ban/van-hoc-dan-gian/ech-ngoi-day-gieng.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/son-tinh-thuy-tinh.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/van/tac-pham/van-ban/van-hoc-dan-gian/son-tinh-thuy-tinh.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/su-tich-banh-chung-banh-giay.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/van/tac-pham/van-ban/van-hoc-dan-gian/su-tich-banh-chung-banh-giay.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/su-tich-dua-hau.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/van/tac-pham/van-ban/van-hoc-dan-gian/su-tich-dua-hau.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/su-tich-trau-cau.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/van/tac-pham/van-ban/van-hoc-dan-gian/su-tich-trau-cau.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/tam-cam.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/van/tac-pham/van-ban/van-hoc-dan-gian/tam-cam.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/thach-sanh.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/van/tac-pham/van-ban/van-hoc-dan-gian/thach-sanh.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/thanh-giong.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/van/tac-pham/van-ban/van-hoc-dan-gian/thanh-giong.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/thay-boi-xem-voi.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/van/tac-pham/van-ban/van-hoc-dan-gian/thay-boi-xem-voi.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/truyen-cay-khe.json",
+      "relation": "json-path-literal",
+      "specifier": "./data/van/tac-pham/van-ban/van-hoc-dan-gian/truyen-cay-khe.json"
+    },
+    {
+      "from": "file:./data/manifests/system-map.json",
       "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/tuc-ngu-ve-thien-nhien.json",
       "relation": "json-path-literal",
       "specifier": "./data/van/tac-pham/van-ban/van-hoc-dan-gian/tuc-ngu-ve-thien-nhien.json"
@@ -16098,6 +17266,78 @@
     },
     {
       "from": "file:./data/van/tac-gia/tac-gia-nhieu-tac-gia.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/cay-tre-tram-dot.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/van-hoc-dan-gian/cay-tre-tram-dot.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nhieu-tac-gia.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/con-rong-chau-tien.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/van-hoc-dan-gian/con-rong-chau-tien.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nhieu-tac-gia.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/ech-ngoi-day-gieng.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/van-hoc-dan-gian/ech-ngoi-day-gieng.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nhieu-tac-gia.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/son-tinh-thuy-tinh.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/van-hoc-dan-gian/son-tinh-thuy-tinh.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nhieu-tac-gia.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/su-tich-banh-chung-banh-giay.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/van-hoc-dan-gian/su-tich-banh-chung-banh-giay.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nhieu-tac-gia.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/su-tich-dua-hau.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/van-hoc-dan-gian/su-tich-dua-hau.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nhieu-tac-gia.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/su-tich-trau-cau.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/van-hoc-dan-gian/su-tich-trau-cau.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nhieu-tac-gia.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/tam-cam.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/van-hoc-dan-gian/tam-cam.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nhieu-tac-gia.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/thach-sanh.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/van-hoc-dan-gian/thach-sanh.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nhieu-tac-gia.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/thanh-giong.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/van-hoc-dan-gian/thanh-giong.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nhieu-tac-gia.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/thay-boi-xem-voi.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/van-hoc-dan-gian/thay-boi-xem-voi.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nhieu-tac-gia.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/truyen-cay-khe.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/van-hoc-dan-gian/truyen-cay-khe.json"
+    },
+    {
+      "from": "file:./data/van/tac-gia/tac-gia-nhieu-tac-gia.json",
       "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/tuc-ngu-ve-thien-nhien.json",
       "relation": "json-path-literal",
       "specifier": "data/van/tac-pham/van-ban/van-hoc-dan-gian/tuc-ngu-ve-thien-nhien.json"
@@ -17196,6 +18436,78 @@
     },
     {
       "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/cay-tre-tram-dot.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/van-hoc-dan-gian/cay-tre-tram-dot.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/con-rong-chau-tien.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/van-hoc-dan-gian/con-rong-chau-tien.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/ech-ngoi-day-gieng.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/van-hoc-dan-gian/ech-ngoi-day-gieng.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/son-tinh-thuy-tinh.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/van-hoc-dan-gian/son-tinh-thuy-tinh.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/su-tich-banh-chung-banh-giay.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/van-hoc-dan-gian/su-tich-banh-chung-banh-giay.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/su-tich-dua-hau.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/van-hoc-dan-gian/su-tich-dua-hau.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/su-tich-trau-cau.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/van-hoc-dan-gian/su-tich-trau-cau.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/tam-cam.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/van-hoc-dan-gian/tam-cam.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/thach-sanh.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/van-hoc-dan-gian/thach-sanh.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/thanh-giong.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/van-hoc-dan-gian/thanh-giong.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/thay-boi-xem-voi.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/van-hoc-dan-gian/thay-boi-xem-voi.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
+      "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/truyen-cay-khe.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/van-hoc-dan-gian/truyen-cay-khe.json"
+    },
+    {
+      "from": "file:./data/van/tac-pham/danh-muc.json",
       "to": "file:./data/van/tac-pham/van-ban/van-hoc-dan-gian/tuc-ngu-ve-thien-nhien.json",
       "relation": "json-path-literal",
       "specifier": "data/van/tac-pham/van-ban/van-hoc-dan-gian/tuc-ngu-ve-thien-nhien.json"
@@ -18125,6 +19437,96 @@
       "specifier": "tests/native-workflow-toolkit.test.mjs"
     },
     {
+      "from": "file:./docs/MOC_SKILL_OWNERSHIP_AND_DEDUP_AUDIT.md",
+      "to": "dir:./data/van/tac-pham/danh-gia",
+      "relation": "markdown-code-path",
+      "specifier": "data/van/tac-pham/danh-gia/**"
+    },
+    {
+      "from": "file:./docs/MOC_SKILL_OWNERSHIP_AND_DEDUP_AUDIT.md",
+      "to": "dir:./data/van/tac-pham/van-ban",
+      "relation": "markdown-code-path",
+      "specifier": "data/van/tac-pham/van-ban/**"
+    },
+    {
+      "from": "file:./docs/MOC_SKILL_OWNERSHIP_AND_DEDUP_AUDIT.md",
+      "to": "dir:./js/ai/native-skills",
+      "relation": "markdown-code-path",
+      "specifier": "js/ai/native-skills/**"
+    },
+    {
+      "from": "file:./docs/MOC_SKILL_OWNERSHIP_AND_DEDUP_AUDIT.md",
+      "to": "file:./data/van/tac-gia/danh-muc.json",
+      "relation": "markdown-code-path",
+      "specifier": "data/van/tac-gia/danh-muc.json"
+    },
+    {
+      "from": "file:./docs/MOC_SKILL_OWNERSHIP_AND_DEDUP_AUDIT.md",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "markdown-code-path",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./docs/MOC_SKILL_OWNERSHIP_AND_DEDUP_AUDIT.md",
+      "to": "file:./data/van/the-loai/danh-muc.json",
+      "relation": "markdown-code-path",
+      "specifier": "data/van/the-loai/danh-muc.json"
+    },
+    {
+      "from": "file:./docs/MOC_SKILL_OWNERSHIP_AND_DEDUP_AUDIT.md",
+      "to": "file:./js/ai/capabilities/fortune.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/ai/capabilities/fortune.js"
+    },
+    {
+      "from": "file:./docs/MOC_SKILL_OWNERSHIP_AND_DEDUP_AUDIT.md",
+      "to": "file:./js/ai/capabilities/index.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/ai/capabilities/**"
+    },
+    {
+      "from": "file:./docs/MOC_SKILL_OWNERSHIP_AND_DEDUP_AUDIT.md",
+      "to": "file:./js/ai/capabilities/index.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/ai/capabilities/index.js"
+    },
+    {
+      "from": "file:./docs/MOC_SKILL_OWNERSHIP_AND_DEDUP_AUDIT.md",
+      "to": "file:./js/ai/capabilities/tasks/fortune.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/ai/capabilities/tasks/fortune.js"
+    },
+    {
+      "from": "file:./docs/MOC_SKILL_OWNERSHIP_AND_DEDUP_AUDIT.md",
+      "to": "file:./js/ai/capabilities/tasks/index.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/ai/capabilities/tasks/index.js"
+    },
+    {
+      "from": "file:./docs/MOC_SKILL_OWNERSHIP_AND_DEDUP_AUDIT.md",
+      "to": "file:./js/ai/capabilities/tasks/search.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/ai/capabilities/tasks/search.js"
+    },
+    {
+      "from": "file:./docs/MOC_SKILL_OWNERSHIP_AND_DEDUP_AUDIT.md",
+      "to": "file:./js/ai/skills-engine.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/ai/skills-engine.js"
+    },
+    {
+      "from": "file:./docs/MOC_SKILL_OWNERSHIP_AND_DEDUP_AUDIT.md",
+      "to": "file:./js/network/index.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/network/index.js"
+    },
+    {
+      "from": "file:./docs/MOC_SKILL_OWNERSHIP_AND_DEDUP_AUDIT.md",
+      "to": "file:./js/search.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/search.js"
+    },
+    {
       "from": "file:./docs/THU_NGHIEM_INTEGRATION.md",
       "to": "dir:./data/van/tac-pham/danh-gia",
       "relation": "markdown-code-path",
@@ -18357,6 +19759,24 @@
       "to": "file:./tools/build_repository_map.py",
       "relation": "markdown-code-path",
       "specifier": "tools/build_repository_map.py"
+    },
+    {
+      "from": "file:./docs/thi-ca-quoc-ngu-import-audit-2026-12-25.md",
+      "to": "dir:./data/van/tac-pham/van-ban/thi-ca",
+      "relation": "markdown-code-path",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/"
+    },
+    {
+      "from": "file:./docs/thi-ca-quoc-ngu-import-audit-2026-12-25.md",
+      "to": "file:./data/manifests/data-version.json",
+      "relation": "markdown-code-path",
+      "specifier": "data/manifests/data-version.json"
+    },
+    {
+      "from": "file:./docs/thi-ca-quoc-ngu-import-audit-2026-12-25.md",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "markdown-code-path",
+      "specifier": "data/van/tac-pham/danh-muc.json"
     },
     {
       "from": "file:./docs/van-hien-remediation-audit-2026-12-04.md",
@@ -19674,6 +21094,12 @@
     },
     {
       "from": "file:./js/ai/moc-master.js",
+      "to": "file:./js/runtime/agentic-rag.js",
+      "relation": "module-import",
+      "specifier": "../runtime/agentic-rag.js"
+    },
+    {
+      "from": "file:./js/ai/moc-master.js",
       "to": "file:./js/runtime/rag-engine.js",
       "relation": "module-import",
       "specifier": "../runtime/rag-engine.js"
@@ -19701,6 +21127,12 @@
       "to": "file:./js/config.js",
       "relation": "module-import",
       "specifier": "../config.js"
+    },
+    {
+      "from": "file:./js/ai/nlp-tools.js",
+      "to": "file:./js/utils.js",
+      "relation": "module-import",
+      "specifier": "../utils.js"
     },
     {
       "from": "file:./js/ai/nlp/entity-extractor.js",
@@ -19800,6 +21232,12 @@
     },
     {
       "from": "file:./js/ai/smart-input-parser.js",
+      "to": "file:./js/utils.js",
+      "relation": "module-import",
+      "specifier": "../utils.js"
+    },
+    {
+      "from": "file:./js/ai/work-policy.js",
       "to": "file:./js/utils.js",
       "relation": "module-import",
       "specifier": "../utils.js"
@@ -20111,6 +21549,12 @@
       "specifier": "./utils.js"
     },
     {
+      "from": "file:./js/runtime/agentic-rag.js",
+      "to": "file:./js/utils.js",
+      "relation": "module-import",
+      "specifier": "../utils.js"
+    },
+    {
       "from": "file:./js/runtime/moc-core.js",
       "to": "file:./js/ai/input-understanding.js",
       "relation": "module-import",
@@ -20151,6 +21595,12 @@
       "to": "file:./js/network/data-hub.js",
       "relation": "module-import",
       "specifier": "../network/data-hub.js"
+    },
+    {
+      "from": "file:./js/runtime/rag-engine.js",
+      "to": "file:./js/runtime/agentic-rag.js",
+      "relation": "module-import",
+      "specifier": "./agentic-rag.js"
     },
     {
       "from": "file:./js/runtime/rag-engine.js",
@@ -20202,6 +21652,18 @@
     },
     {
       "from": "file:./moc/CHECKPOINT.md",
+      "to": "file:./.github/workflows/moc-local-agent.yml",
+      "relation": "markdown-code-path",
+      "specifier": ".github/workflows/moc-local-agent.yml"
+    },
+    {
+      "from": "file:./moc/CHECKPOINT.md",
+      "to": "file:./.github/workflows/validate-runtime.yml",
+      "relation": "markdown-code-path",
+      "specifier": ".github/workflows/validate-runtime.yml"
+    },
+    {
+      "from": "file:./moc/CHECKPOINT.md",
       "to": "file:./data/manifests/system-map.json",
       "relation": "markdown-code-path",
       "specifier": "data/manifests/system-map.json"
@@ -20211,6 +21673,18 @@
       "to": "file:./js/ai/memory-engine.js",
       "relation": "markdown-code-path",
       "specifier": "js/ai/memory-engine.js"
+    },
+    {
+      "from": "file:./moc/CHECKPOINT.md",
+      "to": "file:./js/network/data-hub.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/network/data-hub.js"
+    },
+    {
+      "from": "file:./moc/CHECKPOINT.md",
+      "to": "file:./js/runtime/agentic-rag.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/runtime/agentic-rag.js"
     },
     {
       "from": "file:./moc/CHECKPOINT.md",
@@ -20226,81 +21700,171 @@
     },
     {
       "from": "file:./moc/CHECKPOINT.md",
+      "to": "file:./tests/agentic-rag.test.mjs",
+      "relation": "markdown-code-path",
+      "specifier": "tests/agentic-rag.test.mjs"
+    },
+    {
+      "from": "file:./moc/CHECKPOINT.md",
+      "to": "file:./tests/rag-context-forwarding.test.mjs",
+      "relation": "markdown-code-path",
+      "specifier": "tests/rag-context-forwarding.test.mjs"
+    },
+    {
+      "from": "file:./moc/CHECKPOINT.md",
+      "to": "file:./tests/test_moc_local_agent.py",
+      "relation": "markdown-code-path",
+      "specifier": "tests/test_moc_local_agent.py"
+    },
+    {
+      "from": "file:./moc/CHECKPOINT.md",
       "to": "file:./tools/validate_data.py",
       "relation": "markdown-code-path",
       "specifier": "tools/validate_data.py"
     },
     {
-      "from": "file:./moc/coordinator/full_audit.py",
-      "to": "file:./moc/coordinator/config.py",
-      "relation": "python-import",
-      "specifier": "moc/coordinator/config.py"
+      "from": "file:./moc/agent/SYSTEM_COMPLETION_PLAN.md",
+      "to": "file:./tests/fixtures/moc-retrieval-1000.manifest.json",
+      "relation": "markdown-code-path",
+      "specifier": "tests/fixtures/moc-retrieval-1000.manifest.json"
     },
     {
-      "from": "file:./moc/coordinator/full_audit.py",
-      "to": "file:./moc/coordinator/providers.py",
-      "relation": "python-import",
-      "specifier": "moc/coordinator/providers.py"
+      "from": "file:./moc/agent/SYSTEM_COMPLETION_PLAN.md",
+      "to": "file:./tests/fixtures/moc-retrieval-realworld-40.jsonl",
+      "relation": "markdown-code-path",
+      "specifier": "tests/fixtures/moc-retrieval-realworld-40.jsonl"
     },
     {
-      "from": "file:./moc/coordinator/main.py",
-      "to": "file:./moc/coordinator/config.py",
-      "relation": "python-import",
-      "specifier": "moc/coordinator/config.py"
+      "from": "file:./moc/agent/SYSTEM_COMPLETION_PLAN.md",
+      "to": "file:./tests/test_moc_retrieval.py",
+      "relation": "markdown-code-path",
+      "specifier": "tests/test_moc_retrieval.py"
     },
     {
-      "from": "file:./moc/coordinator/main.py",
-      "to": "file:./moc/coordinator/orchestrator.py",
-      "relation": "python-import",
-      "specifier": "moc/coordinator/orchestrator.py"
+      "from": "file:./moc/agent/SYSTEM_COMPLETION_PLAN.md",
+      "to": "file:./tools/audit_moc_data_integrity.py",
+      "relation": "markdown-code-path",
+      "specifier": "tools/audit_moc_data_integrity.py"
     },
     {
-      "from": "file:./moc/coordinator/main.py",
-      "to": "file:./moc/coordinator/providers.py",
-      "relation": "python-import",
-      "specifier": "moc/coordinator/providers.py"
+      "from": "file:./moc/agent/SYSTEM_COMPLETION_PLAN.md",
+      "to": "file:./tools/validate_moc_benchmark.py",
+      "relation": "markdown-code-path",
+      "specifier": "tools/validate_moc_benchmark.py"
     },
     {
-      "from": "file:./moc/coordinator/orchestrator.py",
-      "to": "file:./moc/coordinator/providers.py",
-      "relation": "python-import",
-      "specifier": "moc/coordinator/providers.py"
+      "from": "file:./moc/agent/UNIFIED_RETRIEVAL_STATUS.md",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/chinh-phu-ngam-khuc.json",
+      "relation": "markdown-code-path",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/chinh-phu-ngam-khuc.json"
     },
     {
-      "from": "file:./moc/coordinator/test_coordinator.py",
-      "to": "file:./moc/coordinator/config.py",
+      "from": "file:./moc/agent/__init__.py",
+      "to": "file:./moc/agent/local_agent.py",
       "relation": "python-import",
-      "specifier": "moc/coordinator/config.py"
+      "specifier": "moc/agent/local_agent.py"
     },
     {
-      "from": "file:./moc/coordinator/test_coordinator.py",
-      "to": "file:./moc/coordinator/main.py",
+      "from": "file:./moc/agent/__main__.py",
+      "to": "file:./moc/agent/evaluation.py",
       "relation": "python-import",
-      "specifier": "moc/coordinator/main.py"
+      "specifier": "moc/agent/evaluation.py"
     },
     {
-      "from": "file:./moc/coordinator/test_coordinator.py",
-      "to": "file:./moc/coordinator/orchestrator.py",
+      "from": "file:./moc/agent/__main__.py",
+      "to": "file:./moc/agent/local_agent.py",
       "relation": "python-import",
-      "specifier": "moc/coordinator/orchestrator.py"
+      "specifier": "moc/agent/local_agent.py"
     },
     {
-      "from": "file:./moc/coordinator/test_coordinator.py",
-      "to": "file:./moc/coordinator/providers.py",
+      "from": "file:./moc/agent/local_agent.py",
+      "to": "file:./moc/agent/reasoning.py",
       "relation": "python-import",
-      "specifier": "moc/coordinator/providers.py"
+      "specifier": "moc/agent/reasoning.py"
     },
     {
-      "from": "file:./moc/coordinator/test_full_audit.py",
-      "to": "file:./moc/coordinator/full_audit.py",
+      "from": "file:./moc/agent/local_agent.py",
+      "to": "file:./moc/agent/retrieval.py",
       "relation": "python-import",
-      "specifier": "moc/coordinator/full_audit.py"
+      "specifier": "moc/agent/retrieval.py"
     },
     {
-      "from": "file:./moc/coordinator/test_full_audit.py",
-      "to": "file:./moc/coordinator/README.md",
-      "relation": "python-sibling-path",
-      "specifier": "README.md"
+      "from": "file:./moc/agent/local_agent.py",
+      "to": "file:./moc/agent/security.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/security.py"
+    },
+    {
+      "from": "file:./moc/agent/local_agent.py",
+      "to": "file:./moc/agent/store.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/store.py"
+    },
+    {
+      "from": "file:./moc/agent/local_agent.py",
+      "to": "file:./moc/agent/tool_gateway.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/tool_gateway.py"
+    },
+    {
+      "from": "file:./moc/agent/local_agent.py",
+      "to": "file:./moc/agent/unified_retrieval.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/unified_retrieval.py"
+    },
+    {
+      "from": "file:./moc/agent/ranking.py",
+      "to": "file:./moc/agent/store.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/store.py"
+    },
+    {
+      "from": "file:./moc/agent/retrieval.py",
+      "to": "file:./moc/agent/language.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/language.py"
+    },
+    {
+      "from": "file:./moc/agent/retrieval.py",
+      "to": "file:./moc/agent/store.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/store.py"
+    },
+    {
+      "from": "file:./moc/agent/store.py",
+      "to": "file:./moc/agent/language.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/language.py"
+    },
+    {
+      "from": "file:./moc/agent/tool_gateway.py",
+      "to": "file:./moc/agent/security.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/security.py"
+    },
+    {
+      "from": "file:./moc/agent/unified_retrieval.py",
+      "to": "file:./moc/agent/language.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/language.py"
+    },
+    {
+      "from": "file:./moc/agent/unified_retrieval.py",
+      "to": "file:./moc/agent/store.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/store.py"
+    },
+    {
+      "from": "file:./moc/knowledge/README.md",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/quoc-am-thi-tap.json",
+      "relation": "markdown-code-path",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/quoc-am-thi-tap.json"
+    },
+    {
+      "from": "file:./moc/knowledge/corpora/manifest.json",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/quoc-am-thi-tap.json",
+      "relation": "json-path-literal",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/quoc-am-thi-tap.json"
     },
     {
       "from": "file:./moc/native/om0/README.md",
@@ -20459,6 +22023,24 @@
       "specifier": "../js/search.js"
     },
     {
+      "from": "file:./tests/agentic-rag.test.mjs",
+      "to": "file:./js/ai/smart-input-parser.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/smart-input-parser.js"
+    },
+    {
+      "from": "file:./tests/agentic-rag.test.mjs",
+      "to": "file:./js/runtime/agentic-rag.js",
+      "relation": "module-import",
+      "specifier": "../js/runtime/agentic-rag.js"
+    },
+    {
+      "from": "file:./tests/agentic-rag.test.mjs",
+      "to": "file:./js/runtime/rag-engine.js",
+      "relation": "module-import",
+      "specifier": "../js/runtime/rag-engine.js"
+    },
+    {
       "from": "file:./tests/answer-format.test.mjs",
       "to": "file:./js/ai/answer-format.js",
       "relation": "module-import",
@@ -20505,12 +22087,6 @@
       "to": "file:./js/network/dictionary-db.js",
       "relation": "module-import",
       "specifier": "../js/network/dictionary-db.js"
-    },
-    {
-      "from": "file:./tests/browser-smoke.mjs",
-      "to": "file:./sw.js",
-      "relation": "web-root-path",
-      "specifier": "./sw.js"
     },
     {
       "from": "file:./tests/data-extraction.test.mjs",
@@ -21597,6 +23173,18 @@
       "to": "file:./js/ai/skills-engine.js",
       "relation": "module-import",
       "specifier": "../js/ai/skills-engine.js"
+    },
+    {
+      "from": "file:./tests/work-content-routing.test.mjs",
+      "to": "file:./js/config.js",
+      "relation": "module-import",
+      "specifier": "../js/config.js"
+    },
+    {
+      "from": "file:./tests/work-content-routing.test.mjs",
+      "to": "file:./js/network/data-hub.js",
+      "relation": "module-import",
+      "specifier": "../js/network/data-hub.js"
     },
     {
       "from": "file:./tests/work-policy.test.mjs",

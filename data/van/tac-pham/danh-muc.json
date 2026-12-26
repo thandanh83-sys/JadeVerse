@@ -40,7 +40,8 @@
     ],
     "referenceStatus": "verified",
     "contentReferenceStatus": "metadata-only-pending-text-verification",
-    "textRecordFile": "van/tac-pham/van-ban/thi-ca/tieu-doi-xe-khong-kinh.json"
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/tieu-doi-xe-khong-kinh.json",
+    "workForm": "individual_poem"
   },
   {
     "id": "banh-troi-nuoc",
@@ -55,7 +56,8 @@
     ],
     "referenceStatus": "verified",
     "contentReferenceStatus": "metadata-only-pending-text-verification",
-    "textRecordFile": "van/tac-pham/van-ban/thi-ca/banh-troi-nuoc.json"
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/banh-troi-nuoc.json",
+    "workForm": "individual_poem"
   },
   {
     "id": "binh-ngo-dai-cao",
@@ -96,7 +98,8 @@
     ],
     "referenceStatus": "verified",
     "contentReferenceStatus": "metadata-only-pending-text-verification",
-    "textRecordFile": "van/tac-pham/van-ban/thi-ca/ban-den-choi-nha.json"
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/ban-den-choi-nha.json",
+    "workForm": "individual_poem"
   },
   {
     "id": "ben-que",
@@ -167,7 +170,8 @@
     ],
     "referenceStatus": "verified",
     "contentReferenceStatus": "metadata-only-pending-text-verification",
-    "textRecordFile": "van/tac-pham/van-ban/thi-ca/chinh-phu-ngam-khuc.json"
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/chinh-phu-ngam-khuc.json",
+    "workForm": "long_poem_ngam_khuc"
   },
   {
     "id": "chiec-luoc-nga",
@@ -264,7 +268,8 @@
       "truyen-thuyet"
     ],
     "referenceStatus": "verified",
-    "contentReferenceStatus": "not-present"
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/van-hoc-dan-gian/con-rong-chau-tien.json"
   },
   {
     "id": "cung-oan-ngam-khuc",
@@ -279,7 +284,8 @@
     ],
     "referenceStatus": "verified",
     "contentReferenceStatus": "metadata-only-pending-text-verification",
-    "textRecordFile": "van/tac-pham/van-ban/thi-ca/cung-oan-ngam-khuc.json"
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/cung-oan-ngam-khuc.json",
+    "workForm": "long_poem_ngam_khuc"
   },
   {
     "id": "cay-tre-tram-dot",
@@ -294,7 +300,8 @@
       "co-tich"
     ],
     "referenceStatus": "verified",
-    "contentReferenceStatus": "not-present"
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/van-hoc-dan-gian/cay-tre-tram-dot.json"
   },
   {
     "id": "con-co-be-ban-diem",
@@ -379,7 +386,8 @@
     ],
     "referenceStatus": "verified",
     "contentReferenceStatus": "metadata-only-pending-text-verification",
-    "textRecordFile": "van/tac-pham/van-ban/thi-ca/hoang-hac-lau.json"
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/hoang-hac-lau.json",
+    "workForm": "individual_poem"
   },
   {
     "id": "hoang-tu-be",
@@ -490,7 +498,9 @@
     "genreIds": [],
     "referenceStatus": "verified",
     "contentReferenceStatus": "metadata-only-pending-text-verification",
-    "textRecordFile": "van/tac-pham/van-ban/thi-ca/luu-huong-ky.json"
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/luu-huong-ky.json",
+    "workForm": "poetry_collection",
+    "recordType": "collection"
   },
   {
     "id": "luc-van-tien",
@@ -506,7 +516,8 @@
     ],
     "referenceStatus": "verified",
     "contentReferenceStatus": "metadata-only-pending-text-verification",
-    "textRecordFile": "van/tac-pham/van-ban/thi-ca/luc-van-tien.json"
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/luc-van-tien.json",
+    "workForm": "narrative_poem"
   },
   {
     "id": "mua-xuan-nho-nho",
@@ -521,7 +532,8 @@
     ],
     "referenceStatus": "verified",
     "contentReferenceStatus": "metadata-only-pending-text-verification",
-    "textRecordFile": "van/tac-pham/van-ban/thi-ca/mua-xuan-nho-nho.json"
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/mua-xuan-nho-nho.json",
+    "workForm": "individual_poem"
   },
   {
     "id": "mat-duong-khat-vong",
@@ -536,7 +548,8 @@
     ],
     "referenceStatus": "verified",
     "contentReferenceStatus": "metadata-only-pending-text-verification",
-    "textRecordFile": "van/tac-pham/van-ban/thi-ca/mat-duong-khat-vong.json"
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/mat-duong-khat-vong.json",
+    "workForm": "epic_poem"
   },
   {
     "id": "mot-nguoi-ha-noi",
@@ -564,7 +577,8 @@
     "genreIds": [],
     "referenceStatus": "verified",
     "contentReferenceStatus": "metadata-only-pending-text-verification",
-    "textRecordFile": "van/tac-pham/van-ban/thi-ca/nam-quoc-son-ha.json"
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/nam-quoc-son-ha.json",
+    "workForm": "individual_poem"
   },
   {
     "id": "nguoi-lai-do-song-da",
@@ -604,7 +618,8 @@
     ],
     "referenceStatus": "verified",
     "contentReferenceStatus": "metadata-only-pending-text-verification",
-    "textRecordFile": "van/tac-pham/van-ban/thi-ca/nho-rung.json"
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/nho-rung.json",
+    "workForm": "individual_poem"
   },
   {
     "id": "nho-dong",
@@ -617,7 +632,8 @@
     "genreIds": [],
     "referenceStatus": "verified",
     "contentReferenceStatus": "metadata-only-pending-text-verification",
-    "textRecordFile": "van/tac-pham/van-ban/thi-ca/nho-dong.json"
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/nho-dong.json",
+    "workForm": "individual_poem"
   },
   {
     "id": "nhung-ngay-tho-au",
@@ -690,7 +706,8 @@
     ],
     "referenceStatus": "verified",
     "contentReferenceStatus": "metadata-only-pending-text-verification",
-    "textRecordFile": "van/tac-pham/van-ban/thi-ca/noi-voi-con.json"
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/noi-voi-con.json",
+    "workForm": "individual_poem"
   },
   {
     "id": "qua-deo-ngang",
@@ -705,7 +722,8 @@
     ],
     "referenceStatus": "verified",
     "contentReferenceStatus": "metadata-only-pending-text-verification",
-    "textRecordFile": "van/tac-pham/van-ban/thi-ca/qua-deo-ngang.json"
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/qua-deo-ngang.json",
+    "workForm": "individual_poem"
   },
   {
     "id": "quoc-am-thi-tap",
@@ -718,7 +736,9 @@
     "genreIds": [],
     "referenceStatus": "verified",
     "contentReferenceStatus": "metadata-only-pending-text-verification",
-    "textRecordFile": "van/tac-pham/van-ban/thi-ca/quoc-am-thi-tap.json"
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/quoc-am-thi-tap.json",
+    "workForm": "poetry_collection",
+    "recordType": "collection"
   },
   {
     "id": "sang-thu",
@@ -733,7 +753,8 @@
     ],
     "referenceStatus": "verified",
     "contentReferenceStatus": "metadata-only-pending-text-verification",
-    "textRecordFile": "van/tac-pham/van-ban/thi-ca/sang-thu.json"
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/sang-thu.json",
+    "workForm": "individual_poem"
   },
   {
     "id": "song",
@@ -746,7 +767,8 @@
     "genreIds": [],
     "referenceStatus": "verified",
     "contentReferenceStatus": "metadata-only-pending-text-verification",
-    "textRecordFile": "van/tac-pham/van-ban/thi-ca/song.json"
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/song.json",
+    "workForm": "individual_poem"
   },
   {
     "id": "son-tinh-thuy-tinh",
@@ -761,7 +783,8 @@
       "truyen-thuyet"
     ],
     "referenceStatus": "verified",
-    "contentReferenceStatus": "not-present"
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/van-hoc-dan-gian/son-tinh-thuy-tinh.json"
   },
   {
     "id": "so-do",
@@ -790,7 +813,8 @@
       "truyen-thuyet"
     ],
     "referenceStatus": "verified",
-    "contentReferenceStatus": "not-present"
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/van-hoc-dan-gian/su-tich-banh-chung-banh-giay.json"
   },
   {
     "id": "su-tich-ca-voi",
@@ -820,7 +844,8 @@
       "truyen-thuyet"
     ],
     "referenceStatus": "verified",
-    "contentReferenceStatus": "not-present"
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/van-hoc-dan-gian/su-tich-dua-hau.json"
   },
   {
     "id": "su-tich-trau-cau",
@@ -835,7 +860,8 @@
       "co-tich"
     ],
     "referenceStatus": "verified",
-    "contentReferenceStatus": "not-present"
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/van-hoc-dan-gian/su-tich-trau-cau.json"
   },
   {
     "id": "tam-quoc-dien-nghia",
@@ -864,7 +890,8 @@
     ],
     "referenceStatus": "verified",
     "contentReferenceStatus": "metadata-only-pending-text-verification",
-    "textRecordFile": "van/tac-pham/van-ban/thi-ca/thu-dieu.json"
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/thu-dieu.json",
+    "workForm": "individual_poem"
   },
   {
     "id": "thanh-giong",
@@ -879,7 +906,8 @@
       "truyen-thuyet"
     ],
     "referenceStatus": "verified",
-    "contentReferenceStatus": "not-present"
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/van-hoc-dan-gian/thanh-giong.json"
   },
   {
     "id": "tho-che-lan-vien",
@@ -893,7 +921,8 @@
     "genreIds": [],
     "referenceStatus": "verified",
     "contentReferenceStatus": "metadata-only-pending-text-verification",
-    "textRecordFile": "van/tac-pham/van-ban/thi-ca/tho-che-lan-vien.json"
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/tho-che-lan-vien.json",
+    "workForm": "author_poetry_selection"
   },
   {
     "id": "tho-moi-tuyen-tap",
@@ -909,7 +938,9 @@
     ],
     "referenceStatus": "verified",
     "contentReferenceStatus": "metadata-only-pending-text-verification",
-    "textRecordFile": "van/tac-pham/van-ban/thi-ca/tho-moi-tuyen-tap.json"
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/tho-moi-tuyen-tap.json",
+    "workForm": "poetry_anthology",
+    "recordType": "collection"
   },
   {
     "id": "tho-nguyen-binh-ve-que-huong",
@@ -925,7 +956,8 @@
     ],
     "referenceStatus": "verified",
     "contentReferenceStatus": "metadata-only-pending-text-verification",
-    "textRecordFile": "van/tac-pham/van-ban/thi-ca/tho-nguyen-binh-ve-que-huong.json"
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/tho-nguyen-binh-ve-que-huong.json",
+    "workForm": "thematic_poetry_selection"
   },
   {
     "id": "thach-sanh",
@@ -940,7 +972,8 @@
       "co-tich"
     ],
     "referenceStatus": "verified",
-    "contentReferenceStatus": "not-present"
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/van-hoc-dan-gian/thach-sanh.json"
   },
   {
     "id": "thay-boi-xem-voi",
@@ -955,7 +988,8 @@
       "ngu-ngon"
     ],
     "referenceStatus": "verified",
-    "contentReferenceStatus": "not-present"
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/van-hoc-dan-gian/thay-boi-xem-voi.json"
   },
   {
     "id": "truyen-thuyet-den-hung",
@@ -985,7 +1019,8 @@
       "co-tich"
     ],
     "referenceStatus": "verified",
-    "contentReferenceStatus": "not-present"
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/van-hoc-dan-gian/truyen-cay-khe.json"
   },
   {
     "id": "truyen-kieu",
@@ -1001,7 +1036,8 @@
     ],
     "referenceStatus": "verified",
     "contentReferenceStatus": "metadata-only-pending-text-verification",
-    "textRecordFile": "van/tac-pham/van-ban/thi-ca/truyen-kieu.json"
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/truyen-kieu.json",
+    "workForm": "narrative_poem"
   },
   {
     "id": "truyen-ngan-nam-cao",
@@ -1075,7 +1111,8 @@
     ],
     "referenceStatus": "verified",
     "contentReferenceStatus": "metadata-only-pending-text-verification",
-    "textRecordFile": "van/tac-pham/van-ban/thi-ca/tay-tien.json"
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/tay-tien.json",
+    "workForm": "individual_poem"
   },
   {
     "id": "tinh-nghia-thay-tro",
@@ -1115,7 +1152,8 @@
     "genreIds": [],
     "referenceStatus": "verified",
     "contentReferenceStatus": "metadata-only-pending-text-verification",
-    "textRecordFile": "van/tac-pham/van-ban/thi-ca/tinh-da-tu.json"
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/tinh-da-tu.json",
+    "workForm": "individual_poem"
   },
   {
     "id": "tam-cam",
@@ -1130,7 +1168,8 @@
       "co-tich"
     ],
     "referenceStatus": "verified",
-    "contentReferenceStatus": "not-present"
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/van-hoc-dan-gian/tam-cam.json"
   },
   {
     "id": "tat-den",
@@ -1185,7 +1224,8 @@
     ],
     "referenceStatus": "verified",
     "contentReferenceStatus": "metadata-only-pending-text-verification",
-    "textRecordFile": "van/tac-pham/van-ban/thi-ca/tu-tinh.json"
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/tu-tinh.json",
+    "workForm": "individual_poem"
   },
   {
     "id": "vieng-lang-bac",
@@ -1198,7 +1238,8 @@
     "genreIds": [],
     "referenceStatus": "verified",
     "contentReferenceStatus": "metadata-only-pending-text-verification",
-    "textRecordFile": "van/tac-pham/van-ban/thi-ca/vieng-lang-bac.json"
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/vieng-lang-bac.json",
+    "workForm": "individual_poem"
   },
   {
     "id": "van-te-nghia-si-can-giuoc",
@@ -1240,7 +1281,8 @@
     ],
     "referenceStatus": "verified",
     "contentReferenceStatus": "metadata-only-pending-text-verification",
-    "textRecordFile": "van/tac-pham/van-ban/thi-ca/voi-vang.json"
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/voi-vang.json",
+    "workForm": "individual_poem"
   },
   {
     "id": "vo-nhat",
@@ -1283,7 +1325,8 @@
     ],
     "referenceStatus": "verified",
     "contentReferenceStatus": "metadata-only-pending-text-verification",
-    "textRecordFile": "van/tac-pham/van-ban/thi-ca/day-thon-vi-da.json"
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/day-thon-vi-da.json",
+    "workForm": "individual_poem"
   },
   {
     "id": "dam-san",
@@ -1314,7 +1357,8 @@
     ],
     "referenceStatus": "verified",
     "contentReferenceStatus": "metadata-only-pending-text-verification",
-    "textRecordFile": "van/tac-pham/van-ban/thi-ca/dat-nuoc.json"
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/dat-nuoc.json",
+    "workForm": "poem_excerpt"
   },
   {
     "id": "dong-chi",
@@ -1329,7 +1373,8 @@
     ],
     "referenceStatus": "verified",
     "contentReferenceStatus": "metadata-only-pending-text-verification",
-    "textRecordFile": "van/tac-pham/van-ban/thi-ca/dong-chi.json"
+    "textRecordFile": "van/tac-pham/van-ban/thi-ca/dong-chi.json",
+    "workForm": "individual_poem"
   },
   {
     "id": "ech-ngoi-day-gieng",
@@ -1344,6 +1389,7 @@
       "ngu-ngon"
     ],
     "referenceStatus": "verified",
-    "contentReferenceStatus": "not-present"
+    "contentReferenceStatus": "metadata-only-pending-text-verification",
+    "textRecordFile": "van/tac-pham/van-ban/van-hoc-dan-gian/ech-ngoi-day-gieng.json"
   }
 ]

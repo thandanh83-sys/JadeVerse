@@ -3,11 +3,11 @@
   "title": "Thu Điếu",
   "author": "Nguyễn Khuyến",
   "language": "Quốc ngữ",
-  "edition": "Bản phiên âm Quốc ngữ thông dụng",
+  "edition": "Bản văn Quốc ngữ hiển thị trên Wikisource.",
   "sourceReferences": [
-    "https://www.thivien.net/Nguy%E1%BB%85n-Khuy%E1%BA%BFn/Thu-%C4%91i%E1%BA%BFu/poem-"
+    "https://vi.wikisource.org/wiki/Thu_%C4%91i%E1%BA%BFu"
   ],
-  "verificationStatus": "needs_source_edition_review",
+  "verificationStatus": "source_transcribed_wikisource_variant_noted",
   "content": [
     "Ao thu lạnh lẽo nước trong veo,",
     "Một chiếc thuyền câu bé tẻo teo.",
@@ -15,7 +15,8 @@
     "Lá vàng trước gió khẽ đưa vèo.",
     "Tầng mây lơ lửng trời xanh ngắt,",
     "Ngõ trúc quanh co khách vắng teo.",
-    "Tựa gối, buông cần lâu chẳng được,",
+    "Tựa gối buông cần lâu chẳng được,",
     "Cá đâu đớp động dưới chân bèo."
-  ]
+  ],
+  "notes": "Chép theo trang tác phẩm Wikisource. Bản ghi hiện lưu đúng dị bản và dấu câu của nguồn; các cách ngắt câu khác cần lưu như dị bản riêng nếu có căn cứ ấn bản."
 }

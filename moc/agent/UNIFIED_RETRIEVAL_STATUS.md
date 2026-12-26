@@ -1,0 +1,425 @@
+# MỘC UNIFIED RETRIEVAL — IMPLEMENTATION STATUS
+
+Updated: 2026-12-26  
+Repository: `thandanh83-sys/JadeVerse`  
+Target branch: `main`
+
+## Architecture
+
+The Python Local Agent now exposes one canonical `results` stream. Existing
+`literary_evidence`, `internal_references`, and `conversation_context`
+fields remain typed compatibility projections, not independent ranking engines.
+
+Candidate identity is `(source_store, canonical_id)`. Duplicate hits merge
+`matched_branches` and `provenance`; score comparisons never cross evidence
+lanes. Literary evidence remains separate from repository files and turns.
+
+## P0 — Implemented and CI-verified
+
+- Exact and normalized ID/title candidate retrieval.
+- Exact official literary source/content/metadata path retrieval.
+- Internal repository path and filename retrieval in an isolated lane.
+- DataHub-backed metadata candidate lookup over the canonical local
+  `knowledge` records: author, genre, edition, verification status and
+  record kind. This adapter enriches candidates; it does not create a second
+  corpus or ranker.
+- Unified candidate merge and deterministic deduplication.
+- Provenance and matched-branch preservation.
+- Evidence lane isolation.
+- Regression tests retain the frozen Store v1.2 scorer.
+
+Metadata-only candidates do not receive an invented relevance bonus. Exact
+ID/title keep the existing exact anchor; all other literary relevance scores
+remain owned by Store v1.2.
+
+## P1 — Implemented and CI-verified
+
+- Query normalization and deterministic routing.
+- At most three query variants.
+- Vietnamese and English relationship/path intent vocabulary.
+- Graph path mode uses up to three hops when requested by supported intent
+  terms or multiple seeds.
+- Graph traversal uses only `verified=1` edges and deterministic BFS visited
+  handling.
+- Cross-branch candidate deduplication and provenance.
+- Per-branch latency and hit diagnostics.
+- Store v1.2 receives the existing per-record feedback counts and one shared
+  query timestamp; feedback and time decay are not bypassed by unified search.
+- Cross-turn context indexes prior query, answer and intent while remaining in
+  the isolated conversation evidence lane.
+
+## P2 — Real-world evaluation and retrieval corrections implemented
+
+- moc/agent/evaluation.py preserves the legacy record metrics and adds normalized recall, hit rate, unique-work recall/precision, NDCG, exact-ID accuracy, source-path accuracy, answer-evidence accuracy, false-positive rates, abstention accuracy and latency.
+- Ground truth accepts relevant_records entries with id, path and optional work_id. Legacy relevant_ids remains supported.
+- Strict record relevance requires ID and the retrieved record's own primary source path to match together. Linked content_path and metadata_path cannot impersonate separate source records. data/ prefixes and Windows separators are normalized.
+- Duplicate retrieved (id, path) pairs are counted once. Distinct source paths for the same work remain distinct record pairs.
+- Each query declares evidence_mode: record|work. Answer Evidence Accuracy and the primary False Positive Rate use that intent; both record-level and work-level false-positive rates remain visible separately.
+- Benchmark reports include per-group summaries. The JSONL fixture covers natural language, author, work, partial clue, multi-condition, comparison, no-evidence and multi-turn queries.
+- The CLI accepts controlled context_seed data so multi-turn cases do not depend on a user's persisted chat history.
+- moc/agent/unified_retrieval.py now applies a low-specificity evidence gate, preserves Vietnamese tone distinctions for evidence admission (for example, trắng versus trăng), intersects exact author/genre constraints, propagates work metadata across that work's catalogue/evaluation/text records, resolves follow-up references from prior context, excludes already-cited work IDs for “other work” requests, and suppresses author-profile records from work-list queries.
+- Direct metadata matches constrain candidates; DataHub still does not calculate a second ranking score. The frozen store.py v1.2-FINAL-MASTER scoring formula remains unchanged.
+
+The real-world fixture currently contains one reviewed seed query per group. It is an integration benchmark and a source of concrete regressions, not yet a statistically representative corpus-wide test set.
+
+## GitHub benchmark — strict ID + file-path matching
+
+Run: https://github.com/thandanh83-sys/JadeVerse/actions/runs/51893140482  
+Commit under test: `8b18607918e5e1d3ea9bea8af13455d7dfd24853`  
+Artifact: `moc-retrieval-benchmark-report` (30-day retention).
+
+The evaluator now requires a retrieved literary evidence item to match both
+the source record ID and at least one exact repository path on that same
+record. Path comparison tolerates a repository data-root prefix and Windows
+separators, but does not accept basename-only matches. The benchmark has 8
+exact-title queries and 22 distinct ID/path pairs across catalog, metadata
+and text files. Multiple source-file records for the same work remain distinct
+relevant pairs; the ID alone cannot satisfy a path-specific label.
+
+CI result: SUCCESS; 102 tests passed. Ingestion read 618 literary records
+from 314 files (49 empty placeholders skipped); repository indexing and the
+Nguyễn Trãi smoke query also succeeded.
+
+Observed strict-ID/path seed metrics:
+
+| Metric | Result |
+|---|---:|
+| MRR | 1.000 |
+| Coverage | 1.000 |
+| Zero-evidence rate | 0.000 |
+| Record Recall@1 | 0.375 |
+| Record Recall@3 / @5 / @8 | 1.000 |
+| Work Recall@1 / @3 / @5 / @8 | 1.000 |
+| Record Precision@1 / @3 / @5 / @8 | 1.000 |
+| Work Precision@1 / @3 / @5 / @8 | 1.000 |
+| NDCG@1 / @3 / @5 / @8 | 1.000 |
+| Mean latency | 295.00 ms |
+| Median latency | 323.91 ms |
+| Maximum latency | 341.99 ms |
+
+This remains an 8-query exact-title smoke baseline, not representative corpus
+quality evidence. It does now verify the ID and source path together for every
+labelled source record. It does not yet test paraphrase, typo, long-tail,
+graph, cross-turn or adversarial queries. DataHub recall gain still requires
+a paired no-DataHub baseline on the same reviewed labels.
+
+## Latest full-repository ID/path verification
+
+Run: https://github.com/thandanh83-sys/JadeVerse/actions/runs/51897563890  
+Commit under test: `1a2c19439548bfbaf248eb6cf4fb90aa4433ce4b`  
+Artifact: `moc-retrieval-benchmark-report` (artifact ID `17891913830`, expires 2027-01-25).
+
+- Every ingested data record now retains its original source ID, data-root-relative source path, and explicit repository-root path prefixed by the data directory. The stable record key remains `source_path#source_id` for backwards compatibility.
+- Both the legacy source path and repository-root path are indexed for path lookup; unified literary evidence exposes `repository_path` separately.
+- CI validates all 618 ingested source records: source ID and source path compose the stored key, repository path equals `data/` + source path, and every repository path resolves to an existing file.
+- Full data ingestion: 363 files found; 314 read; 49 empty placeholders skipped; 618 records read and 618 source records passed the ID/path check.
+- Full repository index: 650/650 tracked files indexed; 0 read errors.
+- Unit/regression tests: 102 passed. Full-repository ingestion, repository indexing, labelled benchmark, and Nguyễn Trãi unified-search smoke test all succeeded.
+
+Latest corrected 8-query strict ID/path seed benchmark:
+
+| Metric | Result |
+|---|---:|
+| MRR | 1.000 |
+| Coverage | 1.000 |
+| Zero-evidence rate | 0.000 |
+| Record Recall@1 | 0.375 |
+| Record Recall@3 / @5 / @8 | 1.000 |
+| Work Recall@1 / @3 / @5 / @8 | 1.000 |
+| Record Precision@1 / @3 / @5 / @8 | 1.000 |
+| Work Precision@1 / @3 / @5 / @8 | 1.000 |
+| NDCG@1 / @3 / @5 / @8 | 1.000 |
+| Mean latency | 491.15 ms |
+| Median latency | 551.05 ms |
+| Maximum latency | 556.72 ms |
+
+This is still a small exact-title seed set; it verifies record identity and path integrity, not broad semantic retrieval quality.
+## Store v1.2 freeze
+
+`moc/agent/store.py` remains the sole literary scoring implementation.
+FTS5 generates candidates; Python Store v1.2 computes BM25-MML scores.
+Exact anchors, verification/completeness multipliers, feedback, Q10 and
+deterministic tie-breaks remain in the frozen scorer. Internal files and
+conversation turns are not scored as literary records.
+
+## Latest verified CI
+
+Implementation commit: 9e4f1fa057698d2487543af4a73afba70123fc17  
+Workflow run: https://github.com/thandanh83-sys/JadeVerse/actions/runs/51903801292  
+Artifact: moc-retrieval-benchmark-reports (artifact ID 17894971334; expires 2027-01-25).
+
+- CI result: SUCCESS.
+- Unit/regression suite: 119 tests passed.
+- Full repository data ingestion, repository indexing, legacy 8-query smoke benchmark and the 8-group real-world benchmark all completed successfully.
+- The workflow uploads both benchmark JSON reports in one artifact.
+- store.py was not modified by this retrieval-evaluation work.
+
+## Remaining acceptance work
+
+1. Expand the real-world fixture beyond one query per group; independently review more paraphrase, typo, ambiguous-author, incomplete-work and adversarial labels.
+2. Run larger repeated samples and publish confidence intervals or per-group distributions before making corpus-wide quality claims.
+3. Measure DataHub recall gain against a clearly defined no-DataHub baseline on the same reviewed queries.
+4. Profile larger corpora and optimize metadata scans only when measurements show a bottleneck.
+5. Validate the separate JavaScript website DataHub and Python Local Agent adapters against the same source records; they remain separate runtimes.
+
+No corpus text is automatically repaired, no missing literary text is fabricated, and no retrieval score is a literary-quality judgment.
+
+## Metric interpretation correction — 2026-12-26
+
+The previous seed report used 22 labelled file-level records across 8 work-title
+queries. Six queries label three files for one work and two queries label two
+files. Every query retrieved every labelled file, with the first result already
+relevant. Therefore record-level Recall@1 is correctly 0.375; it is not a
+retrieval miss. Work-level Recall@1 is 1.000 because all eight work IDs are
+retrieved at rank one.
+
+The earlier Precision@3 value of 0.9167 was an evaluator denominator issue:
+the Cô Tô and Hamlet queries returned only two candidates, both relevant, but
+the evaluator divided by K=3. Precision@K now divides by the actual number of
+returned candidates when fewer than K exist. The seed report consequently
+reports record Precision@3 as 1.000. Both record-level and work-level metrics
+are emitted separately to avoid conflating retrieval of a work with retrieval
+of every file associated with that work.
+
+This correction changes evaluation only; it does not modify Store v1.2,
+candidate generation, ranking, or retrieval order. The eight exact-title
+queries remain a smoke benchmark, not a corpus-wide quality claim.
+
+## Real-world Retrieval Benchmark v2 — 2026-12-26
+
+Run: https://github.com/thandanh83-sys/JadeVerse/actions/runs/51903801292  
+Commit: 9e4f1fa057698d2487543af4a73afba70123fc17  
+Artifact: moc-retrieval-benchmark-reports (ID 17894971334).
+
+Eight query groups ran against the full ingested repository corpus: natural, author, work, partial clue, multi-condition, comparison, no-evidence and multi-turn. Seven were answerable; the out-of-corpus query was correctly abstained.
+
+| Metric | @1 | @3 | @5 | @8 |
+|---|---:|---:|---:|---:|
+| Record Recall | 64.29% | 85.71% | 90.48% | 90.48% |
+| Normalized Recall | 100.00% | 85.71% | 90.48% | 90.48% |
+| Actual Record Precision | 100.00% | 61.90% | 57.14% | 52.98% |
+| Unique Work Recall | 83.33% | 95.24% | 100.00% | 100.00% |
+| Unique Work Precision | 100.00% | 100.00% | 100.00% | 100.00% |
+| Answer Evidence Accuracy | 100.00% | 100.00% | 92.86% | 92.86% |
+
+Additional results:
+
+- MRR: 1.000; NDCG@3: 0.9286; NDCG@5/@8: 0.9524.
+- Exact ID accuracy@1: 100%; source-path accuracy@1: 100%.
+- False-positive rate at declared query granularity: 0%; record-level diagnostic FPR: 47.02%; work-level diagnostic FPR: 0%.
+- Abstention accuracy: 100%; multi-turn context retrieval accuracy: 100%.
+- Coverage on answerable queries: 100%; zero-evidence rate on answerable queries: 0%.
+- Mean latency: 1,217.8 ms; median: 1,087.2 ms; maximum: 2,376.4 ms.
+
+Interpretation:
+
+- Normalized Recall@1 = 100% means each answerable query returned at least one relevant result at rank 1; it does not mean every relevant work or file was returned.
+- Work Recall@1 = 83.33% and Work Recall@3 = 95.24% are the more informative indicators for author and comparison queries with multiple relevant works.
+- Record Precision@3 = 61.90% is lower because a single work can legitimately produce separate catalogue, evaluation and text records. Work Precision@3 and intent-aware Answer Evidence Accuracy@3 are both 100%.
+- The record-level diagnostic FPR remains higher because it treats a second file for an already-correct work as a different record. The work-level FPR is zero in this seed set.
+- One query per group is too small to establish broad real-world quality. Expand and independently review the label set before acceptance.
+
+The original 8-query exact-title smoke benchmark remains separate and unchanged; its Record Recall@1 = 37.5% is preserved as a legacy baseline. Neither benchmark changes the frozen Store v1.2 scoring formula.
+
+## Retrieval hardening — 2026-12-26
+
+The post-P2 practical fixes preserve Store v1.2 and the evaluator contract:
+
+- Graph-only neighbours are admitted only for explicit relationship/path/graph
+  requests. Ordinary mentions of an author, work, genre or edition no longer
+  activate graph path mode.
+- Metadata lookup remains a candidate constraint. Only exact ID/title anchors
+  are Tier 1; other metadata-only candidates remain Tier 2 and do not receive
+  an invented Store score.
+- Follow-up subqueries are derived from structured prior evidence IDs and the
+  referenced records' title/author fields. Prior assistant prose is not
+  concatenated into BM25 queries.
+- “Other work” follow-ups are scoped to an unambiguous author recovered from
+  prior evidence. Qualified/disputed attributions are not used as hard author
+  constraints.
+- Pronoun-only follow-ups prefer the newest evidence-bearing turn. If no turn
+  carries structured evidence IDs, the prior lexical context fallback remains
+  available.
+- Regression coverage includes graph-only admission, entity-vs-relationship
+  routing, metadata tiering, author-scoped follow-ups and recent evidence-turn
+  selection.
+
+The frozen `moc/agent/store.py` and metric definitions in
+`moc/agent/evaluation.py` were not changed.
+
+Latest CI: https://github.com/thandanh83-sys/JadeVerse/actions/runs/51905500569
+Result: SUCCESS. Unit tests, full data ingestion, full repository indexing,
+both labelled retrieval benchmarks and the Nguyễn Trãi unified-search smoke
+test completed successfully.
+
+Latest real-world 8-group seed report (one reviewed query per group):
+
+| Metric | Result |
+|---|---:|
+| Record Recall@1 | 64.29% |
+| Normalized Recall@1 | 100.00% |
+| Work Recall@1 | 83.33% |
+| Record Recall@3 | 85.71% |
+| Work Recall@3 | 95.24% |
+| Record Precision@3 | 61.90% |
+| Work Precision@3 | 100.00% |
+| NDCG@3 | 87.92% |
+| MRR | 1.000 |
+| Abstention accuracy | 100.00% |
+| Context retrieval accuracy | 100.00% |
+| False-positive rate (declared work granularity) | 0.00% |
+| Mean latency | 1,242.95 ms |
+
+The legacy 8-query exact-title smoke baseline remains unchanged: Record
+Recall@1 = 37.50%, Normalized Recall@1 = 100%, Work Recall@1 = 100%,
+Precision@3 = 100%, and MRR = 1.000. These are still seed benchmarks, not
+statistically representative corpus-wide acceptance evidence.
+
+
+## Real-corpus correction: source identity and Chinh Phụ Ngâm — 2026-12-26
+
+Commit: `d7b10d46eee1fd2180d6b322e0f80fa056f2b662`  
+CI: https://github.com/thandanh83-sys/JadeVerse/actions/runs/51910856409  
+Artifact: `moc-retrieval-benchmark-reports` (ID `17897537664`).
+
+Changes made without modifying `moc/agent/store.py`:
+
+- Strengthened work grouping using the stable source ID suffix when repository
+  metadata is incomplete, while preserving exact-path authority.
+- Kept deterministic source-kind priority: `van-ban` before `danh-gia`
+  before `danh-muc`. The preferred text record is selected once per work.
+- Added an exact contiguous body-phrase candidate branch. It only admits a
+  candidate; its score remains the unchanged Store v1.2 output and no relevance
+  bonus is fabricated.
+- Relaxed the phrase-admission bigram threshold from half of all query bigrams
+  to one third (minimum two), while retaining the lexical-overlap requirement
+  and diacritic collision checks. This admits the paraphrase
+  `thuở trời đất nổi cơn gió bụi` against the stored opening line without
+  treating tone-collision negatives as matches.
+- Added CI diagnostics for Chinh Phụ Ngâm: source record body length, C0
+  membership, final candidate membership, BM25 score, body-phrase membership,
+  final tier and matched branches.
+
+### Verified Chinh Phụ Ngâm diagnosis
+
+The repository text record is present and was not overwritten by catalogue or
+evaluation data:
+
+- Text source path: `data/van/tac-pham/van-ban/thi-ca/chinh-phu-ngam-khuc.json`.
+- Indexed body: 14,726 characters and 423 stored body lines (the JSON content
+  itself is 412 poem entries; the larger body also includes indexed field
+  labels/metadata).
+- The exact phrase `Khách má hồng nhiều nỗi truân chuyên` is present in the
+  text record.
+- For `thuở trời đất nổi cơn gió bụi`: target is in C0 and the final candidate
+  set; BM25 score is 25.5755; the unified result is the text record at Tier 2.
+  The stored opening line is actually `Nhẽ trời đất thường khi gió bụi`,
+  so the query is a paraphrase, not a verbatim quote.
+- For `khách má hồng nhiều nỗi truân chuyên`: target is in C0 and the final
+  candidate set; BM25 score is 9.4928; exact body-phrase evidence is present;
+  the unified result is the text record at Tier 2.
+
+### 40-query real-world benchmark after correction
+
+| Metric | Result |
+|---|---:|
+| Cases | 40 |
+| Answerable cases | 32 |
+| Expected abstentions | 8 |
+| Coverage | 100% |
+| MRR | 1.000 |
+| Exact ID accuracy@1 | 100% |
+| Source-path accuracy@1 | 100% |
+| Intent-aware false-positive rate | 0% |
+| Record-level false-positive rate | 0% |
+| Work-level false-positive rate | 0% |
+| Abstention accuracy | 100% |
+| Multi-turn context retrieval accuracy | 100% |
+| Mean latency | 869.05 ms |
+| Median latency | 756.15 ms |
+| Maximum latency | 2,593.88 ms |
+
+Both Chinh Phụ Ngâm queries now return the correct text source at rank 1.
+The 40-case fixture is still a reviewed seed set, not statistically
+representative of all JadeVerse data or unseen queries. Mean latency is higher
+than the previous 691 ms run; do not claim a latency improvement from this
+patch. Profile before further optimization.
+
+All workflow steps passed: unit tests, full data ingestion, Chinh Phụ Ngâm
+diagnostic, repository-file indexing, all three benchmark reports, artifact
+upload, and the Nguyễn Trãi unified-search smoke test. The frozen Store v1.2
+scoring implementation remains unchanged.
+
+## Real-world hardening acceptance — 2026-12-26
+
+Latest verified Mộc Local Agent run:
+https://github.com/thandanh83-sys/JadeVerse/actions/runs/51910986793
+
+Artifact: `moc-retrieval-benchmark-reports` (ID `17897752008`).
+
+The latest run includes 136 passing tests, full repository ingestion,
+Chinh Phụ Ngâm source diagnostics, full repository-file indexing, all
+benchmark reports, and the Nguyễn Trãi unified-search smoke test.
+
+### 40-query reviewed integration fixture
+
+| Metric | Result |
+|---|---:|
+| Cases | 40 |
+| Answerable cases | 32 |
+| Expected abstentions | 8 |
+| Coverage | 100.00% |
+| MRR | 1.000 |
+| Record Recall@1 | 92.19% |
+| Record Recall@3 / @5 | 100.00% |
+| Work Recall@3 / @5 | 100.00% |
+| Exact ID accuracy@1 | 100.00% |
+| Source Path accuracy@1 | 100.00% |
+| Record / Work FPR | 0.00% |
+| Abstention accuracy | 100.00% |
+| Work Precision@3 / @5 | 100.00% |
+| Answer Evidence Accuracy@1 / @3 | 100.00% |
+| Mean latency | 884.4 ms |
+| Median latency | 772.0 ms |
+| Maximum latency | 2,626.9 ms |
+
+Record Recall@1 is below 100% because some comparison/author cases require
+multiple relevant works; all labelled relevant works are retrieved by @3.
+This 40-case fixture is reviewed integration coverage, not a statistically
+representative sample of every possible query.
+
+### Final corrections in this run
+
+- The schema adapter is implemented in the existing `local_agent.py`
+  ingestion layer; no separate `schema_adapter.py` module was introduced.
+- Nested object content is read without reconstructing missing text.
+- Primary-author normalization removes editorial semicolon and trailing
+  parenthetical qualifiers. Disputed author attributions are not treated as
+  confirmed author constraints.
+- Repository verification/completeness statuses are mapped without modifying
+  source JSON or the Store v1.2 score formula.
+- Query routing recognizes `and`, `và`, `or`, and `hoặc`.
+- The pre-filter candidate window remains complete until evidence gates and
+  source-kind selection run.
+- Literary duplicates are grouped by stable work identity when repository
+  source paths exist; the preferred source is `van-ban`, then `danh-gia`,
+  then `danh-muc`. Exact path requests retain their own source record.
+- Linked `content_path` and `metadata_path` values do not impersonate the
+  record's primary source path.
+- Multi-token verse evidence requires contiguous phrase support. Body-phrase
+  admission preserves Vietnamese accents when the query contains diacritics,
+  so `trăng` cannot be substituted for `trắng`; accentless queries may use
+  folded-token matching.
+- Typo fallback is anchored to a sufficiently similar title or stable ID;
+  unrelated BM25 body mentions cannot ride along with a typo result.
+- Pronoun follow-ups stay anchored to the referenced work. "Other work"
+  follow-ups use the confirmed author and exclude already cited work IDs.
+- The frozen `moc/agent/store.py` was not changed. DataHub remains a candidate
+  and metadata adapter; Store v1.2 remains the only literary scorer.
+
+Chinh Phụ Ngâm source diagnostics confirmed that the stored text contains
+both `Nhẽ trời đất thường khi gió bụi` and
+`Khách má hồng nhiều nỗi truân chuyên`. The query
+`thuở trời đất nổi cơn gió bụi` is a paraphrase rather than the exact stored
+opening line; it is retrieved through lexical evidence. The second query is
+also supported by exact contiguous body-phrase evidence.

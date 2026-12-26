@@ -78,11 +78,12 @@ test('All 91 selected source Skills are implemented and registered as native Jav
         assert.ok(nativeIds.has(source.moc.nativeSkillId), `${source.id} has no canonical native implementation`);
         assert.ok(registeredIds.has(source.moc.nativeSkillId), `${source.moc.nativeSkillId} is not registered in SkillEngine`);
         assert.ok(MocAI.getNativeSkillInfo(source.moc.nativeSkillId), `${source.moc.nativeSkillId} is not callable by Mộc`);
+        assert.ok(MocAI.getSkillInfo(source.moc.nativeSkillId), `${source.moc.nativeSkillId} is not exposed by Mộc's unified skill API`);
         assert.ok(source.moc.nativeImplementationPath.startsWith('js/ai/'));
         assert.ok(readFileSync(new URL(`../${source.moc.nativeImplementationPath}`, import.meta.url), 'utf8').length > 0);
     }
 
-    const editorial = MocAI.runNativeSkill('editorial-review', {
+    const editorial = MocAI.invokeSkill('editorial-review', {
         genre: 'general',
         text: 'Tất cả người dùng đều hài lòng. Đây là kết quả rất tốt và quan trọng.'
     });
@@ -130,6 +131,20 @@ test('All duplicate source Skills resolve to their canonical native Mộc handle
     assert.equal(MocAI.getNativeSkillInfo('research/litreview').defaultMode, 'literature-review');
     assert.equal(MocAI.getNativeSkillInfo('research-dossier').aliasOf, 'evidence-research-workbench');
     assert.equal(MocAI.getNativeSkillInfo('literature-review').aliasOf, 'evidence-research-workbench');
+});
+
+test('MocAI exposes one canonical owner-controlled API for all native skills', () => {
+    assert.equal(MocAI.listSkills().length, SkillEngine.listNativeSkills().length);
+    assert.equal(MocAI.getSkillInfo('editorial-review').owner, 'MocAI');
+    const result = MocAI.invokeSkill('editorial-review', {
+        genre: 'general',
+        text: 'Một đoạn văn cần được rà soát.'
+    });
+    assert.equal(result.ok, true);
+    assert.equal(result.skill, 'native-editorial-review');
+    assert.equal(MocAI.invokeSkill('missing-skill', {}).code, 'MOC_SKILL_NOT_FOUND');
+    // Legacy APIs remain exact aliases of the same Mộc-owned registry.
+    assert.equal(MocAI.runNativeSkill('editorial-review', {genre:'general', text:'Một câu.'}).skill, 'native-editorial-review');
 });
 
 test('Mộc là orchestrator duy nhất và registry 11 năng lực hiện hữu được giữ nguyên', () => {

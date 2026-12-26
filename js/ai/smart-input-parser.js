@@ -88,13 +88,15 @@ export const SmartInputParser = {
    */
   parse(rawInput, options = {}) {
     const sourceText = String(rawInput ?? '');
-    const boundedSource = sourceText.slice(0, 5000);
+    if (Array.from(sourceText).length > 5000) throw new RangeError('MOC_INPUT_TOO_LONG: maximum 5000 Unicode code points.');
+    const boundedSource = sourceText;
     const cleanText = boundedSource.trim();
     if (!cleanText) {
       return { 
         raw: '', normalized: '', coreKeyword: '', 
         intent: 'search', mood: null, isDeepQuery: false, isFactoid: false,
-        understanding: InputUnderstanding.analyze('', options)
+        understanding: InputUnderstanding.analyze('', options),
+        requestContract: { version: 'moc.input.v1', originalQuery: sourceText, normalizedQuery: '', retrievalQuery: '', intent: 'search', coreKeyword: '', facetQuery: '', queryVariants: [] }
       };
     }
 
@@ -230,10 +232,25 @@ export const SmartInputParser = {
       facetQuery = coreKeyword.replace(/^(?:nhan vat|character|thong tin ve)\s*/, '').trim();
     }
 
+    // Preserve the subject's original Vietnamese spelling while removing
+    // only a recognized leading task operator. The exact query remains intact.
+    const subjectPrefixes = {
+      analyze: /^(?:hãy\s+|hay\s+)?(?:phân\s+tích|phan\s+tich|cảm\s+nhận|cam\s+nhan|bình\s+giảng|binh\s+giang|ý\s+nghĩa|y\s+nghia)\s*/i,
+      compare: /^(?:hãy\s+|hay\s+)?(?:so\s+sánh|so\s+sanh|đối\s+chiếu|doi\s+chieu)\s*/i,
+      summary: /^(?:hãy\s+|hay\s+)?(?:tóm\s+tắt|tom\s+tat|nội\s+dung\s+chính|noi\s+dung\s+chinh|đại\s+ý|dai\s+y)\s*/i,
+      'list-author-works': /^(?:hãy\s+|hay\s+)?(?:liệt\s+kê|liet\s+ke|danh\s+sách|danh\s+sach|kể\s+tên|ke\s+ten)\s*/i
+    };
+    const subjectQuery = cleanText.replace(subjectPrefixes[detectedIntent] || /$^/, '').trim().replace(/^[,;:-]+|[,;:-]+$/g, '') || cleanText;
+
     // -----------------------------------------------------------------
     // 5. XÁC ĐỊNH LOẠI TRUY VẤN VÀ TRẢ VỀ
     // -----------------------------------------------------------------
     const focus = detectAnalysisFocus(cleanText, { understanding, parsed: { normalized: normText } });
+    const contractEntities = Array.isArray(understanding?.entities)
+      ? understanding.entities
+      : (Array.isArray(understanding?.semanticAxis?.entities)
+        ? understanding.semanticAxis.entities
+        : (Array.isArray(understanding?.entities?.all) ? understanding.entities.all : []));
 
     return {
       raw: cleanText,                     // Chuỗi gốc (VD: "Phân tích Tây Tiến")
@@ -249,7 +266,37 @@ export const SmartInputParser = {
       
       // Các cờ (flags) tiện ích cho MasterAI
       isDeepQuery: ['analyze', 'compare', 'recommend'].includes(detectedIntent),
-      isFactoid: ['factoid', 'list-author-works', 'find-authors-by-nationality', 'find-authors-by-style'].includes(detectedIntent)
+      isFactoid: ['factoid', 'list-author-works', 'find-authors-by-nationality', 'find-authors-by-style'].includes(detectedIntent),
+      requestContract: {
+        version: 'moc.input.v2',
+        original_query: sourceText,
+        analysis_query: normText,
+        retrieval_query: subjectQuery,
+        request_query: cleanText,
+        subject_query: subjectQuery,
+        intent: detectedIntent,
+        entities: contractEntities.map(entity => ({
+          id: entity.id || null, name: entity.name || null, type: entity.type || null
+        })),
+        ambiguity_status: understanding?.ambiguity?.detected === true
+          || understanding?.semanticAxis?.ambiguity?.detected === true ? 'detected'
+          : (understanding?.ambiguity?.detected === false
+            || understanding?.semanticAxis?.ambiguity?.detected === false ? 'clear' : 'not_evaluated'),
+        exclude_ids: Array.isArray(options.excludeIds) ? [...new Set(options.excludeIds.filter(value => typeof value === 'string'))] : [],
+        context_entities: Array.isArray(options.contextEntities) ? options.contextEntities : [],
+        core_keyword: coreKeyword,
+        facet_query: facetQuery,
+        query_variants: [...new Set([subjectQuery, coreKeyword, facetQuery].filter(Boolean))].slice(0, 3),
+        // Transitional aliases keep existing JS consumers operational while
+        // both runtimes migrate to the canonical snake_case contract.
+        originalQuery: sourceText,
+        normalizedQuery: normText,
+        retrievalQuery: subjectQuery,
+        requestQuery: cleanText,
+        coreKeyword,
+        facetQuery,
+        queryVariants: [...new Set([subjectQuery, coreKeyword, facetQuery].filter(Boolean))].slice(0, 3)
+      }
     };
   }
 };

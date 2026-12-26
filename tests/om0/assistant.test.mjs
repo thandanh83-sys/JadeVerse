@@ -179,6 +179,31 @@ test('MocAI local model gateway exposes Mộc native model through the single mo
     }
 });
 
+test('native adapter exposes its checkpoint context window through MocAI status', () => {
+    const previous = MocAI.getModelRuntimeStatus();
+    assert.equal(previous.connected, false, 'test isolation expects no pre-attached local model');
+    const adapter = createMocNativeModelAdapter({
+        ready: { context_window: 2048 },
+        async generate() { return { text: 'Kết quả local.' }; }
+    });
+    try {
+        assert.equal(adapter.contextWindow, 2048);
+        assert.deepEqual(MocAI.attachLocalModelRuntime(adapter), {
+            ok: true, connected: true, modelId: 'moc-native-model'
+        });
+        assert.equal(MocAI.getModelRuntimeStatus().contextWindow, 2048);
+        assert.equal(MocAI.attachLocalModelRuntime({
+            kind: 'local',
+            product: 'ngoc-thanh',
+            modelId: 'invalid-context-model',
+            contextWindow: 64,
+            async infer() { return { text: 'invalid' }; }
+        }).ok, false);
+    } finally {
+        MocAI.attachLocalModelRuntime(null);
+    }
+});
+
 test('native worker startup has a bounded timeout and terminates a hung child', async () => {
     const child = new EventEmitter();
     child.stdout = new PassThrough();

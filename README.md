@@ -1,4 +1,4 @@
-# 🌸 JADEVERSE — ĐẠI BÁCH KHOA TOÀN THƯ
+# 🌸 JADEVERSE —  BÁCH KHOA TOÀN THƯ
 
 <div align="center">
   <img src="assets/web-app-manifest-192x192.png" alt="JadeVerse Logo" width="120" style="border-radius: 24px; box-shadow: 0 10px 30px rgba(139, 184, 168, 0.3);" />
@@ -24,7 +24,7 @@
 
 Khác với các hệ thống AI văn học truyền thống (chấm điểm, xếp hạng, so sánh hơn kém), JadeVerse chỉ **chiêm nghiệm, gợi mở, tôn vinh**. Mọi năng lực của Mộc đều tuân thủ **Quy tắc vàng 12** — quy tắc tối thượng của hệ thống.
 
-Giao diện PWA chạy bằng Vanilla JavaScript. Mộc trên GitHub Pages dùng Native JavaScript Core, RAG tra cứu DataHub và tổng hợp bằng quy tắc nội bộ; không tự khởi chạy tiến trình mô hình. Mộc là AI duy nhất của Ngọc Thanh. Mộc có native runtime mô hình cục bộ tại `moc/native/om0/`, chạy bằng Node.js và Python/PyTorch qua stdin/stdout, không dùng API suy luận từ xa. Native runtime không phải tiến trình của GitHub Pages.
+Giao diện PWA chạy bằng Vanilla JavaScript. Website trên GitHub Pages dùng Native JavaScript Core, RAG tra cứu DataHub và tổng hợp bằng quy tắc nội bộ. Runtime Python Native Cognitive Agent tại `moc/agent/` là đường chạy local độc lập, dùng Standard Library/SQLite, không LLM, không trọng số và không API suy luận từ xa. `moc/native/om0/` là prototype Transformer cũ, không thuộc đường chạy chính và không được coi là mô hình production. GitHub Pages không thể khởi chạy tiến trình Python local; dùng `Start-Moc-Agent.ps1` để chạy Local Agent trên máy có checkout repository.
 
 ---
 
@@ -49,7 +49,7 @@ Các nhóm trao đổi nhiệm vụ và kết quả qua AI Điều phối; chỉ
 - API trích xuất: [js/network/README.md](js/network/README.md)
 - Trò chơi Văn Trí: [js/ai/capabilities/literature-games.js](js/ai/capabilities/literature-games.js)
 
-AI Trích xuất dữ liệu chỉ đọc dữ liệu qua DataHub, hỗ trợ lọc, phân trang, lấy hồ sơ theo ID và kiểm tra ID thiếu/trùng; không ghi đè dữ liệu gốc. AI Game dùng dữ liệu hợp lệ cho câu hỏi kiến thức; chế độ sáng tác phải ghi rõ văn bản mới do Mộc tạo, không gán thành trích dẫn nguồn. AI Suy luận chỉ dùng adapter mô hình cục bộ do Mộc quản lý; AI Ngôn ngữ vẫn ở trạng thái giới hạn khi chưa có engine dịch đã kiểm chứng.
+AI Trích xuất dữ liệu chỉ đọc dữ liệu qua DataHub, hỗ trợ lọc, phân trang, lấy hồ sơ theo ID và kiểm tra ID thiếu/trùng; không ghi đè dữ liệu gốc. AI Game dùng dữ liệu hợp lệ cho câu hỏi kiến thức; chế độ sáng tác phải ghi rõ văn bản mới do Mộc tạo, không gán thành trích dẫn nguồn. Năng lực suy luận của Native Cognitive Agent hiện dựa trên luật, BM25+, đồ thị quan hệ, memory và tổng hợp bằng chứng; không gọi LLM. OM-0 là prototype chưa được xác nhận là runtime production. AI Ngôn ngữ vẫn ở trạng thái giới hạn khi chưa có engine dịch đã kiểm chứng.
 
 ## II. TRIẾT LÝ CỐT LÕI (CORE PHILOSOPHY)
 
@@ -131,7 +131,7 @@ Bản cây trên là tóm tắt các nhóm chức năng. Danh sách đầy đủ
 
 ### Kiểm thử JavaScript
 
-Repository dùng `node:test` và `node:assert` có sẵn trong Node.js 22; không cần `package.json`, Vitest hay dependency chỉ để chạy test. Chạy toàn bộ suite bằng các lệnh trong `.github/workflows/validate-runtime.yml`.
+Repository giữ các regression test để bảo vệ hành vi hiện có, nhưng không chạy test trong luồng khởi động Mộc. Workflow Runtime chỉ chạy thủ công và tập trung vào ba kiểm tra RAG/DataHub: `tests/data-hub-rag-search.test.mjs`, `tests/rag-context-forwarding.test.mjs` và `tests/rag-optional-moc.test.mjs`. Kiểm tra tính toàn vẹn dữ liệu vẫn được duy trì riêng; không để test coordinator hoặc audit bên ngoài chặn truy vấn người dùng.
 
 Luồng định tuyến production là `ask-dao.js → MocAI.processQuery() → MocAI.dispatch() → SmartInputParser / InputUnderstanding → MocCapabilityRegistry hoặc Native RAG`. `MasterAI` và `AIDispatcher` là bí danh tương thích của cùng object Mộc. `InputAI` là parser tương thích/diagnostic được giữ lại cho `auditAIPipeline()`; nó không quyết định route của giao diện chính. Xem [docs/ai-routing-architecture.md](docs/ai-routing-architecture.md).
 
@@ -144,11 +144,12 @@ Luồng định tuyến production là `ask-dao.js → MocAI.processQuery() → 
 ### Website GitHub Pages
 
 - **Mộc** chạy bằng mã JavaScript nội bộ trong js/runtime/moc-core.js.
-- **RAG** lấy metadata và nội dung chi tiết qua DataHub trước khi tổng hợp.
-- MocAI là bộ điều phối production duy nhất; MasterAI/AIDispatcher chỉ là bí danh tương thích. Tám nhóm chuyên môn nằm dưới Mộc; 11 capability trong registry là module nội bộ, không phải các AI/Agent độc lập.
-- Không tải Wllama, WebAssembly inference runtime, GGUF hoặc trọng số từ Hugging Face; không gọi API suy luận AI từ xa.
-- Câu trả lời chỉ sử dụng dữ kiện có trong các bản ghi đã truy xuất và giữ nguyên trạng thái kiểm chứng/quy thuộc tác giả.
-- Đây là hệ thống xác định bằng quy tắc, không phải LLM. Khi dữ liệu hoặc quy tắc không đủ, Mộc phải nêu rõ giới hạn thay vì sáng tạo dữ kiện.
+- **Agentic RAG** do Mộc sở hữu lập kế hoạch truy xuất có giới hạn: tối đa 3 truy vấn DataHub, 5 graph seeds và 6 bản ghi liên quan; đánh giá độ phủ evidence trước khi tổng hợp.
+- **RAG** lấy metadata và nội dung chi tiết qua DataHub; NativeMocCore tạo câu trả lời nền và giữ ID/provenance.
+- MocAI là bộ điều phối production duy nhất; MasterAI/AIDispatcher chỉ là bí danh tương thích. Agentic RAG là planner nội bộ, không phải một agent độc lập hoặc vòng lặp tự trị không giới hạn.
+- **Local LLM** chỉ là adapter tùy chọn trong native host. Một RequestContext chỉ được gọi sinh tối đa một lần; đầu ra phải giữ citation ID và không được trích dẫn ID ngoài evidence. Nếu adapter không sẵn sàng hoặc đầu ra không đạt kiểm tra, Mộc giữ câu trả lời nền.
+- Website GitHub Pages không tự khởi chạy Python/Node.js worker. Repository hiện chưa có checkpoint OM-0 đã huấn luyện và đánh giá độc lập; do đó chưa thể xác nhận model local đã sẵn sàng sinh văn bản production.
+- Không gọi API suy luận AI từ xa. Câu trả lời chỉ sử dụng dữ kiện có trong các bản ghi đã truy xuất và giữ nguyên trạng thái kiểm chứng/quy thuộc tác giả.
 
 Tài liệu triển khai web: [js/runtime/README.md](js/runtime/README.md).
 

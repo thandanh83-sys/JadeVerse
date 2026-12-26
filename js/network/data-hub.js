@@ -132,6 +132,64 @@ const IDRouter = {
         return { id: best.entry.id, group: best.entry.group };
     },
 
+    resolveIdFromPath(query) {
+        if (typeof query !== 'string' || !query.trim()) return null;
+        let queryText;
+        try {
+            queryText = decodeURIComponent(query.trim()).replace(/\\/g, '/');
+        } catch {
+            return null;
+        }
+        const normalizeCandidate = value => {
+            if (typeof value !== 'string' || !value.trim()) return '';
+            let path = value.trim().replace(/\\/g, '/').replace(/^(?:\.\/)+/, '');
+            if (!path || path.startsWith('/') || /^[a-z][a-z0-9+.-]*:/i.test(path) || /[?#]/.test(path)) return '';
+            const parts = path.split('/');
+            if (parts.some(part => !part || part === '.' || part === '..')) return '';
+            return path.startsWith('data/') ? path.slice(5) : path;
+        };
+        const containsExactPath = candidate => {
+            const variants = [candidate, `data/${candidate}`, `./data/${candidate}`];
+            for (const variant of variants) {
+                let offset = queryText.indexOf(variant);
+                while (offset >= 0) {
+                    const before = offset > 0 ? queryText[offset - 1] : '';
+                    const afterIndex = offset + variant.length;
+                    const after = afterIndex < queryText.length ? queryText[afterIndex] : '';
+                    const isPathCharacter = value => Boolean(value && /[A-Za-z0-9._/-]/.test(value));
+                    if (!isPathCharacter(before) && !isPathCharacter(after)) return true;
+                    offset = queryText.indexOf(variant, offset + 1);
+                }
+            }
+            return false;
+        };
+        const pathFields = [
+            ['file', 'source'], ['sourcePath', 'source'], ['source_path', 'source'],
+            ['filePath', 'source'], ['contentFile', 'content'], ['contentPath', 'content'],
+            ['content_path', 'content'], ['textFile', 'content'], ['textRecordFile', 'content'],
+            ['metadataFile', 'metadata'], ['metadataPath', 'metadata'], ['metadata_path', 'metadata']
+        ];
+        const matches = [];
+        for (const entry of Array.isArray(STATE.GLOBAL_RECORDS) ? STATE.GLOBAL_RECORDS : []) {
+            if (!entry || typeof entry !== 'object' || Array.isArray(entry)
+                || typeof entry.id !== 'string' || !entry.id.trim()) continue;
+            const metadata = this.getMetadata(entry.id);
+            if (!metadata) continue;
+            const data = metadata.data;
+            for (const [field, kind] of pathFields) {
+                const candidate = normalizeCandidate(data[field]);
+                if (candidate && containsExactPath(candidate)) {
+                    matches.push({ id: metadata.id, group: metadata.group, matchedPath: data[field], pathKind: kind });
+                }
+            }
+        }
+        const unique = new Map();
+        for (const match of matches) {
+            if (!unique.has(match.id)) unique.set(match.id, match);
+        }
+        return unique.size === 1 ? [...unique.values()][0] : null;
+    },
+
     getDetailUrl(id, group) {
         const record = STATE.GLOBAL_INDEX instanceof Map ? STATE.GLOBAL_INDEX.get(id) : null;
         const file = record?.data?.file;
@@ -323,28 +381,28 @@ const GraphEngine = {
             const linkedAuthor = authors.find(record => record.id === linkedAuthorId);
             if (linkedAuthorId && linkedAuthor && isAuthorLinkEligibleWork(item)
                 && hasExactAuthorReverseLink(linkedAuthor, item, 'authorId')) {
-                edges.push({ from: 'work:' + id, relation: 'written_by', to: 'author:' + linkedAuthorId, source: 'local-data', confidence: 1.0 });
+                edges.push({ from: 'work:' + id, relation: 'written_by', to: 'author:' + linkedAuthorId, source: 'local-data', confidence: 1.0, verified: true, verificationBasis: 'explicit_source_metadata' });
             }
             const genreIds = Array.isArray(item.genreIds) ? item.genreIds.filter(value => typeof value === 'string' && value.trim()) : [];
             genreIds.forEach(genreId => {
                 if (APP_DATA.THE_LOAI_DATA.some(genre => genre && genre.id === genreId)) {
-                    edges.push({ from: 'work:' + id, relation: 'has_genre', to: 'genre:' + genreId, source: 'local-data', confidence: 1.0 });
+                    edges.push({ from: 'work:' + id, relation: 'has_genre', to: 'genre:' + genreId, source: 'local-data', confidence: 1.0, verified: true, verificationBasis: 'explicit_source_metadata' });
                 }
             });
             const categoryId = typeof item.categoryId === 'string' ? item.categoryId.trim() : '';
             if (categoryId && APP_DATA.GENRE_CATEGORIES.some(category => category && category.id === categoryId)) {
-                edges.push({ from: 'work:' + id, relation: 'has_category', to: 'genre-category:' + categoryId, source: 'local-data', confidence: 1.0 });
+                edges.push({ from: 'work:' + id, relation: 'has_category', to: 'genre-category:' + categoryId, source: 'local-data', confidence: 1.0, verified: true, verificationBasis: 'explicit_source_metadata' });
             }
 
             const moods = Array.isArray(item.cam_xuc) ? item.cam_xuc : [];
             moods.filter(value => typeof value === 'string' && value.trim()).forEach(mood => {
                 const normalized = normalizeRouteText(mood);
-                if (normalized) edges.push({ from: `work:${id}`, relation: 'has_mood', to: `mood:${normalized}`, source: 'local-data', confidence: 1.0 });
+                if (normalized) edges.push({ from: `work:${id}`, relation: 'has_mood', to: `mood:${normalized}`, source: 'local-data', confidence: 1.0, verified: true, verificationBasis: 'explicit_source_metadata' });
             });
             const tags = Array.isArray(item.tags) ? item.tags : [];
             tags.filter(value => typeof value === 'string' && value.trim()).forEach(tag => {
                 const normalized = normalizeRouteText(tag);
-                if (normalized) edges.push({ from: `work:${id}`, relation: 'has_tag', to: `tag:${normalized}`, source: 'local-data', confidence: 1.0 });
+                if (normalized) edges.push({ from: `work:${id}`, relation: 'has_tag', to: `tag:${normalized}`, source: 'local-data', confidence: 1.0, verified: true, verificationBasis: 'explicit_source_metadata' });
             });
         } else if (meta.group === 'ky-tai') {
             const relationEdges = [
@@ -361,7 +419,7 @@ const GraphEngine = {
                     && hasExactAuthorReverseLink(authorProfile, work, field)
                     && (field !== 'authorId' || isAuthorLinkEligibleWork(work)))
                     .forEach(work => {
-                        edges.push({ from: `author:${id}`, relation, to: `work:${work.id}`, source: 'local-data', confidence: 1.0 });
+                        edges.push({ from: `author:${id}`, relation, to: `work:${work.id}`, source: 'local-data', confidence: 1.0, verified: true, verificationBasis: 'explicit_source_metadata' });
                     });
             });
         }
@@ -608,6 +666,7 @@ export const DataHub = {
 
     // --- Nhóm hàm định tuyến cũ ---
     resolveIdFromQuery: (query) => IDRouter.resolveIdFromQuery(query),
+    resolveIdFromPath: (query) => IDRouter.resolveIdFromPath(query),
 
     getAllWorks: () => Array.isArray(APP_DATA.WORKS_DATA)
         ? APP_DATA.WORKS_DATA.filter(work => work && typeof work === 'object' && !Array.isArray(work))
@@ -629,7 +688,8 @@ export const DataHub = {
         if (!meta || meta.group !== 'tinh-hoa'
             || meta.data?.referenceStatus !== 'verified'
             || meta.data?.contentReferenceStatus !== 'verified') return null;
-        const relative = meta.data.textRecordFile || meta.data.contentFile;
+        // textRecordFile is metadata only. Original text requires a dedicated verified contentFile.
+        const relative = meta.data.contentFile;
         const categoryId = meta.data.categoryId || meta.data.loai_hinh;
         if (typeof relative !== 'string' || !relative.startsWith('van/tac-pham/van-ban/')) return null;
         const parts = relative.split('/');
@@ -822,13 +882,27 @@ export const DataHub = {
                 .replace(/\s+/g, ' ')
                 .trim();
             if (!title) return null;
+            const aliases = Array.isArray(data.aliases)
+                ? data.aliases.filter(value => typeof value === 'string' && value.trim()).map(value => value.trim())
+                : (typeof data.aliases === 'string' ? data.aliases.split('|').map(value => value.trim()).filter(Boolean) : []);
+            const sourceReferences = Array.isArray(data.sourceReferences) ? data.sourceReferences : [];
+            const sourceUrl = typeof data.sourceUrl === 'string' && data.sourceUrl.trim()
+                ? data.sourceUrl.trim()
+                : (sourceReferences.find(value => typeof value === 'string' && (value.startsWith('https://') || value.startsWith('http://'))) || '');
             return {
                 id: metadata.id,
                 title,
                 author,
                 type: metadata.group,
                 content: content.substring(0, 800) + (content.length > 800 ? '...' : ''),
-                score: Number.isFinite(hit.score) ? hit.score : 0
+                score: Number.isFinite(hit.score) ? hit.score : 0,
+                sourcePath: data.sourcePath || data.source_path || data.filePath || data.file || '',
+                contentPath: data.contentPath || data.content_path || data.contentFile || data.textFile || '',
+                metadataPath: data.metadataPath || data.metadata_path || data.metadataFile || data.file || '',
+                sourceUrl,
+                recordKind: data.recordKind || data.recordType || data.kind || '',
+                aliases,
+                sha256: data.sha256 || data.contentSha256 || ''
             };
         }).filter(record => record && record.id);
     },

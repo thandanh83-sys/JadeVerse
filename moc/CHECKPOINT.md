@@ -1,3 +1,151 @@
+# CHECKPOINT — Mộc Native Cognitive Agent (nguồn sự thật hiện hành)
+
+> Cập nhật 2026-12-25. Phần lịch sử bên dưới để truy vết; khi mâu thuẫn, mục hiện hành này được ưu tiên.
+
+## Định hướng hệ thống
+
+- Mộc Local Agent là hệ truy xuất văn bản học offline: Python 3.12 Standard Library + SQLite/FTS5; 0 LLM, 0 GPU, 0 trọng số học, không gọi API suy luận từ xa.
+- Website JadeVerse có Native JavaScript Core/DataHub/RAG riêng; GitHub Pages không chạy tiến trình Python Local Agent.
+- Không dùng OM-0/Transformer prototype như mô hình đã huấn luyện; đây không phải đường chạy chính.
+- Không trộn kho mã nguồn nội bộ với kho bằng chứng văn học. internal_files không dùng làm nguồn trả lời văn học.
+- Đặc tả toán học chuẩn hiện hành: Mộc Store v1.2-FINAL-MASTER ở moc/agent/MATHEMATICAL_SPEC.md.
+
+## Thành phần runtime
+
+- moc/agent/store.py: công thức v1.2 BM25-MML, exact/partial, Jaccard, Levenshtein, M(d), R, E_rel, S_non_exact, S_ret, S_final, verification/completeness, source quality, feedback tanh, flags, Q10, SHA-256, SimHash, time decay, Softmax.
+- moc/agent/language.py: Unicode NFD/ASCII-fold, stopwords Việt–Anh, mở rộng EN→VI một chiều và query bigrams.
+- moc/agent/retrieval.py: FTS5 candidate generation, corpus_stats toàn corpus, scorer Python duy nhất, exact/Lev fallback, typed graph, BFS visited, path score/top3, score0, path mode và pipeline 11 bước.
+- moc/agent/local_agent.py: migration schema knowledge, SQLite UDF/triggers, ingest, feedback audit/targets/rollback, query controller và bảo mật.
+- moc/agent/ranking.py: facade tương thích; công thức canonical đặt tại store.py.
+- moc/agent/reasoning.py: ReasoningTrace với evidence IDs, paths, seeds, hops, ranking breakdown và EvidencePack budgets.
+- moc/agent/security.py: prompt-injection scanning, quarantine, redaction, OutputAttestor và deny-by-default tool policy.
+
+## Corpus và dữ liệu
+
+- poetry_collection là metadata tập thơ, không phải bài thơ độc lập và không tính vào N BM25.
+- Quốc Âm Thi Tập có 254 bản ghi bài thơ; N=254 khi đúng corpus này được nạp.
+- Giữ nguyên nội dung gốc, ID, path, provenance, source references, rights metadata và bài khuyết.
+- Các bài khuyết nhan-tran, tru, nghien-trung-nguu không được tự lấp câu hoặc loại khỏi kho chỉ vì thiếu văn bản.
+- Shared terms chỉ dựa title+aliases; không dùng author/body; cạnh biểu thị lexical overlap chứ không khẳng định quan hệ văn học.
+- Kho nội bộ internal_files tách biệt, không bao giờ được dùng làm bằng chứng văn học.
+
+## Khóa công thức v1.2
+
+- BM25-MML bão hòa độc lập title/author/body, k1=1.5, b=.75, trọng số 3/2/1. FTS5 chỉ lọc candidate; BM25 tính trên query tokens Q, còn Q_bigram chỉ phục vụ phrase candidate.
+- Corpus-wide N/df/avgdl; corpus_stats cache thống kê trên corpus, không phải candidate subset.
+- Exact ID/title=5, partial title=2; query normalize rỗng trả [].
+- EN→VI một chiều; Levenshtein threshold=.80, bonus scale=2; B11 full-corpus fallback khi C0 rỗng và Q nonempty.
+- Typed graph chỉ duyệt verified=1; BFS visited per seed; H=2 mặc định, H=3 ở path-mode; score path=gamma^(L-1)×product(weight); S_graph=sum top3.
+- M=source_quality×D_time (không nhân Q_verify); R=norm(BM25+.5×graph); E_rel=M×R².
+- S_non_exact=norm(BM25)+2×norm(graph)+.5×norm(E_rel)+norm(Lev); S_ret chỉ diagnostic.
+- S_final=0 nếu không evidence; ngược lại max(0, exact+S_non_exact×Q_verify×C+Delta_fb). Exact-anchor luôn ngoài Q_verify×C.
+- Q_verify=1/.6/.3; C=1/.3/.1. Source quality canonical=1, verified_secondary=.85, manuscript=.6, uncertain=.4, default=.7.
+- Feedback tanh cap=3/tau=5/raw clamp=20; tổng across turns, target UNIQUE(turn_id,record_id), audit và rollback; không sửa văn bản gốc.
+- Bitmask evidence=120; Levenshtein bit 64 được tính là evidence. Q10 NaN/Inf=0; sort (-Q10(score,6),id).
+- Time half-life=30 ngày; invalid/None/future updated_at cho D_time=1.
+- EvidencePack top K≤8; stable softmax shift s_max; B_TOTAL_DEFAULT=800; budget_i=max(1,floor(800×p_i)).
+
+## Schema và migration tương thích
+
+- Canonical table hiện hữu vẫn là knowledge, được mở rộng tại chỗ với id_norm/title_norm/aliases/genre/edition/status/completeness/source_quality/updated_at/sha256/simhash64/flags_static/has_feedback.
+- FTS5 hiện hữu knowledge_fts được giữ tương thích và đồng bộ bởi 3 trigger.
+- Typed graph lưu trong graph_nodes và graph_edges; graph_edges có edge_id theo thứ tự ổn định, src_type/dst_type rõ ràng.
+- corpus_stats lưu N, avgdl và df.
+- feedback giữ audit log; feedback_targets lưu vote có hiệu lực duy nhất theo turn và record.
+- Trigger metadata dùng Python SQLite UDF moc_*; mỗi LocalStore connection phải đăng ký UDF trước khi trigger chạy.
+
+## Kiểm thử / trạng thái nghiệm thu
+
+- tests/test_moc_retrieval.py bổ sung regression cho B3, B11, EN→VI one-way, source-quality levels, bitmask Lev-only, Q10, SHA/SimHash, score0, graph path-mode và feedback tanh.
+- tests/test_moc_local_agent.py cần chạy cùng retrieval tests trong GitHub Actions.
+- Acceptance chỉ được ghi SUCCESS sau khi GitHub Actions cho đúng commit v1.2 hoàn tất: unit tests, full data ingestion, repository-file indexing, data validation và focused RAG/DataHub.
+- Không tuyên bố Mộc đã có khả năng hiểu ngữ nghĩa sâu hoặc suy luận tổng quát; v1.2 là hệ truy xuất/xếp hạng xác định, không phải mô hình sinh ngôn ngữ.
+---
+
+# CHECKPOINT — Mộc tập trung RAG và DataHub
+
+> **Trạng thái cập nhật — 2026-12-25 (đính chính sau CI 4b02bf1)**
+
+## Trạng thái hiện hành của main
+
+- Branch: `main`; tài liệu vận hành được đồng bộ tại commit `f44a5f1b38630e8f6ebcb3b19c3f73c85d8f3d7a`.
+- CI **Mộc Local Agent** cho commit kiểm thử `4b02bf142b7ebe53cf4d267c0f81892809486d6f`: SUCCESS; 31 bài kiểm thử đạt; smoke test nạp dữ liệu văn học đạt; kiểm kê repository báo 625 mục được lập chỉ mục, 0 file không đọc được và 0 file bị bỏ qua (theo kết quả GitHub được xác nhận ngày 2026-12-25).
+- CI chạy sau đó trên main cũng có workflow **Mộc Local Agent** và **Auto Update Manifests** hoàn tất với conclusion `success` tại thời điểm kiểm tra.
+- `moc/agent/local_agent.py` đã có bộ lập chỉ mục repository: Git-tracked files được lưu trong SQLite `internal_files`, độc lập với kho văn học `knowledge`; không giới hạn kích thước; file nhị phân được ghi metadata/hash và chuỗi có thể trích xuất; file nhạy cảm được che; lỗi đọc được ghi marker, không âm thầm bỏ qua.
+- Ranh giới phạm vi: trong Git repository, manifest lấy từ `git ls-files`; file untracked không thuộc phạm vi. `.git` bị loại khỏi manifest; submodule chỉ được ghi nhận gitlink/commit, không tự đọc nội dung repository con. File nhạy cảm không được lưu plaintext. Vì vậy “đọc toàn bộ file” có nghĩa là kiểm kê/lập chỉ mục mọi mục được Git theo dõi theo chính sách an toàn, không có nghĩa lưu nguyên văn bí mật hoặc giải mã toàn bộ định dạng nhị phân.
+- `moc/agent/README.md` đã được sửa để mô tả đúng hành vi hiện hành và phân biệt hai launcher: `Start-Moc.ps1` mở website tĩnh; `Start-Moc-Agent.ps1` chạy Python Local Agent. Khởi chạy CLI mặc định đồng bộ `data/` và lập chỉ mục repository trước phiên hỏi đáp.
+- Kho `internal_files` chỉ phục vụ kiểm tra/bảo trì nội bộ; tuyệt đối không nối vào truy xuất hoặc câu trả lời văn học công khai.
+- Các giới hạn về reasoning tổng quát, feedback tác động xếp hạng, tự cải thiện và học trọng số vẫn phải được đánh giá riêng; không suy diễn từ việc lập chỉ mục repository.
+
+---
+
+
+> **Trạng thái mới nhất — 2026-12-25**
+
+## Current project state — 2026-12-25
+
+- Active branch: `main`; latest implementation fix commit: `45f811ab9eddc0ae2d4da41c96b6666d3ab20f0f`.
+- Fixed the Agentic RAG prompt assertion in `tests/agentic-rag.test.mjs`: the expected phrase now matches the actual generated prompt label (`ĐỐI TƯỢNG ĐÃ ĐỊNH DANH`).
+- Focused RAG and DataHub validation succeeded on `ff4c0a72d733f393e8afb1afd870f66185ed1d93` (GitHub Actions run `51770660488`); all selected tests passed.
+- Validate Data also succeeded on `ff4c0a72d733f393e8afb1afd870f66185ed1d93` (run `51770628890`).
+- Auto Update Manifests succeeded for the preceding code-fix commit `45f811ab9eddc0ae2d4da41c96b6666d3ab20f0f`. Pages deployment was cancelled during workflow concurrency; the later documentation commit's deployment is pending and must be checked separately.
+- Historical requirement (superseded on 2026-12-25): one Mộc-owned LLM with online adaptation. The current direction is Native Cognitive Agent without any LLM or model weights; see the source-of-truth section at the top.
+- Current implementation does **not** yet satisfy online weight adaptation. `MemoryEngine` stores conversation history/lessons, while OM-0 training currently uses an offline, provenance-reviewed corpus pipeline. No trained and independently evaluated checkpoint is present. Do not describe memory storage as model-weight learning.
+- Next engineering priorities: (1) finish Agentic RAG regression verification; (2) audit data IDs, paths, provenance and author–work–genre relations; (3) design a privacy-preserving, user-controlled local learning loop with safeguards against incorrect feedback and model drift; (4) implement checkpoint-safe incremental adaptation and independent evaluation; (5) integrate and validate the native runtime, security and UI.
+
+---
+
+## Current implementation — bounded Agentic RAG + one-shot local generation (2026-12-25)
+
+Working branch: `main`.
+
+### Implemented
+- Added `js/runtime/agentic-rag.js`: deterministic input-aware planner, bounded DataHub query plan, evidence coverage assessment, allowlisted evidence packing, local-generation prompt builder, one-shot generation claim and citation validation.
+- Integrated the planner into `RagEngine`: maximum 3 search queries, 8 primary records, 5 graph seeds and 6 related records per request. Graph expansion is conditional on intent/context; relation expansion only follows DataHub-provided IDs.
+- Integrated the planner/evidence context into the optional Mộc local model path. The original user input, inferred request intent, resolved focal entity, grounded baseline answer and bounded evidence pack are passed to the model in one request.
+- Added a request-scoped generation guard: at most one local inference call even if dispatch retries its structural verification pass. Generated output is rejected if it removes citations from the baseline or introduces citation IDs outside the retrieved evidence; the deterministic answer remains the fallback.
+- Added `tests/agentic-rag.test.mjs` and included it in the manual RAG/DataHub validation workflow.
+- Updated runtime and repository documentation.
+
+- OM-0 worker now reports the checkpoint context window. Mộc skips local inference below 2,048 byte-tokens and bounds the prompt/evidence pack to the reported window.
+
+### Local model readiness — important limitation
+- The repository already contains the OM-0 byte-level Transformer and native Python worker, plus `MocAI.attachLocalModelRuntime()` / `invokeLocalModel()` adapter integration.
+- The repository documentation states that no independently trained and evaluated OM-0 checkpoint is present. Therefore this change wires and constrains the one-shot local generation path, but does **not** create trained weights or prove that OM-0 can yet produce production-quality language. GitHub Pages also cannot launch the native Python worker.
+- No Gemini/Groq API or hosted inference endpoint was added.
+
+### Verification status
+- Added automated regression coverage, but the new workflow has not yet been run after these commits. Do not mark the new Agentic RAG/local-generation tests as passed until GitHub Actions reports success.
+- The previous browser E2E result remains separate from this new change; no new browser deployment verification has been performed.
+
+### Relevant commits
+- `6dc6abb9e69c12ecf88fed3d001f208c1b7cc83d` — add bounded Agentic RAG planner and one-shot generation helpers.
+- `8fa98434cf04a64680df2b3b411cfeb028a0c991` — integrate agentic plan into DataHub retrieval.
+- `9754d7ec2c6df73cd8b824d2c8cefccf1c82598e` — enforce one local generation claim per request.
+- `f36901a9834b78056c41766f55c44388e80cc026` — add Agentic RAG and single-generation tests.
+- `476e09ae6cfd2802c983d1432cb786a6b418ce23` — include new tests and syntax checks in manual validation.
+- `cd725225f9863039c055e14e1c3d6a220e8e48e3` / `dca5a4be28d3f3405906f7086898ffd428722738` — graph planning for authorship and exact entity resolution.
+- `e5dd22139a76adc16b7559ff9cc6a3769f4d0995` / `73f7a3a2cec43abf6dfa47cd8eca726b9981b418` — expose OM-0 checkpoint context window through the native adapter.
+- `840558abfff7ef40a7248ed4f6d83d6f6ec818f9` / `3a5714ddc4674656d523278013e4a608562d90b7` — validate context metadata and skip too-small local context.
+- `4901dabf9a609887719ed113bc7d62c57c790d09` / `dda0f6ef13c71a071820e1aaca27376472d8f80e` — fit the one-shot prompt to the model context window.
+- `9b730f309f3fa6f61983eeb7f2aaa06f7c98eded` / `0ab088fa1ee0cc09e7aa191dca2ced43e2230ed4` — test prompt bounds and preserve adapter status contract.
+- `0bf777f269a544d0ad1059e99ec84162f33eb2f1` / `cb618ca8849fd425bd4fb3799b5067c19e910472` — extend local runtime validation and document context-window guard.
+- `db151974ebd6c4a8f98b580b927136912e36a480` / `a75854ea11264e9a1ffd0996fa5c66b6babc2ab1` — cover OM-0 checkpoint context metadata and preserve test isolation.
+
+
+> Nhánh làm việc: `cleanup/moc-rag-datahub-focus`.
+> 
+> - Mộc phải vận hành độc lập, không phụ thuộc Gemini/Groq API hoặc dịch vụ AI bên ngoài.
+> - Đã loại bỏ gói Gemini coordinator và workflow audit Gemini khỏi nhánh này.
+> - `Start-Moc.ps1` không yêu cầu API key, không chạy bài test trong lúc khởi động; chỉ đồng bộ repository và mở website Mộc cục bộ.
+> - RAG Engine tại `js/runtime/rag-engine.js` truy xuất qua DataHub tại `js/network/data-hub.js`, sau đó chuyển bằng chứng cho Native Mộc Core.
+> - Ưu tiên tiếp theo: kiểm tra chất lượng truy xuất, tính đúng ID/path, provenance, cache/fallback, liên kết tác giả–tác phẩm–thể loại và tính nhất quán của DataHub.
+> - Workflow Runtime chỉ chạy thủ công, giới hạn ở các regression test RAG/DataHub. Kiểm tra dữ liệu cốt lõi vẫn được giữ độc lập.
+> - Không xóa dữ liệu văn học, manifest, Native Mộc Core hoặc các module RAG/DataHub.
+> - Đây là checkpoint thay thế các chỉ dẫn phối hợp Gemini/Groq cũ bên dưới; nội dung lịch sử được giữ để truy vết, không còn là chỉ dẫn vận hành hiện hành.
+>
+> ---
+>
 # MỘC — PROJECT CHECKPOINT
 
 Checkpoint date: 2026-12-18
@@ -225,3 +373,287 @@ Initial architecture observations from source inspection (not a complete audit):
 Additional verification update:
 - GitHub Actions run `50280328365` — **Validate JadeVerse Mộc native runtime: SUCCESS**. JavaScript syntax, relative imports, the complete JavaScript regression test step (including the new provider-boundary test), native Python compilation, native path-safety tests, native CLI help and capability-catalog JSON validation all passed. Deployment was correctly skipped on the feature branch.
 - Full-system Gemini/Groq audit run `50280190872` had its offline coordinator tests pass; the live provider collaboration step remained in progress at the latest inspection. No audit report or final provider status is claimed yet.
+
+
+## 2026-12-25 — RAG retrieval improvement started
+
+Target: `main`, repository `thandanh83-sys/JadeVerse`.
+
+### Verified source findings
+- The canonical RAG path already exists in `js/runtime/rag-engine.js` and passes retrieved records to `NativeMocCore`; do not create a parallel engine.
+- `DataHub.search(query, options)` delegates ranking to the single `VDSearchEngine` and hydrates catalogue metadata. It currently returns at most three search hits per query.
+- DataHub exposes structured author/work graph relations through `getGraph(id)`, and the Mộc capability gateway explicitly allows this method.
+- Native Mộc Core performs a second evidence-selection pass and requires source IDs in its final answer.
+
+### Changes committed directly to main
+- `js/runtime/rag-engine.js` now accepts up to three grounded retrieval queries: the main retrieval query, the original user wording, and an explicitly resolved entity name/title. It merges duplicate hits by exact record ID and keeps the original query first.
+- Candidate hydration capacity increased from five to eight records so multiple query passes are not immediately discarded.
+- Request context and cancellation signal continue to be forwarded to each DataHub search call.
+- Added a regression test in `tests/rag-context-forwarding.test.mjs` for multi-query retrieval, exact-ID deduplication and request-context forwarding.
+
+### Verification status
+- Source edits were committed to `main`.
+- The focused workflow `.github/workflows/validate-runtime.yml` remains manual (`workflow_dispatch`); no completed test run has yet verified these latest changes.
+- Graph expansion, broader evidence packing, and answer-composer improvements are not yet implemented. Do not claim semantic/vector retrieval exists; the current verified search backend is `VDSearchEngine`.
+
+### Next steps
+1. Run the focused RAG/DataHub regression workflow and inspect its actual result.
+2. Add bounded graph expansion through the existing DataHub `getGraph` contract, preserving authorship relation types and exact IDs.
+3. Review evidence selection and citation validation against tests before changing answer synthesis.
+4. Keep external AI API calls out of runtime and preserve the current Native Mộc Core/DataHub ownership boundaries.
+
+
+### RAG graph-expansion implementation — 2026-12-25
+- `RagEngine.retrieve()` now expands up to five primary work/author candidates through the existing DataHub `getGraph(id)` contract.
+- It follows only explicit graph fields: confirmed works, traditional attributions, unverified candidates, collections, collective-authorship links, source works, related works and author links.
+- Graph expansion is bounded to six related IDs per request, deduplicated by exact ID, and every linked record must resolve through `DataHub.getMetadata(id)` before it is admitted as evidence.
+- Detail loading and request-scoped capability invocation remain in the existing RAG path. Abort signals are checked during graph traversal and linked-record hydration.
+- Added regression coverage for author graph expansion and preservation of verified, disputed and unverified authorship metadata. Updated gateway tests to account for graph reads.
+- **Not yet verified by execution:** the manual focused RAG/DataHub workflow has not been run after these commits. No passing test result is claimed.
+
+
+### Retrieval performance and CI observation — 2026-12-25
+- Graph-linked metadata/detail hydration is now bounded to six related IDs and performed concurrently after graph discovery, rather than sequentially. IDs already present in primary search results are excluded before the graph budget is consumed.
+- GitHub Actions run `51765388249` (Live Browser E2E — GitHub Pages) completed successfully for the first retrieval implementation commit.
+- GitHub Actions run `51765388327` (Browser E2E — Mộc and public UI) failed at `browser smoke test (line 268)`: a public UI follow-up expected the prior work entity/genre to remain in context, but InputUnderstanding requested clarification between two works. This failure points to conversation-context/entity resolution before RAG synthesis; it is recorded as a separate issue and has not been changed in this RAG batch.
+- The focused `validate-runtime.yml` workflow remains manual and has not yet been executed against the new RAG commits. The latest browser E2E run triggered by the graph-hydration optimization is pending at this checkpoint update.
+
+
+### Follow-up entity retention fix — 2026-12-25
+- The public browser E2E failure reproduced a specific memory gap: the first RAG answer could include several related evidence records, while Memory stored no typed focal work ID. A later phrase such as “tác phẩm này” then had multiple candidates and was incorrectly treated as ambiguous.
+- When DataHub uniquely resolves an exact catalogue entity, RAG now records that entity as `requestContext.activeEntity` without overwriting an already-established conversational focus.
+- Memory now persists the focal entity's group and, for a later work-reference query, prefers the remembered entity only when its stored group is `tinh-hoa`. An author-focused turn cannot be misused as a remembered work.
+- Added regression coverage for exact entity retention in RAG and typed focal-work resolution in Memory, including the negative author-only case.
+- This change targets the observed follow-up failure. It has not yet been confirmed by a new completed browser E2E run or the focused RAG/DataHub workflow.
+
+
+### Native Core → Memory focal-entity contract — 2026-12-25
+- Native Mộc Core now returns `contextEntityId` and `contextEntityGroup` as explicit result fields, derived from the focal entity selected by its evidence/context pass.
+- Memory consumes those fields when the caller does not provide a typed `targetEntity` object. This supports follow-up resolution even when the evidence pack contains multiple related works/authors.
+- Added core and memory regression assertions for the focal-entity contract. These tests are committed but still await execution in the focused workflow.
+
+
+### Post-fix browser verification — 2026-12-25
+- `Browser E2E — Mộc and public UI` run `51765958062` completed successfully at commit `4db723681f1ef59caa3b425342c5761a5ce49dc4`. This is evidence that the local-checkout browser journey, including the follow-up scenario that previously failed, passed after the typed focal-entity fix.
+- `Live Browser E2E — GitHub Pages` run `51765957998` still failed the same follow-up against the deployed GitHub Pages URL. The deployed-site result therefore remains unresolved; do not treat the local browser pass as proof that the public deployment has updated.
+- Auto Update Manifests run `51766004714` completed successfully after the checkpoint reference was corrected. The generated repository map was refreshed and the workflow passed.
+- The dedicated manual RAG/DataHub regression workflow has not yet been executed, so the newly added unit/regression tests remain unverified by CI.
+
+
+## 2026-12-25 — Mộc model-free local agent direction
+
+User clarified the target: do not train an AI model, do not create weights, and do not use an LLM. Mộc should be an independent, fast local agent that produces one-shot text using its own deterministic components.
+
+A first runnable foundation now exists at `moc/agent/`:
+- Python standard-library runtime; no model inference, remote APIs, GPU, or third-party dependencies.
+- SQLite-backed local knowledge store, conversation history, feedback and preference persistence.
+- JSONL ingestion with duplicate-ID validation and upsert.
+- Bounded lexical retrieval and rule-based intent routing.
+- One-shot, evidence-based template composition with source IDs/URLs.
+- CLI entrypoint: `python -m moc.agent`.
+- Windows launcher: `Start-Moc-Agent.ps1`.
+- Tests: `tests/test_moc_local_agent.py`; CI workflow: `.github/workflows/moc-local-agent.yml`.
+
+The 254-record Quốc Âm Thi Tập corpus is prepared in the repository, but the agent does not ingest it until the user runs `--ingest` locally. No claim is made that it has been loaded into the user's local machine. The current implementation is a deterministic agent foundation, not general-purpose natural-language intelligence; generation is rule/template/evidence based. Feedback is persisted but does not yet autonomously rewrite rules or code. The OM-0 model/trainer prototype is not part of this runtime path.
+---
+
+# CHECKPOINT — Unified Retrieval v1 (2026-12-26)
+
+## Thay đổi đã ghi lên main
+
+- Thêm moc/agent/unified_retrieval.py: bộ hợp nhất ba lane literary_evidence, internal_references, conversation_context.
+- Nối LocalStore.unified_search() và MocLocalAgent.unified_search() vào lớp mới; không thay đổi công thức trong moc/agent/store.py.
+- Giữ knowledge là kho văn học canonical; bổ sung chỉ mục đường dẫn chuẩn hóa tại chỗ, không tạo bảng knowledge thứ hai.
+- source_path_norm, content_path_norm, metadata_path_norm được backfill từ metadata JSON; internal_files được bổ sung path_norm, filename_norm, directory_norm cùng các index.
+- Literary exact path ánh xạ về exact anchor 5.0 và chỉ áp dụng với đường dẫn chính thức đã gắn vào bản ghi văn học. Internal file có lane/xếp hạng riêng, không tham gia S_final văn học.
+- Candidate giữ source_store, canonical_id, tier, match_type, score, matched_branches, provenance và bản ghi nguồn. Thứ tự hiển thị theo tier trước, sau đó (-Q10(score,6), canonical_id).
+- Thêm router xác định: query có slash/backslash đánh dấu internal-file intent; query quan hệ đánh dấu path mode/H=3. Pipeline graph v1.2 vẫn là nơi thực thi BFS và kiểm soát cạnh verified.
+- DataHub search result được làm giàu metadata đường dẫn, URL, record kind, aliases và SHA-256; không thêm ranker/BM25 thứ hai.
+- Diagnostics gồm branch hit rate, branch hit map, dedup ratio, DataHub enrichment count, recall gain (0 khi chỉ hydrate metadata), zero-evidence rate và số candidate mỗi lane.
+- Thêm tests/test_moc_unified_retrieval.py và mở rộng tests/data-hub-rag-search.test.mjs.
+- CI ban đầu bắt được hai lỗi kiểm thử mới (alias fixture và conversation provenance). Conversation provenance đã được sửa; lần chạy Mộc Local Agent trên commit 4ca4808daebf372e5d05e7640e48fcb0e2877af7 báo test, smoke ingest và repository indexing đều SUCCESS. Một test tích hợp API công khai được bổ sung sau đó; phải chờ CI của commit mới nhất để xác nhận.
+- Trạng thái nghiệm thu tại checkpoint này: IMPLEMENTED — 87/87 unit tests Mộc, full ingest, repository indexing, Validate Data, Focused RAG/DataHub và Pages build/deploy đều SUCCESS theo các run được liệt kê bên dưới.
+
+## Ranh giới không được phá vỡ
+
+1. store.py v1.2-FINAL-MASTER là công thức xếp hạng văn học đóng băng.
+2. Dedup key là (source_store, canonical_id), không dedup chỉ bằng ID toàn cục.
+3. Internal files và conversation context không được đưa vào literary_evidence.
+4. Exact path anchor 5.0 chỉ dành cho official literary source/content/metadata path; không dùng cho file nội bộ.
+5. DataHub chỉ enrich metadata; không tạo ranker hoặc BM25 riêng.
+6. Feedback không sửa văn bản nguồn và không thay đổi E_rel/R².
+7. Không tự suy đoán đường dẫn, nguồn, quan hệ hoặc nội dung văn học còn khuyết.
+## Bổ sung sau vòng kiểm thử 2026-12-26
+
+- UnifiedCandidateMerger hợp nhất kết quả nhiều nhánh theo đúng cặp (source_store, canonical_id); giữ matched_branches/provenance, không gộp nhầm cùng ID ở hai kho khác nhau.
+- Query router hỗ trợ tối đa 3 biến thể xác định cho truy vấn so sánh hoặc truy vấn phân tách; route quan hệ đánh dấu H=3, còn việc BFS vẫn do retrieval.py v1.2 thực thi.
+- Metadata Jaccard và alias được ghi nhận ở tier/provenance mà không tự thêm bonus điểm vào công thức v1.2. SimHash64 chỉ tạo tối đa 3 gợi ý lexical, không tự xác nhận quan hệ variant_of.
+- Path index có SQLite triggers cho insert/update knowledge.raw_json và internal_files.path; nhận diện thêm trường DataHub file như đường dẫn chính thức.
+- GitHub Actions Mộc Local Agent run 51883660331 trên commit kiểm thử 51c18ffb1203004077b352ff7cbfea7c91e2b7d5: 86/86 tests SUCCESS; full data ingest 363 files found, 314 read, 49 empty placeholders, 618 records; repository indexing 646/646 tracked files, 10 binary, 0 read errors, 0 skipped, 2 secret values redacted.
+- Focused RAG and DataHub validation run 51883633945: SUCCESS trên commit 459502d5934df4d4259125a0ae47b9cfcb8f8039; Data validation run 51883574269: SUCCESS trên cùng commit.
+- Browser E2E — Mộc and public UI run 51883336340: SUCCESS. Live Browser E2E run 51883336345: FAILED ở bước user journey do timeout tại tests/browser-smoke.mjs:66; Pages đã được xác minh đang phục vụ đúng commit. Đây là kiểm thử trình duyệt công khai riêng, không phải lỗi unit test Mộc retrieval.
+- CI Mộc xác nhận trên commit mới nhất đã kiểm tra. Sau thay đổi tài liệu, workflow sẽ chạy lại vì README nằm trong moc/agent/; cần đối chiếu kết quả workflow sau cùng trước khi đóng checkpoint.
+## CLI và kiểm thử API
+
+- Thêm --unified-search và lệnh tương tác /unified-search (alias /search-all) để gọi EvidencePack trực tiếp. --once vẫn là luồng hỏi đáp văn học và không dùng chung với --unified-search.
+- Kiểm thử 86/86 trên commit 51c18ffb1203004077b352ff7cbfea7c91e2b7d5 đã thành công; sau đó bổ sung CLI entrypoint và kiểm thử riêng. Kết quả CI cho commit mới phải được xác nhận trước khi đóng checkpoint.
+## Kết quả nghiệm thu cuối — 2026-12-26
+
+- HEAD main đã xác minh: 87b39f0120862048dcde149156cfc690891dc621 (auto-update manifests, kế thừa toàn bộ mã triển khai đã kiểm thử).
+- Mộc Local Agent run 51883857107 trên commit 5e38964de7f53199cadc5ced62935c2fe0a5e0dc: 87/87 tests SUCCESS; smoke ingest 618 records; internal repository index 646/646 files; 0 read errors, 0 skipped, 2 secret values redacted.
+- Validate Data run 51883878892 trên HEAD 87b39f0120862048dcde149156cfc690891dc621: SUCCESS.
+- Focused RAG and DataHub validation run 51883933256 trên HEAD 87b39f0120862048dcde149156cfc690891dc621: SUCCESS.
+- GitHub Pages build/deployment run 51883878625 trên HEAD 87b39f0120862048dcde149156cfc690891dc621: SUCCESS.
+- Browser E2E — Mộc and public UI run 51883336340: SUCCESS. Live Browser E2E run 51883336345 trước đó bị timeout tại tests/browser-smoke.mjs:66 sau khi đã xác minh Pages phục vụ đúng source commit; lỗi này thuộc public browser journey, không thuộc retrieval unit/RAG tests và chưa được sửa trong phạm vi triển khai này.
+- Không sửa store.py, retrieval.py hoặc công thức BM25-MML v1.2-FINAL-MASTER. Unified Retrieval chỉ tích hợp kết quả và provenance bên ngoài scorer canonical.
+- Có thể gọi bằng Python API MocLocalAgent.unified_search(query), CLI --unified-search hoặc lệnh tương tác /unified-search. Lệnh hỏi đáp --once vẫn giữ LiteraryOnlyPolicy.
+- Trạng thái: **UNIFIED RETRIEVAL IMPLEMENTED AND CI-VALIDATED**. Live Browser E2E timeout được giữ lại như một lỗi kiểm thử trình duyệt độc lập.
+
+## 2026-12-26 — Unified Retrieval single-stream consolidation
+
+- Chuẩn hóa API `MocLocalAgent.unified_search(query)` để trả về `results` như luồng kết quả chuẩn duy nhất.
+- Một pipeline điều phối các phương pháp exact ID/title/path, FTS5 candidate generation, BM25-MML, alias, metadata Jaccard, verified Graph, Levenshtein, internal-file retrieval và conversation-context retrieval.
+- Tất cả candidate bằng chứng được hợp nhất bằng `UnifiedCandidateMerger` theo khóa `(source_store, canonical_id)`; mỗi item có `evidence_type`, `matched_branches` và `provenance`.
+- Thứ tự thống nhất: tier tăng dần, Q10(score, 6) giảm dần, source_store và canonical_id tăng dần. Đây là chính sách điều phối hiển thị, không sửa công thức Store v1.2-FINAL-MASTER hoặc coi điểm các nguồn là xác suất cùng thang.
+- Giữ `literary_evidence`, `internal_references`, `conversation_context` làm projection tương thích ngược. Tệp nội bộ/hội thoại không được nâng thành bằng chứng văn học; `ask()` vẫn chịu LiteraryOnlyPolicy.
+- SimHash vẫn là gợi ý trong diagnostics, không phải candidate evidence hoặc quan hệ đã xác minh.
+- Bổ sung kiểm thử luồng kết quả hợp nhất, nhãn nguồn, thứ tự, API công khai và CLI.
+- GitHub Actions run 51889937445 trên commit 239cb0b84de9d43c18d46fa0251006769e296292: 88/88 tests SUCCESS; full ingest 618 records từ 314 file đọc được (49 placeholder rỗng); repository index 646/646 tracked files, 0 read errors; truy vấn smoke `Nguyễn Trãi` SUCCESS.
+- Bước CI tiếp theo được mở rộng để xác minh trực tiếp `results` thay vì chỉ in lane văn học. Cần chờ workflow mới sau cập nhật YAML để xác nhận kiểm thử end-to-end trên API một luồng.
+
+### Kiểm chứng luồng chuẩn sau cùng — 2026-12-26
+
+- Mộc Local Agent run 51890107160: **SUCCESS** trên commit `b930ccb75a8615c9a19416116628980d28879994`.
+- 88/88 unit tests SUCCESS; test hợp nhất xác nhận một `results` stream có đủ ba loại `literary`, `internal_file`, `conversation`, giữ ID nguồn và thứ tự ổn định.
+- Smoke test truy vấn `Nguyễn Trãi` đã chuyển sang đọc trực tiếp `result["results"]`, kiểm tra có bằng chứng văn học và xuất danh sách thống nhất kèm `source_store`, `evidence_type`, ID, nhánh match, tier, score, title, author và source path.
+- Full ingest: 618 records từ 314 file đọc được; 49 empty placeholders được phân loại riêng.
+- Internal repository index: 646/646 tracked files; 0 read errors; 0 skipped.
+- Kết quả: API một luồng và smoke query thực tế đều SUCCESS. Không thay đổi Store v1.2-FINAL-MASTER; các projection cũ chỉ giữ để tương thích ngược.
+
+
+---
+
+## CHECKPOINT MỚI — ĐỐI SOÁT TOÀN BỘ ID, ĐƯỜNG DẪN VÀ FILE REPOSITORY (2026-12-26)
+
+### Phạm vi và commit
+
+- Repository: `thandanh83-sys/JadeVerse`
+- Branch: `main`
+- Main HEAD đã xác minh: `4016a5656d70fa55af00374993b552a906092080`.
+- Python Local Agent workflow: run `51928241650`, job SUCCESS, chạy trên snapshot ngay trước commit manifest `4016a565` (commit triển khai Mộc được kiểm thử là `6f6817e6e9f48961ebf4a3554b50f3c28cfbc118`).
+- Auto Update Manifests workflow: run `51928241732`, SUCCESS; đã tạo commit manifest `4016a565` trực tiếp trên `main`.
+
+### Đọc và lập chỉ mục repository
+
+- Git-tracked files được Python Local Agent kiểm kê: **657/657**.
+- `internal_files` đã lập chỉ mục: **657/657**; text và binary đều có mục chỉ mục; 10 file binary được xử lý theo dạng metadata/hash phù hợp, không khẳng định đã giải mã nội dung nhị phân.
+- File không đọc được: **0**; file bị bỏ qua: **0**.
+- Có **2 giá trị nhạy cảm được redaction**; không ghi bí mật plaintext vào kho nội bộ.
+- Phạm vi là Git-tracked files tại snapshot workflow; file untracked, nội dung repository con của submodule và bí mật đã che không được xem là văn bản đã đọc.
+
+### Nạp toàn bộ dữ liệu văn học và xác minh ID/path
+
+Kết quả ingest từ `data/` của cùng workflow:
+
+| Hạng mục | Kết quả |
+|---|---:|
+| File dữ liệu tìm thấy | 363 |
+| File được đọc | 314 |
+| Placeholder rỗng được bỏ qua có chủ đích | 49 |
+| Bản ghi nạp | 618 |
+| Bản ghi trong Store | 618 |
+| Bản ghi có ID + path provenance được xác minh | 618 |
+
+Quy tắc identity đã được kiểm tra cho từng bản ghi:
+
+- `_moc_source_id` phải tồn tại.
+- `_moc_source_path` phải tồn tại.
+- `_moc_repo_path == "data/" + _moc_source_path`.
+- Khóa lưu trong Store phải đúng dạng `_moc_source_path + "#" + _moc_source_id`.
+- Repository path tương ứng phải trỏ tới file tồn tại.
+
+Do đó 618/618 bản ghi đã nạp có identity/path provenance hợp lệ trong smoke test. 49 placeholder rỗng không bị tính là bản ghi có nội dung và không được tự điền.
+
+### Đối soát catalogue và liên kết dữ liệu
+
+Workflow Auto Update Manifests chạy các bước build map, strict repository map và `python tools/validate_data.py` trước khi cập nhật manifest. Kết quả validator:
+
+- 94 works.
+- 82 authors.
+- 24 genres.
+- 18 theory volumes.
+- **0 errors, 0 warnings**.
+
+Validator kiểm tra ID duy nhất và cross-domain ID, path hồ sơ tác giả theo ID, path đánh giá theo category ID + work ID, text-record/content path theo work ID, đối chiếu ID/title giữa catalogue và detail, author references và các quan hệ tác giả được phân biệt theo trường ID riêng; đồng thời kiểm tra liên kết từ hồ sơ tác giả ngược về đúng work ID, assessment path, catalogue path, text path và content path.
+
+Repository map trong cùng lần cập nhật manifest báo cáo **656 tracked files, 2,090 references, 0 unresolved static references**. Con số 656 thuộc snapshot của tiến trình tạo map; Local Agent indexing chạy trên snapshot workflow riêng và ghi nhận 657/657. Không gộp hai số thành một thống kê cùng snapshot.
+
+### Kiểm thử Mộc và DataHub
+
+- Python unit tests: **146 tests, OK**.
+- Full data ingestion: SUCCESS.
+- Graph audit: 766 nodes, 24,899 edges, 618 knowledge records, 618 record nodes, coverage 100%, 0 structural violations; 372 edges vẫn unverified và không được nâng thành quan hệ đã xác minh.
+- Feedback audit: workflow SUCCESS; số liệu feedback rỗng không được diễn giải thành bằng chứng hệ thống đã học từ phản hồi thật.
+- Unified retrieval smoke test cho “Nguyễn Trãi”: SUCCESS; DataHub bật; trả về các evidence có canonical ID và source path, bao gồm Quốc Âm Thi Tập và Bình Ngô Đại Cáo.
+- Benchmark workflow yêu cầu `datahub_policy=mandatory_on`, số case DataHub enabled phải bằng tổng số case và disabled count bằng 0.
+- Benchmark artifact: `moc-retrieval-benchmark-reports`, artifact ID `17903459143`.
+
+### Trạng thái và giới hạn
+
+- Đã hoàn tất kiểm kê/index toàn bộ Git-tracked files trong snapshot Local Agent, nạp toàn bộ tập dữ liệu mà ingest nhận diện, và kiểm tra ID/path cho 618 bản ghi.
+- Đã chạy data validator với 0 errors/0 warnings trên snapshot Auto Update Manifests.
+- Đây là bằng chứng cho snapshot và các kiểm tra cụ thể nêu trên; không có nghĩa mọi file binary đã được giải mã, mọi placeholder có nội dung, mọi văn bản gốc đều đã được xác thực học thuật, hay toàn bộ Mộc đã nghiệm thu.
+- Không tự sửa hoặc tái tạo nội dung thơ/văn bị thiếu; không tự kết luận tác giả ở hồ sơ có attribution disputed.
+- Giữ DataHub ON trong kiểm thử và vận hành bình thường. Không thay đổi Store v1.2-FINAL-MASTER.
+- Tiếp tục kiểm tra các trường hợp có nhiều record cho một work, bản văn gốc thiếu/khác nhau, attribution tranh luận, và các cạnh Graph chưa xác minh.
+
+
+---
+
+## CHECKPOINT TRIỂN KHAI — LEVENSHTEIN GATE, REGRESSION VÀ BENCHMARK (2026-12-26)
+
+### Commit và thay đổi đã xác minh
+
+- Repository: `thandanh83-sys/JadeVerse`; branch triển khai: `main`.
+- Fix Levenshtein fallback gate: commit `0e4f2c59c4c8170779dd020f1d8df3c16794b80b`.
+- Regression test cho điều kiện fallback: commit `6a881b7bb45d7ab9a209613e6445166e24f818c8`.
+- Main đã tiếp tục nhận các cập nhật sau đó; CI thành công trên commit `f0302829360def1f8b9420e000697fdf45142177`, và manifest auto-update tiếp tục chạy sau đó.
+- Thay đổi chỉ thêm điều kiện `bm25_score < EPS` trước khi Unified Retrieval tự gọi `levenshtein_score`; không thay Store v1.2, không thay trọng số hoặc công thức xếp hạng.
+
+### Nguyên nhân và kiểm chứng regression
+
+- Trong `moc/agent/unified_retrieval.py`, nhánh tự tính Levenshtein trước đó chỉ kiểm tra `lev_score <= 0` và `exact_score <= 0`, nên có thể tự mở fallback dù BM25 đã có điểm dương.
+- Đã thêm điều kiện `bm25_score < EPS` để thống nhất với fallback gate của Store v1.2.
+- Regression test `test_unified_lane_does_not_label_lev_when_bm25_is_positive` được thêm để khóa hành vi: khi BM25 dương, Unified lane không tự gắn nhánh `levenshtein`.
+- Lần workflow chạy trên commit chỉ có test mới nhưng chưa có fix code báo FAIL đúng tại assertion này (147 tests, 1 failure). Đây là lỗi thứ tự commit khi kiểm tra, không được ghi nhận là pass.
+- Sau khi fix code được đưa vào main, Mộc Local Agent workflow run `51929651406` trên commit `f0302829360def1f8b9420e000697fdf45142177` chạy **SUCCESS**, gồm **149/149 unit tests** và toàn bộ các bước smoke/ingest/audit/benchmark.
+
+### Kết quả workflow mới nhất đã kiểm tra
+
+- Mộc Local Agent run: `51929651406`, job `160555526494`, SUCCESS.
+- Auto Update Manifests trên commit fix: run `51929651432`, SUCCESS.
+- Full repository internal index: **657/657 tracked files**, 0 read errors.
+- Full data ingest: **618 knowledge records**.
+- Graph audit: **766 nodes**, **24,899 edges**, **618/618 record nodes**, coverage **100%**, **0 structural violations**; vẫn còn **372 unverified edges**, không được nâng thành verified.
+- Feedback audit: SUCCESS về cấu trúc, nhưng **0 audit entries**, **0 record targets**, **0 orphan targets**. Chưa có dữ liệu feedback thực tế để chứng minh ranking đã học/cải thiện.
+- Chinh Phụ Ngâm diagnostic và unified retrieval smoke test Nguyễn Trãi: SUCCESS.
+
+### Benchmark regression 40 case
+
+- Bộ benchmark hiện chạy có **40 case**, không phải 1.000 case.
+- DataHub: **40/40 enabled**, **0 disabled**.
+- MRR: **1.000**; Top-1 Hit Rate: **1.000**; record/work Top-1 Hit Rate: **1.000**.
+- Coverage: **1.000**; zero-evidence rate: **0.000**.
+- Exact ID accuracy@1: **1.000**; source path accuracy@1: **1.000**.
+- Abstention accuracy: **1.000** (8 abstention cases).
+- False-positive rate: **0.03125** (3.125%) — còn lỗi cần xử lý, không được che đi.
+- Mean latency: **910.712 ms**; median: **839.709 ms**; max: **2685.658 ms**.
+- Benchmark có 32 answerable cases, 8 abstention cases và 3 context-required cases. Kết quả 40 case chỉ là regression seed, không chứng minh độ bao phủ phổ quát hoặc thay thế benchmark 1.000 câu.
+- Strict precision@K dùng mẫu số K, do đó khác precision trên số kết quả thực tế; không gộp hai định nghĩa.
+
+### Trạng thái triển khai
+
+- Đã sửa và khóa regression cho việc tự kích hoạt Levenshtein trong Unified Retrieval khi BM25 đã dương.
+- Store v1.2-FINAL-MASTER không bị sửa; DataHub được bật trong toàn bộ 40 benchmark cases.
+- Chưa nghiệm thu cuối cùng: cần điều tra false-positive rate 3.125%, kiểm tra benchmark holdout mở rộng, xác minh feedback bằng dữ liệu thực, rà soát các nhánh retrieval còn lại và đối chiếu JS runtime với Python runtime.
+- Không tuyên bố benchmark 1.000 câu đã chạy; không tuyên bố feedback đã học khi audit chưa có entries.

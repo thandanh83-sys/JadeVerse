@@ -1,0 +1,329 @@
+# Mộc — System Completion Plan
+
+**Repository:** `thandanh83-sys/JadeVerse`  
+**Branch:** `main`  
+**Audit date:** 2026-12-26  
+**Baseline commit:** `10109a2ddb1f76955ec5fccbc14c1ad88abacc29`
+
+This document is the execution checklist for completing Mộc. It records verified implementation separately from outstanding acceptance work. A green workflow is evidence only for the checks that workflow actually ran.
+
+## Architecture invariants
+
+1. Mộc remains an independent native system. ChatGPT, Gemini and Groq are development/review tools only, never Runtime dependencies.
+2. Keep the existing Store v1.2-FINAL-MASTER frozen. Do not change its mathematical formula without a separately approved specification and regression baseline.
+3. Keep one retrieval pipeline per runtime. Extend existing components; do not add a parallel Store, RAG engine, DataHub corpus or ranking implementation.
+4. Preserve source identity and provenance end to end: canonical ID, primary source path, repository path, content path, metadata path, matched branch and source provenance.
+5. Keep literary evidence, internal repository files and conversation context in isolated evidence lanes.
+6. Keep the DataHub metadata candidate lane enabled by default in normal Mộc operation. The disabled mode is reserved exclusively for controlled CI ablation; do not use it as a production/runtime setting.
+7. Do not fabricate missing source text, authorship, metadata or citations.
+8. Browser JavaScript and Python Local Agent are independently executable runtimes. They share a logical data/evidence contract, not a falsely claimed identical ranking engine.
+
+## Verified baseline
+
+### Completed implementation
+
+- Structured browser input handoff: SmartInputParser/InputUnderstanding → AgenticRagPlanner → RagEngine/DataHub → Native Mộc Core.
+- Raw query preservation plus intent, focus, normalized query, core keyword, facet query, entities, reference and ambiguity forwarding.
+- Entity-aware and focus-aware query variants with a bounded query budget.
+- Python Local Agent unified result stream with isolated literary, internal-file and conversation lanes.
+- Existing Store v1.2 remains the sole Python literary scoring implementation.
+- Exact ID/title and exact source-path retrieval, metadata candidate lookup, candidate merging, deduplication and provenance preservation.
+- Existing typed graph store and verified-edge traversal are integrated into the Python retrieval path.
+- Retrieval evaluator reports record-level and work-level metrics, strict ID+path matching, evidence accuracy, false-positive rate, abstention and latency.
+- Persistent SQLite conversation memory, feedback audit/rollback and security controls exist in the Python Local Agent; their complete cross-runtime and adversarial acceptance remains open.
+- A reviewed 40-query integration fixture exists at `tests/fixtures/moc-retrieval-realworld-40.jsonl`.
+
+### Latest verified CI at audit time
+
+- Main commit: `10109a2ddb1f76955ec5fccbc14c1ad88abacc29`.
+- Browser E2E: run `51915054339`, success; integration tests, Service Worker cache contract and browser smoke all completed.
+- Focused RAG/DataHub validation: run `51915123074`, success; module syntax and focused JavaScript regressions completed.
+- Data validation: run `51915073085`, success.
+- Pages build/deployment: run `51915072827`, success.
+- Python Local Agent's latest documented full run: `51910986793`, 136 tests passed, full data ingestion, repository indexing, benchmark reports and unified-search smoke test succeeded. This run predates the current baseline commit and must be rerun after implementation changes.
+
+### Retrieval benchmark interpretation
+
+The documented 40-case reviewed integration fixture contains 32 answerable cases and 8 expected abstentions. Its latest documented report records 92.19% record Recall@1, 100% record Recall@3/@5, 100% exact-ID accuracy@1, 100% source-path accuracy@1, 0% record/work false-positive rates, 100% abstention accuracy and 100% answer-evidence accuracy@1/@3. These are results for this reviewed fixture only, not a statistical guarantee for all corpus queries.
+
+Record Recall@1 below 100% is not automatically a bug: some labels require multiple relevant works, and record-level recall differs from work-level recall. Do not change metric definitions or ranking just to force 100%.
+
+## Execution phases
+
+### P0 — Input and retrieval integration
+**Status: Implemented; browser CI verified.**
+
+- [x] Structured InputUnderstanding context reaches the browser RAG planner.
+- [x] Preserve the original query for exact ID/path resolution.
+- [x] Entity/focus/facet-aware variants remain bounded.
+- [x] Browser integration and smoke tests pass.
+
+### P1 — Unified retrieval acceptance
+**Status: Implemented baseline; broader acceptance remains open.**
+
+- [x] Existing Python retrieval branches use the canonical unified result stream.
+- [x] Literary/internal/conversation evidence lanes remain isolated.
+- [x] ID and full source path are evaluated together.
+- [x] Store v1.2 remains frozen and authoritative for Python literary scores.
+- [ ] Expand independently reviewed labels beyond the current 40-case seed set.
+- [ ] Add reviewed paraphrase, typo, ambiguous entity, incomplete source, multi-hop graph and adversarial query cases.
+- [ ] Run paired DataHub-on/DataHub-off evaluation on identical labels and corpus snapshots; report per-group recall, precision, false positives and latency.
+- [ ] Publish record-level and work-level metrics separately, with confidence intervals only when sample size and sampling design justify them.
+- [ ] Profile retrieval latency before optimizing.
+
+### P2 — Data and Knowledge integrity
+**Status: Existing ingestion and ID/path checks; full corpus audit remains open.**
+
+- [ ] Audit every tracked data file and every ingested record.
+- [ ] Verify stable IDs, primary paths, repository paths, content paths and metadata paths.
+- [ ] Detect duplicate IDs, broken references, orphan works/authors, missing text and invalid genre placement.
+- [ ] Produce a non-destructive machine-readable audit report.
+- [ ] Never auto-fill missing literary text or infer disputed authorship.
+
+### P3 — Graph acceptance
+**Status: Typed graph integrity audit and additional traversal regression tests implemented; corpus-wide relationship acceptance remains open.**
+
+- [x] Add a non-destructive graph integrity report for node coverage, orphan/missing endpoints, endpoint type mismatches, invalid relationship types/weights and missing provenance.
+- [x] Report unverified edges separately; traversal continues to require verified edges.
+- [x] Add regression tests for multi-hop traversal, cycles, missing endpoints and invalid edge provenance.
+- [ ] Validate relationship coverage against the full canonical data corpus.
+- [ ] Add reviewed ambiguous-entity and multi-hop benchmark cases.
+- [ ] Ensure graph-derived candidates retain original source ID/path and never become unsupported literary facts.
+
+### P4 — Reasoning and evidence validation
+**Status: Bounded reasoning traces and template composition exist; end-to-end claim validation remains open.**
+
+- [ ] Define claim-to-evidence output schema.
+- [ ] Validate every factual claim against one or more retrieved source spans/records.
+- [ ] Detect conflicting sources and disputed attributions.
+- [ ] Add explicit insufficient-evidence and abstention paths.
+- [ ] Test multi-document comparison and analysis without introducing remote LLM dependencies.
+
+### P5 — Memory and feedback
+**Status: Python persistence and feedback audit/lifecycle tests implemented; full cross-runtime acceptance remains open.**
+
+- [x] Test feedback correction semantics: audit log retains each rating while one latest target vote per turn/record drives ranking.
+- [x] Test feedback persistence across SQLite process reopen and full rollback of audit, targets and feedback flags.
+- [x] Add a privacy-safe feedback audit report with rating totals, target totals, orphan-target detection and ranking counts; notes are excluded.
+- [x] Keep ranking feedback bounded by the frozen Store v1.2 `feedback_tanh` contract.
+- [ ] Test memory migrations, reference resolution, memory updates and contradiction handling across restarts.
+- [ ] Define browser memory persistence separately; do not assume Python SQLite is available to GitHub Pages.
+
+### P6 — Runtime, security and UI
+**Status: Components exist; cross-runtime and adversarial acceptance remains open.**
+
+- [ ] Test Browser and Python runtime contract parity for identity, paths, evidence and abstention.
+- [ ] Keep ranking differences explicit; do not claim score parity without a dedicated parity suite.
+- [ ] Test prompt-injection quarantine, secret redaction, tool deny-by-default and evidence-lane isolation.
+- [ ] Test timeout, cancellation, corrupted files, empty corpus and recovery.
+- [ ] Run browser E2E and local-agent integration against the same reviewed test scenarios.
+
+### P7 — Final acceptance
+**Status: Not accepted.**
+
+- [ ] Full Python test suite and full ingestion pass on the final main SHA.
+- [ ] Focused JavaScript tests and Browser E2E pass on the final main SHA.
+- [ ] Data audit has no unexplained identity/path violations.
+- [ ] Benchmark reports include reviewed labels and failure analysis.
+- [ ] Security, memory, graph, reasoning and runtime gates pass.
+- [ ] Publish a final acceptance report listing exact commit, workflow IDs, metrics, known limitations and unresolved defects.
+
+## DataHub operating decision
+
+**Decision: DataHub metadata retrieval stays enabled by default.** The normal benchmark and production construction use the default `include_datahub_metadata=True`. The `--disable-datahub-metadata` option is retained only for paired CI ablation/control experiments; it must not be used for ordinary Mộc runs. A regression test locks the default to enabled.
+
+## Immediate next implementation batch
+
+1. Finish and inspect the current full `Mộc Local Agent` workflow, including the paired DataHub metadata ablation artifact.
+2. Run `--graph-audit` against the fully ingested repository data and review all graph integrity violations and unverified edges.
+3. Run `--feedback-audit` against a persistent local database and confirm that corrections, restart recovery and rollback behave as tested.
+4. Expand reviewed graph and feedback scenarios only from verified source records and observed user feedback; do not fabricate labels.
+5. Continue with Knowledge corpus integrity, Reasoning/Evidence Validator and Runtime/Security acceptance without changing Store v1.2 scoring speculatively.
+
+## Completion rule
+
+A phase is complete only when implementation, tests, CI evidence and a documented failure/limitation review all exist on the same final commit. This plan is not a claim that all phases are already implemented or accepted.
+
+
+---
+
+## Live execution baseline — 2026-12-26 (commit 976a71c)
+
+This addendum supersedes older baseline numbers above where they conflict. It records the same-commit GitHub Actions evidence inspected before the next implementation batch.
+
+### Verified workflow evidence
+
+- Repository: `thandanh83-sys/JadeVerse`
+- Branch: `main`
+- Commit: `976a71c058b2aa85dd54e8b6f6290b34fd25db32`
+- Mộc Local Agent workflow run: `51926279795` — SUCCESS.
+- Auto Update Manifests run: `51926279695` — SUCCESS.
+- Completed Mộc job steps include unit tests, full data ingestion, typed Graph audit, Feedback audit, Chinh Phụ Ngâm source/candidate diagnosis, isolated Git-tracked repository indexing, three labelled retrieval benchmarks, benchmark artifact upload, and Nguyễn Trãi unified-search smoke test.
+- Benchmark artifact: `moc-retrieval-benchmark-reports`, artifact ID `17904141400`, produced by the same commit.
+
+### Same-commit reviewed 40-case baseline
+
+DataHub was enabled for all 40 cases. The artifact reports:
+
+| Metric | Result |
+|---|---:|
+| Top-1 Hit Rate | 100% |
+| MRR | 100% |
+| Record Recall@1 | 92.1875% |
+| Record Recall@3 / @8 | 100% |
+| Work Recall@1 | 92.1875% |
+| Work Recall@3 / @8 | 100% |
+| Precision@1 | 100% |
+| Precision@3 / @8 | 98.9583% |
+| Exact ID accuracy@1 | 100% |
+| Source path accuracy@1 | 100% |
+| False-positive rate | 1.0417% |
+| Abstention accuracy | 100% |
+| Answer-evidence accuracy@1 | 100% |
+| Mean latency | 996.332 ms |
+| Maximum latency | 2926.122 ms |
+
+Interpretation: Top-1 success and MRR do not mean every relevant record was returned at rank 1. Multi-record author/comparison cases explain why record/work Recall@1 can be below 100% while the first result is relevant. Precision below 100% at larger K and the measured false-positive rate remain genuine review items; do not change evaluator definitions to conceal them.
+
+### Current Graph and Feedback audit
+
+- Graph: 766 nodes, 24,899 edges, 618 knowledge records, 618 record nodes, record-node coverage 100%, 0 structural violations.
+- Unverified Graph edges: 372. They remain audit-only and are not promoted into verified relationship evidence.
+- Feedback: 0 audit entries, 0 active targets, 0 orphan targets. The audit is structurally valid, but there is no live feedback sample from which to claim measured ranking improvement.
+
+### Source-data diagnosis
+
+The same-commit Chinh Phụ Ngâm diagnostic found three distinct records for the same work: catalogue/assessment/text source. The canonical text record has 14,726 body characters and 423 lines and contains the second queried source line; the assessment and catalogue records do not. For the query “khách má hồng nhiều nỗi truân chuyên”, the canonical text record enters C0 and the candidate set, and the contiguous body phrase branch admits it. For “thuở trời đất nổi cơn gió bụi”, the target enters C0/candidates with BM25 score 25.5755 but is not admitted by the body-phrase branch. This is an evidence-branch distinction, not proof that the source text is absent.
+
+### Next execution gates
+
+1. Inspect every per-case false positive and candidate-stage trace from the 40-case artifact; classify candidate generation, evidence gate, deduplication, or label defects before changing ranking.
+2. Complete the full data audit across catalogue, assessment, text, author, genre, and cross-file references. Preserve missing/uncertain source text; never auto-reconstruct.
+3. Review the 372 unverified Graph edges by provenance and relationship type; retain them as unverified until supported by source evidence.
+4. Extend reviewed benchmark coverage for paraphrase, ambiguous identity, incomplete text, multi-hop relationship, multi-file works, and adversarial/hard-negative cases. Keep tuning and holdout labels separate.
+5. Complete claim-to-source-span validation, memory restart/contradiction tests, and browser/Python runtime security acceptance.
+6. Keep DataHub mandatory ON for all normal tests and acceptance. Any OFF run is an isolated ablation control only.
+7. Keep Store v1.2 frozen. All changes must be justified by a reproduced defect and pass the existing frozen-formula regression suite.
+
+No final acceptance is granted by this addendum. The 40-case fixture remains a reviewed regression seed, not proof of universal 100% retrieval.
+
+---
+
+## Independent source cross-check — 2026-12-26
+
+Audit snapshot: `main` at `2c9325daf1454f23f438b6afbe318f4b6df3e2f0` (before the regression-test commit below).
+
+The supplied external technical report was checked against the current source files and the frozen mathematical specification. Three reported P0 defects are **not reproduced** in this snapshot:
+
+1. **Duplicate top-level functions in `moc/agent/store.py`:** AST inspection found one top-level definition per function name. The functions specifically named in the report (`bm25_mml_scores`, `metadata_jaccard`, `exact_match_score`, `levenshtein_score`, `source_quality`, `verification_status`) are not duplicated. A regression test now guards this invariant.
+2. **Double application of verification/completeness in Energy:** `rank_candidates()` computes `M = source_quality × D_time` at lines 684–692, then applies `verification_quality × completeness` once in `raw_final` at lines 722–727. This matches `MATHEMATICAL_SPEC.md` and the v1.2 checkpoint. The report's claimed double multiplication is contradicted by the executable code.
+3. **Levenshtein fallback condition:** `MocKnowledgeIndex.score_query()` only scores candidates with no exact hit and BM25 below `EPS`; `rank_breakdowns()` applies the same fallback condition when it must derive Levenshtein scores. The report's claim that retrieval computes it for every candidate with query tokens is incomplete.
+
+The current tests already include dedicated checks for B3 (verification not double-counted), fallback-only Levenshtein, metadata Jaccard, and the frozen v1.2 scoring behavior. No Store formula or ranking behavior was changed in this audit batch.
+
+### Changes in this audit batch
+
+- Added `test_store_has_one_canonical_definition_per_top_level_function` to `tests/test_moc_retrieval.py`.
+- The test parses `store.py` with Python AST and fails if a top-level function name is defined more than once.
+- Store v1.2 remains unchanged. DataHub remains mandatory ON for normal ingestion and benchmark workflows.
+
+### Remaining work — implementation and acceptance
+
+- Inspect the current GitHub Actions result for the test commit and retain its exact SHA/run ID.
+- Review the full retrieval benchmark artifact case-by-case; classify false positives and missed records before changing candidate or ranking logic.
+- Audit all data files and record identity/path/provenance, including aggregate files and multiple records per work.
+- Review unverified Graph edges without promoting them to verified.
+- Add claim-to-source-span validation and contradiction-aware evidence handling.
+- Complete persistent-memory restart/migration/contradiction and feedback ranking/rollback acceptance.
+- Run Browser E2E and Python Local Agent regression/security checks against the same reviewed scenarios.
+- Keep the 40-case suite as a regression seed; do not represent it as a 1,000-case benchmark or universal accuracy proof.
+
+No final acceptance is granted by this audit. Any subsequent formula change requires a reproduced defect, an approved specification change, and same-commit regression evidence.
+---
+
+## Execution checkpoint — 2026-12-26 (provenance, graph, DataHub and benchmark gates)
+
+### Implemented on `main`
+
+- Store v1.2 mathematical specification and scoring formulas were not changed.
+- `AgentResult` now carries structured `evidence_sources`: record ID, source ID, source path, repository path, identity status, extracted-body SHA-256 and character count. The same references are copied into `reasoning_trace`.
+- When source ID/path metadata exists but does not satisfy `record_id == source_path + '#' + source_id` or `repository_path == 'data/' + source_path`, the retrieved record is quarantined and a security event is recorded. Missing provenance is marked as missing, not fabricated.
+- Output attestation now signs a canonical digest of both evidence IDs and evidence-source references. A path/hash change invalidates the attestation.
+- Browser RAG now returns explicit DataHub status/failure metadata. Critical detail/original-text/required-graph failures stop answer synthesis and return `moc-rag-degraded`; aborts remain aborts.
+- Typed Graph construction now creates a record node for every knowledge row, including `poetry_collection` metadata. BM25 continues to exclude collection records; this change only repairs Graph identity coverage.
+- Added a source-grounded 1,000-case benchmark contract manifest and validator. It requires unique query IDs, category counts, explicit abstention labels, forbidden IDs, acceptance rules, existing `data/` paths and exact source excerpts. It never generates ground truth from current retrieval output.
+- The 1,000-case benchmark manifest is `planned_not_populated`; no 1,000-case JSONL or human-reviewed ground truth is claimed to exist yet.
+- Feedback already had deterministic tests for ranking changes, one effective vote per turn/record, rollback and reset; those existing behaviors remain in place.
+
+### Verified CI evidence
+
+- Python Local Agent run `51931200665` (run #432): unit tests passed; benchmark-validator syntax/tests passed; full data ingestion passed; Graph integrity audit passed; feedback audit passed; Chinh Phụ Ngâm diagnostic passed; repository file indexing passed. Benchmark stage was still running at checkpoint time.
+- In that run's full ingestion snapshot: 363 data files found, 314 read, 49 empty placeholders skipped; 1,192 records read and 1,192 record IDs/source paths checked. Do not treat empty placeholders as missing text to be auto-filled.
+- Graph audit after collection-node fix passed. Prior failing snapshot had 1 missing record node for `quoc-am-thi-tap.json#quoc-am-thi-tap`; fix includes collection metadata nodes without adding them to BM25.
+- Python Local Agent run `51931279681` (run #437): unit tests, benchmark contract checks, full data ingestion, Graph audit and feedback audit passed; remaining diagnostics/index/benchmark/smoke steps were still running at checkpoint time.
+- Focused RAG/DataHub workflow run `51930975275` passed syntax and focused regression tests after the DataHub degradation handling change.
+- A prior Local Agent run `51931061785` failed Graph audit with the missing collection record node; this was reproduced and corrected, not waived.
+- A prior test run failed because a test expected an explicit uncertain-attribution qualifier to be stripped. The test was corrected to require that any returned attribution is explicitly `disputed` and never `datahub_author`.
+
+### Remaining acceptance gates
+
+- Wait for and inspect the final benchmark artifacts from current Local Agent runs. Existing 8-case and 40-case fixtures remain smoke/regression seeds, not the 1,000-case acceptance benchmark.
+- Complete a manually reviewed 1,000-case JSONL with the exact category distribution in `tests/fixtures/moc-retrieval-1000.manifest.json`; each label must cite a real source excerpt.
+- Re-run Auto Update Manifests after the benchmark workflow path reference was split into safe path components; the previous manifest run still scanned the earlier literal/prefix and failed.
+- Run the new attestation-source test and all Python tests on the latest commit; verify the new runtime workflow on the same commit.
+- Continue the 372/1,016 unverified-edge review by provenance; do not promote any edge to verified solely to raise coverage.
+- Finish claim-to-source-span checks for answer sentences, Memory restart/contradiction acceptance, feedback rollback under ranking regressions, and corpus-expansion rank-stability tests.
+- No final Level 1/2/3 acceptance is granted until all required gates pass on a single reviewed commit. DataHub remains mandatory ON in benchmark runs.
+---
+
+## Benchmark and Graph acceptance checkpoint — 2026-12-26
+
+### Verified on run #472 (`51933515831`, commit `c4a7c54d51cdcd0adf150c9f6a83b7a55af12107`)
+
+**40-case real-world regression seed** (DataHub enabled 40/40; disabled 0):
+- MRR 1.000; top-1 hit rate 1.000.
+- Primary Recall@1 91.67%; Recall@3 and Recall@8 100%.
+- Primary Precision@1/@3/@8 100%; FPR 0%; abstention accuracy 100%.
+- Record-mode answerable cases: 25; work-mode answerable cases: 7.
+- Record Recall@1/@3/@8: 100% / 100% / 100%. Work Recall@1: 61.90%; Work Recall@3/@8: 100%. The lower work Recall@1 reflects multi-target author/comparison queries; it is not interchangeable with top-1 hit rate.
+- Mean latency approximately 1.13 s; maximum approximately 3.48 s.
+
+**8-case real-world scenario seed** (DataHub enabled 8/8; disabled 0):
+- MRR 1.000; top-1 hit rate 1.000.
+- Primary Recall@1 73.81%; Recall@3 and Recall@8 100%.
+- Primary Precision@1/@3/@8 100%; FPR 0%; abstention accuracy 100%.
+- Work Recall@1 80.56%; Work Recall@3/@8 100%. Record-mode Recall@1 33.33%, Recall@3/@8 100%; the record-mode case explicitly requests multiple source records for one work.
+- Mean latency approximately 1.56 s; maximum approximately 3.23 s.
+
+Metrics are now aggregated according to each case's declared `evidence_mode` (`record` or `work`). Record and work metrics remain separately visible. A Recall@1 below 100% on multi-target queries is mathematically expected when K=1 can return only one item; do not relabel top-1 hit rate as Recall@1.
+
+### Graph audit
+
+- 1,191 knowledge records; 1,191 typed record nodes; node coverage 100%.
+- 1,414 total nodes; 42,951 edges; 0 structural violations.
+- 1,016 edges remain unverified, grouped as: `author_of` 155, `written_by` 155, `has_edition` 280, `has_status` 418, `in_genre` 8.
+- Unverified edges are reported by type and sample, remain `verified=0`, and are excluded from verified Graph traversal. No automatic promotion was performed.
+
+### Feedback audit
+
+- Audit entries: 0; feedback targets: 0; orphan targets: 0.
+- This confirms a clean store, not an active user feedback history. Ranking-change, deduplication, rollback and reset behavior is covered by unit tests; live feedback effectiveness cannot be inferred without actual ratings.
+
+### Benchmark contract
+
+- `tools/validate_moc_benchmark.py` enforces 1,000 cases with the exact eight-category distribution, unique query IDs, explicit `record`/`work` evidence mode, work IDs, relevant and forbidden IDs, abstention labels, acceptance rules, human approval status/timestamp, existing data paths, exact source excerpts and excerpt SHA-256.
+- The 1,000-case JSONL remains unpopulated. The workflow explicitly skips it rather than inventing labels. The existing 8-case and 40-case fixtures are regression seeds only.
+
+### New full-corpus source audit
+
+- Added `tools/audit_moc_data_integrity.py` to compare every ingested record against its original source JSON: ID, source path, repository path, title, author and extracted body hash.
+- Run #475 showed the audit step itself could not start because the script lacked the repository root on `sys.path`; this was fixed. Run #478 now passes the audit step in report-only mode. Its detailed JSON report must be inspected before switching the workflow to strict mode.
+- Current ingestion snapshot: 363 data files found, 314 read, 49 empty placeholders skipped; 1,191 records ingested and 1,191 ID/path identities checked. The separate content audit is the next gate; do not claim content integrity 100% until its error count is zero.
+
+### Remaining work
+
+- Inspect the full data integrity audit JSON and resolve every source-object, metadata or body mismatch before enabling strict mode.
+- Complete the manually reviewed 1,000-case benchmark; no synthetic or self-labelled ground truth is accepted.
+- Review and verify or quarantine the 1,016 unverified Graph edges by source provenance; keep them excluded from factual traversal.
+- Continue stress, memory contradiction and multi-session isolation checks; the concurrent test now uses a separate SQLite connection per worker thread.
+- Do not grant Level 1/2/3 final acceptance until all gates pass on one reviewed commit.

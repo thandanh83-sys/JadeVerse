@@ -1,0 +1,2026 @@
+"""A standalone, deterministic, model-free Mộc agent.
+
+Standard-library only: local SQLite memory, bounded lexical retrieval,
+rule-based planning, and one-shot evidence-based text composition.
+No model weights, GPU, external API, or remote inference.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import secrets
+import sqlite3
+import subprocess
+import unicodedata
+from collections import Counter
+from dataclasses import dataclass, asdict, field
+from html import unescape
+from pathlib import Path
+from typing import Any
+
+from .security import (LiteraryOnlyPolicy, OutputAttestor, SecuritySkillRegistry,
+                       ToolInvocationPolicy, UntrustedContentScanner)
+from .store import (
+    completeness_status, compute_flags_static, normalize_text as store_normalize,
+    sha256_record, simhash64, source_quality, verification_status,
+)
+from .reasoning import ReasoningTrace
+from .tool_gateway import ToolGateway
+
+
+def normalize(text: str) -> str:
+    value = str(text or "").lower().replace("đ", "d")
+    value = unicodedata.normalize("NFD", value)
+    value = "".join(ch for ch in value if unicodedata.category(ch) != "Mn")
+    return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9\s]", " ", value)).strip()
+
+
+def tokens(text: str) -> list[str]:
+    ignored = {"va", "la", "cua", "cho", "trong", "mot", "nhung", "cac",
+               "toi", "ban", "gi", "nao", "hay", "ve", "voi", "tu"}
+    return [t for t in normalize(text).split() if len(t) > 1 and t not in ignored]
+
+
+def _plain_text(value: Any) -> str:
+    """Convert nested JSON text fields and HTML fragments into searchable text."""
+    if value is None or isinstance(value, (bool, int, float)):
+        return ""
+    if isinstance(value, str):
+        text = re.sub(r"<(script|style)\b[^>]*>.*?</\1>", " ", value,
+                      flags=re.IGNORECASE | re.DOTALL)
+        text = re.sub(r"<[^>]+>", " ", text)
+        return re.sub(r"\s+", " ", unescape(text)).strip()
+    if isinstance(value, list):
+        return "\n".join(part for item in value if (part := _plain_text(item)))
+    if isinstance(value, dict):
+        return "\n".join(
+            f"{key}: {part}" for key, item in value.items()
+            if not str(key).startswith("_") and (part := _plain_text(item))
+        )
+    return ""
+
+
+def _pick(item: dict[str, Any], *keys: str) -> str:
+    for key in keys:
+        value = item.get(key)
+        if isinstance(value, (str, int, float)) and str(value).strip():
+            return str(value).strip()
+    return ""
+
+
+def _primary_author(value: Any) -> str:
+    """Strip descriptive parentheses, but preserve authorship uncertainty."""
+    text = str(value or "").split(";", 1)[0].strip()
+    match = re.search(r"\(([^()]*)\)\s*$", text)
+    if match:
+        qualifier = match.group(1).casefold()
+        uncertainty_markers = (
+            "tác phẩm được gán", "gán cho", "quy thuộc", "tranh luận",
+            "chưa xác định", "nghi vấn", "attributed", "disputed",
+            "uncertain", "possibly", "traditional attribution",
+        )
+        if any(marker in qualifier for marker in uncertainty_markers):
+            return text
+    return re.sub(r"\s*\([^()]*\)\s*$", "", text).strip()
+
+
+def _record_kind(item: dict[str, Any]) -> str:
+    explicit = _pick(
+        item, "recordKind", "record_kind", "entityType", "entity_type",
+        "_moc_record_kind",
+    ).lower()
+    if explicit in {"poetry_collection", "poem_collection", "collection", "tap_tho"}:
+        return "poetry_collection"
+    if explicit in {"poem", "poetry_work", "individual_poem", "tac_pham_tho"}:
+        return "poem"
+    if _pick(item, "collectionId", "collection_id") and _pick(item, "collectionTitle", "collection_title"):
+        return "poem"
+    return "literary_work"
+
+
+def _moc_system_version() -> str | None:
+    version_file = Path(__file__).resolve().parents[2] / "VERSION"
+    try:
+        value = version_file.read_text(encoding="utf-8").strip()
+    except OSError:
+        return None
+    return value or None
+
+
+def _record_body(item: dict[str, Any]) -> str:
+    """Index every non-internal field, including nested metadata and text."""
+    parts = []
+    for key, raw in item.items():
+        if str(key).startswith("_"):
+            continue
+        value = _plain_text(raw)
+        if value:
+            parts.append(f"{key}: {value}")
+    return "\n".join(parts)
+
+def _evidence_source_ref(record: dict[str, Any]) -> dict[str, Any]:
+    """Build an auditable source reference without inventing missing provenance."""
+    raw_value = record.get("raw_json")
+    try:
+        raw = json.loads(raw_value) if isinstance(raw_value, str) else {}
+    except (TypeError, json.JSONDecodeError):
+        raw = {}
+    if not isinstance(raw, dict):
+        raw = {}
+    source_path = str(raw.get("_moc_source_path") or "").strip().replace("\\", "/")
+    source_id = str(raw.get("_moc_source_id") or "").strip()
+    repository_path = str(raw.get("_moc_repo_path") or "").strip().replace("\\", "/")
+    record_id = str(record.get("id") or "")
+    if source_path and source_id:
+        identity_mode = str(raw.get("_moc_identity_mode") or "")
+        composite_match = record_id == f"{source_path}#{source_id}"
+        source_id_match = (
+            identity_mode == "source_id_with_path" and record_id == source_id
+        )
+        identity_status = (
+            "verified"
+            if (composite_match or source_id_match)
+            and repository_path == f"data/{source_path}"
+            else "mismatch"
+        )
+    else:
+        identity_status = "missing_provenance"
+    body = str(record.get("body") or "")
+    excerpt = body[:500]
+    status_values = " ".join(str(raw.get(key) or "") for key in (
+        "sourceStatus", "source_status", "recordStatus", "record_status",
+        "externalTextStatus", "contentReferenceStatus", "content_reference_status",
+        "textStatus", "text_status",
+    )).strip().lower()
+    if any(marker in status_values for marker in ("copyright_restricted", "copyright-restricted")):
+        source_status = "restricted"
+    elif any(marker in status_values for marker in ("catalog_reference_only", "catalog-reference-only")):
+        source_status = "metadata_only"
+    elif any(marker in status_values for marker in ("complete", "incomplete", "verified", "unverified", "transcribed")):
+        source_status = "available"
+    else:
+        source_status = "unknown"
+    content_status = (
+        "original_text_verified" if bool(body.strip()) and identity_status == "verified" and str(
+            raw.get("contentReferenceStatus") or raw.get("content_reference_status") or ""
+        ).strip().lower() == "verified"
+        else ("available_unverified" if body.strip() else ("excerpt_only" if raw.get("excerpt") else "missing"))
+    )
+    rights_note = str(raw.get("rightsNote") or raw.get("rights_note")
+                      or raw.get("license") or record.get("rights_note") or "").strip()
+    explicit_rights_status = str(raw.get("rightsStatus") or raw.get("rights_status") or "").strip().lower()
+    if explicit_rights_status in {"restricted", "public_domain", "licensed", "permission_granted", "unknown"}:
+        rights_status = explicit_rights_status
+    elif "copyright_restricted" in status_values or "copyright-restricted" in status_values:
+        rights_status = "restricted"
+    elif rights_note:
+        rights_status = "declared"
+    else:
+        rights_status = "unknown"
+    content_reference_status = str(
+        raw.get("contentReferenceStatus") or raw.get("content_reference_status") or "unknown"
+    )
+    return {
+        "record_id": record_id,
+        "source_id": source_id or None,
+        "source_path": source_path or None,
+        "repository_path": repository_path or None,
+        "identity_status": identity_status,
+        "extracted_body_sha256": hashlib.sha256(body.encode("utf-8")).hexdigest(),
+        "extracted_body_chars": len(body),
+        "source_excerpt": excerpt,
+        "source_excerpt_start_char": 0,
+        "source_excerpt_end_char": len(excerpt),
+        "source_excerpt_sha256": hashlib.sha256(excerpt.encode("utf-8")).hexdigest(),
+        "content_available": bool(body.strip()),
+        "content_verified": bool(body.strip()) and identity_status == "verified"
+            and content_reference_status.strip().lower() == "verified",
+        "content_reference_status": content_reference_status,
+        "source_store": "sqlite_knowledge",
+        "canonical_id": record_id,
+        "evidence_lane": "literary_evidence",
+        "source_status": source_status,
+        "content_status": content_status,
+        "rights_status": rights_status,
+        "rights_note": rights_note or None,
+        "provenance": {
+            "ingestion_mode": raw.get("_moc_ingestion_mode"),
+            "identity_mode": raw.get("_moc_identity_mode"),
+            "source_id": source_id or None,
+            "source_path": source_path or None,
+            "repository_path": repository_path or None,
+        },
+    }
+
+
+@dataclass
+class AgentResult:
+    answer: str
+    intent: str
+    evidence_ids: list[str]
+    source_urls: list[str]
+    confidence: float
+    turn_id: int | None = None
+    mode: str = "native-rule-agent"
+    verification_code: str = ""
+    verified: bool = False
+    reasoning_trace: dict[str, Any] = field(default_factory=dict)
+    evidence_sources: list[dict[str, Any]] = field(default_factory=list)
+    evidence_contract: dict[str, Any] = field(default_factory=lambda: {"version":"moc.evidence.v1","status":"empty","selectedIds":[],"items":[]})
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+class LocalStore:
+    def __init__(self, db_path: str | Path):
+        self.path = Path(db_path).expanduser()
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.db = sqlite3.connect(str(self.path))
+        self.db.row_factory = sqlite3.Row
+        self.db.execute("PRAGMA journal_mode=WAL")
+        self.db.execute("PRAGMA synchronous=NORMAL")
+        self.system_version = _moc_system_version()
+        self.db.executescript("""
+            CREATE TABLE IF NOT EXISTS knowledge (
+                id TEXT PRIMARY KEY, title TEXT NOT NULL, author TEXT,
+                poem_number TEXT, body TEXT, text_status TEXT, source_url TEXT,
+                source_edition TEXT, rights_note TEXT, raw_json TEXT NOT NULL,
+                record_kind TEXT NOT NULL DEFAULT 'literary_work'
+            );
+            CREATE TABLE IF NOT EXISTS turns (
+                id INTEGER PRIMARY KEY AUTOINCREMENT, query TEXT NOT NULL,
+                answer TEXT NOT NULL, intent TEXT NOT NULL, evidence_ids TEXT NOT NULL,
+                system_version TEXT,
+                result_snapshot_json TEXT NOT NULL DEFAULT '{}',
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            );
+            CREATE TABLE IF NOT EXISTS feedback (
+                id INTEGER PRIMARY KEY AUTOINCREMENT, turn_id INTEGER,
+                rating TEXT NOT NULL, note TEXT NOT NULL DEFAULT '',
+                query_id TEXT, system_version TEXT, result_snapshot_sha256 TEXT,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            );
+            CREATE TABLE IF NOT EXISTS feedback_targets (
+                turn_id INTEGER NOT NULL, record_id TEXT NOT NULL,
+                rating TEXT NOT NULL, note TEXT NOT NULL DEFAULT '',
+                query_id TEXT, system_version TEXT, result_snapshot_sha256 TEXT,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE(turn_id, record_id)
+            );
+            CREATE INDEX IF NOT EXISTS idx_feedback_targets_record
+                ON feedback_targets(record_id, rating);
+            CREATE TABLE IF NOT EXISTS preferences (
+                key TEXT PRIMARY KEY, value TEXT NOT NULL,
+                updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            );
+            CREATE TABLE IF NOT EXISTS security_events (
+                id INTEGER PRIMARY KEY AUTOINCREMENT, event_type TEXT NOT NULL,
+                source_ref TEXT NOT NULL, content_digest TEXT NOT NULL,
+                decision TEXT NOT NULL, indicators TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            );
+            CREATE TABLE IF NOT EXISTS internal_files (
+                path TEXT PRIMARY KEY, extension TEXT NOT NULL,
+                content TEXT NOT NULL, content_sha256 TEXT NOT NULL,
+                byte_size INTEGER NOT NULL, redactions INTEGER NOT NULL DEFAULT 0,
+                indexed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            );
+        """)
+        columns = {row["name"] for row in self.db.execute("PRAGMA table_info(knowledge)")}
+        if "record_kind" not in columns:
+            self.db.execute(
+                "ALTER TABLE knowledge ADD COLUMN record_kind TEXT NOT NULL DEFAULT 'literary_work'"
+            )
+        self._init_v12_metadata_schema()
+        self._ensure_feedback_provenance_schema()
+        self._migrate_feedback_targets()
+        self._refresh_all_feedback_flags()
+        self.db.commit()
+        from .retrieval import MocKnowledgeIndex
+        self.index = MocKnowledgeIndex(self.db)
+        self.index.rebuild_fts_index()
+        self.index.rebuild_relations_from_corpus()
+        from .unified_retrieval import UnifiedRetrieval
+        self.unified_retrieval = UnifiedRetrieval(
+            self.db, self.index,
+            feedback_counts_provider=self._feedback_counts_snapshot,
+        )
+        self.last_reasoning_trace: dict[str, Any] = {}
+        self.last_ranking_breakdown: dict[str, dict[str, float]] = {}
+        self.last_top_ids: list[str] = []
+        self.last_related_ids: list[str] = []
+        self.last_evidence_budgets: dict[str, int] = {}
+
+    def _init_v12_metadata_schema(self) -> None:
+        """Migrate the existing knowledge table in place; never duplicate corpus data."""
+        columns = {
+            row["name"] for row in self.db.execute("PRAGMA table_info(knowledge)")
+        }
+        additions = {
+            "id_norm": "TEXT NOT NULL DEFAULT ''",
+            "title_norm": "TEXT NOT NULL DEFAULT ''",
+            "aliases": "TEXT",
+            "genre": "TEXT",
+            "edition": "TEXT",
+            "status": "TEXT NOT NULL DEFAULT 'unverified' CHECK(status IN ('verified','unverified','disputed'))",
+            "completeness": "TEXT NOT NULL DEFAULT 'unknown' CHECK(completeness IN ('complete','incomplete','unknown'))",
+            "source_quality": "REAL NOT NULL DEFAULT 0.7 CHECK(source_quality > 0 AND source_quality <= 1)",
+            "updated_at": "TEXT",
+            "sha256": "TEXT NOT NULL DEFAULT ''",
+            "simhash64": "INTEGER NOT NULL DEFAULT 0",
+            "flags_static": "INTEGER NOT NULL DEFAULT 0 CHECK(flags_static BETWEEN 0 AND 255)",
+            "has_feedback": "INTEGER NOT NULL DEFAULT 0 CHECK(has_feedback IN (0,1))",
+        }
+        for name, definition in additions.items():
+            if name not in columns:
+                self.db.execute(
+                    f"ALTER TABLE knowledge ADD COLUMN {name} {definition}"
+                )
+
+        def raw_object(raw_json: Any) -> dict[str, Any]:
+            try:
+                value = json.loads(raw_json or "{}") if isinstance(raw_json, str) else raw_json
+            except (TypeError, ValueError, json.JSONDecodeError):
+                return {}
+            return value if isinstance(value, dict) else {}
+
+        def sql_status(raw_json: Any) -> str:
+            raw = raw_object(raw_json)
+            values = [
+                str(raw.get(key) or "").strip().lower()
+                for key in ("verificationStatus", "referenceStatus", "recordStatus",
+                            "authorshipStatus", "attributionStatus")
+            ]
+            if any("disputed" in value or "conflict" in value for value in values):
+                return "disputed"
+            if any(marker in value for value in values for marker in (
+                "full_text_copied", "cross_checked", "transcribed_from_public_domain",
+                "source_transcribed_wikisource",
+            )):
+                return "verified"
+            return verification_status({
+                "raw_json": json.dumps(raw, ensure_ascii=False)
+            })
+
+        def sql_completeness(raw_json: Any, text_status: Any) -> str:
+            raw = raw_object(raw_json)
+            content = raw.get("content")
+            if (
+                isinstance(content, list) and any(item is not None for item in content)
+                or isinstance(content, str) and content.strip()
+                or isinstance(content, dict) and _plain_text(content).strip()
+            ):
+                return "complete"
+            excerpt = raw.get("excerpt")
+            if isinstance(excerpt, dict) and isinstance(excerpt.get("lines"), list) and excerpt["lines"]:
+                return "incomplete"
+            external_status = " ".join(str(raw.get(key) or "") for key in (
+                "externalTextStatus", "contentReferenceStatus", "textStatus"
+            )).lower()
+            if any(marker in external_status for marker in (
+                "catalog_reference_only", "catalog-reference-only",
+                "copyright_restricted", "copyright-restricted",
+            )):
+                return "unknown"
+            return completeness_status({
+                "raw_json": json.dumps(raw, ensure_ascii=False),
+                "text_status": text_status or "",
+            })
+
+        def sql_quality(raw_json: Any) -> float:
+            return source_quality({
+                "raw_json": json.dumps(raw_object(raw_json), ensure_ascii=False),
+            })
+
+        def sql_aliases(raw_json: Any) -> str:
+            raw = raw_object(raw_json)
+            values = raw.get("aliases", raw.get("alias", []))
+            if isinstance(values, str):
+                values = values.split("|")
+            if not isinstance(values, list):
+                return ""
+            return "|".join(
+                str(value).strip() for value in values
+                if isinstance(value, str) and str(value).strip()
+            )
+
+        def sql_genre(raw_json: Any) -> str:
+            raw = raw_object(raw_json)
+            values = raw.get("genreIds", raw.get("genre_ids", []))
+            if isinstance(values, str):
+                values = [values]
+            if not isinstance(values, list):
+                values = []
+            if not values:
+                values = [raw.get("genre") or raw.get("genreId") or raw.get("categoryId") or ""]
+            return "|".join(str(value).strip() for value in values if value)
+
+        def sql_edition(raw_json: Any) -> str:
+            raw = raw_object(raw_json)
+            return str(raw.get("edition") or raw.get("sourceEdition") or "")
+
+        def sql_updated_at(raw_json: Any, column_value: Any = None) -> str | None:
+            value = column_value
+            if not value:
+                raw = raw_object(raw_json)
+                value = raw.get("updated_at") or raw.get("updatedAt")
+            return str(value) if value not in (None, "") else None
+
+        self.db.create_function("moc_norm", 1, store_normalize, deterministic=True)
+        self.db.create_function("moc_sha256", 4, sha256_record, deterministic=True)
+        self.db.create_function("moc_simhash64", 1, simhash64, deterministic=True)
+        self.db.create_function("moc_status", 1, sql_status, deterministic=True)
+        self.db.create_function("moc_completeness", 2, sql_completeness, deterministic=True)
+        self.db.create_function("moc_quality", 1, sql_quality, deterministic=True)
+        self.db.create_function("moc_aliases", 1, sql_aliases, deterministic=True)
+        self.db.create_function("moc_genre", 1, sql_genre, deterministic=True)
+        self.db.create_function("moc_edition", 1, sql_edition, deterministic=True)
+        self.db.create_function("moc_updated_at", 2, sql_updated_at, deterministic=True)
+        self.db.create_function(
+            "moc_flags_static", 3, compute_flags_static, deterministic=True
+        )
+
+        self.db.executescript("""
+            DROP TRIGGER IF EXISTS trg_knowledge_meta;
+            DROP TRIGGER IF EXISTS trg_knowledge_flags;
+            DROP TRIGGER IF EXISTS trg_knowledge_insert;
+
+            CREATE INDEX IF NOT EXISTS idx_knowledge_status ON knowledge(status);
+            CREATE INDEX IF NOT EXISTS idx_knowledge_completeness ON knowledge(completeness);
+            CREATE INDEX IF NOT EXISTS idx_knowledge_updated_at ON knowledge(updated_at);
+            CREATE INDEX IF NOT EXISTS idx_knowledge_id_norm ON knowledge(id_norm);
+            CREATE INDEX IF NOT EXISTS idx_knowledge_title_norm ON knowledge(title_norm);
+
+            CREATE TRIGGER IF NOT EXISTS trg_knowledge_meta
+            AFTER UPDATE OF id,title,body,author,raw_json,text_status,updated_at ON knowledge
+            BEGIN
+                UPDATE knowledge SET
+                    id_norm = moc_norm(NEW.id),
+                    title_norm = moc_norm(NEW.title),
+                    aliases = moc_aliases(NEW.raw_json),
+                    genre = moc_genre(NEW.raw_json),
+                    edition = moc_edition(NEW.raw_json),
+                    status = moc_status(NEW.raw_json),
+                    completeness = moc_completeness(NEW.raw_json,NEW.text_status),
+                    source_quality = moc_quality(NEW.raw_json),
+                    updated_at = moc_updated_at(NEW.raw_json,NEW.updated_at),
+                    sha256 = moc_sha256(NEW.id,NEW.title,NEW.author,NEW.body),
+                    simhash64 = moc_simhash64(NEW.title || ' ' || COALESCE(NEW.body,'')),
+                    flags_static = moc_flags_static(
+                        moc_status(NEW.raw_json),
+                        moc_completeness(NEW.raw_json,NEW.text_status),
+                        NEW.has_feedback
+                    )
+                WHERE rowid=NEW.rowid;
+            END;
+
+            CREATE TRIGGER IF NOT EXISTS trg_knowledge_flags
+            AFTER UPDATE OF status,completeness,has_feedback ON knowledge
+            BEGIN
+                UPDATE knowledge SET flags_static =
+                    moc_flags_static(NEW.status,NEW.completeness,NEW.has_feedback)
+                WHERE rowid=NEW.rowid;
+            END;
+
+            CREATE TRIGGER IF NOT EXISTS trg_knowledge_insert
+            AFTER INSERT ON knowledge
+            BEGIN
+                UPDATE knowledge SET
+                    id_norm = moc_norm(NEW.id),
+                    title_norm = moc_norm(NEW.title),
+                    aliases = moc_aliases(NEW.raw_json),
+                    genre = moc_genre(NEW.raw_json),
+                    edition = moc_edition(NEW.raw_json),
+                    status = moc_status(NEW.raw_json),
+                    completeness = moc_completeness(NEW.raw_json,NEW.text_status),
+                    source_quality = moc_quality(NEW.raw_json),
+                    updated_at = moc_updated_at(NEW.raw_json,NEW.updated_at),
+                    sha256 = moc_sha256(NEW.id,NEW.title,NEW.author,NEW.body),
+                    simhash64 = moc_simhash64(NEW.title || ' ' || COALESCE(NEW.body,'')),
+                    flags_static = moc_flags_static(
+                        moc_status(NEW.raw_json),
+                        moc_completeness(NEW.raw_json,NEW.text_status),
+                        NEW.has_feedback
+                    )
+                WHERE rowid=NEW.rowid;
+            END;
+        """)
+
+        # Backfill pre-v1.2 rows through the same SQL metadata trigger.
+        self.db.execute("UPDATE knowledge SET id=id")
+        self.db.commit()
+
+    def _refresh_all_feedback_flags(self) -> None:
+        self.db.execute("""
+            UPDATE knowledge
+            SET has_feedback = CASE WHEN EXISTS(
+                SELECT 1 FROM feedback_targets ft
+                WHERE ft.record_id=knowledge.id
+            ) THEN 1 ELSE 0 END
+        """)
+        self.db.commit()
+
+    def ingest_jsonl(
+        self, path: str | Path, source_root: str | Path | None = None
+    ) -> dict[str, int]:
+        source = Path(path).expanduser()
+        if not source.is_file():
+            raise FileNotFoundError(f"Không tìm thấy corpus: {source}")
+        relative_source_path = None
+        if source_root is not None:
+            root = Path(source_root).expanduser().resolve()
+            try:
+                relative_source_path = source.resolve().relative_to(root).as_posix()
+            except ValueError as exc:
+                raise ValueError("Corpus phải nằm bên trong source_root") from exc
+            if (
+                not relative_source_path
+                or relative_source_path in {".", ".."}
+                or any(part in {"", ".", ".."} for part in relative_source_path.split("/"))
+            ):
+                raise ValueError("Đường dẫn corpus tương đối không hợp lệ")
+        count = 0
+        seen: set[str] = set()
+        with source.open("r", encoding="utf-8") as handle:
+            for line_no, line in enumerate(handle, 1):
+                if not line.strip():
+                    continue
+                item = json.loads(line)
+                item_id = str(item.get("id") or "").strip()
+                title = str(item.get("title") or "").strip()
+                if not item_id or not title:
+                    raise ValueError(f"Thiếu id/title tại dòng {line_no}")
+                if item_id in seen:
+                    raise ValueError(f"ID trùng trong corpus: {item_id}")
+                seen.add(item_id)
+                body_value = item.get("text", [])
+                body = "\n".join(str(x) for x in body_value) if isinstance(body_value, list) else str(body_value or "")
+                record_kind = _record_kind(item)
+                stored_item = dict(item)
+                if relative_source_path:
+                    stored_item.update({
+                        "_moc_ingestion_mode": "jsonl",
+                        "_moc_source_path": relative_source_path,
+                        "_moc_repo_path": f"data/{relative_source_path}",
+                        "_moc_source_id": item_id,
+                        "_moc_identity_mode": "source_id_with_path",
+                    })
+                self.db.execute("""
+                    INSERT INTO knowledge
+                    (id,title,author,poem_number,body,text_status,source_url,source_edition,
+                     rights_note,raw_json,record_kind)
+                    VALUES (?,?,?,?,?,?,?,?,?,?,?)
+                    ON CONFLICT(id) DO UPDATE SET
+                      title=excluded.title, author=excluded.author,
+                      poem_number=excluded.poem_number, body=excluded.body,
+                      text_status=excluded.text_status, source_url=excluded.source_url,
+                      source_edition=excluded.source_edition, rights_note=excluded.rights_note,
+                      raw_json=excluded.raw_json, record_kind=excluded.record_kind
+                """, (item_id, title, str(item.get("author") or ""),
+                      str(item.get("number") or ""), body, str(item.get("textStatus") or ""),
+                      str(item.get("sourceUrl") or ""), str(item.get("sourceEdition") or ""),
+                      str(item.get("rightsNote") or ""), json.dumps(stored_item, ensure_ascii=False),
+                      record_kind))
+                collection_id = _pick(item, "collectionId", "collection_id")
+                collection_title = _pick(item, "collectionTitle", "collection_title")
+                if collection_id and collection_title:
+                    collection_raw = {
+                        "id": collection_id, "title": collection_title,
+                        "recordKind": "poetry_collection",
+                        "author": str(item.get("author") or ""),
+                        "metadataOnly": True,
+                        "relationshipSource": "explicit collectionId/collectionTitle in corpus",
+                    }
+                    if relative_source_path:
+                        collection_raw.update({
+                            "_moc_source_path": relative_source_path,
+                            "_moc_repo_path": f"data/{relative_source_path}",
+                            "_moc_source_id": str(collection_id),
+                            "_moc_identity_mode": "source_id_with_path",
+                        })
+                    self.db.execute("""
+                        INSERT OR IGNORE INTO knowledge
+                        (id,title,author,poem_number,body,text_status,source_url,source_edition,
+                         rights_note,raw_json,record_kind)
+                        VALUES (?,?,?,?,?,?,?,?,?,?,?)
+                    """, (collection_id, collection_title, str(item.get("author") or ""),
+                          "", "", "collection-metadata-only", "", "", "",
+                          json.dumps(collection_raw, ensure_ascii=False), "poetry_collection"))
+                count += 1
+        self.db.commit()
+        self.rebuild_retrieval_indexes()
+        stored = self.db.execute("SELECT COUNT(*) FROM knowledge").fetchone()[0]
+        return {"records_read": count, "unique_ids": len(seen), "records_in_store": stored}
+
+    def ingest_directory(self, root: str | Path) -> dict[str, int]:
+        """Inspect every file; ingest supported data and report empty placeholders."""
+        base = Path(root).expanduser()
+        if not base.is_dir():
+            raise FileNotFoundError(f"Không tìm thấy thư mục dữ liệu: {base}")
+        files = sorted(path for path in base.rglob("*") if path.is_file())
+        records_read = 0
+        files_read = 0
+        empty_placeholders = 0
+        for path in files:
+            relative = path.relative_to(base).as_posix()
+            try:
+                repository_data_root = (
+                    base.name == "data" and (base.parent / "VERSION").is_file()
+                )
+                if repository_data_root and (
+                    relative.startswith(("ai/", "manifests/"))
+                    or path.name.casefold() == "readme.md"
+                ):
+                    # AI prompts and generated manifests are repository/internal
+                    # knowledge, not literary records. They remain indexed by
+                    # ingest_repository() in the isolated internal-file store.
+                    files_read += 1
+                    continue
+                if path.name == ".gitkeep" and path.stat().st_size == 0:
+                    empty_placeholders += 1
+                    continue
+                if path.suffix.lower() not in {".json", ".jsonl", ".js", ".md"}:
+                    raise ValueError(
+                        f"định dạng chưa được hỗ trợ: {path.suffix or '(không có phần mở rộng)'}"
+                    )
+                if path.suffix.lower() == ".jsonl":
+                    items = []
+                    with path.open("r", encoding="utf-8") as handle:
+                        for line_no, line in enumerate(handle, 1):
+                            if line.strip():
+                                parsed = json.loads(line)
+                                if not isinstance(parsed, dict):
+                                    raise ValueError(f"{relative}:{line_no}: mỗi dòng phải là object JSON")
+                                items.append(parsed)
+                elif path.suffix.lower() == ".js":
+                    source = path.read_text(encoding="utf-8")
+                    source = re.sub(r"^\s*//.*$", "", source, flags=re.MULTILINE)
+                    match = re.search(
+                        r"const\s+record\s*=\s*(\{.*\})\s*;\s*export\s+default",
+                        source, flags=re.DOTALL)
+                    if not match:
+                        raise ValueError(f"{relative}: chỉ hỗ trợ hồ sơ JS tĩnh dạng const record = {{...}}")
+                    parsed = json.loads(match.group(1))
+                    items = [parsed]
+                elif path.suffix.lower() == ".md":
+                    source = path.read_text(encoding="utf-8")
+                    heading = re.search(r"^#\s+(.+)$", source, flags=re.MULTILINE)
+                    items = [{
+                        "id": relative,
+                        "title": heading.group(1).strip() if heading else path.stem,
+                        "content": source,
+                        "contentType": "documentation"
+                    }]
+                else:
+                    parsed = json.loads(path.read_text(encoding="utf-8"))
+                    if isinstance(parsed, list):
+                        items = parsed
+                    elif isinstance(parsed, dict) and isinstance(parsed.get("selectedPoems"), list):
+                        # A collection file may contain many independently
+                        # identified poems. Keep a clean collection record and
+                        # index each poem separately; never put all poems into
+                        # the collection body's BM25 text.
+                        collection_id = _pick(parsed, "id", "slug", "key")
+                        collection_title = _pick(parsed, "title", "name", "label")
+                        collection_item = dict(parsed)
+                        collection_item.pop("selectedPoems", None)
+                        collection_item["_moc_record_kind"] = "poetry_collection"
+                        items = [collection_item]
+                        for poem in parsed["selectedPoems"]:
+                            if not isinstance(poem, dict):
+                                items.append(poem)
+                                continue
+                            poem_item = dict(poem)
+                            if collection_id and collection_title:
+                                poem_item.setdefault(
+                                    "collectionId", f"{relative}#{collection_id}"
+                                )
+                                poem_item.setdefault("collectionTitle", collection_title)
+                            poem_item["_moc_record_kind"] = "poem"
+                            items.append(poem_item)
+                    elif (
+                        isinstance(parsed, dict)
+                        and isinstance(parsed.get("groups"), (list, dict))
+                        and not _pick(parsed, "id", "slug", "key", "title", "name", "label", "term")
+                    ):
+                        # Generated catalogue indexes are already represented
+                        # by canonical data records. Keep the source file in the
+                        # repository file index, not as a synthetic literary record.
+                        items = []
+                    elif isinstance(parsed, dict) and isinstance(parsed.get("records"), list):
+                        # Aggregate classification/catalogue files hold the
+                        # actual entities under "records". Index those stable
+                        # records individually instead of manufacturing one
+                        # generic record-1 for the entire container document.
+                        items = parsed["records"]
+                    else:
+                        items = [parsed]
+                if not items:
+                    files_read += 1
+                    continue
+                for index, item in enumerate(items, 1):
+                    if not isinstance(item, dict):
+                        raise ValueError(
+                            f"{relative}: bản ghi {index} phải là object JSON, không được bỏ qua âm thầm"
+                        )
+                    source_id = _pick(item, "id", "slug", "key") or f"record-{index}"
+                    title = _pick(item, "title", "name", "label", "term") or f"{path.stem} · {index}"
+                    stable_id = f"{relative}#{source_id}"
+                    body = _record_body(item)
+                    author = _primary_author(_pick(item, "author", "authorName", "creator"))
+                    source_refs = item.get("sourceReferences", [])
+                    source_url = _pick(item, "sourceUrl", "url")
+                    if not source_url and isinstance(source_refs, list):
+                        source_url = next((str(url) for url in source_refs
+                                           if isinstance(url, str) and url.startswith(("https://", "http://"))), "")
+                    status = _pick(item, "textStatus", "verificationStatus",
+                                   "referenceStatus", "contentReferenceStatus", "recordStatus")
+                    stored = dict(item)
+                    stored["_moc_ingestion_mode"] = "directory"
+                    # Preserve legacy data-relative provenance and add full repository path.
+                    stored["_moc_source_path"] = relative
+                    stored["_moc_repo_path"] = f"data/{relative}"
+                    stored["_moc_source_id"] = source_id
+                    stored["_moc_record_index"] = index
+                    record_kind = _record_kind(item)
+                    self.db.execute("""
+                        INSERT INTO knowledge
+                        (id,title,author,poem_number,body,text_status,source_url,source_edition,
+                         rights_note,raw_json,record_kind)
+                        VALUES (?,?,?,?,?,?,?,?,?,?,?)
+                        ON CONFLICT(id) DO UPDATE SET
+                          title=excluded.title, author=excluded.author,
+                          poem_number=excluded.poem_number, body=excluded.body,
+                          text_status=excluded.text_status, source_url=excluded.source_url,
+                          source_edition=excluded.source_edition, rights_note=excluded.rights_note,
+                          raw_json=excluded.raw_json, record_kind=excluded.record_kind
+                    """, (stable_id, title, author, _pick(item, "number", "poemNumber"),
+                          body, status, source_url, _pick(item, "edition", "sourceEdition"),
+                          _pick(item, "rightsNote", "license"), json.dumps(stored, ensure_ascii=False),
+                          record_kind))
+                    collection_id = _pick(item, "collectionId", "collection_id")
+                    collection_title = _pick(item, "collectionTitle", "collection_title")
+                    if collection_id and collection_title:
+                        collection_source_id = str(collection_id).rsplit("#", 1)[-1]
+                        collection_raw = {
+                            "id": collection_source_id,
+                            "title": collection_title,
+                            "recordKind": "poetry_collection",
+                            "author": author,
+                            "metadataOnly": True,
+                            "relationshipSource": "explicit collectionId/collectionTitle in data record",
+                            "_moc_source_path": relative,
+                            "_moc_repo_path": f"data/{relative}",
+                            "_moc_source_id": collection_source_id,
+                        }
+                        self.db.execute("""
+                            INSERT OR IGNORE INTO knowledge
+                            (id,title,author,poem_number,body,text_status,source_url,source_edition,
+                             rights_note,raw_json,record_kind)
+                            VALUES (?,?,?,?,?,?,?,?,?,?,?)
+                        """, (collection_id, collection_title, author, "", "",
+                              "collection-metadata-only", "", "", "",
+                              json.dumps(collection_raw, ensure_ascii=False), "poetry_collection"))
+                    records_read += 1
+                files_read += 1
+            except (OSError, UnicodeError, json.JSONDecodeError, ValueError) as exc:
+                raise ValueError(f"Lỗi đọc dữ liệu {relative}: {exc}") from exc
+        self.db.commit()
+        self.rebuild_retrieval_indexes()
+        stored_count = self.db.execute("SELECT COUNT(*) FROM knowledge").fetchone()[0]
+        return {"files_read": files_read, "files_found": len(files),
+                "empty_placeholders_skipped": empty_placeholders,
+                "records_read": records_read, "records_in_store": stored_count}
+
+    def ingest_repository(self, root: str | Path = ".") -> dict[str, int]:
+        """Index every Git-tracked repository file without silently skipping any.
+
+        Text files are decoded as UTF-8; binary files retain metadata, SHA-256,
+        and extractable printable strings. Secret-bearing files are represented
+        by redacted markers only. This isolated index is never used for literary
+        answers.
+        """
+        base = Path(root).expanduser().resolve()
+        if not base.is_dir():
+            raise FileNotFoundError(f"Không tìm thấy repository: {base}")
+
+        # Git's tracked-file manifest defines the repository payload. In a
+        # non-Git test fixture, recursively enumerate every file except .git.
+        try:
+            listing = subprocess.run(
+                ["git", "-C", str(base), "ls-files", "-z"],
+                check=True, capture_output=True,
+            ).stdout
+            paths = [base / item.decode("utf-8", "surrogateescape")
+                     for item in listing.split(b"\0") if item]
+            if not paths:
+                paths = [p for p in base.rglob("*")
+                         if p.is_file() and ".git" not in p.relative_to(base).parts]
+        except (OSError, subprocess.CalledProcessError):
+            paths = [p for p in base.rglob("*")
+                     if p.is_file() and ".git" not in p.relative_to(base).parts]
+
+        secret_name = re.compile(
+            r"(^|/)(\.env(?:\..*)?|secrets?|credentials?|private[-_]?keys?|"
+            r"id_rsa|id_ed25519)(/|$)|\.(pem|key|p12|pfx|keystore)$",
+            re.IGNORECASE,
+        )
+        secret_assignment = re.compile(
+            r"(?i)(\b(?:api[_-]?key|client[_-]?secret|access[_-]?token|"
+            r"refresh[_-]?token|auth[_-]?token|password|passwd|secret[_-]?key)"
+            r"\b\s*[:=]\s*)([\"']?)([A-Za-z0-9_./+=:-]{8,})"
+        )
+        token_patterns = (
+            re.compile(r"\bgh[pousr]_[A-Za-z0-9]{20,}\b"),
+            re.compile(r"\bsk-[A-Za-z0-9_-]{20,}\b"),
+            re.compile(
+                r"-----BEGIN [A-Z ]*PRIVATE KEY-----.*?-----END [A-Z ]*PRIVATE KEY-----",
+                re.DOTALL,
+            ),
+        )
+
+        indexed = redactions = binary_files = unreadable = 0
+        for path in sorted(paths, key=lambda p: p.as_posix()):
+            relative = path.relative_to(base).as_posix()
+            try:
+                if path.is_symlink():
+                    raw = os.readlink(path).encode("utf-8", "surrogateescape")
+                    link_target = os.readlink(path)
+                    source_override = f"[SYMLINK] {relative} -> {link_target}"
+                elif path.is_dir():
+                    # Git submodules are tree entries rather than ordinary
+                    # files; index their gitlink commit instead of skipping.
+                    entry = subprocess.run(
+                        ["git", "-C", str(base), "ls-files", "-s", "--", relative],
+                        check=False, capture_output=True, text=True,
+                    ).stdout.strip()
+                    raw = entry.encode("utf-8")
+                    source_override = f"[GITLINK/SUBMODULE]\npath={relative}\n{entry}"
+                else:
+                    raw = path.read_bytes()  # No size-based omission.
+                    source_override = None
+                size = len(raw)
+                digest = hashlib.sha256(raw).hexdigest()
+                is_sensitive_path = bool(secret_name.search(relative))
+                is_binary = b"\x00" in raw
+                file_redactions = 0
+
+                if is_sensitive_path:
+                    clean = (
+                        f"[SENSITIVE FILE REDACTED]\n"
+                        f"path={relative}\nbytes={size}\nsha256={digest}"
+                    )
+                    file_redactions = 1
+                elif source_override is not None:
+                    clean = source_override
+                else:
+                    try:
+                        decoded = raw.decode("utf-8-sig")
+                        # Binary formats without NUL bytes are still detected
+                        # by decoding failure or known binary signatures below.
+                        binary_signatures = (
+                            b"PK\x03\x04", b"\x7fELF", b"MZ",
+                            b"\x89PNG", b"\xff\xd8\xff", b"GIF8",
+                            b"%PDF-", b"\x1f\x8b",
+                        )
+                        is_binary = is_binary or raw.startswith(binary_signatures)
+                        source = decoded
+                    except UnicodeError:
+                        is_binary = True
+                        source = ""
+
+                    if is_binary:
+                        binary_files += 1
+                        # Preserve printable UTF-8/ASCII runs for semantic
+                        # inspection while retaining the full-file digest.
+                        runs = re.findall(rb"[\x20-\x7e]{4,}", raw)
+                        printable = "\n".join(
+                            run.decode("utf-8", "replace") for run in runs
+                        )
+                        source = (
+                            f"[BINARY FILE: printable strings extracted]\n"
+                            f"path={relative}\nbytes={size}\nsha256={digest}\n"
+                            f"{printable}"
+                        )
+
+                    clean, count = secret_assignment.subn(r"\1[REDACTED]", source)
+                    file_redactions += count
+                    for pattern in token_patterns:
+                        clean, count = pattern.subn("[REDACTED_SECRET]", clean)
+                        file_redactions += count
+
+                redactions += file_redactions
+                content_digest = hashlib.sha256(clean.encode("utf-8")).hexdigest()
+                extension = path.suffix.lower() or (
+                    "[special]" if path.name.lower() in {
+                        "makefile", "dockerfile", "license", "readme"
+                    } else "[no-extension]"
+                )
+                self.db.execute(
+                    """INSERT INTO internal_files
+                       (path,extension,content,content_sha256,byte_size,redactions)
+                       VALUES(?,?,?,?,?,?)
+                       ON CONFLICT(path) DO UPDATE SET
+                         extension=excluded.extension, content=excluded.content,
+                         content_sha256=excluded.content_sha256,
+                         byte_size=excluded.byte_size, redactions=excluded.redactions,
+                         indexed_at=CURRENT_TIMESTAMP""",
+                    (relative, extension, clean, content_digest, size, file_redactions),
+                )
+                indexed += 1
+            except OSError as exc:
+                unreadable += 1
+                marker = f"[READ ERROR: {type(exc).__name__}: {exc}] path={relative}"
+                marker_digest = hashlib.sha256(marker.encode("utf-8")).hexdigest()
+                self.db.execute(
+                    """INSERT INTO internal_files
+                       (path,extension,content,content_sha256,byte_size,redactions)
+                       VALUES(?,?,?,?,?,?)
+                       ON CONFLICT(path) DO UPDATE SET
+                         extension=excluded.extension, content=excluded.content,
+                         content_sha256=excluded.content_sha256,
+                         byte_size=excluded.byte_size, redactions=excluded.redactions,
+                         indexed_at=CURRENT_TIMESTAMP""",
+                    (relative, path.suffix.lower(), marker, marker_digest, 0, 0),
+                )
+                indexed += 1
+
+        self.db.commit()
+        return {
+            "repository_files_found": len(paths),
+            "internal_files_indexed": indexed,
+            "text_and_binary_files_indexed": indexed,
+            "binary_files": binary_files,
+            "unreadable_files": unreadable,
+            "files_skipped": 0,
+            "secret_values_redacted": redactions,
+            "internal_files_in_store": self.db.execute(
+                "SELECT COUNT(*) FROM internal_files").fetchone()[0],
+        }
+
+    def rebuild_retrieval_indexes(self) -> dict[str, int]:
+        fts_records = self.index.rebuild_fts_index()
+        relation_edges = self.index.rebuild_relations_from_corpus()
+        return {"fts_records": fts_records, "relation_edges": relation_edges}
+
+    def _ensure_feedback_provenance_schema(self) -> None:
+        additions = {
+            "turns": {
+                "system_version": "TEXT",
+                "result_snapshot_json": "TEXT NOT NULL DEFAULT '{}'",
+            },
+            "feedback": {
+                "query_id": "TEXT",
+                "system_version": "TEXT",
+                "result_snapshot_sha256": "TEXT",
+            },
+            "feedback_targets": {
+                "query_id": "TEXT",
+                "system_version": "TEXT",
+                "result_snapshot_sha256": "TEXT",
+            },
+        }
+        for table, columns in additions.items():
+            existing = {
+                row["name"] for row in self.db.execute(f"PRAGMA table_info({table})")
+            }
+            for name, definition in columns.items():
+                if name not in existing:
+                    self.db.execute(f"ALTER TABLE {table} ADD COLUMN {name} {definition}")
+        self.db.execute(
+            "CREATE INDEX IF NOT EXISTS idx_feedback_query ON feedback(query_id,system_version)"
+        )
+        self.db.execute(
+            "CREATE INDEX IF NOT EXISTS idx_feedback_targets_query ON feedback_targets(query_id,record_id)"
+        )
+        self.db.commit()
+
+    def _migrate_feedback_targets(self) -> None:
+        """Backfill per-record targets and provenance from the legacy audit log."""
+        rows = self.db.execute(
+            """SELECT f.turn_id,f.rating,f.note,f.created_at,
+                      COALESCE(f.query_id,CAST(f.turn_id AS TEXT)) AS query_id,
+                      COALESCE(f.system_version,t.system_version) AS system_version,
+                      f.result_snapshot_sha256,t.evidence_ids,t.result_snapshot_json
+               FROM feedback f JOIN turns t ON t.id=f.turn_id
+               WHERE f.turn_id IS NOT NULL ORDER BY f.id"""
+        ).fetchall()
+        for row in rows:
+            try:
+                ids = json.loads(row["evidence_ids"] or "[]")
+            except (TypeError, json.JSONDecodeError):
+                continue
+            if not isinstance(ids, list):
+                continue
+            snapshot_hash = row["result_snapshot_sha256"]
+            snapshot_json = str(row["result_snapshot_json"] or "{}")
+            if not snapshot_hash and snapshot_json != "{}":
+                snapshot_hash = hashlib.sha256(snapshot_json.encode("utf-8")).hexdigest()
+            self.db.execute(
+                "UPDATE feedback SET query_id=?,system_version=?,result_snapshot_sha256=? WHERE turn_id=?",
+                (row["query_id"], row["system_version"], snapshot_hash, row["turn_id"]),
+            )
+            for record_id in dict.fromkeys(str(value) for value in ids if value):
+                self.db.execute(
+                    """INSERT INTO feedback_targets(
+                           turn_id,record_id,rating,note,created_at,
+                           query_id,system_version,result_snapshot_sha256
+                       ) VALUES(?,?,?,?,?,?,?,?)
+                       ON CONFLICT(turn_id,record_id) DO UPDATE SET
+                         rating=excluded.rating,
+                         note=excluded.note,
+                         created_at=excluded.created_at,
+                         query_id=excluded.query_id,
+                         system_version=excluded.system_version,
+                         result_snapshot_sha256=excluded.result_snapshot_sha256""",
+                    (
+                        row["turn_id"], record_id, row["rating"], row["note"],
+                        row["created_at"], row["query_id"], row["system_version"],
+                        snapshot_hash,
+                    ),
+                )
+
+    def _feedback_counts_snapshot(self) -> dict[str, tuple[int, int]]:
+        """Load all per-record feedback in one deterministic aggregate query."""
+        rows = self.db.execute("""
+            SELECT record_id,
+                   SUM(CASE WHEN rating='good' THEN 1 ELSE 0 END) AS good_count,
+                   SUM(CASE WHEN rating='bad' THEN 1 ELSE 0 END) AS bad_count
+            FROM feedback_targets
+            WHERE rating IN ('good','bad')
+            GROUP BY record_id
+            ORDER BY record_id
+        """).fetchall()
+        return {
+            str(row["record_id"]): (
+                int(row["good_count"] or 0), int(row["bad_count"] or 0)
+            )
+            for row in rows
+        }
+
+    def _feedback_counts(self, record_id: str) -> tuple[int, int]:
+        rows = self.db.execute(
+            """SELECT rating,COUNT(*) AS total FROM feedback_targets
+               WHERE record_id=? AND rating IN ('good','bad') GROUP BY rating""",
+            (record_id,),
+        ).fetchall()
+        counts = {row["rating"]: int(row["total"]) for row in rows}
+        return counts.get("good", 0), counts.get("bad", 0)
+
+    def get_preference(self, key: str, default: str = "") -> str:
+        row = self.db.execute("SELECT value FROM preferences WHERE key=?", (key,)).fetchone()
+        return str(row["value"]) if row else default
+
+    def hybrid_search(self, query: str, limit: int = 8):
+        from datetime import datetime, timezone
+        from .retrieval import GraphHit, RetrievalHit
+
+        all_ids = [
+            row["id"] for row in self.db.execute("SELECT id FROM knowledge")
+        ]
+        feedback_counts = {
+            record_id: self._feedback_counts(record_id) for record_id in all_ids
+        }
+        pipeline = self.index.run_pipeline(
+            query, feedback_counts=feedback_counts, now=datetime.now(timezone.utc)
+        )
+        breakdowns = pipeline["breakdowns"]
+        ordered_ids = pipeline["top_ids"] + pipeline["related_ids"]
+        self.last_top_ids = list(pipeline["top_ids"])
+        self.last_related_ids = list(pipeline["related_ids"])
+        self.last_evidence_budgets = dict(pipeline["budgets"])
+        self.last_ranking_breakdown = {
+            record_id: breakdowns[record_id]
+            for record_id in ordered_ids if record_id in breakdowns
+        }
+        score_data = pipeline["score_data"]
+        self.last_fuzzy_suggestions = [
+            (record_id, score)
+            for record_id, score in sorted(
+                score_data["lev_scores"].items(),
+                key=lambda item: (-item[1], item[0])
+            )
+            if score > 0.0
+        ]
+        graph_by_id = {
+            hit.record_id: hit for hit in pipeline["graph_hits"]
+        }
+        primary = [
+            RetrievalHit(
+                record_id, breakdowns[record_id]["total"], "ranked"
+            )
+            for record_id in self.last_top_ids[:max(0, min(limit, self.index.MAX_PRIMARY_RECORDS))]
+        ]
+        related = [
+            graph_by_id.get(record_id, GraphHit(
+                record_id=record_id, title=record_id, hop=0, score=0.0
+            ))
+            for record_id in self.last_related_ids
+        ]
+        trace = ReasoningTrace.create(
+            query, "retrieval", self.last_top_ids, pipeline["graph_hits"],
+            self.last_ranking_breakdown,
+        )
+        self.last_reasoning_trace = trace.to_dict()
+        self.last_reasoning_trace.update({
+            "seeds": pipeline["seeds"],
+            "graph_hops": pipeline["hops"],
+            "candidate_count": len(pipeline["candidate_ids"]),
+            "top_ids": self.last_top_ids,
+            "related_ids": self.last_related_ids,
+            "evidence_budgets": self.last_evidence_budgets,
+            "empty_graph_message": (
+                self.index.graph_no_path_message()
+                if not pipeline["graph_hits"] else ""
+            ),
+        })
+        return primary, related
+
+    def search(self, query: str, limit: int = 8) -> list[sqlite3.Row]:
+        self.hybrid_search(query, limit)
+        ids = self.last_top_ids[:max(0, min(limit, self.index.MAX_PRIMARY_RECORDS))]
+        if not ids:
+            return []
+        placeholders = ",".join("?" for _ in ids)
+        rows = self.db.execute(
+            f"SELECT * FROM knowledge WHERE id IN ({placeholders})", ids
+        ).fetchall()
+        by_id = {row["id"]: row for row in rows}
+        return [by_id[record_id] for record_id in ids if record_id in by_id]
+
+    def has_exact_literary_match(self, query: str) -> bool:
+        """Allow a title/ID-only question only when it names a catalogue record exactly."""
+        raw = str(query or "").strip()
+        normalized = normalize(raw)
+        if not raw or not normalized:
+            return False
+        for row in self.db.execute("SELECT id,title,raw_json FROM knowledge"):
+            if raw.casefold() in {str(row["id"] or "").casefold(), str(row["title"] or "").casefold()}:
+                return True
+            if normalized in {normalize(str(row["id"] or "")), normalize(str(row["title"] or ""))}:
+                return True
+            try:
+                metadata = json.loads(row["raw_json"] or "{}")
+            except (TypeError, json.JSONDecodeError):
+                metadata = {}
+            if isinstance(metadata, dict):
+                for key in ("aliases", "alias", "slug", "key"):
+                    values = metadata.get(key, [])
+                    values = values if isinstance(values, list) else [values]
+                    if any(normalize(str(value)) == normalized for value in values if value):
+                        return True
+        return False
+
+    def unified_search(self, query: str) -> dict[str, Any]:
+        """Return one ranked result stream with typed, backward-compatible projections."""
+        return self.unified_retrieval.retrieve(query)
+
+    def remember_turn(self, query: str, result: AgentResult) -> int:
+        snapshot = {
+            "query_sha256": hashlib.sha256(query.encode("utf-8")).hexdigest(),
+            "answer_sha256": hashlib.sha256(result.answer.encode("utf-8")).hexdigest(),
+            "evidence_ids": list(result.evidence_ids),
+            "evidence_sources": list(result.evidence_sources),
+                "evidence_contract": result.evidence_contract,
+            "intent": result.intent,
+            "system_version": self.system_version,
+        }
+        snapshot_json = json.dumps(
+            snapshot, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+        )
+        cursor = self.db.execute(
+            """INSERT INTO turns(
+                   query,answer,intent,evidence_ids,system_version,result_snapshot_json
+               ) VALUES(?,?,?,?,?,?)""",
+            (
+                query,
+                result.answer,
+                result.intent,
+                json.dumps(result.evidence_ids, ensure_ascii=False),
+                self.system_version,
+                snapshot_json,
+            ),
+        )
+        self.db.commit()
+        return int(cursor.lastrowid)
+
+    def record_security_event(self, event_type: str, source_ref: str,
+                              content_digest: str, decision: str,
+                              indicators: str = "") -> None:
+        self.db.execute(
+            "INSERT INTO security_events(event_type,source_ref,content_digest,decision,indicators) VALUES(?,?,?,?,?)",
+            (event_type[:80], source_ref[:500], content_digest[:64],
+             decision[:40], indicators[:500]),
+        )
+        self.db.commit()
+
+    def has_directory_ingestion(self) -> bool:
+        for row in self.db.execute("SELECT raw_json FROM knowledge"):
+            try:
+                item = json.loads(row["raw_json"])
+            except (TypeError, json.JSONDecodeError):
+                continue
+            if isinstance(item, dict) and item.get("_moc_ingestion_mode") == "directory":
+                return True
+        return False
+
+    def latest_turn_id(self) -> int | None:
+        row = self.db.execute("SELECT id FROM turns ORDER BY id DESC LIMIT 1").fetchone()
+        return int(row["id"]) if row else None
+
+    def reset_feedback(self, since: str | None = None) -> int:
+        """Rollback audit log, then restore the latest retained target for each turn."""
+        if since:
+            cursor = self.db.execute(
+                "DELETE FROM feedback WHERE created_at >= ?", (since,)
+            )
+        else:
+            cursor = self.db.execute("DELETE FROM feedback")
+        self.db.execute("DELETE FROM feedback_targets")
+        self._migrate_feedback_targets()
+        self._refresh_all_feedback_flags()
+        self.db.commit()
+        return int(cursor.rowcount)
+
+    def add_feedback(self, turn_id: int | None, rating: str, note: str = "") -> None:
+        if rating not in {"good", "bad", "neutral"}:
+            raise ValueError("rating phải là good, bad hoặc neutral")
+        if turn_id is None:
+            raise ValueError("feedback phải gắn với một lượt truy vấn")
+        evidence_ids: list[str] = []
+        query_id: str | None = None
+        system_version: str | None = None
+        snapshot_hash: str | None = None
+        if turn_id is not None:
+            turn = self.db.execute(
+                """SELECT evidence_ids,system_version,result_snapshot_json
+                   FROM turns WHERE id=?""",
+                (turn_id,),
+            ).fetchone()
+            if not turn:
+                raise ValueError(f"Không tìm thấy lượt hội thoại: {turn_id}")
+            query_id = str(turn_id)
+            system_version = str(turn["system_version"]) if turn["system_version"] else None
+            try:
+                parsed = json.loads(turn["evidence_ids"] or "[]")
+                evidence_ids = list(dict.fromkeys(
+                    str(value) for value in parsed if value
+                )) if isinstance(parsed, list) else []
+            except (TypeError, json.JSONDecodeError):
+                evidence_ids = []
+            snapshot_json = str(turn["result_snapshot_json"] or "{}")
+            if snapshot_json != "{}":
+                snapshot_hash = hashlib.sha256(snapshot_json.encode("utf-8")).hexdigest()
+        self.db.execute(
+            """INSERT INTO feedback(
+                   turn_id,rating,note,query_id,system_version,result_snapshot_sha256
+               ) VALUES(?,?,?,?,?,?)""",
+            (turn_id, rating, note[:1000], query_id, system_version, snapshot_hash),
+        )
+        if turn_id is not None:
+            for record_id in evidence_ids:
+                self.db.execute(
+                    """INSERT INTO feedback_targets(
+                           turn_id,record_id,rating,note,query_id,system_version,result_snapshot_sha256
+                       ) VALUES(?,?,?,?,?,?,?)
+                       ON CONFLICT(turn_id,record_id) DO UPDATE SET
+                         rating=excluded.rating,
+                         note=excluded.note,
+                         created_at=CURRENT_TIMESTAMP,
+                         query_id=excluded.query_id,
+                         system_version=excluded.system_version,
+                         result_snapshot_sha256=excluded.result_snapshot_sha256""",
+                    (
+                        turn_id, record_id, rating, note[:1000], query_id,
+                        system_version, snapshot_hash,
+                    ),
+                )
+        for record_id in evidence_ids:
+            self.db.execute(
+                """UPDATE knowledge SET has_feedback=CASE WHEN EXISTS(
+                       SELECT 1 FROM feedback_targets WHERE record_id=?
+                   ) THEN 1 ELSE 0 END WHERE id=?""",
+                (record_id,record_id),
+            )
+        self.db.commit()
+
+    def set_preference(self, key: str, value: str) -> None:
+        self.db.execute("""INSERT INTO preferences(key,value) VALUES(?,?)
+            ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=CURRENT_TIMESTAMP""",
+            (key[:100], value[:1000]))
+        self.db.commit()
+
+    def feedback_audit_report(self) -> dict[str, Any]:
+        """Return aggregate feedback health without exposing user notes."""
+        rating_rows = self.db.execute(
+            "SELECT rating,COUNT(*) AS total FROM feedback GROUP BY rating ORDER BY rating"
+        ).fetchall()
+        target_rows = self.db.execute(
+            "SELECT rating,COUNT(*) AS total FROM feedback_targets GROUP BY rating ORDER BY rating"
+        ).fetchall()
+        orphan_targets = int(self.db.execute(
+            """SELECT COUNT(*) FROM feedback_targets ft
+               LEFT JOIN knowledge k ON k.id=ft.record_id
+               WHERE k.id IS NULL"""
+        ).fetchone()[0])
+        missing_query_ids = int(self.db.execute(
+            "SELECT COUNT(*) FROM feedback WHERE query_id IS NULL OR query_id=''"
+        ).fetchone()[0])
+        missing_system_versions = int(self.db.execute(
+            "SELECT COUNT(*) FROM feedback WHERE system_version IS NULL OR system_version=''"
+        ).fetchone()[0])
+        missing_result_snapshots = int(self.db.execute(
+            "SELECT COUNT(*) FROM feedback WHERE result_snapshot_sha256 IS NULL OR result_snapshot_sha256=''"
+        ).fetchone()[0])
+        missing_target_query_ids = int(self.db.execute(
+            "SELECT COUNT(*) FROM feedback_targets WHERE query_id IS NULL OR query_id=''"
+        ).fetchone()[0])
+        missing_target_versions = int(self.db.execute(
+            "SELECT COUNT(*) FROM feedback_targets WHERE system_version IS NULL OR system_version=''"
+        ).fetchone()[0])
+        missing_target_snapshots = int(self.db.execute(
+            "SELECT COUNT(*) FROM feedback_targets WHERE result_snapshot_sha256 IS NULL OR result_snapshot_sha256=''"
+        ).fetchone()[0])
+        return {
+            "audit_entries": int(self.db.execute(
+                "SELECT COUNT(*) FROM feedback"
+            ).fetchone()[0]),
+            "record_targets": int(self.db.execute(
+                "SELECT COUNT(*) FROM feedback_targets"
+            ).fetchone()[0]),
+            "distinct_target_records": int(self.db.execute(
+                "SELECT COUNT(DISTINCT record_id) FROM feedback_targets"
+            ).fetchone()[0]),
+            "orphan_targets": orphan_targets,
+            "missing_query_ids": missing_query_ids,
+            "missing_system_versions": missing_system_versions,
+            "missing_result_snapshots": missing_result_snapshots,
+            "missing_target_query_ids": missing_target_query_ids,
+            "missing_target_system_versions": missing_target_versions,
+            "missing_target_result_snapshots": missing_target_snapshots,
+            "audit_by_rating": {str(row["rating"]): int(row["total"]) for row in rating_rows},
+            "targets_by_rating": {str(row["rating"]): int(row["total"]) for row in target_rows},
+            "ranking_feedback_counts": {
+                record_id: {"good": counts[0], "bad": counts[1]}
+                for record_id, counts in self._feedback_counts_snapshot().items()
+            },
+            "ok": (
+                orphan_targets == 0
+                and missing_query_ids == 0
+                and missing_system_versions == 0
+                and missing_result_snapshots == 0
+                and missing_target_query_ids == 0
+                and missing_target_versions == 0
+                and missing_target_snapshots == 0
+            ),
+        }
+
+    def stats(self) -> dict[str, int]:
+        return {
+            "knowledge_records": self.db.execute("SELECT COUNT(*) FROM knowledge").fetchone()[0],
+            "conversation_turns": self.db.execute("SELECT COUNT(*) FROM turns").fetchone()[0],
+            "feedback_records": self.db.execute("SELECT COUNT(*) FROM feedback").fetchone()[0],
+            "preferences": self.db.execute("SELECT COUNT(*) FROM preferences").fetchone()[0],
+            "security_events": self.db.execute("SELECT COUNT(*) FROM security_events").fetchone()[0],
+            "internal_files": self.db.execute("SELECT COUNT(*) FROM internal_files").fetchone()[0],
+        }
+
+    def close(self) -> None:
+        self.db.close()
+
+
+class IntentEngine:
+    """Deterministic input contract builder backed by the existing Knowledge Store."""
+
+    @staticmethod
+    def classify(query: str) -> str:
+        q = normalize(query)
+        if any(x in q for x in ("phan tich", "cam nhan", "binh giang", "y nghia")):
+            return "analysis"
+        if any(x in q for x in ("tom tat", "noi dung chinh", "dai y")):
+            return "summary"
+        if any(x in q for x in ("so sanh", "doi chieu", "khac nhau")):
+            return "comparison"
+        if any(x in q for x in ("liet ke", "danh sach", "co bao nhieu")):
+            return "list"
+        return "lookup"
+
+    @staticmethod
+    def _phrase_position(query_norm: str, value: Any) -> int | None:
+        candidate = normalize(str(value or ""))
+        if not candidate:
+            return None
+        match = re.search(rf"(?<![a-z0-9]){re.escape(candidate)}(?![a-z0-9])", query_norm)
+        return match.start() if match else None
+
+    @classmethod
+    def _resolve_catalog_entities(
+        cls, query: str, store: Any = None
+    ) -> tuple[list[dict[str, Any]], str]:
+        if store is None or not hasattr(store, "db"):
+            return [], "not_evaluated"
+        try:
+            rows = store.db.execute(
+                "SELECT id,title,author,raw_json,record_kind FROM knowledge"
+            ).fetchall()
+        except (AttributeError, sqlite3.Error):
+            return [], "not_evaluated"
+        if not rows:
+            return [], "not_evaluated"
+
+        query_norm = normalize(query)
+        candidates: dict[tuple[str, str], tuple[int, int, dict[str, Any]]] = {}
+
+        def add_candidate(
+            entity_id: Any, name: Any, entity_type: str, priority: int = 2
+        ) -> None:
+            clean_name = str(name or "").strip()
+            position = cls._phrase_position(query_norm, clean_name)
+            if position is None:
+                return
+            clean_id = str(entity_id).strip() if entity_id is not None else ""
+            entity = {
+                "id": clean_id or None,
+                "name": clean_name,
+                "type": entity_type,
+            }
+            key = (entity_type, normalize(clean_name))
+            current = candidates.get(key)
+            candidate = (position, priority, entity)
+            if current is None or (position, priority) < (current[0], current[1]):
+                candidates[key] = candidate
+
+        for row in rows:
+            try:
+                metadata = json.loads(row["raw_json"] or "{}")
+            except (TypeError, json.JSONDecodeError):
+                metadata = {}
+            if not isinstance(metadata, dict):
+                metadata = {}
+
+            source_path = str(
+                metadata.get("_moc_source_path")
+                or metadata.get("_moc_repo_path")
+                or ""
+            ).replace("\\", "/").casefold()
+            raw_id = metadata.get("id") or str(row["id"] or "").rsplit("#", 1)[-1]
+            title = str(row["title"] or "").strip()
+
+            # Profile identity comes from a dedicated author record, not
+            # biography prose or an inferred attribution.
+            is_author_profile = (
+                "/tac-gia/" in f"/{source_path}"
+                or str(raw_id).startswith("tac-gia-")
+            )
+            if is_author_profile:
+                author_name = title
+                for prefix in ("Chân Dung Tác Giả:", "Chan Dung Tac Gia:"):
+                    if normalize(author_name).startswith(normalize(prefix)):
+                        author_name = author_name[len(prefix):].strip()
+                        break
+                add_candidate(raw_id, author_name, "author", 0)
+
+            path_is_catalog = source_path.endswith("tac-pham/danh-muc.json")
+            is_character = (
+                "/nhan-vat/" in f"/{source_path}"
+                or str(metadata.get("entityType") or metadata.get("entity_type") or "").casefold() == "character"
+            )
+            entity_type = "character" if is_character else "work"
+            if title:
+                add_candidate(raw_id, title, entity_type, 0 if path_is_catalog else 1)
+
+            aliases = []
+            for key in ("aliases", "alias", "alternateTitles", "alternate_titles", "slug", "key"):
+                value = metadata.get(key)
+                aliases.extend(value if isinstance(value, list) else [value])
+            for alias in aliases:
+                add_candidate(raw_id, alias, entity_type, 0 if path_is_catalog else 1)
+
+            author_name = str(metadata.get("author") or row["author"] or "").strip()
+            author_id = metadata.get("authorId") or metadata.get("author_id")
+            if author_name:
+                add_candidate(author_id, author_name, "author", 1 if author_id else 2)
+
+        ordered = sorted(
+            candidates.values(),
+            key=lambda item: (item[0], item[1], item[2]["type"], item[2]["name"].casefold()),
+        )
+        entities = [item[2] for item in ordered]
+        comparison_cues = (
+            "so sanh", "doi chieu", "khac nhau", "giong nhau",
+            "khac gi", "va", "dat canh", "tuong dong",
+        )
+        relation_cues = ("cua", "trong", "gioi thieu", "tim")
+        distinct = {(entity["type"], normalize(entity["name"])) for entity in entities}
+        author_work_pair = (
+            len(distinct) == 2
+            and {entity["type"] for entity in entities} == {"author", "work"}
+        )
+        ambiguous = (
+            len(distinct) >= 2
+            and not author_work_pair
+            and not any(cls._phrase_position(query_norm, cue) is not None for cue in comparison_cues)
+            and not any(cls._phrase_position(query_norm, cue) is not None for cue in relation_cues)
+        )
+        reference_cues = (
+            "tac pham nay", "bai tho nay", "tac pham do", "bai tho do",
+            "nhan vat nay", "no", "ong ay", "ba ay",
+        )
+        dangling_reference = (
+            not entities
+            and any(cls._phrase_position(query_norm, cue) is not None for cue in reference_cues)
+        )
+        return entities, "detected" if ambiguous or dangling_reference else "clear"
+
+    @classmethod
+    def prepare(
+        cls,
+        query: str,
+        store: Any = None,
+        options: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        """Preserve raw input and build the shared moc.input.v2 contract.
+
+        Entity resolution uses only already-ingested catalogue/profile records.
+        Without a populated local catalogue, ambiguity stays not_evaluated rather
+        than being reported as clear by assumption.
+        """
+        options = options if isinstance(options, dict) else {}
+        original = str(query or "")
+        raw = original.strip()
+        intent = cls.classify(raw)
+        prefixes = {
+            "analysis": r"^(?:hãy\s+|hay\s+)?(?:phân\s+tích|phan\s+tich|cảm\s+nhận|cam\s+nhan|bình\s+giảng|binh\s+giang|ý\s+nghĩa|y\s+nghia)\s*",
+            "summary": r"^(?:hãy\s+|hay\s+)?(?:tóm\s+tắt|tom\s+tat|nội\s+dung\s+chính|noi\s+dung\s+chinh|đại\s+ý|dai\s+y)\s*",
+            "comparison": r"^(?:hãy\s+|hay\s+)?(?:so\s+sánh|so\s+sanh|đối\s+chiếu|doi\s+chieu)\s*",
+            "list": r"^(?:hãy\s+|hay\s+)?(?:liệt\s+kê|liet\s+ke|danh\s+sách|danh\s+sach|kể\s+tên|ke\s+ten)\s*",
+        }
+        pattern = prefixes.get(intent)
+        retrieval_query = (
+            re.sub(pattern, "", raw, count=1, flags=re.IGNORECASE).strip(" \t,;:-")
+            if pattern else raw
+        )
+        if not retrieval_query:
+            retrieval_query = raw
+
+        entities, ambiguity_status = cls._resolve_catalog_entities(raw, store)
+        context_entities = options.get("context_entities", options.get("contextEntities", []))
+        if not isinstance(context_entities, list):
+            context_entities = []
+        clean_context_entities = []
+        for entity in context_entities:
+            if not isinstance(entity, dict):
+                continue
+            clean_context_entities.append({
+                "id": entity.get("id") if isinstance(entity.get("id"), str) else None,
+                "name": entity.get("name") if isinstance(entity.get("name"), str) else None,
+                "type": entity.get("type") if isinstance(entity.get("type"), str) else None,
+            })
+
+        query_norm = normalize(raw)
+        reference_cues = (
+            "tac pham nay", "bai tho nay", "tac pham do", "bai tho do",
+            "nhan vat nay", "no", "ong ay", "ba ay",
+        )
+        has_reference = any(
+            cls._phrase_position(query_norm, cue) is not None for cue in reference_cues
+        )
+        if has_reference and not entities and clean_context_entities:
+            entities = [
+                entity for entity in clean_context_entities
+                if entity.get("id") or entity.get("name")
+            ]
+            distinct_context = {
+                (entity.get("type"), normalize(entity.get("name") or str(entity.get("id") or "")))
+                for entity in entities
+            }
+            ambiguity_status = "clear" if len(distinct_context) == 1 else "detected"
+        elif has_reference and not entities and ambiguity_status == "clear":
+            ambiguity_status = "detected"
+
+        exclude_ids = options.get("exclude_ids", options.get("excludeIds", []))
+        if not isinstance(exclude_ids, list):
+            exclude_ids = []
+        clean_exclude_ids = list(dict.fromkeys(
+            value for value in exclude_ids
+            if isinstance(value, str) and value.strip()
+        ))
+
+        normalized = normalize(raw)
+        query_variants = list(dict.fromkeys(value for value in (retrieval_query,) if value))[:3]
+        request_contract = {
+            "version": "moc.input.v2",
+            "original_query": original,
+            "analysis_query": normalized,
+            "retrieval_query": retrieval_query,
+            "request_query": raw,
+            "subject_query": retrieval_query,
+            "intent": intent,
+            "entities": entities,
+            "ambiguity_status": ambiguity_status,
+            "exclude_ids": clean_exclude_ids,
+            "context_entities": clean_context_entities,
+            "core_keyword": retrieval_query,
+            "facet_query": retrieval_query,
+            "query_variants": query_variants,
+        }
+        return {
+            "raw": raw,
+            "normalized": normalized,
+            "intent": intent,
+            "retrieval_query": retrieval_query,
+            "request_contract": request_contract,
+        }
+
+class TextComposer:
+    """Template-and-evidence generation, deliberately not an LLM."""
+
+    @staticmethod
+    def compose(query: str, intent: str, records: list[sqlite3.Row],
+                response_style: str = "balanced") -> AgentResult:
+        if not records:
+            return AgentResult(
+                answer="Tôi là Mộc. Tôi chưa tìm thấy bản ghi phù hợp trong kho tri thức local. "
+                       "Điều này không chứng minh thông tin không tồn tại; cần bổ sung dữ liệu hoặc diễn đạt rõ tên đối tượng.",
+                intent=intent, evidence_ids=[], source_urls=[], confidence=0.0)
+        best = records[0]
+        ids = [r["id"] for r in records]
+        urls = list(dict.fromkeys(r["source_url"] for r in records if r["source_url"]))
+        status = best["text_status"] or "unknown"
+        if best["record_kind"] == "poetry_collection":
+            answer = (
+                f"**{best['title']}** là một **tập thơ**, không phải một bài thơ riêng lẻ.\n"
+                f"ID tập thơ: {best['id']}\n"
+                "Các bài thơ thành phần được lưu thành bản ghi độc lập và liên kết bằng collectionId. "
+                "Bản ghi tập hiện chỉ chứa metadata, không đại diện cho toàn văn của từng bài."
+            )
+        elif intent == "list":
+            lines = [f"- {r['poem_number'] + '. ' if r['poem_number'] else ''}{r['title']} (ID: {r['id']})"
+                     for r in records]
+            answer = "Các bản ghi phù hợp trong kho tri thức:\n" + "\n".join(lines)
+        elif intent == "comparison":
+            # Compare only works whose full normalized title is actually named
+            # in the query; lexical co-occurrence alone is not a second subject.
+            query_norm = normalize(query)
+            mentioned = [
+                record for record in records
+                if normalize(str(record["title"] or ""))
+                and normalize(str(record["title"] or "")) in query_norm
+            ]
+            if mentioned:
+                records = mentioned
+                best = records[0]
+            if len(records) < 2:
+                answer = (f"Mộc tìm thấy {best['title']}, nhưng chỉ có một bản ghi phù hợp. "
+                          "Chưa đủ hai đối tượng có bằng chứng để thực hiện so sánh.")
+            else:
+                left, right = records[0], records[1]
+                fields = (
+                    ("Tác giả/quy thuộc", "author"),
+                    ("Số thứ tự", "poem_number"),
+                    ("Trạng thái văn bản", "text_status"),
+                )
+                lines = [f"So sánh hai bản ghi trong kho tri thức:",
+                         f"1. {left['title']} (ID: {left['id']})",
+                         f"2. {right['title']} (ID: {right['id']})"]
+                for label, field in fields:
+                    a = left[field] or "Chưa ghi"
+                    b = right[field] or "Chưa ghi"
+                    lines.append(f"- {label}: {a} | {b}")
+                lines.append(
+                    "- Toàn văn: "
+                    + ("Có" if left["body"] else "Chưa có")
+                    + " | "
+                    + ("Có" if right["body"] else "Chưa có")
+                )
+                answer = "\n".join(lines)
+        elif intent == "analysis":
+            if best["body"]:
+                plain = _plain_text(best["body"])
+                lines = [line.strip() for line in best["body"].splitlines() if line.strip()]
+                words = tokens(plain)
+                frequent = [word for word, count in Counter(words).most_common(5) if count > 1]
+                excerpts = [line[:180] for line in lines[:2]]
+                answer_lines = [
+                    "Tôi là Mộc. Tôi sẽ phân biệt điều văn bản cho thấy với điều tôi mới chỉ suy luận.",
+                    f"Đối tượng: **{best['title']}**.",
+                    f"Tác giả/quy thuộc trong dữ liệu: {best['author'] or 'Chưa ghi rõ'}.",
+                    f"Trạng thái nguồn: {status}.",
+                    f"Bằng chứng hiện có: {len(lines)} đoạn/dòng dữ liệu; {len(plain)} ký tự văn bản sau khi làm sạch định dạng."
+                ]
+                if frequent:
+                    answer_lines.append("Một số từ xuất hiện lặp trong dữ liệu: " + ", ".join(frequent) + ". Đây chỉ là dấu hiệu từ vựng, chưa tự nó chứng minh chủ đề.")
+                if excerpts:
+                    answer_lines.append("Trích đoạn làm căn cứ:\\n" + "\n".join(f"- {part}" for part in excerpts))
+                answer_lines.append("Nhận định của Mộc: tôi có thể bắt đầu phân tích từ cấu trúc và từ ngữ quan sát được; để kết luận về bối cảnh lịch sử, dụng ý tác giả hoặc giá trị nghệ thuật, cần đối chiếu thêm nguồn đáng tin cậy.")
+                answer = "\n".join(answer_lines)
+            else:
+                answer = (f"Tôi là Mộc. Tôi tìm thấy **{best['title']}**, nhưng bản ghi chưa có phần văn bản để phân tích. "
+                          "Tôi không suy diễn nội dung từ nhan đề hoặc metadata.")
+        elif intent == "summary":
+            answer = (f"**{best['title']}**\n\n"
+                      f"Tác giả/quy thuộc trong dữ liệu: {best['author'] or 'Chưa ghi rõ'}.\n"
+                      f"Trạng thái văn bản: {status}.\n"
+                      "Kho hiện chưa có bản tóm tắt đã kiểm chứng riêng cho tác phẩm này; "
+                      "Mộc không tự tạo nội dung tóm tắt khi chưa phân tích đủ văn bản.")
+        else:
+            kind_label = {
+                "poem": "Tác phẩm thơ (bài thơ độc lập)",
+                "poetry_collection": "Tập thơ",
+                "literary_work": "Tác phẩm văn học",
+            }.get(best["record_kind"], "Tác phẩm văn học")
+            try:
+                metadata = json.loads(best["raw_json"] or "{}")
+            except (TypeError, json.JSONDecodeError):
+                metadata = {}
+            lines = [
+                f"**{best['title']}**",
+                f"ID: {best['id']}" + (f" · Số thứ tự: {best['poem_number']}" if best["poem_number"] else ""),
+                f"Phân loại: {kind_label}",
+                f"Tác giả/quy thuộc: {best['author'] or 'Chưa ghi rõ'}",
+                f"Trạng thái văn bản: {status}",
+            ]
+            collection_title = _pick(metadata, "collectionTitle", "collection_title")
+            if best["record_kind"] == "poem" and collection_title:
+                lines.append(f"Thuộc tập thơ: {collection_title}")
+            if best["body"]:
+                lines.extend(["", "**Văn bản đang lưu:**", best["body"]])
+            else:
+                lines.append("Chưa có toàn văn trong bản ghi.")
+            if status.startswith("incomplete"):
+                lines.append("\nLưu ý: nguồn có chỗ khuyết; Mộc giữ nguyên dấu khuyết và không tự phục dựng.")
+            answer = "\n".join(lines)
+        if not answer.startswith("Tôi là Mộc."):
+            answer = "Tôi là Mộc. " + answer
+        if response_style == "concise" and intent == "analysis":
+            answer_lines = answer.splitlines()
+            if len(answer_lines) > 7:
+                answer = "\n".join(answer_lines[:6] + [answer_lines[-1]])
+        return AgentResult(answer=answer, intent=intent, evidence_ids=ids,
+                           source_urls=urls, confidence=0.95 if best["body"] else 0.65)
+
+
+class MocLocalAgent:
+    def __init__(self, db_path: str | Path | None = None):
+        default_db = Path.home() / ".moc" / "agent-memory.sqlite3"
+        self.store = LocalStore(db_path or os.environ.get("MOC_AGENT_DB", default_db))
+        self.security_policy = LiteraryOnlyPolicy()
+        self.output_attestor = OutputAttestor()
+        self.security_skill_registry = SecuritySkillRegistry(attestor=self.output_attestor)
+        self.security_skills = self.security_skill_registry.load_all()
+        self.untrusted_content_scanner = UntrustedContentScanner()
+        self.tool_invocation_policy = ToolInvocationPolicy()
+        self.tool_gateway = ToolGateway(self, self.tool_invocation_policy)
+
+    def invoke_tool(
+        self, tool_name: str, arguments: dict[str, Any], impact: str = "read"
+    ) -> dict[str, Any]:
+        """Invoke one allowlisted local tool through the deny-by-default gateway."""
+        return self.tool_gateway.invoke(tool_name, arguments, impact)
+
+    def list_security_skills(self) -> list[dict[str, str]]:
+        """List Mộc-owned internal defensive capabilities."""
+        return self.security_skill_registry.list_capabilities()
+
+    def run_security_skill(
+        self, skill_id: str, input: dict[str, Any] | None = None
+    ) -> dict[str, Any]:
+        """Run one bounded defensive capability under Mộc's local policy."""
+        return self.security_skill_registry.run(skill_id, input)
+
+    def unified_search(self, query: str) -> dict[str, Any]:
+        """Federated retrieval with strict evidence-lane separation."""
+        return self.store.unified_search(query)
+
+    def ingest(
+        self, corpus_path: str | Path, source_root: str | Path | None = None
+    ) -> dict[str, int]:
+        return self.store.ingest_jsonl(corpus_path, source_root=source_root)
+
+    def ingest_all(self, data_root: str | Path = "data") -> dict[str, int]:
+        return self.store.ingest_directory(data_root)
+
+    def ingest_repository(self, repository_root: str | Path = ".") -> dict[str, int]:
+        return self.store.ingest_repository(repository_root)
+
+    def ask(self, query: str) -> AgentResult:
+        original_query = str(query or "")
+        if len(original_query) > 5000:
+            raise ValueError("MOC_INPUT_TOO_LONG: maximum 5000 Unicode code points")
+        query = original_query.strip()
+        if not query:
+            raise ValueError("Câu hỏi không được để trống")
+        query_inspection = self.untrusted_content_scanner.inspect(query)
+        if query_inspection.suspicious:
+            self.store.record_security_event(
+                "suspicious_user_input", "user-query", query_inspection.digest,
+                "blocked", ",".join(query_inspection.indicators),
+            )
+            result = AgentResult(
+                answer=LiteraryOnlyPolicy.REFUSAL,
+                intent="blocked",
+                evidence_ids=[],
+                source_urls=[],
+                confidence=0.0,
+            )
+        elif not self.security_policy.allows_query(query) and not self.store.has_exact_literary_match(query):
+            result = AgentResult(
+                answer=LiteraryOnlyPolicy.REFUSAL,
+                intent="blocked",
+                evidence_ids=[],
+                source_urls=[],
+                confidence=0.0,
+            )
+        else:
+            # The local agent now follows the same input -> unified retrieval
+            # contract as the website runtime. Intent classification remains
+            # deterministic; UnifiedRetrieval owns candidate generation,
+            # metadata constraints, ID/path matching, deduplication and ranking.
+            input_request = IntentEngine.prepare(original_query, store=self.store)
+            intent = input_request["intent"]
+            gateway_result = self.invoke_tool(
+                "search_literary_corpus",
+                {"query": input_request["retrieval_query"], "limit": 8},
+            )
+            if gateway_result.get("status") == "success":
+                retrieval = gateway_result.get("data", {})
+            else:
+                retrieval = {
+                    "literary_evidence": [],
+                    "diagnostics": {
+                        "tool_gateway_error": gateway_result.get("error", {}).get("code", "unknown")
+                    },
+                }
+            literary_hits = retrieval.get("literary_evidence", [])
+            for rejected in retrieval.get("identity_rejections", []):
+                self.store.record_security_event(
+                    "quarantined_knowledge_record",
+                    str(rejected.get("id") or ""),
+                    str(rejected.get("digest") or ""),
+                    "quarantined",
+                    "source_identity_path_mismatch",
+                )
+            retrieved = [
+                hit.get("record")
+                for hit in literary_hits
+                if isinstance(hit, dict) and isinstance(hit.get("record"), dict)
+            ]
+            records = []
+            quarantined = len(retrieval.get("identity_rejections", []))
+            for record in retrieved:
+                inspection = self.untrusted_content_scanner.inspect(
+                    (record.get("body") or "") + "\n" + (record.get("raw_json") or "")
+                )
+                provenance = _evidence_source_ref(record)
+                if inspection.suspicious or provenance["identity_status"] == "mismatch":
+                    quarantined += 1
+                    indicators = list(inspection.indicators)
+                    if provenance["identity_status"] == "mismatch":
+                        indicators.append("source_identity_path_mismatch")
+                    self.store.record_security_event(
+                        "quarantined_knowledge_record", str(record.get("id") or ""),
+                        inspection.digest, "quarantined", ",".join(indicators),
+                    )
+                else:
+                    records.append(record)
+            result = TextComposer.compose(
+                query, intent, records,
+                response_style=self.store.get_preference("response_style", "balanced"),
+            )
+            accepted_ids = set(result.evidence_ids)
+            result.evidence_sources = [
+                _evidence_source_ref(record)
+                for record in records
+                if str(record.get("id") or "") in accepted_ids
+            ]
+            result.evidence_contract = {
+                "version": "moc.evidence.v2",
+                "status": "available" if result.evidence_sources else "empty",
+                "selected_ids": [item["record_id"] for item in result.evidence_sources],
+                "items": [{
+                    "source_store": item.get("source_store", "sqlite_knowledge"),
+                    "canonical_id": item["record_id"],
+                    "source_id": item.get("source_id"),
+                    "source_path": item.get("source_path"),
+                    "repository_path": item.get("repository_path"),
+                    "evidence_lane": item.get("evidence_lane", "literary_evidence"),
+                    "identity_status": item.get("identity_status", "missing_provenance"),
+                    "source_status": item.get("source_status", "unknown"),
+                    "content_status": item.get("content_status", "missing"),
+                    "rights_status": item.get("rights_status", "unknown"),
+                    "rights_note": item.get("rights_note"),
+                    "content_reference_status": item.get("content_reference_status", "unknown"),
+                    "content_available": item.get("content_available", False),
+                    "content_verified": item.get("content_verified", False),
+                    "body_sha256": item.get("extracted_body_sha256"),
+                    "body_chars": item.get("extracted_body_chars", 0),
+                    "provenance": item.get("provenance", {}),
+                    # Compatibility aliases for existing v1 consumers.
+                    "id": item["record_id"],
+                    "sourceId": item.get("source_id"),
+                    "sourcePath": item.get("source_path"),
+                    "repositoryPath": item.get("repository_path"),
+                    "identityStatus": item.get("identity_status", "missing_provenance"),
+                    "contentReferenceStatus": item.get("content_reference_status", "unknown"),
+                    "contentAvailable": item.get("content_available", False),
+                    "contentVerified": item.get("content_verified", False),
+                    "bodySha256": item.get("extracted_body_sha256"),
+                    "bodyChars": item.get("extracted_body_chars", 0),
+                } for item in result.evidence_sources],
+                "selectedIds": [item["record_id"] for item in result.evidence_sources],
+            }
+            # Keep the public response grounded only in Literary Evidence.
+            # Internal repository files and conversation turns remain isolated
+            # in their own lanes and are never passed to TextComposer.
+            result.reasoning_trace = {
+                "intent": intent,
+                "input": {
+                    **input_request,
+                },
+                "evidence_ids": list(result.evidence_ids),
+                "evidence_sources": list(result.evidence_sources),
+                "evidence_contract": result.evidence_contract,
+                "retrieval": {
+                    "ranking_policy": retrieval.get("ranking_policy"),
+                    "graph_status": retrieval.get("graph_status"),
+                    "graph_message": retrieval.get("graph_message"),
+                    "diagnostics": retrieval.get("diagnostics", {}),
+                    "literary_matches": [
+                        {
+                            "canonical_id": hit.get("canonical_id"),
+                            "source_path": hit.get("source_path"),
+                            "repository_path": hit.get("repository_path"),
+                            "matched_branches": list(hit.get("matched_branches", [])),
+                            "provenance": list(hit.get("provenance", [])),
+                        }
+                        for hit in literary_hits
+                    ],
+                },
+                "steps": [
+                    {"stage": "input_understanding", "status": "completed"},
+                    {
+                        "stage": "unified_retrieval",
+                        "status": "completed",
+                        "query": input_request["retrieval_query"],
+                        "literary_candidates": len(literary_hits),
+                        "gateway": "search_literary_corpus",
+                        "rejected_identity_records": len(retrieval.get("identity_rejections", [])),
+                    },
+                    {
+                        "stage": "evidence_validation",
+                        "status": "completed",
+                        "accepted_records": len(records),
+                        "quarantined_records": quarantined,
+                    },
+                    {"stage": "response_composition", "status": "completed"},
+                ],
+            }
+            if quarantined and not records:
+                result.answer = (
+                    "Tôi là Mộc. Tôi chưa thể xác nhận nội dung văn bản từ nguồn dữ liệu hiện có."
+                )
+                result.intent = "source_quarantined"
+                result.confidence = 0.0
+
+        if not self.security_policy.output_is_safe(result.answer):
+            result.answer = LiteraryOnlyPolicy.REFUSAL
+            result.intent = "blocked"
+            result.evidence_ids = []
+            result.source_urls = []
+            result.confidence = 0.0
+
+        attestation = self.output_attestor.issue_and_verify(
+            result.answer,
+            request_id=secrets.token_urlsafe(12),
+            evidence_ids=result.evidence_ids,
+            evidence_sources=result.evidence_sources,
+        )
+        result.verification_code = attestation.code
+        result.verified = True
+        result.turn_id = self.store.remember_turn(query, result)
+        return result
+
+    def feedback(self, turn_id: int | None, rating: str, note: str = "") -> None:
+        self.store.add_feedback(turn_id, rating, note)
+
+    def feedback_latest(self, rating: str, note: str = "") -> int:
+        turn_id = self.store.latest_turn_id()
+        if turn_id is None:
+            raise ValueError("Chưa có lượt hội thoại để đánh giá")
+        self.store.add_feedback(turn_id, rating, note)
+        return turn_id
+
+    def reset_feedback(self, since: str | None = None) -> int:
+        return self.store.reset_feedback(since)
+
+    def set_preference(self, key: str, value: str) -> None:
+        self.store.set_preference(key, value)
+
+    def stats(self) -> dict[str, int]:
+        return self.store.stats()
+
+    def close(self) -> None:
+        self.store.close()

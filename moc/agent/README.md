@@ -1,0 +1,112 @@
+# Mộc Local Agent — runtime độc lập, không LLM
+
+## Mục tiêu
+
+Đây là agent local chạy bằng Python standard library. Nó không nạp mô hình, không tạo trọng số, không gọi ChatGPT/Gemini/Groq hay bất kỳ API suy luận từ xa nào.
+
+## Thành phần
+
+- Agent Controller: nhận một yêu cầu, phân loại ý định, lập kế hoạch truy xuất có giới hạn và gọi bộ tạo câu trả lời.
+- Knowledge Store văn học: nạp JSONL hoặc kiểm kê tệp trong `data/`, giữ ID nguồn, đường dẫn, metadata lồng nhau, trạng thái văn bản, URL, ấn bản và ghi chú quyền trong SQLite. Tách rõ `poetry_collection` (tập thơ) khỏi `poem` (bài thơ/tác phẩm thơ độc lập); trường `collectionId` liên kết bài thơ về tập thơ. Khi corpus có `collectionId` và `collectionTitle`, Mộc tạo nút metadata cho tập thơ trong SQLite, không tạo thêm tác phẩm trong catalogue.
+- Internal Repository Index: đọc và lập chỉ mục mọi mục Git-tracked trong repository vào bảng SQLite `internal_files` riêng, không giới hạn kích thước. File văn bản UTF-8 được đọc nội dung; file nhị phân được ghi nhận kích thước, SHA-256 và chuỗi ASCII có thể trích xuất; file nhạy cảm theo tên/đường dẫn chỉ lưu marker đã che, không lưu nội dung; khóa/token/password nhận diện được trong file thường cũng được che. File không đọc được vẫn có bản ghi lỗi để kiểm kê, không bị âm thầm bỏ qua. Thư mục `.git` không thuộc manifest; submodule được ghi nhận dưới dạng gitlink/commit, không tự đọc toàn bộ nội dung repo con. Khi chạy trong Git repository, phạm vi là file đã được Git theo dõi; file untracked chưa được đưa vào manifest. Kho nội bộ tách biệt hoàn toàn và không được dùng làm bằng chứng cho câu trả lời văn học công khai.
+- Retrieval (Store v1.2-FINAL-MASTER): SQLite FTS5 tạo C0 bằng OR/phrase/exact candidates; Python tính BM25-MML trên toàn corpus bằng đúng một hàm. Query bigrams chỉ lọc phrase candidates, không được cộng vào BM25. N/df/avgdl lấy trên corpus và cache tại corpus_stats.
+- Typed Graph Store v1.2: node types record/author/genre/edition/status; edge types author_of, written_by, in_genre, has_edition, variant_of, next_poem, prev_poem, has_status, shared_terms. BFS duyệt cạnh verified=1 qua tất cả node types với visited per seed. H=2 mặc định, H=3 ở path mode; top3 path sum theo path_score rồi path_id.
+- Ngôn ngữ: Unicode NFD + ASCII-fold; stopwords VI/EN; expand_en_vi một chiều EN→VI. Levenshtein chỉ kích hoạt khi exact=0, BM25<EPS và Q khác rỗng; nếu C0 rỗng, fallback quét toàn corpus (B11).
+- BM25-MML: IDF(t)=ln(1+(N-df+0.5)/(df+0.5)); saturation Michaelis–Menten riêng từng trường title/author/body, k1=1.5, b=.75, trọng số 3/2/1. FTS5 không cung cấp điểm.
+- Exact/Jaccard/Lev: exact ID/title=5, partial title=2, Jaccard trên title+author+aliases, Lev threshold=.80 với bonus scale=2. Jaccard là chẩn đoán/edge condition, không tự thêm trọng số vào final score.
+- Graph: gamma=.7; tối đa 5 seeds, 6 related, 3 path mỗi đỉnh; cạnh shared_terms lấy title+aliases không dùng author/body; Jaccard≥.12 và giao≥2 token. Cạnh này chỉ nói về lexical overlap.
+- Ranking v1.2:
+  - M(d)=source_quality(d)×D_time(d), KHÔNG nhân Q_verify.
+  - R=norm_C(BM25+.5×graph); E_rel=M×R².
+  - S_non_exact=norm_C(BM25)+2×norm_C(graph)+.5×norm_C(E_rel)+norm_C(Lev).
+  - S_ret=exact+S_non_exact chỉ là chẩn đoán.
+  - S_final=0 nếu không evidence; ngược lại max(0, exact+S_non_exact×Q_verify×C+Δfb).
+  - Q_verify=1/.6/.3; C=1/.3/.1; exact-anchor nằm ngoài Q_verify×C.
+- Source quality: canonical=1.0, verified_secondary=.85, manuscript=.6, uncertain=.4, mặc định=.7. Chỉ lấy numeric/level explicit, không suy từ số lượng URL.
+- Time/feedback: D_time=2^(-max(0,Δt)/30); invalid/None/future timestamp cho D_time=1. Delta_fb=3×tanh(clamp(sum_good-sum_bad,-20,20)/5), aggregate qua turns, UNIQUE(turn_id,record_id), audit và rollback.
+- Bitmask: flags static gồm verified/complete/incomplete/has_feedback; dynamic gồm exact/BM25/graph/Levenshtein. MASK_EVIDENCE=120, nên LEV-only là evidence hợp lệ.
+- EvidencePack: stable softmax top K≤8, trừ s_max; B_TOTAL_DEFAULT=800; budget_i=max(1,floor(800×p_i)).
+- Metadata integrity: id_norm/title_norm, source quality/status/completeness, SHA-256, SimHash64 được migration vào knowledge; Python UDF được đăng ký trên từng SQLite connection trước khi trigger metadata chạy. FTS5 có 3 trigger đồng bộ riêng.
+- Biên quan trọng: query rỗng trả [] ; Q rỗng vẫn exact lookup nhưng bỏ BM25/graph/Lev; full exact ID/title lookup không fan-out graph; final score clamp không âm và tie-break (-Q10(score,6), id).
+- Reasoning/Text Composer: sinh ReasoningTrace có bước truy xuất, ID bằng chứng, đường đi đồ thị và bảng phân rã điểm; không tự bịa trích dẫn. Không chấm điểm chất lượng thơ.
+- Persistent Memory: lưu hội thoại, phản hồi và preference trong SQLite.
+- Feedback Store: good/bad tạo Δfb = 3*tanh(clamp(good-bad,-20,20)/5), cộng ngoài E_rel và S_non_exact. Feedback chỉ đổi xếp hạng, không sửa corpus hay văn bản gốc; UNIQUE(turn_id,record_id), audit và rollback.
+- Security Skill (`moc/agent/security.py`) kết hợp 6 playbook phòng thủ nội bộ trong `moc/agent/security_skills/`: phát hiện prompt injection gián tiếp, bảo vệ ranh giới gọi công cụ, quản lý bí mật, gia cố CI/CD và chuỗi cung ứng, xác minh đầu ra/nhật ký, ứng phó sự cố. Registry chỉ đọc Markdown, kiểm tra cấu trúc và không thực thi nội dung skill. Bộ quét đánh dấu đầu vào đáng ngờ và cách ly bản ghi truy xuất có dấu hiệu chỉ dẫn chèn; sự kiện chỉ lưu digest/nguồn/quyết định, không lưu payload. Tool policy mặc định từ chối, chỉ cho phép hai thao tác tra cứu chỉ-đọc được liệt kê.
+
+## Hai launcher
+
+- `Start-Moc.ps1`: đồng bộ nhánh `main` từ GitHub (nếu working tree sạch), sau đó mở website tĩnh tại `http://127.0.0.1:8000/`. Launcher này không khởi chạy Python Local Agent và không tự nạp SQLite.
+- `Start-Moc-Agent.ps1`: chạy Python Local Agent; kiểm tra SQLite, nạp corpus Quốc Âm Thi Tập nếu kho văn học chưa có dữ liệu, sau đó khởi chạy agent. Lệnh mặc định của agent sẽ đồng bộ `data/` và lập chỉ mục repository vào hai bảng/kho tách biệt trước phiên hỏi đáp.
+
+## Chạy
+
+Từ thư mục gốc JadeVerse:
+
+\`\`\`powershell
+python -m moc.agent --ingest-all --data-root data
+python -m moc.agent --ingest-repository --repository-root .
+python -m moc.agent --stats
+python -m moc.agent --once "Thủ vĩ ngâm"
+python -m moc.agent
+\`\`\`
+
+Khởi chạy mặc định `python -m moc.agent` sẽ đồng bộ thư mục `data/` và lập chỉ mục repository vào hai kho tách biệt trước khi vào phiên hỏi đáp. `--ingest-all` chỉ nạp kho dữ liệu; `--ingest-repository` chỉ lập chỉ mục repository; `--stats` hiển thị số file nội bộ đã lập chỉ mục. Mỗi lần khởi chạy mặc định đều chạy lại bước đồng bộ; dữ liệu được upsert theo ID/path.
+
+Trong phiên tương tác:
+- `/feedback good Câu trả lời hữu ích`: gắn phản hồi với lượt hỏi gần nhất.
+- `/feedback bad Cần dẫn nguồn rõ hơn`: lưu đánh giá chưa hài lòng.
+- `/feedback neutral`: lưu đánh giá trung lập.
+- `/feedback-reset confirm`: xóa toàn bộ phản hồi đã lưu; thao tác cần từ khóa xác nhận.
+- `/feedback-reset confirm since YYYY-MM-DD HH:MM:SS`: rollback phản hồi từ mốc thời gian.
+- `/preference response_style concise|balanced|detailed`: thay đổi mức độ cô đọng câu trả lời.
+- `/stats`: xem số bản ghi tri thức, lượt hội thoại, phản hồi và preference.
+
+Mỗi kết quả hỏi đáp có `turn_id`, `verified` và `verification_code` riêng; mã xác minh thay đổi theo từng lượt. HMAC-SHA256 ràng buộc nội dung, request ID, thời điểm, nonce và digest của danh sách bằng chứng; xác minh trước khi lưu/xuất, từ chối nội dung bị sửa, ngữ cảnh bằng chứng sai, hết hạn hoặc nonce phát lại. Yêu cầu không thuộc văn học bị từ chối. Các playbook an ninh chỉ dùng nội bộ, không mở rộng phạm vi trả lời công khai ngoài văn học. Phản hồi chỉ được lưu làm dữ liệu cải thiện, chưa tự động thay đổi luật suy luận.
+
+Mặc định SQLite nằm tại \`~/.moc/agent-memory.sqlite3\`. Dùng \`--db\` hoặc biến môi trường \`MOC_AGENT_DB\` để đổi vị trí.
+
+## Phạm vi hiện tại
+
+Bản đầu tiên hỗ trợ corpus Quốc Âm Thi Tập 254 bản ghi đã chuẩn bị. Việc nạp vào SQLite chỉ diễn ra khi chạy lệnh \`--ingest\`; commit mã nguồn không tự nạp dữ liệu vào máy local của người dùng.
+
+Bản này là agent xác định (deterministic), không phải LLM. Phần phân tích hiện thực hiện suy luận có giới hạn từ metadata, cấu trúc và dấu hiệu từ vựng trong văn bản đã nạp; chưa phải suy luận ngôn ngữ tổng quát, chưa tự xác minh sự thật bên ngoài và chưa viết sáng tạo tổng quát ngang một mô hình ngôn ngữ lớn. Khi thiếu bằng chứng, Mộc phải nói rõ.
+
+Feedback có tác động giới hạn, có kiểm toán: chỉ thay đổi điểm xếp hạng bằng Δfb bị chặn trong [-3,+3] và không ghi đè tri thức gốc. Preference `response_style` có thể điều chỉnh độ cô đọng phần phân tích. Có lệnh rollback feedback theo toàn bộ lịch sử hoặc mốc thời gian. Đây là học thích nghi có kiểm soát, không phải huấn luyện mô hình hay tự sửa mã.
+
+## Kiểm thử
+
+\`\`\`powershell
+python -m unittest discover -s tests -p "test_moc_local_agent.py" -v
+\`\`\`
+
+## Ranh giới bảo mật
+
+Bộ xác minh chạy trong Runtime, dùng khóa ngẫu nhiên trong bộ nhớ của phiên; không cần máy tính cục bộ hay dịch vụ xác minh bên ngoài. Đây là kiểm tra toàn vẹn và chống phát lại trong phiên, không phải chứng thực phần cứng hoặc chống được kẻ tấn công đã chiếm quyền tiến trình. Nhật ký bảo mật chỉ lưu metadata và digest. Kho playbook nội bộ có nguồn tham khảo/giấy phép tại `moc/agent/security_skills/SOURCES.md` và `LICENSE-APACHE-2.0`.
+
+## Ranh giới an toàn dữ liệu
+
+Không phục dựng phần văn bản bị khuyết. Không bỏ metadata nguồn/quyền. Không dùng corpus cho huấn luyện trọng số. Câu trả lời phải giữ ID và URL bằng chứng để có thể kiểm tra.
+## Unified Retrieval — một luồng kết quả duy nhất
+
+~~~python
+from moc.agent import MocLocalAgent
+
+agent = MocLocalAgent()
+try:
+    evidence = agent.unified_search('Nguyễn Trãi')
+    results = evidence['results']  # Luồng kết quả hợp nhất duy nhất
+    for item in results:
+        print(item['evidence_type'], item['canonical_id'], item['score'])
+finally:
+    agent.close()
+~~~
+
+- `moc/agent/unified_retrieval.py` điều phối toàn bộ truy xuất trong một pipeline và trả về một danh sách chuẩn `results`.
+- Các bộ truy xuất con vẫn giữ đúng chuyên môn: exact ID/title/path, FTS5 candidate generation, BM25-MML, alias, metadata Jaccard, Graph đã xác minh, Levenshtein, SimHash suggestions, internal-file search và conversation context.
+- Tất cả candidate bằng chứng được hợp nhất theo khóa `(source_store, canonical_id)`; không gộp nhầm hai bản ghi khác kho. Mỗi kết quả có `evidence_type`, `matched_branches` và `provenance`.
+- Thứ tự kết quả thống nhất: tier tăng dần, Q10(score, 6) giảm dần, source_store và canonical_id tăng dần. Đây là chính sách điều phối/hiển thị; không thay đổi công thức Store v1.2-FINAL-MASTER và không tuyên bố điểm thô giữa các loại nguồn là cùng một thang đo xác suất.
+- SimHash vẫn là gợi ý tương đồng trong diagnostics, không phải bằng chứng và không tự tạo quan hệ `variant_of`.
+- `literary_evidence`, `internal_references` và `conversation_context` được giữ như các projection tương thích ngược từ cùng kết quả chuẩn. Chúng không còn là ba engine hoặc ba pipeline độc lập.
+- Ranh giới nguồn vẫn bắt buộc: tệp nội bộ và hội thoại không được biến thành bằng chứng văn học. `ask()` tiếp tục tuân thủ `LiteraryOnlyPolicy`; chỉ lớp truy xuất hợp nhất trả về mọi loại kết quả đã gắn nhãn.
+- DataHub chỉ enrich metadata và đường dẫn; không thêm ranker/BM25 thứ hai.
+- CLI: `python -m moc.agent --unified-search "Nguyễn Trãi"`; phiên tương tác: `/unified-search Nguyễn Trãi` hoặc `/search-all Nguyễn Trãi`. Kết quả JSON có `results` là luồng chuẩn và các projection tương thích ngược.
