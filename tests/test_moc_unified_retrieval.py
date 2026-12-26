@@ -138,6 +138,60 @@ class UnifiedRetrievalTests(unittest.TestCase):
             finally:
                 agent.close()
 
+    def test_query_router_caps_variants_and_enables_relationship_path_mode(self):
+        comparison = UnifiedRetrieval.route_query("So sánh Bài thơ A và Bài thơ B")
+        self.assertEqual(len(comparison["query_variants"]), 3)
+        self.assertEqual(comparison["max_query_variants"], 3)
+        relationship = UnifiedRetrieval.route_query("Quan hệ giữa tác giả và tác phẩm")
+        self.assertTrue(relationship["relationship_mode"])
+        self.assertEqual(relationship["graph_hops"], 3)
+
+    def test_candidate_merger_uses_source_store_and_canonical_id_pair(self):
+        from moc.agent.unified_retrieval import UnifiedCandidateMerger
+        merged = UnifiedCandidateMerger.merge(
+            [{
+                "source_store": "literary", "canonical_id": "same-id",
+                "tier": 2, "score": 1.0, "match_type": "bm25",
+                "record": {"id": "same-id"},
+                "matched_branches": ["bm25_mml"], "provenance": ["query:a"]
+            }],
+            [{
+                "source_store": "literary", "canonical_id": "same-id",
+                "tier": 1, "score": 5.0, "match_type": "exact_path",
+                "record": {"id": "same-id"},
+                "matched_branches": ["exact_path"], "provenance": ["query:b"]
+            }],
+            [{
+                "source_store": "internal_files", "canonical_id": "same-id",
+                "tier": 1, "score": 5.0, "match_type": "exact_path",
+                "record": {"path": "same-id"},
+                "matched_branches": ["exact_path"], "provenance": ["query:b"]
+            }]
+        )
+        self.assertEqual(len(merged), 2)
+        literary = next(item for item in merged if item["source_store"] == "literary")
+        self.assertEqual(literary["tier"], 1)
+        self.assertEqual(literary["match_type"], "exact_path")
+        self.assertEqual(set(literary["matched_branches"]), {"bm25_mml", "exact_path"})
+        self.assertEqual(set(literary["provenance"]), {"query:a", "query:b"})
+
+    def test_simhash_results_are_suggestions_not_verified_relationships(self):
+        from moc.agent.store import simhash64
+        self.db.execute("ALTER TABLE knowledge ADD COLUMN simhash64 INTEGER")
+        self.db.execute(
+            "UPDATE knowledge SET simhash64=? WHERE id='work-a'",
+            (simhash64("Bài thơ A"),)
+        )
+        self.db.commit()
+        class FakeIndex:
+            def run_pipeline(self, query):
+                return {"score_data": {"corpus_rows": [], "exact_scores": {}, "bm25_scores": {}, "lev_scores": {}},
+                        "breakdowns": {}, "graph_hits": []}
+        result = UnifiedRetrieval(self.db, FakeIndex()).retrieve("Bài thơ A")
+        suggestions = result["diagnostics"]["simhash_suggestions"]
+        self.assertEqual(suggestions[0]["canonical_id"], "work-a")
+        self.assertFalse(suggestions[0]["relationship_claimed"])
+
 
 if __name__ == "__main__":
     unittest.main()
