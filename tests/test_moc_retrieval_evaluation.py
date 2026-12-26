@@ -153,7 +153,38 @@ class RetrievalEvaluationTests(unittest.TestCase):
         )
         self.assertEqual(report["metrics"]["recall@1"], 0.5)
         self.assertEqual(report["metrics"]["recall@2"], 1.0)
-        self.assertAlmostEqual(report["metrics"]["precision@3"], 2 / 3)
+        self.assertEqual(report["metrics"]["precision@3"], 1.0)
+        self.assertEqual(report["metrics"]["work_recall@1"], 1.0)
+        self.assertEqual(report["metrics"]["work_precision@1"], 1.0)
+        self.assertEqual(report["metrics"]["recall@1"], 0.5)
+
+    def test_precision_at_k_uses_actual_result_count_when_fewer_than_k(self):
+        report = evaluate_retrieval(
+            lambda _query: {
+                "literary_evidence": [
+                    {"canonical_id": "catalog#work-a", "record": {
+                        "id": "catalog#work-a",
+                        "raw_json": '{"id":"work-a","_moc_source_path":"data/catalog.json"}',
+                    }},
+                    {"canonical_id": "review#work-a", "record": {
+                        "id": "review#work-a",
+                        "raw_json": '{"id":"work-a","_moc_source_path":"data/review.json"}',
+                    }},
+                ],
+            },
+            [{
+                "query": "work A",
+                "relevant_records": [
+                    {"id": "work-a", "path": "data/catalog.json"},
+                    {"id": "work-a", "path": "data/review.json"},
+                ],
+            }],
+            k_values=(1, 3),
+        )
+        self.assertEqual(report["metrics"]["precision@3"], 1.0)
+        self.assertEqual(report["metrics"]["recall@1"], 0.5)
+        self.assertEqual(report["metrics"]["work_recall@1"], 1.0)
+        self.assertEqual(report["metrics"]["work_precision@1"], 1.0)
 
     def test_cli_loads_jsonl_ground_truth_and_runs_benchmark(self):
         import contextlib
