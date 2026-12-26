@@ -4,7 +4,7 @@
 
 ## Trạng thái triển khai đã kiểm chứng — 2026-12-26
 
-- Repository: `thandanh83-sys/JadeVerse`; nhánh `main`; code baseline gần nhất: `9f4a362e9734154d6b816d3b298c225b73ff4bce`; manifest bot mới nhất được xác minh trên HEAD `a9617229872d2c65e608f5807f381ed31a424f15`.
+- Repository: `thandanh83-sys/JadeVerse`; nhánh `main`; code HEAD được kiểm tra trong đợt này: `f5ae13a9664373fed37c837f0c9a33b55472d092`. Không dùng các baseline SHA cũ bên dưới làm HEAD hiện tại; chúng chỉ là lịch sử workflow.
 - Giữ nguyên `moc/agent/store.py` và công thức Store v1.2-FINAL-MASTER; không đổi trọng số, ranking hoặc corpus để ép parity.
 - Python Input Contract v2 tra entity từ Knowledge Store hiện hữu; contract phát ra intent chuẩn `analyze/compare/search`, subject có dấu và normalized variants, `context_entities`, `exclude_ids`, ambiguity status. Follow-up reference chỉ tái sử dụng exact evidence IDs của lượt trước, không trích câu trả lời cũ làm bằng chứng.
 - Python Evidence Contract v2 và Claim–Evidence v1 gắn answer lines với source fields hoặc exact body spans, hoặc ghi rõ derived/non-factual/unmapped. HMAC attestation bao phủ answer, evidence IDs, source refs và claim-evidence contract. Đây là audit projection, không phải semantic entailment proof.
@@ -14,9 +14,19 @@
 - Typed Graph audit: 1.167 nodes, 31.591 edges, 944/944 record-node coverage, 0 structural violations. Kết quả này không thay thế việc duyệt ngữ nghĩa từng quan hệ.
 - Feedback audit: 0 orphan targets trong lần chạy được xác minh; feedback snapshot giữ provenance, hệ số tác động vẫn theo Store v1.2.
 - DataHub ablation chỉ là benchmark control CI: cùng SQLite snapshot và cùng 40-case diagnostic fixture, một lần ON và một lần OFF. Fixture chưa có nhãn human-review độc lập; không dùng delta để tuyên bố chất lượng toàn corpus.
-- Browser E2E và Live Browser E2E đã thành công; Live check đối chiếu Git blob của `index.html`, `js/main.js`, `sw.js` với Pages trước Chromium journeys. Service Worker revision đang dùng là `v0.0.12`.
+- Browser E2E và Live Browser E2E đã thành công ở các snapshot trước; chưa có bằng chứng trong đợt này để khẳng định chúng đã chạy thành công trên HEAD `f5ae13a`. Live check đối chiếu Git blob của `index.html`, `js/main.js`, `sw.js` với Pages trước Chromium journeys. Service Worker revision gần nhất được kiểm tra là `v0.0.12`.
 - Không công bố Mộc có suy luận ngữ nghĩa tổng quát, tự học trọng số hoặc online model adaptation. Không có bằng chứng về checkpoint OM-0 đã huấn luyện và đánh giá độc lập.
 - Acceptance tổng thể vẫn chưa hoàn tất: benchmark 1.000 câu chưa được populate và reviewed; JS/Python InputUnderstanding chưa đạt full semantic parity; claim-level entailment/conflict resolution, browser memory persistence và graph relation semantic coverage còn mở.
+
+## Nhật ký triển khai mới — Input Contract JS/Python
+
+- Commit mã: `3c0dcf71429a2fb73eb623033a0f9de5841526d3`; commit regression: `d2241b1496033fbf83e79fa0cc6244c28f12c836`; commit mở rộng CI: `f5ae13a9664373fed37c837f0c9a33b55472d092`.
+- JavaScript `SmartInputParser` hiện nhận cả `exclude_ids`/`context_entities` dạng snake_case và `excludeIds`/`contextEntities` dạng tương thích cũ.
+- Hai runtime cùng áp dụng quy tắc lọc: loại ID không phải chuỗi/rỗng, loại phần tử context không phải object, và chỉ xuất các trường `id`, `name`, `type` (giá trị không phải chuỗi trở thành null). Giá trị context hợp lệ được chuẩn hóa trước khi chuyển vào `InputUnderstanding`.
+- Đã thêm 2 regression test JS: tùy chọn snake_case với dữ liệu lặp/sai kiểu và trường hợp `options=null`. Test Python hiện hữu tiếp tục kiểm tra chuyển tiếp context/exclusions.
+- Workflow `Mộc Local Agent` được bổ sung Node.js 22, syntax check cho parser và chạy `tests/agentic-rag.test.mjs` cùng bộ test Python. Đây là thay đổi cấu hình CI; không phải bằng chứng test đã pass.
+- Trạng thái xác minh commit `f5ae13a`: lần truy vấn GitHub Actions qua connector chưa trả về workflow run hoặc status check cho SHA này. Không tuyên bố CI pass đến khi có run/job evidence.
+- Phạm vi chưa đóng: parity ngữ nghĩa toàn diện (dialect, viết tắt, tự sửa câu, tham chiếu mơ hồ), kiểm thử adversarial recovery, đánh giá cạnh Graph chưa xác minh, semantic entailment, browser memory và benchmark 1.000 case.
 
 ## Định hướng hệ thống
 
