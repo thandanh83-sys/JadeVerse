@@ -290,7 +290,7 @@ class UnifiedRetrieval:
         relationship = bool(RELATIONSHIP_QUERY.search(normalize_text(raw)))
         variants = [raw] if raw else []
         if raw and not internal_requested:
-            comparison_parts = re.split(r"\s+(?:and|và)\s+", raw, flags=re.IGNORECASE)
+            comparison_parts = re.split(r"\s+(?:and|và|or|hoặc)\s+", raw, flags=re.IGNORECASE)
             if len(comparison_parts) > 1 and re.search(r"so sanh|doi chieu|compare", normalize_text(raw)):
                 comparison_parts[0] = re.sub(
                     r"^\s*(?:so\s+s(?:á|a)nh|đối\s+chiếu|doi\s+chieu|compare)\s+",
