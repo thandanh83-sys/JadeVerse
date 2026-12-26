@@ -126,6 +126,7 @@ class UnifiedRetrievalTests(unittest.TestCase):
                 agent.store.db.commit()
                 result = agent.unified_search("Bài thơ tích hợp")
                 self.assertEqual(result["literary_evidence"][0]["canonical_id"], "integration-work")
+                self.assertEqual(result["results"][0]["evidence_type"], "literary")
                 self.assertNotIn("moc/agent/local_agent.py", [
                     item["canonical_id"] for item in result["literary_evidence"]
                 ])
@@ -136,10 +137,36 @@ class UnifiedRetrievalTests(unittest.TestCase):
                 exact_internal = agent.unified_search("moc/agent/local_agent.py")
                 self.assertEqual(exact_internal["internal_references"][0]["match_type"], "exact_path")
                 self.assertEqual(exact_internal["literary_evidence"], [])
+                self.assertEqual(exact_internal["results"][0]["evidence_type"], "internal_file")
                 self.assertIsInstance(result["internal_references"], list)
                 self.assertIsInstance(result["conversation_context"], list)
             finally:
                 agent.close()
+
+    def test_one_unified_result_stream_contains_typed_evidence_from_all_sources(self):
+        class FakeIndex:
+            def run_pipeline(self, query):
+                return {"score_data": {"corpus_rows": [], "exact_scores": {}, "bm25_scores": {}, "lev_scores": {}},
+                        "breakdowns": {}, "graph_hits": []}
+        result = UnifiedRetrieval(self.db, FakeIndex()).retrieve("Bài thơ A")
+        unified = result["results"]
+        self.assertTrue(unified)
+        self.assertEqual(
+            len({(item["source_store"], item["canonical_id"]) for item in unified}),
+            len(unified),
+        )
+        self.assertTrue(any(item["evidence_type"] == "literary" for item in unified))
+        self.assertTrue(any(item["evidence_type"] == "conversation" for item in unified))
+        self.assertEqual(
+            result["ranking_policy"],
+            "tier_then_q10_score_then_source_store_and_canonical_id",
+        )
+        sort_keys = [
+            (item["tier"], -round(float(item["score"]), 6),
+             item["source_store"], item["canonical_id"])
+            for item in unified
+        ]
+        self.assertEqual(sort_keys, sorted(sort_keys))
 
     def test_query_router_caps_variants_and_enables_relationship_path_mode(self):
         comparison = UnifiedRetrieval.route_query("So sánh Bài thơ A và Bài thơ B")
@@ -225,6 +252,8 @@ class UnifiedRetrievalTests(unittest.TestCase):
                     "literary_evidence": [],
                     "internal_references": [],
                     "conversation_context": [],
+                    "results": [],
+                    "ranking_policy": "tier_then_q10_score_then_source_store_and_canonical_id",
                 }
             def close(self):
                 return None
@@ -241,6 +270,7 @@ class UnifiedRetrievalTests(unittest.TestCase):
         payload = json.loads(output.getvalue())
         self.assertEqual(payload["query"], "find this path")
         self.assertIn("internal_references", payload)
+        self.assertIn("results", payload)
 
 
 if __name__ == "__main__":
