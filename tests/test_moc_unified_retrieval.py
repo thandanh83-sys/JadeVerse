@@ -267,6 +267,7 @@ class UnifiedRetrievalTests(unittest.TestCase):
                     for value in hit["provenance"]
                 ))
                 self.assertTrue(result["diagnostics"]["branch_hits"]["datahub_metadata"])
+                self.assertEqual(result["diagnostics"]["datahub_enriched_candidates"], 1)
                 self.assertGreaterEqual(result["diagnostics"]["latency_ms"], 0.0)
                 self.assertGreaterEqual(
                     result["diagnostics"]["branch_latency_ms"]["datahub_metadata_ms"], 0.0
@@ -291,6 +292,7 @@ class UnifiedRetrievalTests(unittest.TestCase):
         self.assertEqual(hit["tier"], 1)
         self.assertEqual(hit["score"], 5.0)
         self.assertIn("datahub_exact_id", hit["matched_branches"])
+        self.assertTrue(result["diagnostics"]["branch_hits"]["exact"])
 
     def test_simhash_results_are_suggestions_not_verified_relationships(self):
         from moc.agent.store import simhash64
