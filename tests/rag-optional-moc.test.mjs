@@ -200,7 +200,12 @@ test('RAG ưu tiên Python local runtime khi loopback bridge được kết nố
         if (String(url).endsWith('/v1/ask')) {
             assert.equal(options.method, 'POST');
             assert.match(options.headers.Authorization, /^Bearer /);
-            assert.deepEqual(JSON.parse(options.body), { query: 'Bài thơ A' });
+            const body = JSON.parse(options.body);
+            assert.deepEqual(Object.keys(body), ['input_contract']);
+            assert.equal(body.input_contract.version, 'moc.input.v2');
+            assert.equal(body.input_contract.original_query, 'Bài thơ A');
+            assert.equal(body.input_contract.intent, 'search');
+            assert.ok(Array.isArray(body.input_contract.entities));
             return { ok: true, json: async () => ({
                 version: 'moc.local-response.v1',
                 result: {
