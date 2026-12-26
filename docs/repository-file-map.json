@@ -9015,8 +9015,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 18379,
-      "sha256": "c1505637aa3a145fe3600a227ffd7d0ced0f9411c5e98d339c7f272526ed88b5"
+      "bytes": 18578,
+      "sha256": "336c67c24d4b9894a4d9c8112a811d4711a6a9e7cf59ecf3f828f80b57d00742"
     },
     {
       "id": "file:./tests/answer-format.test.mjs",
@@ -10107,8 +10107,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 48136,
-      "sha256": "b64955ad2395bfd4089f87261599cdfd91807d445be0408db38523fbd4fefd83"
+      "bytes": 48184,
+      "sha256": "f4a5d0b156aa367bd7cb4fd851868fabe10272cc99af9ca04bafe2e628ed46da"
     },
     {
       "id": "file:./tests/test_moc_retrieval.py",
