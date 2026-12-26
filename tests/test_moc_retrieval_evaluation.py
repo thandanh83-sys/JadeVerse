@@ -80,10 +80,10 @@ class RetrievalEvaluationTests(unittest.TestCase):
                 encoding="utf-8",
             )
             output = io.StringIO()
-            with patch("moc.agent.__main__.MocLocalAgent", FakeAgent), \\
-                 patch("sys.argv", ["moc-agent", "--evaluate-retrieval", "--benchmark", str(benchmark)]), \\
-                 contextlib.redirect_stdout(output):
-                status = moc_cli.main()
+            with patch("moc.agent.__main__.MocLocalAgent", FakeAgent):
+                with patch("sys.argv", ["moc-agent", "--evaluate-retrieval", "--benchmark", str(benchmark)]):
+                    with contextlib.redirect_stdout(output):
+                        status = moc_cli.main()
 
         report = json.loads(output.getvalue())
         self.assertEqual(status, 0)
