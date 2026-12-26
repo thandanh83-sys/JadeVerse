@@ -281,7 +281,6 @@ export class RagEngine {
                     ? [
                         ['author', 'written_by'],
                         ['attributedAuthors', 'traditional_attribution'],
-                        ['candidateAuthors', 'possible_attribution'],
                         ['collectiveAuthors', 'collective_authorship'],
                         ['collectionSubjects', 'collection_subject'],
                         ['sourceWork', 'source_work'],
@@ -290,7 +289,6 @@ export class RagEngine {
                     : [
                         ['works', 'wrote'],
                         ['attributedWorks', 'traditional_attribution'],
-                        ['unverifiedAttributions', 'possible_attribution'],
                         ['collections', 'collection'],
                         ['collectiveWorks', 'collective_authorship']
                     ];
