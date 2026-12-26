@@ -427,7 +427,7 @@ class UnifiedRetrieval:
 
             metadata_values: list[tuple[str, Any]] = [
                 ("author", row["author"] if "author" in columns else raw.get("author")),
-                ("genre", row["genre"] if "genre" in columns else raw.get("genre", raw.get("genreId", raw.get("categoryId")))),
+                ("genre", row["genre"] if "genre" in columns else raw.get("genreIds", raw.get("genre_ids", raw.get("genre", raw.get("genreId", raw.get("categoryId")))))),
                 ("edition", row["edition"] if "edition" in columns else raw.get("edition", raw.get("sourceEdition"))),
                 ("status", row["status"] if "status" in columns else raw.get("referenceStatus", raw.get("verificationStatus"))),
                 ("record_kind", row["record_kind"] if "record_kind" in columns else raw.get("recordKind", raw.get("record_kind"))),
@@ -682,6 +682,10 @@ class UnifiedRetrieval:
             "alias": any("alias" in hit["matched_branches"] for hit in literary),
             "verified_graph": any("verified_graph" in hit["matched_branches"] for hit in literary),
             "metadata_jaccard": any("metadata_jaccard" in hit["matched_branches"] for hit in literary),
+            "datahub_metadata": any(
+                any(branch.startswith("datahub_") for branch in hit["matched_branches"])
+                for hit in literary
+            ),
             "internal_files": bool(internal),
             "conversation_context": bool(conversation),
         }
