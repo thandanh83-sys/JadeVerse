@@ -11,6 +11,11 @@ on:
       - "assets/**"
       - "sw.js"
       - "tests/browser-smoke.mjs"
+      - "moc/agent/**"
+      - "tests/test_moc_*.py"
+      - ".github/workflows/moc-local-agent.yml"
+      - ".github/workflows/validate-runtime.yml"
+      - ".github/workflows/browser-e2e.yml"
       - ".github/workflows/live-browser-e2e.yml"
   workflow_dispatch:
 
