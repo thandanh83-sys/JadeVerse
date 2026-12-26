@@ -298,6 +298,42 @@ class MocLocalAgentTests(unittest.TestCase):
         unified = self.agent.unified_search("Bài thơ A")
         self.assertTrue(unified["literary_evidence"])
 
+    def test_feedback_latest_vote_per_record_is_reversible_and_persistent(self):
+        self.agent.ingest(self.corpus)
+        result = self.agent.ask("Bài thơ A")
+        self.agent.feedback(result.turn_id, "good", "Lần đánh giá đầu")
+        self.agent.feedback(result.turn_id, "bad", "Đính chính: kết quả chưa đúng")
+
+        audit = self.agent.store.db.execute(
+            "SELECT rating FROM feedback WHERE turn_id=? ORDER BY id",
+            (result.turn_id,),
+        ).fetchall()
+        self.assertEqual([row["rating"] for row in audit], ["good", "bad"])
+        target = self.agent.store.db.execute(
+            "SELECT rating FROM feedback_targets WHERE turn_id=? AND record_id='bai-tho-a'",
+            (result.turn_id,),
+        ).fetchone()
+        self.assertEqual(target["rating"], "bad")
+        self.assertEqual(
+            self.agent.store._feedback_counts_snapshot(),
+            {"bai-tho-a": (0, 1)},
+        )
+
+        database_path = self.root / "memory.sqlite3"
+        self.agent.close()
+        self.agent = MocLocalAgent(database_path)
+        self.assertEqual(
+            self.agent.store._feedback_counts_snapshot(),
+            {"bai-tho-a": (0, 1)},
+        )
+        deleted = self.agent.reset_feedback()
+        self.assertEqual(deleted, 2)
+        self.assertEqual(self.agent.store._feedback_counts_snapshot(), {})
+        flag = self.agent.store.db.execute(
+            "SELECT has_feedback FROM knowledge WHERE id='bai-tho-a'"
+        ).fetchone()
+        self.assertEqual(flag["has_feedback"], 0)
+
     def test_feedback_latest_attaches_to_latest_turn(self):
         self.agent.ingest(self.corpus)
         first = self.agent.ask("Bài thơ A")
