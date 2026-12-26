@@ -8641,8 +8641,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 28391,
-      "sha256": "20b23b41d3ea2fac5e3f24e009935574d8e1fe672ac48e456257b2b592aff9da"
+      "bytes": 28431,
+      "sha256": "f514553daaff4ad23aa6c487274072e6f30686c71e6d95b43271a328bf5b95ef"
     },
     {
       "id": "file:./moc/knowledge/README.md",
@@ -9929,8 +9929,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 10394,
-      "sha256": "5f173c4147d5aa1c74f3cc49fdf19001366eba968a439c1a2d9a148463506e36"
+      "bytes": 11385,
+      "sha256": "b44bf5df74041e99e09f0e824670873556ca7a94d1b03336b551b87586204b8e"
     },
     {
       "id": "file:./tests/test_normalize_all.py",
