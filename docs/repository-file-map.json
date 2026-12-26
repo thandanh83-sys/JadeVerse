@@ -29,9 +29,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 703,
+    "fileCount": 705,
     "directoryCount": 107,
-    "referenceEdgeCount": 2219,
+    "referenceEdgeCount": 2220,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -43,9 +43,9 @@
       "documentation": 21,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
-      "root-or-configuration": 50,
+      "root-or-configuration": 51,
       "styles": 6,
-      "tests": 103
+      "tests": 104
     },
     "filesByMocRole": {
       "application-organ": 6,
@@ -65,12 +65,12 @@
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
-      "system-configuration": 48,
+      "system-configuration": 49,
       "system-maintenance": 14,
-      "verification": 103,
+      "verification": 104,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 703
+    "filesWithMocFootprint": 705
   },
   "directories": [
     {
@@ -8703,8 +8703,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 15926,
-      "sha256": "b23622be070353a61bbdb79188bb26e3e89574d8f5ae3999d2bdc5ee4d687365"
+      "bytes": 17885,
+      "sha256": "a3a53ece0d3d2a8e2a7c981d054e6e7535cc04aa5159720fccad7e7907485cb8"
     },
     {
       "id": "file:./moc/agent/REVIEW_PROTOCOL.md",
@@ -8773,8 +8773,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 21474,
-      "sha256": "bd96d5d2928a1275a0c1c75be2771dc0362a7e155f223a19100112d20a8acea2"
+      "bytes": 24338,
+      "sha256": "ce78f9ca6647a2673ee7a658c51b262f3ff3bdf1abb1713ff8d9a8f439009241"
     },
     {
       "id": "file:./moc/agent/cognitive_core.py",
@@ -8789,6 +8789,20 @@
       "format": "py",
       "bytes": 5953,
       "sha256": "feca3d2d19c9941ff86066fba5400896e3035cfdb4d5e0794cc8df47d6fa2309"
+    },
+    {
+      "id": "file:./moc/agent/development.py",
+      "path": "./moc/agent/development.py",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "py",
+      "bytes": 18903,
+      "sha256": "4614e378c5e250af25fb9e86a2f1e188f612045ba5cca321f32b74abbc1bec9f"
     },
     {
       "id": "file:./moc/agent/evaluation.py",
@@ -8871,8 +8885,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 122416,
-      "sha256": "10bbce01915376e46c2417356fb3cdb9d58f821ee1833fb40ffa9d8648882243"
+      "bytes": 123328,
+      "sha256": "4c74b79805ed779d8b2141882aeff68eb2cbbe4391a02f6d037e8a6c040351b8"
     },
     {
       "id": "file:./moc/agent/ranking.py",
@@ -10525,6 +10539,20 @@
       "format": "py",
       "bytes": 5911,
       "sha256": "47aec871137badd5b8d9235b89e071ab5b52dbe9d0ba6c5ca7827a1e02c8717e"
+    },
+    {
+      "id": "file:./tests/test_moc_development.py",
+      "path": "./tests/test_moc_development.py",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 5644,
+      "sha256": "3f2a7e6e2666eaf78097423942c7dc7a6125e3bf53879d8cb8dc77cbe1e9f01f"
     },
     {
       "id": "file:./tests/test_moc_evidence_validation.py",
@@ -22845,6 +22873,12 @@
       "to": "file:./moc/agent/cognitive_core.py",
       "relation": "python-import",
       "specifier": "moc/agent/cognitive_core.py"
+    },
+    {
+      "from": "file:./moc/agent/local_agent.py",
+      "to": "file:./moc/agent/development.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/development.py"
     },
     {
       "from": "file:./moc/agent/local_agent.py",
