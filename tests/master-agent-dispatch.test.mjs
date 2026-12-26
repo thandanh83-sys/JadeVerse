@@ -429,3 +429,38 @@ test('main UI delegates work and fortune analysis to Mộc instead of calling sp
     assert.match(main, /MocAI\.navigateToRecord\(/);
     assert.doesNotMatch(main, /DataHub\.getDetail|triggerAsyncSearchIndex\(/);
 });
+
+
+test('MocAI passes Input Understanding keywords, intent, entities and reference into the single RAG route', async () => {
+    await withMemoryStorage(async () => {
+        MemoryEngine.clear();
+        const originalAsk = RagEngine.prototype.ask;
+        const input = 'Nguồn nào xác nhận thông tin về Truyện Kiều?';
+        let received = null;
+        RagEngine.prototype.ask = async (query, options = {}) => {
+            received = {
+                query,
+                input: options.resolveConversationContext?.()
+            };
+            return {
+                answer: 'Đã tiếp nhận yêu cầu xác minh nguồn [truyen-kieu].',
+                source: 'moc-native-grounded',
+                meta: [{ id: 'truyen-kieu', title: 'Truyện Kiều' }]
+            };
+        };
+        try {
+            const result = await MocAI.dispatch(input);
+            assert.equal(result.source, 'moc-native-grounded');
+            assert.equal(received.query, input, 'RAG must retain the unmodified user question');
+            assert.equal(received.input.retrievalQuery, input, 'exact ID/path resolution must still see the original input');
+            assert.equal(received.input.inputIntent, 'SOURCE_VERIFICATION');
+            assert.ok(received.input.coreKeyword, 'the parser core keyword must reach retrieval');
+            assert.ok(received.input.facetQuery, 'the parser facet query must reach retrieval');
+            assert.ok(received.input.normalizedQuery, 'the normalized query must reach retrieval');
+            assert.ok(Array.isArray(received.input.inputEntities));
+            assert.ok(received.input.inputReference && typeof received.input.inputReference === 'object');
+        } finally {
+            RagEngine.prototype.ask = originalAsk;
+        }
+    });
+});
