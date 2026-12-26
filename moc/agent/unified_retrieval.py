@@ -189,13 +189,13 @@ class UnifiedRetrieval:
         literary_index: Any,
         feedback_counts_provider: Any = None,
         now_provider: Any = None,
-        include_datahub_metadata: bool = True,
     ):
         self.db = connection
         self.index = literary_index
         self.feedback_counts_provider = feedback_counts_provider
         self.now_provider = now_provider
-        self.include_datahub_metadata = bool(include_datahub_metadata)
+        # DataHub metadata enrichment is mandatory in every runtime and benchmark.
+        self.include_datahub_metadata = True
         self._ensure_schema()
 
     def _ensure_schema(self) -> None:
@@ -1483,6 +1483,7 @@ class UnifiedRetrieval:
                 # never report an unmeasured value as a factual zero.
                 "recall_gain_from_datahub": None,
                 "recall_gain_status": "not_measured_without_ground_truth",
+                "datahub_enabled": self.include_datahub_metadata,
                 "candidate_observations_before_dedup": branch_observations,
                 "unique_candidates_after_dedup": len(unique_keys),
                 "datahub_enriched_candidates": sum(
