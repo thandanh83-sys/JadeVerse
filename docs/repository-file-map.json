@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 665,
     "directoryCount": 106,
-    "referenceEdgeCount": 2125,
+    "referenceEdgeCount": 2124,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -6872,8 +6872,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 8026,
-      "sha256": "6ee32cc4b864a38a2e2cf24bcba41a7062b9377acee4ea31cf7260675714492e"
+      "bytes": 9066,
+      "sha256": "6d3f41411bf8d1f06fee003adeeddaaa61c5a31f699fb27e14e12cd60263dc46"
     },
     {
       "id": "file:./docs/ai-collaboration-protocol.md",
@@ -8525,8 +8525,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 92480,
-      "sha256": "4a0d35a36be52e9bcb52c00ae274aaf82c3850ca6530a27c5f3a7f4774fcd3f2"
+      "bytes": 99990,
+      "sha256": "2d3991d41b67c239d6a3bd83bb4e0dd67aa3bc8cb8bf914de43ece96e6d0d596"
     },
     {
       "id": "file:./moc/agent/ranking.py",
@@ -8973,8 +8973,8 @@
         "runtime": "configuration"
       },
       "format": "js",
-      "bytes": 28844,
-      "sha256": "752bbd82ba800051bef41e525c1ce9b3f5df8f0197621b02f5dab018a15084f9"
+      "bytes": 30715,
+      "sha256": "a0eb588352d42d9852e88bbbebb8cd4dd318421983e94fda263e9080e0bc9210"
     },
     {
       "id": "file:./tests/accordion-request-race.test.mjs",
@@ -9071,8 +9071,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 44109,
-      "sha256": "3516447a01de6bd00b9d97b4f527568d44a7b720ffe45f908eab3e6030dcf928"
+      "bytes": 46918,
+      "sha256": "b549e59e1bc859cbb69b203484ba528492d3747d72c8395da78bf301b3700d3e"
     },
     {
       "id": "file:./tests/catalog-path-integrity.test.mjs",
@@ -9995,8 +9995,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 15421,
-      "sha256": "1a2c8890d27dbb938d8d67e1a892fd91e84e4b0bfdcb48f5a2dc5d6075ebcaa2"
+      "bytes": 16822,
+      "sha256": "aa0c8f22d8b8895e3c0885a1ffa92e91e01039a3022af01f387ae0497c21dce3"
     },
     {
       "id": "file:./tests/skills-engine.test.mjs",
@@ -10107,8 +10107,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 50157,
-      "sha256": "dad91f2e426cb369f70a7a836d740d0c6b3f2b61f92f73e4a0ea41d2acfe8b18"
+      "bytes": 52022,
+      "sha256": "4eab84b50d4801cab9d9d69685aa18f9cc048a0067b5a03d656816868af4af66"
     },
     {
       "id": "file:./tests/test_moc_retrieval.py",
@@ -22087,12 +22087,6 @@
       "to": "file:./js/network/dictionary-db.js",
       "relation": "module-import",
       "specifier": "../js/network/dictionary-db.js"
-    },
-    {
-      "from": "file:./tests/browser-smoke.mjs",
-      "to": "file:./sw.js",
-      "relation": "web-root-path",
-      "specifier": "./sw.js"
     },
     {
       "from": "file:./tests/data-extraction.test.mjs",
