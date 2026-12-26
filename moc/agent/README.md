@@ -86,3 +86,28 @@ Bộ xác minh chạy trong Runtime, dùng khóa ngẫu nhiên trong bộ nhớ 
 ## Ranh giới an toàn dữ liệu
 
 Không phục dựng phần văn bản bị khuyết. Không bỏ metadata nguồn/quyền. Không dùng corpus cho huấn luyện trọng số. Câu trả lời phải giữ ID và URL bằng chứng để có thể kiểm tra.
+## Unified Retrieval — ba luồng bằng chứng
+
+~~~python
+from moc.agent import MocLocalAgent
+
+agent = MocLocalAgent()
+try:
+    evidence = agent.unified_search('Bài thơ cần tra cứu')
+    literary = evidence['literary_evidence']
+    internal = evidence['internal_references']
+    context = evidence['conversation_context']
+finally:
+    agent.close()
+~~~
+
+- moc/agent/unified_retrieval.py là lớp hợp nhất; store.py và retrieval.py vẫn là nguồn duy nhất cho công thức xếp hạng văn học v1.2.
+- literary_evidence chỉ chứa bản ghi từ bảng knowledge. Truy xuất exact ID/nhan đề/đường dẫn thuộc tier 1; BM25-MML, partial title, alias và graph đã xác minh thuộc tier 2; Levenshtein fallback thuộc tier 3.
+- Đường dẫn chính thức của bản ghi văn học được chuẩn hóa và lập chỉ mục riêng cho source/content/metadata. Exact path được dùng làm exact anchor 5.0; không áp dụng điểm này cho file nội bộ.
+- internal_references chỉ chứa internal_files. Thứ tự riêng: exact path, exact filename, symbol/BM25, partial/Levenshtein. Nó không bao giờ được nhập vào literary_evidence hoặc dùng làm nguồn trả lời văn học.
+- conversation_context chỉ chứa lượt hội thoại phù hợp theo token overlap; không trộn với bản ghi văn học.
+- Khóa chống trùng là cặp (source_store, canonical_id); mỗi kết quả giữ matched_branches và provenance.
+- DataHub.search() tiếp tục ủy quyền xếp hạng cho Search adapter hiện có; DataHub chỉ bổ sung sourcePath, contentPath, metadataPath, sourceUrl, recordKind, aliases và sha256. Không thêm BM25 hoặc ranker thứ hai.
+- diagnostics báo branch hits, branch hit rate, dedup ratio, DataHub enrichment, số lượng từng lane và zero-evidence rate. recall_gain_from_datahub hiện là 0 vì DataHub chỉ hydrate metadata, không tự sinh candidate.
+- Các trường path chuẩn hóa là khóa tra cứu không phân biệt hoa/thường; đường dẫn gốc luôn được giữ để truy vết. Không tự resolve .. hoặc thay đổi đường dẫn gốc.
+- Bộ API hợp nhất không thay đổi ask() và không nới LiteraryOnlyPolicy. Giao diện hỏi đáp văn học hiện hữu chỉ sử dụng bằng chứng văn học; các lane nội bộ/ngữ cảnh được trả riêng để runtime có thể kiểm soát quyền sử dụng.
