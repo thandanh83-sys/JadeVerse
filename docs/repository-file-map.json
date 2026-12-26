@@ -1258,8 +1258,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 15355,
-      "sha256": "fd09b6abcf16656828c2112a2d121c815502c1325e1d6b4c1edc9b7bcdafad63"
+      "bytes": 12549,
+      "sha256": "d5030f12708d975eaa3864362095ed1ee9013e4f8a4d64d3fe04cf61f5071ef3"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -8455,8 +8455,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 11009,
-      "sha256": "fa3fa32e59a8d2241235ace5caeb4583ca9f4268211b4acb4ac48a5f49d217b7"
+      "bytes": 10689,
+      "sha256": "0d7e4f1907d3a51c27d22403dbdcb57d4bf1c1ebb5865c4e06ffcd42aa02f079"
     },
     {
       "id": "file:./moc/agent/evaluation.py",
@@ -8707,8 +8707,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 72833,
-      "sha256": "894e122ba997b514da64c1a5407f09aca8930db9f3f2dda17fd5df7056ebdca2"
+      "bytes": 72909,
+      "sha256": "a4d5b8fa776ba8e94e122d22d62db6bdef987c828e3a7f9b5750b6dee04a899b"
     },
     {
       "id": "file:./moc/knowledge/README.md",
@@ -10079,8 +10079,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 57107,
-      "sha256": "5258bd71c77e2e4153502148729be7e0539a0b725c80a7fcce9728f966e0d547"
+      "bytes": 56197,
+      "sha256": "2d1b60e303ca98df164a3ba79ac5be2d1f59613a3eac825b93b4fa91cf785353"
     },
     {
       "id": "file:./tests/test_normalize_all.py",
