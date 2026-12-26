@@ -947,6 +947,70 @@ class UnifiedRetrievalAttributionRegressionTests(unittest.TestCase):
         finally:
             db.close()
 
+
+class UnifiedRetrievalFollowupAnchorRegressionTests(unittest.TestCase):
+    def test_author_question_stays_anchored_to_the_referenced_work(self):
+        db = sqlite3.connect(":memory:")
+        db.row_factory = sqlite3.Row
+        db.executescript("""
+            CREATE TABLE knowledge(
+                id TEXT PRIMARY KEY,title TEXT NOT NULL,author TEXT,poem_number TEXT,
+                body TEXT,text_status TEXT,source_url TEXT,source_edition TEXT,
+                rights_note TEXT,raw_json TEXT NOT NULL,record_kind TEXT NOT NULL DEFAULT 'literary_work',
+                aliases TEXT
+            );
+            CREATE TABLE internal_files(
+                path TEXT PRIMARY KEY,extension TEXT NOT NULL,content TEXT NOT NULL,
+                content_sha256 TEXT NOT NULL,byte_size INTEGER NOT NULL,
+                redactions INTEGER NOT NULL DEFAULT 0
+            );
+            CREATE TABLE turns(
+                id INTEGER PRIMARY KEY,query TEXT,answer TEXT,intent TEXT,
+                evidence_ids TEXT NOT NULL DEFAULT '[]',created_at TEXT
+            );
+        """)
+        raw = {
+            "id": "banh-troi-nuoc", "_moc_source_id": "banh-troi-nuoc",
+            "_moc_source_path": "van/tac-pham/van-ban/thi-ca/banh-troi-nuoc.json",
+            "author": "Hồ Xuân Hương",
+        }
+        db.execute("""
+            INSERT INTO knowledge(id,title,author,body,text_status,raw_json)
+            VALUES(?,?,?,?,?,?)
+        """, (
+            "van/tac-pham/van-ban/thi-ca/banh-troi-nuoc.json#banh-troi-nuoc",
+            "Bánh Trôi Nước", "Hồ Xuân Hương", "Thân em vừa trắng lại vừa tròn",
+            "complete", json.dumps(raw, ensure_ascii=False),
+        ))
+        db.execute(
+            "INSERT INTO turns(id,query,answer,intent,evidence_ids,created_at) VALUES(?,?,?,?,?,?)",
+            (1, "Tìm Bánh Trôi Nước", "Bánh Trôi Nước của Hồ Xuân Hương",
+             "literary_lookup", '["banh-troi-nuoc"]', "2026-12-26"),
+        )
+        db.commit()
+
+        seen = []
+        class FakeIndex:
+            def run_pipeline(self, query):
+                seen.append(query)
+                return {
+                    "score_data": {
+                        "corpus_rows": [], "exact_scores": {},
+                        "bm25_scores": {}, "lev_scores": {}, "jaccard_scores": {},
+                    },
+                    "breakdowns": {}, "graph_hits": [],
+                }
+
+        try:
+            result = UnifiedRetrieval(db, FakeIndex()).retrieve("bài đó của ai viết?")
+            from moc.agent.language import normalize_text
+            normalized = [normalize_text(value) for value in seen]
+            self.assertTrue(any("banh troi nuoc" in value for value in normalized))
+            self.assertFalse(any("ho xuan huong" in value for value in normalized))
+            self.assertTrue(result["diagnostics"]["contextual_query_used"])
+        finally:
+            db.close()
+
 if __name__ == "__main__":
     unittest.main()
 
