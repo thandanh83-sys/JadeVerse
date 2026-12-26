@@ -29,9 +29,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 649,
+    "fileCount": 652,
     "directoryCount": 106,
-    "referenceEdgeCount": 2082,
+    "referenceEdgeCount": 2086,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -45,7 +45,7 @@
       "native-model-runtime": 11,
       "root-or-configuration": 40,
       "styles": 6,
-      "tests": 84
+      "tests": 87
     },
     "filesByMocRole": {
       "application-organ": 6,
@@ -67,10 +67,10 @@
       "shared-capability-semantics": 1,
       "system-configuration": 38,
       "system-maintenance": 10,
-      "verification": 84,
+      "verification": 87,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 649
+    "filesWithMocFootprint": 652
   },
   "directories": [
     {
@@ -1258,8 +1258,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 5457,
-      "sha256": "b9b638a3b08173a9031c6dd327b38d805370cef3be7c1411632762fdc6990061"
+      "bytes": 11361,
+      "sha256": "c7445119f7aee5d6a340c5cde7c4f2c544f17fd4611abec3f9c06fa3a488b183"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -8399,8 +8399,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 7085,
-      "sha256": "e595ac15057ab61f235597952097e58ee65847dcbde6614c78f73491b3dc72d5"
+      "bytes": 22827,
+      "sha256": "0536d6a09d3de193b48c78fef01b189107c78e60f39380568367dee1c58d5598"
     },
     {
       "id": "file:./moc/agent/__init__.py",
@@ -8427,8 +8427,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 8892,
-      "sha256": "12121961f6df0568693d5c7e8f9f39afccbe020cff8fc3a430f3984084324b7f"
+      "bytes": 10060,
+      "sha256": "7dadafa58e3c9a56a21a80e34fa318fc9e22b22b76b9d2c7b27229b0ea522c5a"
     },
     {
       "id": "file:./moc/agent/evaluation.py",
@@ -8441,8 +8441,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 8551,
-      "sha256": "227c2e095834963da0490a5ce3f09dc716bd5f43079e27210c15a8f850f6d601"
+      "bytes": 20838,
+      "sha256": "3f9dbf51fbc69393c9626eaf7d668f558e410795d3e003cec868c0be313be51d"
     },
     {
       "id": "file:./moc/agent/language.py",
@@ -8469,8 +8469,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 60200,
-      "sha256": "1c39660f1528e678623885844d00422bbe3160f0b7480a15cdbe02c6eadd3c89"
+      "bytes": 62083,
+      "sha256": "0dc04e2eb35093d73c40a87e0bf81e0130e5427561df1c190eb52b2c2a3fc257"
     },
     {
       "id": "file:./moc/agent/ranking.py",
@@ -8511,8 +8511,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 41066,
-      "sha256": "f159d178bb82433c0a0f4d9fab8900d623d115b28eff5e9a93da868568cbc21b"
+      "bytes": 42791,
+      "sha256": "718acc0726b210edd74b38d443c245bd0c0748fd1835f909cb4e65bb7fdb0927"
     },
     {
       "id": "file:./moc/agent/security.py",
@@ -8679,8 +8679,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 38967,
-      "sha256": "ca19f8b9de62d4243ac49a9e27b191c4edc55d6ed44bdc60ca41803aee0e9f72"
+      "bytes": 72578,
+      "sha256": "074a6a43d04aeb44051b90ae1dfcdf56f56d488720100d682efa2d0dd3bbc2bb"
     },
     {
       "id": "file:./moc/knowledge/README.md",
@@ -9087,6 +9087,34 @@
       "format": "jsonl",
       "bytes": 2049,
       "sha256": "564dd768315003c97478c5711c98020c6005af67d2d61913dedf83bdb346501c"
+    },
+    {
+      "id": "file:./tests/fixtures/moc-retrieval-realworld-40.jsonl",
+      "path": "./tests/fixtures/moc-retrieval-realworld-40.jsonl",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "jsonl",
+      "bytes": 9853,
+      "sha256": "4c9b227317df62bf1b3ca2b89e564092e39e17062b6983dc4e1f94bf44b4f015"
+    },
+    {
+      "id": "file:./tests/fixtures/moc-retrieval-realworld.jsonl",
+      "path": "./tests/fixtures/moc-retrieval-realworld.jsonl",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "jsonl",
+      "bytes": 2595,
+      "sha256": "e58a16b65b0d586c5b39c7f1eba56dc27ccb107286d2ac47abb05bb8ba59a7d9"
     },
     {
       "id": "file:./tests/fortune-reflection-ui.test.mjs",
@@ -9981,8 +10009,22 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 8109,
-      "sha256": "b5780b6d71c3a9766be637190717dc565af324322da4e184714ba761e3a5b72f"
+      "bytes": 17691,
+      "sha256": "2b920da46694d671421309a4c6df166e951aa3613c76cf3b3918c410a647cd8d"
+    },
+    {
+      "id": "file:./tests/test_moc_schema_adapter.py",
+      "path": "./tests/test_moc_schema_adapter.py",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 2998,
+      "sha256": "c38df3af223a7c3840b54f8aa3d2e3f071db10afbef718a482c175c9d767020f"
     },
     {
       "id": "file:./tests/test_moc_unified_retrieval.py",
@@ -9995,8 +10037,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 20976,
-      "sha256": "64dea80dccc561749da6bc87fa5300d7027b8e1292a7e229fb5847508101d68a"
+      "bytes": 55551,
+      "sha256": "a2f656d58b460e2d9adc711b28f3a9336f2a8e6e0fdc107abe1f85a147a89cdb"
     },
     {
       "id": "file:./tests/test_normalize_all.py",
@@ -10616,6 +10658,12 @@
     },
     {
       "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "dir:./data",
+      "relation": "workflow-path-literal",
+      "specifier": "data/"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
       "to": "dir:./tests",
       "relation": "workflow-path-literal",
       "specifier": "tests/test_moc_*.py"
@@ -10637,6 +10685,18 @@
       "to": "file:./tests/fixtures/moc-retrieval-benchmark.jsonl",
       "relation": "workflow-path-literal",
       "specifier": "tests/fixtures/moc-retrieval-benchmark.jsonl"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "file:./tests/fixtures/moc-retrieval-realworld-40.jsonl",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/fixtures/moc-retrieval-realworld-40.jsonl"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "file:./tests/fixtures/moc-retrieval-realworld.jsonl",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/fixtures/moc-retrieval-realworld.jsonl"
     },
     {
       "from": "file:./.github/workflows/moc-local-agent.yml",
@@ -21293,6 +21353,12 @@
       "to": "file:./tools/validate_data.py",
       "relation": "markdown-code-path",
       "specifier": "tools/validate_data.py"
+    },
+    {
+      "from": "file:./moc/agent/UNIFIED_RETRIEVAL_STATUS.md",
+      "to": "file:./data/van/tac-pham/van-ban/thi-ca/chinh-phu-ngam-khuc.json",
+      "relation": "markdown-code-path",
+      "specifier": "data/van/tac-pham/van-ban/thi-ca/chinh-phu-ngam-khuc.json"
     },
     {
       "from": "file:./moc/agent/__init__.py",
