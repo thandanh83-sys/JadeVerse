@@ -93,7 +93,7 @@ const EXPECTED_TASKS = [
     'find-related','find-author-info','list-author-works','find-authors-by-nationality','find-authors-by-style','explore',
     'find-works-by-era','find-authors-by-era','get-historical-context',
     'compare-entities','find-common-thread','praise-work','open-depth','quick-literary-comment',
-    'analyze-work','fortune','translate-work','get-character-info'
+    'analyze-work','fortune','translate-work','get-character-info','program-architecture','simulate-math','build-chart'
 ];
 
 test('Mỗi tác vụ Mộc có module riêng và đúng một entrypoint run', async () => {
