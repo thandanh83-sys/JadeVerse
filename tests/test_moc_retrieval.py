@@ -228,6 +228,49 @@ class RetrievalTests(unittest.TestCase):
             "chưa tìm thấy quan hệ được kiểm chứng",
         )
 
+    def test_graph_integrity_report_detects_missing_endpoints_and_provenance(self):
+        clean = self.index.graph_integrity_report()
+        self.assertTrue(clean["ok"])
+        self.assertEqual(clean["violation_count"], 0)
+        self.assertEqual(clean["record_node_coverage"], 1.0)
+
+        self.db.execute(
+            """INSERT INTO graph_edges
+               (edge_id,src_type,src_id,dst_type,dst_id,rel_type,weight,evidence_note,verified)
+               VALUES(999,'record','bai-tho-a','record','missing-record',
+                      'shared_terms',1.5,'',1)"""
+        )
+        report = self.index.graph_integrity_report()
+        codes = {item["code"] for item in report["violations"]}
+        self.assertFalse(report["ok"])
+        self.assertIn("missing_target_node", codes)
+        self.assertIn("invalid_edge_weight", codes)
+        self.assertIn("missing_edge_provenance", codes)
+
+    def test_graph_traversal_terminates_on_cycles_and_keeps_shortest_path(self):
+        self.db.execute(
+            "INSERT OR REPLACE INTO graph_edges(src_id,rel_type,dst_id,weight,evidence_note,verified) "
+            "VALUES(?,?,?,?,?,?)",
+            ("bai-tho-a", "variant_of", "truyen-c", 1.0, "verified fixture", 1),
+        )
+        self.db.execute(
+            "INSERT OR REPLACE INTO graph_edges(src_id,rel_type,dst_id,weight,evidence_note,verified) "
+            "VALUES(?,?,?,?,?,?)",
+            ("truyen-c", "variant_of", "bai-tho-a", 1.0, "verified cycle", 1),
+        )
+        self.db.execute(
+            "INSERT OR REPLACE INTO graph_edges(src_id,rel_type,dst_id,weight,evidence_note,verified) "
+            "VALUES(?,?,?,?,?,?)",
+            ("truyen-c", "next_poem", "bai-tho-b", 1.0, "verified continuation", 1),
+        )
+        path = self.index.find_shortest_path("bai-tho-a", "bai-tho-b", max_hops=3)
+        self.assertEqual(len(path), 2)
+        hits = self.index.expand_graph(
+            ["bai-tho-a"], max_hops=3,
+            allowed_rel_types={"variant_of", "next_poem"},
+        )
+        self.assertEqual([hit.record_id for hit in hits], ["bai-tho-b"])
+
     def test_graph_two_hop_decay_is_point_seven(self):
         self.db.execute(
             "INSERT OR REPLACE INTO graph_edges(src_id,rel_type,dst_id,weight,evidence_note,verified) "
