@@ -29,9 +29,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 663,
+    "fileCount": 665,
     "directoryCount": 106,
-    "referenceEdgeCount": 2101,
+    "referenceEdgeCount": 2124,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -40,16 +40,16 @@
       "automation": 13,
       "build-and-validation-tools": 12,
       "data": 363,
-      "documentation": 17,
+      "documentation": 18,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
       "root-or-configuration": 43,
       "styles": 6,
-      "tests": 92
+      "tests": 93
     },
     "filesByMocRole": {
       "application-organ": 6,
-      "architectural-memory": 18,
+      "architectural-memory": 19,
       "capability-registry": 1,
       "central-intelligence": 1,
       "cognitive-engine": 27,
@@ -67,10 +67,10 @@
       "shared-capability-semantics": 1,
       "system-configuration": 41,
       "system-maintenance": 12,
-      "verification": 92,
+      "verification": 93,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 663
+    "filesWithMocFootprint": 665
   },
   "directories": [
     {
@@ -1314,8 +1314,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 1705,
-      "sha256": "07d62e6690006a0b34361b8d2acfd129ca2058d0998ebfc5b0232978c8d55615"
+      "bytes": 2419,
+      "sha256": "4332cc193362f4ccf9a354ae255e1137aa089419d3c15da59eed490ed2ecd0e9"
     },
     {
       "id": "file:./.gitignore",
@@ -6792,6 +6792,20 @@
       "sha256": "6cf81b1f98b438c7104e4143932f4c6f9b5c5290add99f6aed4e9908d7effae3"
     },
     {
+      "id": "file:./docs/MOC_SKILL_OWNERSHIP_AND_DEDUP_AUDIT.md",
+      "path": "./docs/MOC_SKILL_OWNERSHIP_AND_DEDUP_AUDIT.md",
+      "category": "documentation",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "architectural-memory",
+        "relation": "system-contracts-and-maintainer-guidance",
+        "runtime": "documentation"
+      },
+      "format": "md",
+      "bytes": 5728,
+      "sha256": "d817a3fa3a9469b27f7b9b95b83e535cbb2dc4f333fcb4bfae48157796b8b0b4"
+    },
+    {
       "id": "file:./docs/OPENMIND_TRAINING_INTEGRATION.md",
       "path": "./docs/OPENMIND_TRAINING_INTEGRATION.md",
       "category": "documentation",
@@ -7881,8 +7895,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 155677,
-      "sha256": "c4191eff9a10facafb719222a4394a8d32e4b6099e3672101e5683d01dece03e"
+      "bytes": 155965,
+      "sha256": "eae437f2530e8834f15f2466775e4db6e3cfb07a04aa1d8a8f29d080f002f2a8"
     },
     {
       "id": "file:./js/ai/moc-style.js",
@@ -8511,8 +8525,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 83238,
-      "sha256": "3709a356f249ed7bd7c74e98cf9f30f50a3bc33e068d0e4e93a8edda56bb29dd"
+      "bytes": 83719,
+      "sha256": "89d0bf835e597443de9facbf83c0b91e2f87603b7273cb2a4ca08d4f8e3d4a54"
     },
     {
       "id": "file:./moc/agent/ranking.py",
@@ -8567,8 +8581,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 11912,
-      "sha256": "d9f9512d78eea44f8b632a5462aa659ff273f1310ec7a752ca3dca382e507f79"
+      "bytes": 21973,
+      "sha256": "67707d95642aee35458fdbc4d6c53a37c66d3dd03d4064e788499f68eb52aefb"
     },
     {
       "id": "file:./moc/agent/security_skills/LICENSE-APACHE-2.0",
@@ -8595,8 +8609,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 1668,
-      "sha256": "d71c37f8d1c31bde58dc6723e005a12a1a55176e145aaacec8b581b77fc76e9f"
+      "bytes": 2043,
+      "sha256": "9b20c4a765c9195572895b086c10d789567c0d2d9838b446eb6db1761f583e7f"
     },
     {
       "id": "file:./moc/agent/security_skills/SOURCES.md",
@@ -9365,8 +9379,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 10030,
-      "sha256": "9a887446729f72f6eed76e9ed12a471d618d50bca853f64890ecb447549ff4ee"
+      "bytes": 10956,
+      "sha256": "ab95315bb9bfe3d22aacca82691c054ac4e580840cf61e39db999a9f5beeb9cc"
     },
     {
       "id": "file:./tests/moc-core-v2.test.mjs",
@@ -10137,6 +10151,20 @@
       "format": "py",
       "bytes": 3026,
       "sha256": "6207eb787e22f25cfc8b7d5ae2b6c4ab193226b776f052b63db8de3716b0e424"
+    },
+    {
+      "id": "file:./tests/test_moc_security_skills.py",
+      "path": "./tests/test_moc_security_skills.py",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 6146,
+      "sha256": "4113129638d32c9fbfc504913bdf9b919a8d47c4776915eb9680d49395a88f5b"
     },
     {
       "id": "file:./tests/test_moc_tool_gateway.py",
@@ -10992,9 +11020,39 @@
     },
     {
       "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "file:./data/ai/capability-catalog.json",
+      "relation": "workflow-path-literal",
+      "specifier": "data/ai/capability-catalog.json"
+    },
+    {
+      "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "file:./data/ai/claude-skills-index.json",
+      "relation": "workflow-path-literal",
+      "specifier": "data/ai/claude-skills-index.json"
+    },
+    {
+      "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "file:./js/ai.js",
+      "relation": "workflow-path-literal",
+      "specifier": "js/ai/**"
+    },
+    {
+      "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "file:./js/ai/capabilities/index.js",
+      "relation": "workflow-path-literal",
+      "specifier": "js/ai/capabilities/index.js"
+    },
+    {
+      "from": "file:./.github/workflows/validate-runtime.yml",
       "to": "file:./js/ai/moc-master.js",
       "relation": "workflow-path-literal",
       "specifier": "js/ai/moc-master.js"
+    },
+    {
+      "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "file:./js/ai/skills-engine.js",
+      "relation": "workflow-path-literal",
+      "specifier": "js/ai/skills-engine.js"
     },
     {
       "from": "file:./.github/workflows/validate-runtime.yml",
@@ -11025,6 +11083,24 @@
       "to": "file:./tests/data-hub-rag-search.test.mjs",
       "relation": "workflow-path-literal",
       "specifier": "tests/data-hub-rag-search.test.mjs"
+    },
+    {
+      "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "file:./tests/master-skill-registry.test.mjs",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/master-skill-registry.test.mjs"
+    },
+    {
+      "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "file:./tests/moc-capability-registry.test.mjs",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/moc-capability-registry.test.mjs"
+    },
+    {
+      "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "file:./tests/moc-claude-skills-import.test.mjs",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/moc-claude-skills-import.test.mjs"
     },
     {
       "from": "file:./.github/workflows/validate-runtime.yml",
@@ -19359,6 +19435,96 @@
       "to": "file:./tests/native-workflow-toolkit.test.mjs",
       "relation": "markdown-code-path",
       "specifier": "tests/native-workflow-toolkit.test.mjs"
+    },
+    {
+      "from": "file:./docs/MOC_SKILL_OWNERSHIP_AND_DEDUP_AUDIT.md",
+      "to": "dir:./data/van/tac-pham/danh-gia",
+      "relation": "markdown-code-path",
+      "specifier": "data/van/tac-pham/danh-gia/**"
+    },
+    {
+      "from": "file:./docs/MOC_SKILL_OWNERSHIP_AND_DEDUP_AUDIT.md",
+      "to": "dir:./data/van/tac-pham/van-ban",
+      "relation": "markdown-code-path",
+      "specifier": "data/van/tac-pham/van-ban/**"
+    },
+    {
+      "from": "file:./docs/MOC_SKILL_OWNERSHIP_AND_DEDUP_AUDIT.md",
+      "to": "dir:./js/ai/native-skills",
+      "relation": "markdown-code-path",
+      "specifier": "js/ai/native-skills/**"
+    },
+    {
+      "from": "file:./docs/MOC_SKILL_OWNERSHIP_AND_DEDUP_AUDIT.md",
+      "to": "file:./data/van/tac-gia/danh-muc.json",
+      "relation": "markdown-code-path",
+      "specifier": "data/van/tac-gia/danh-muc.json"
+    },
+    {
+      "from": "file:./docs/MOC_SKILL_OWNERSHIP_AND_DEDUP_AUDIT.md",
+      "to": "file:./data/van/tac-pham/danh-muc.json",
+      "relation": "markdown-code-path",
+      "specifier": "data/van/tac-pham/danh-muc.json"
+    },
+    {
+      "from": "file:./docs/MOC_SKILL_OWNERSHIP_AND_DEDUP_AUDIT.md",
+      "to": "file:./data/van/the-loai/danh-muc.json",
+      "relation": "markdown-code-path",
+      "specifier": "data/van/the-loai/danh-muc.json"
+    },
+    {
+      "from": "file:./docs/MOC_SKILL_OWNERSHIP_AND_DEDUP_AUDIT.md",
+      "to": "file:./js/ai/capabilities/fortune.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/ai/capabilities/fortune.js"
+    },
+    {
+      "from": "file:./docs/MOC_SKILL_OWNERSHIP_AND_DEDUP_AUDIT.md",
+      "to": "file:./js/ai/capabilities/index.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/ai/capabilities/**"
+    },
+    {
+      "from": "file:./docs/MOC_SKILL_OWNERSHIP_AND_DEDUP_AUDIT.md",
+      "to": "file:./js/ai/capabilities/index.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/ai/capabilities/index.js"
+    },
+    {
+      "from": "file:./docs/MOC_SKILL_OWNERSHIP_AND_DEDUP_AUDIT.md",
+      "to": "file:./js/ai/capabilities/tasks/fortune.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/ai/capabilities/tasks/fortune.js"
+    },
+    {
+      "from": "file:./docs/MOC_SKILL_OWNERSHIP_AND_DEDUP_AUDIT.md",
+      "to": "file:./js/ai/capabilities/tasks/index.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/ai/capabilities/tasks/index.js"
+    },
+    {
+      "from": "file:./docs/MOC_SKILL_OWNERSHIP_AND_DEDUP_AUDIT.md",
+      "to": "file:./js/ai/capabilities/tasks/search.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/ai/capabilities/tasks/search.js"
+    },
+    {
+      "from": "file:./docs/MOC_SKILL_OWNERSHIP_AND_DEDUP_AUDIT.md",
+      "to": "file:./js/ai/skills-engine.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/ai/skills-engine.js"
+    },
+    {
+      "from": "file:./docs/MOC_SKILL_OWNERSHIP_AND_DEDUP_AUDIT.md",
+      "to": "file:./js/network/index.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/network/index.js"
+    },
+    {
+      "from": "file:./docs/MOC_SKILL_OWNERSHIP_AND_DEDUP_AUDIT.md",
+      "to": "file:./js/search.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/search.js"
     },
     {
       "from": "file:./docs/THU_NGHIEM_INTEGRATION.md",
