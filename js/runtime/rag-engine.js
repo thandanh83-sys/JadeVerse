@@ -15,7 +15,7 @@ export function buildEvidenceContract(records = [], status = 'available') {
   const refs = data.sourceReferences || row.sourceReferences;
   const sourceReferences = Array.isArray(refs) ? [...new Set(refs.filter(value => typeof value === 'string' && value.startsWith('https://') && !value.includes(' ')))].slice(0, 10) : [];
   const contentAvailable = typeof row.content === 'string' && Boolean(row.content.trim());
-  const rawStatus = [row.sourceStatus, row.source_status, row.recordStatus, data.sourceStatus, data.source_status, data.recordStatus, data.externalTextStatus, data.contentReferenceStatus, data.textStatus].filter(value => typeof value === 'string').join(' ').toLowerCase();
+  const rawStatus = [row.sourceStatus, row.source_status, row.recordStatus, row.contentReferenceStatus, row.textStatus, row.referenceStatus, data.sourceStatus, data.source_status, data.recordStatus, data.externalTextStatus, data.contentReferenceStatus, data.textStatus].filter(value => typeof value === 'string').join(' ').toLowerCase();
   const sourceStatus = /copyright[_-]restricted/.test(rawStatus) ? 'restricted'
    : /catalog[_-]reference[_-]only/.test(rawStatus) ? 'metadata_only'
    : (/(complete|incomplete|verified|unverified|transcribed)/.test(rawStatus) ? 'available' : 'unknown');
