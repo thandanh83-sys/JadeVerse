@@ -253,9 +253,23 @@ export const SmartInputParser = {
       isDeepQuery: ['analyze', 'compare', 'recommend'].includes(detectedIntent),
       isFactoid: ['factoid', 'list-author-works', 'find-authors-by-nationality', 'find-authors-by-style'].includes(detectedIntent),
       requestContract: {
-        version: 'moc.input.v1', originalQuery: sourceText, normalizedQuery: normText,
-        retrievalQuery: cleanText, intent: detectedIntent, coreKeyword, facetQuery,
-        queryVariants: [...new Set([cleanText, coreKeyword, facetQuery].filter(Boolean))].slice(0, 3)
+        version: 'moc.input.v2',
+        original_query: sourceText,
+        analysis_query: normText,
+        retrieval_query: cleanText,
+        intent: detectedIntent,
+        entities: (understanding?.entities || understanding?.semanticAxis?.entities || []).map(entity => ({
+          id: entity.id || null, name: entity.name || null, type: entity.type || null
+        })),
+        ambiguity_status: understanding?.ambiguity?.detected === true
+          || understanding?.semanticAxis?.ambiguity?.detected === true ? 'detected'
+          : (understanding?.ambiguity?.detected === false
+            || understanding?.semanticAxis?.ambiguity?.detected === false ? 'clear' : 'not_evaluated'),
+        exclude_ids: Array.isArray(options.excludeIds) ? [...new Set(options.excludeIds.filter(value => typeof value === 'string'))] : [],
+        context_entities: Array.isArray(options.contextEntities) ? options.contextEntities : [],
+        core_keyword: coreKeyword,
+        facet_query: facetQuery,
+        query_variants: [...new Set([cleanText, coreKeyword, facetQuery].filter(Boolean))].slice(0, 3)
       }
     };
   }
