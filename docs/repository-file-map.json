@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 672,
     "directoryCount": 106,
-    "referenceEdgeCount": 2172,
+    "referenceEdgeCount": 2173,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -1258,8 +1258,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 20365,
-      "sha256": "6770069ba178237c7f269bb0acf092d11ac37a7c6493b3d01af4849ef338c5ef"
+      "bytes": 20411,
+      "sha256": "27cdd55dcb29c45fbf5898fdcb47cd3817636156f00bf2504d5d54e07e80d555"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -11079,6 +11079,12 @@
       "to": "file:./.github/workflows/moc-local-agent.yml",
       "relation": "workflow-path-literal",
       "specifier": ".github/workflows/moc-local-agent.yml"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "file:./.github/workflows/validate-data.yml",
+      "relation": "workflow-path-literal",
+      "specifier": ".github/workflows/validate-data.yml"
     },
     {
       "from": "file:./.github/workflows/moc-local-agent.yml",
