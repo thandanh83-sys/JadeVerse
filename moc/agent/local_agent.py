@@ -988,6 +988,8 @@ class LocalStore:
 
 
 class IntentEngine:
+    """Deterministic input understanding and retrieval-query planning."""
+
     @staticmethod
     def classify(query: str) -> str:
         q = normalize(query)
@@ -1000,6 +1002,33 @@ class IntentEngine:
         if any(x in q for x in ("liet ke", "danh sach", "co bao nhieu")):
             return "list"
         return "lookup"
+
+    @classmethod
+    def prepare(cls, query: str) -> dict[str, str]:
+        """Preserve the user's input while removing only leading task operators.
+
+        Retrieval should search for the subject, not let words such as
+        'phân tích' or 'so sánh' dilute an exact title/ID/path anchor.
+        The original query remains available to composition and audit.
+        """
+        raw = str(query or "").strip()
+        intent = cls.classify(raw)
+        prefixes = {
+            "analysis": r"^(?:hay\s+)?(?:phan\s+tich|cam\s+nhan|binh\s+giang|y\s+nghia)\s*",
+            "summary": r"^(?:hay\s+)?(?:tom\s+tat|noi\s+dung\s+chinh|dai\s+y)\s*",
+            "comparison": r"^(?:hay\s+)?(?:so\s+sanh|doi\s+chieu)\s*",
+            "list": r"^(?:hay\s+)?(?:liet\s+ke|danh\s+sach|ke\s+ten)\s*",
+        }
+        pattern = prefixes.get(intent)
+        retrieval_query = re.sub(pattern, "", raw, count=1, flags=re.IGNORECASE).strip(" \t,;:-") if pattern else raw
+        if not retrieval_query:
+            retrieval_query = raw
+        return {
+            "raw": raw,
+            "normalized": normalize(raw),
+            "intent": intent,
+            "retrieval_query": retrieval_query,
+        }
 
 
 class TextComposer:
@@ -1184,8 +1213,9 @@ class MocLocalAgent:
             # contract as the website runtime. Intent classification remains
             # deterministic; UnifiedRetrieval owns candidate generation,
             # metadata constraints, ID/path matching, deduplication and ranking.
-            intent = IntentEngine.classify(query)
-            retrieval = self.store.unified_search(query)
+            input_request = IntentEngine.prepare(query)
+            intent = input_request["intent"]
+            retrieval = self.store.unified_search(input_request["retrieval_query"])
             literary_hits = retrieval.get("literary_evidence", [])
             retrieved = [
                 hit.get("record")
@@ -1217,9 +1247,7 @@ class MocLocalAgent:
             result.reasoning_trace = {
                 "intent": intent,
                 "input": {
-                    "raw": query,
-                    "normalized": normalize(query),
-                    "intent": intent,
+                    **input_request,
                 },
                 "evidence_ids": list(result.evidence_ids),
                 "retrieval": {
@@ -1238,6 +1266,22 @@ class MocLocalAgent:
                         for hit in literary_hits
                     ],
                 },
+                "steps": [
+                    {"stage": "input_understanding", "status": "completed"},
+                    {
+                        "stage": "unified_retrieval",
+                        "status": "completed",
+                        "query": input_request["retrieval_query"],
+                        "literary_candidates": len(literary_hits),
+                    },
+                    {
+                        "stage": "evidence_validation",
+                        "status": "completed",
+                        "accepted_records": len(records),
+                        "quarantined_records": quarantined,
+                    },
+                    {"stage": "response_composition", "status": "completed"},
+                ],
             }
             if quarantined and not records:
                 result.answer = (
