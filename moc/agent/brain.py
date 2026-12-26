@@ -52,6 +52,7 @@ class BrainEngine:
         curiosity: Mapping[str, Any] | None,
         reflection: Mapping[str, Any] | None,
         evidence_ids: Sequence[str] = (),
+        speech_profile: Mapping[str, Any] | None = None,
     ) -> dict[str, Any]:
         """Return a compact, deterministic cognitive state and next-step policy."""
         p = cls._mapping(perception)
@@ -63,6 +64,10 @@ class BrainEngine:
         claims = cls._mapping(claim_validation)
         curious = cls._mapping(curiosity)
         review = cls._mapping(reflection)
+        speech = cls._mapping(speech_profile)
+        speech_stage = str(speech.get("stage") or IDENTITY_CONTRACT["speech_development"]["initial_stage"])
+        if speech_stage not in IDENTITY_CONTRACT["speech_development"]["stages"]:
+            speech_stage = IDENTITY_CONTRACT["speech_development"]["initial_stage"]
 
         ids = [str(x) for x in evidence_ids if isinstance(x, str)][:cls.MAX_EVIDENCE]
         evidence_errors = validation.get("errors", [])
@@ -110,13 +115,16 @@ class BrainEngine:
             {"stage": "evidence_assessment", "status": "complete", "evidence_count": len(ids)},
             {"stage": "evidence_validation", "status": "complete",
              "errors": len(evidence_errors), "claim_errors": len(claim_errors)},
+            {"stage": "speech_expression", "status": "complete", "speech_stage": speech_stage},
             {"stage": "metacognitive_review", "status": "complete",
              "review_status": str(review.get("status", "not_checked"))[:40]},
             {"stage": "response_policy", "status": "complete", "posture": posture},
         ]
         return {
             "version": cls.VERSION,
-            "identity": dict(IDENTITY_CONTRACT),
+            "identity": {**IDENTITY_CONTRACT, "speech_development": {
+                **IDENTITY_CONTRACT["speech_development"], "current_stage": speech_stage,
+                "stage_progression": "human_review_required"}},
             "architecture": "deterministic_symbolic_orchestration",
             "model_weights": False,
             "semantic_entailment_proven": False,
@@ -144,5 +152,6 @@ class BrainEngine:
                 "one_stable_personality": True,
                 "self_reference_is_moc": True,
                 "task_adaptation_does_not_create_personas": True,
+                "babble_is_practice_only": True,
             },
         }
