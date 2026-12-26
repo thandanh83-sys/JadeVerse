@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { RagEngine } from '../js/runtime/rag-engine.js';
+import { LocalAgentClient } from '../js/runtime/local-agent-client.js';
 import { NativeMocCore } from '../js/runtime/moc-core.js';
 import { DataHub } from '../js/network/data-hub.js';
 import { STATE } from '../js/config.js';
@@ -159,6 +160,46 @@ test('RAG trả lời bằng Native Mộc mà không khởi tạo mô hình hay 
         assert.equal(emitted, result.answer);
         assert.ok(engine.moc instanceof NativeMocCore);
     } finally { restore(); }
+});
+
+test('RAG ưu tiên Python local runtime khi loopback bridge được kết nối', async () => {
+    const originalFetch = globalThis.fetch;
+    const originalSearch = DataHub.search;
+    LocalAgentClient.reset();
+    let dataHubCalled = false;
+    globalThis.fetch = async (url, options = {}) => {
+        if (String(url).endsWith('/v1/session')) {
+            return { ok: true, json: async () => ({
+                version: 'moc.local-session.v1', token: 't'.repeat(40)
+            }) };
+        }
+        if (String(url).endsWith('/v1/ask')) {
+            assert.equal(options.method, 'POST');
+            assert.match(options.headers.Authorization, /^Bearer /);
+            assert.deepEqual(JSON.parse(options.body), { query: 'Bài thơ A' });
+            return { ok: true, json: async () => ({
+                version: 'moc.local-response.v1',
+                result: {
+                    answer: 'Câu trả lời từ Python local runtime.',
+                    intent: 'lookup', confidence: 0.9, verified: true,
+                    attestation: { version: 'moc.attestation.v1' }, sources: []
+                }
+            }) };
+        }
+        throw new Error('Unexpected URL');
+    };
+    DataHub.search = () => { dataHubCalled = true; return []; };
+    try {
+        const result = await new RagEngine().ask('Bài thơ A');
+        assert.equal(result.source, 'moc-python-local-agent');
+        assert.equal(result.answer, 'Câu trả lời từ Python local runtime.');
+        assert.equal(result.evidenceContract, null);
+        assert.equal(dataHubCalled, false);
+    } finally {
+        globalThis.fetch = originalFetch;
+        DataHub.search = originalSearch;
+        LocalAgentClient.reset();
+    }
 });
 
 test('Mộc sở hữu một tuyến RAG tập trung; UI không chạy Hybrid/RAG lần hai', () => {

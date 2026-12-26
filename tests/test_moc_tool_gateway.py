@@ -167,8 +167,12 @@ class ToolGatewayTests(unittest.TestCase):
                     result.reasoning_trace["retrieval"]["literary_matches"][0]["source_path"],
                     "van/tac-pham/van-ban/thi-ca/bai-a.json",
                 )
+                retrieval_step = next(
+                    step for step in result.reasoning_trace["steps"]
+                    if step.get("stage") == "unified_retrieval"
+                )
                 self.assertEqual(
-                    result.reasoning_trace["steps"][1]["gateway"],
+                    retrieval_step["gateway"],
                     "search_literary_corpus",
                 )
             finally:
