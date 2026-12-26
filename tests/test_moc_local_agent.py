@@ -318,6 +318,11 @@ class MocLocalAgentTests(unittest.TestCase):
             self.agent.store._feedback_counts_snapshot(),
             {"bai-tho-a": (0, 1)},
         )
+        audit_report = self.agent.store.feedback_audit_report()
+        self.assertTrue(audit_report["ok"])
+        self.assertEqual(audit_report["audit_entries"], 2)
+        self.assertEqual(audit_report["record_targets"], 1)
+        self.assertEqual(audit_report["orphan_targets"], 0)
 
         database_path = self.root / "memory.sqlite3"
         self.agent.close()
@@ -329,6 +334,7 @@ class MocLocalAgentTests(unittest.TestCase):
         deleted = self.agent.reset_feedback()
         self.assertEqual(deleted, 2)
         self.assertEqual(self.agent.store._feedback_counts_snapshot(), {})
+        self.assertEqual(self.agent.store.feedback_audit_report()["audit_entries"], 0)
         flag = self.agent.store.db.execute(
             "SELECT has_feedback FROM knowledge WHERE id='bai-tho-a'"
         ).fetchone()
