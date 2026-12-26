@@ -1204,7 +1204,7 @@ class UnifiedRetrieval:
         has_primary_work_source = any(
             "/tac-pham/" in (
                 "/" + str(item.get("source_path") or item.get("repository_path")
-                            or item.get("canonical_id") or "").replace("\\\\", "/").lstrip("/").casefold()
+                            or item.get("canonical_id") or "").replace("\\", "/").lstrip("/").casefold()
             )
             for item in literary
         )
