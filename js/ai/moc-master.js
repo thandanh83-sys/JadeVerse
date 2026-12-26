@@ -1352,7 +1352,9 @@ async function internalHandle(rawQuery, options = {}) {
                 coreKeyword: parsed.coreKeyword || '',
                 facetQuery: inputCoreQuery,
                 normalizedQuery: parsed.normalized || understanding.normalized || '',
-                inputIntent: parsed.intent || understanding.intent || '',
+                inputIntent: ['SOURCE_VERIFICATION', 'COMPARISON_ARGUMENT', 'LITERARY_ANALYSIS', 'POETICS_ANALYSIS'].includes(understanding.intent)
+                    ? understanding.intent
+                    : (parsed.intent || understanding.intent || ''),
                 inputFocus: parsed.focus || parsed.subType || understanding.subType || '',
                 inputReference: understanding.reference || null,
                 inputAmbiguity: understanding.ambiguity || null,
