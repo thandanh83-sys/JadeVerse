@@ -8371,8 +8371,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 89830,
-      "sha256": "63e59c254684d439519978249843d43646863e8d2d3aa21370219a0f98717074"
+      "bytes": 92746,
+      "sha256": "f1761a8f5f150933369d291f76253de2e0570739c9d44958e233a8a80f665b59"
     },
     {
       "id": "file:./moc/CONTINUOUS_COLLABORATION_PROTOCOL.md",
@@ -8455,8 +8455,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 51684,
-      "sha256": "97bfe290ec881127a52835da30f89e6b7c2d2e0ba4544dd07ee7ceb1f1aa04a6"
+      "bytes": 54600,
+      "sha256": "d177985dac6c99fed62d837fa5e837c7800ea84cb530f7cb876aa8a4afebef79"
     },
     {
       "id": "file:./moc/agent/UNIFIED_RETRIEVAL_STATUS.md",
@@ -8525,8 +8525,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 12475,
-      "sha256": "8ac17d3181ecf6fa11ba00b602e63f83864df7607b36b83f265fc095f7a5c589"
+      "bytes": 12885,
+      "sha256": "bf10e409503bcdaf4068c2483dec404dde8ebad8c11bf4c9c67f98cef7922c62"
     },
     {
       "id": "file:./moc/agent/language.py",
@@ -10149,8 +10149,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 6231,
-      "sha256": "5e642491800b5f23a3e6831dfea24619236112970b652dd2ef6ca251b72bd35e"
+      "bytes": 6657,
+      "sha256": "de733f8f8c52d68f5e698e093c0f11698ce71666723be8eafccdb7d8057efabc"
     },
     {
       "id": "file:./tests/test_moc_input_contract_parity.py",
