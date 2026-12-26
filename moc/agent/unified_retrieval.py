@@ -27,6 +27,35 @@ MAX_INTERNAL = 8
 MAX_CONVERSATION = 5
 MAX_UNIFIED_RESULTS = MAX_LITERARY + MAX_INTERNAL + MAX_CONVERSATION
 MAX_QUERY_VARIANTS = 3
+
+
+def _preserved_phrase_tokens(value: str) -> list[str]:
+    """Return the Store-tokenized words while preserving Vietnamese accents."""
+    normalized = unicodedata.normalize("NFC", str(value or "")).lower()
+    folded_kept = set(tokenize_text(normalized))
+    return [
+        token for token in re.findall(r"[^\W_]+", normalized, flags=re.UNICODE)
+        if normalize_text(token) in folded_kept
+    ]
+
+
+def _body_phrase_matches(query: str, document: str) -> bool:
+    query_has_diacritics = any(ord(char) > 127 for char in query)
+    if query_has_diacritics:
+        needle = _preserved_phrase_tokens(query)
+        haystack = _preserved_phrase_tokens(document)
+    else:
+        needle = tokenize_text(query)
+        haystack = tokenize_text(document)
+    if not needle:
+        return False
+    width = len(needle)
+    return any(
+        haystack[index:index + width] == needle
+        for index in range(max(0, len(haystack) - width + 1))
+    )
+
+
 RELATIONSHIP_QUERY = re.compile(
     r"\b(lien he|quan he|relationship|path|duong di|ket noi|graph|do thi)\b"
 )
@@ -357,7 +386,13 @@ class UnifiedRetrieval:
         if item.get("match_type") == "exact_alias":
             return True
         if "body_phrase" in branches:
-            return True
+            record_text = " ".join(
+                str(record.get(key) or "") for key in ("title", "author", "body")
+            )
+            return any(
+                _body_phrase_matches(variant, record_text)
+                for variant in query_variants
+            )
         if "exact" in branches:
             exact_values = {
                 normalize_text(str(item.get("canonical_id") or "").rsplit("#", 1)[-1].replace("-", " ")),
