@@ -132,6 +132,52 @@ const IDRouter = {
         return { id: best.entry.id, group: best.entry.group };
     },
 
+    resolveIdFromPath(query) {
+        if (typeof query !== 'string' || !query.trim()) return null;
+        let requested;
+        try {
+            requested = decodeURIComponent(query.trim()).replace(/\\/g, '/');
+        } catch {
+            return null;
+        }
+        if (!requested || requested.startsWith('/') || /^[a-z][a-z0-9+.-]*:/i.test(requested)
+            || /[?#]/.test(requested)) return null;
+        requested = requested.replace(/^\.\//, '');
+        const requestedParts = requested.split('/');
+        if (requestedParts.some(part => !part || part === '.' || part === '..')) return null;
+        const normalizeCandidate = value => {
+            if (typeof value !== 'string' || !value.trim()) return '';
+            let path = value.trim().replace(/\\/g, '/').replace(/^\.\//, '');
+            if (path.startsWith('/')) return '';
+            const parts = path.split('/');
+            if (parts.some(part => !part || part === '.' || part === '..')) return '';
+            return path.startsWith('data/') ? path.slice(5) : path;
+        };
+        const wanted = requested.startsWith('data/') ? requested.slice(5) : requested;
+        const pathFields = [
+            ['file', 'source'], ['sourcePath', 'source'], ['source_path', 'source'],
+            ['filePath', 'source'], ['contentFile', 'content'], ['contentPath', 'content'],
+            ['content_path', 'content'], ['textFile', 'content'], ['textRecordFile', 'content'],
+            ['metadataFile', 'metadata'], ['metadataPath', 'metadata'], ['metadata_path', 'metadata']
+        ];
+        const matches = [];
+        for (const entry of Array.isArray(STATE.GLOBAL_RECORDS) ? STATE.GLOBAL_RECORDS : []) {
+            if (!entry || typeof entry !== 'object' || Array.isArray(entry)
+                || typeof entry.id !== 'string' || !entry.id.trim()) continue;
+            const metadata = this.getMetadata(entry.id);
+            if (!metadata) continue;
+            const data = metadata.data;
+            for (const [field, kind] of pathFields) {
+                const candidate = normalizeCandidate(data[field]);
+                if (candidate && candidate === wanted) {
+                    matches.push({ id: metadata.id, group: metadata.group, matchedPath: data[field], pathKind: kind });
+                }
+            }
+        }
+        const unique = new Map(matches.map(match => [match.id, match]));
+        return unique.size === 1 ? [...unique.values()][0] : null;
+    },
+
     getDetailUrl(id, group) {
         const record = STATE.GLOBAL_INDEX instanceof Map ? STATE.GLOBAL_INDEX.get(id) : null;
         const file = record?.data?.file;
@@ -608,6 +654,7 @@ export const DataHub = {
 
     // --- Nhóm hàm định tuyến cũ ---
     resolveIdFromQuery: (query) => IDRouter.resolveIdFromQuery(query),
+    resolveIdFromPath: (query) => IDRouter.resolveIdFromPath(query),
 
     getAllWorks: () => Array.isArray(APP_DATA.WORKS_DATA)
         ? APP_DATA.WORKS_DATA.filter(work => work && typeof work === 'object' && !Array.isArray(work))
