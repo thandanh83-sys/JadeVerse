@@ -80,11 +80,13 @@ Record Recall@1 below 100% is not automatically a bug: some labels require multi
 - [ ] Never auto-fill missing literary text or infer disputed authorship.
 
 ### P3 — Graph acceptance
-**Status: Typed graph implementation exists; relationship coverage and quality acceptance remain open.**
+**Status: Typed graph integrity audit and additional traversal regression tests implemented; corpus-wide relationship acceptance remains open.**
 
-- [ ] Validate node/edge coverage against canonical source records.
-- [ ] Validate every accepted edge's source, target, type and verified flag.
-- [ ] Test multi-hop traversal, cycles, ambiguous entities and missing edges.
+- [x] Add a non-destructive graph integrity report for node coverage, orphan/missing endpoints, endpoint type mismatches, invalid relationship types/weights and missing provenance.
+- [x] Report unverified edges separately; traversal continues to require verified edges.
+- [x] Add regression tests for multi-hop traversal, cycles, missing endpoints and invalid edge provenance.
+- [ ] Validate relationship coverage against the full canonical data corpus.
+- [ ] Add reviewed ambiguous-entity and multi-hop benchmark cases.
 - [ ] Ensure graph-derived candidates retain original source ID/path and never become unsupported literary facts.
 
 ### P4 — Reasoning and evidence validation
@@ -97,12 +99,13 @@ Record Recall@1 below 100% is not automatically a bug: some labels require multi
 - [ ] Test multi-document comparison and analysis without introducing remote LLM dependencies.
 
 ### P5 — Memory and feedback
-**Status: Python persistence/feedback baseline exists; full lifecycle acceptance remains open.**
+**Status: Python persistence and feedback audit/lifecycle tests implemented; full cross-runtime acceptance remains open.**
 
-- [ ] Test persistence across process restarts and database migrations.
-- [ ] Test reference resolution, memory updates and contradiction handling.
-- [ ] Verify feedback audit, unique vote constraints and rollback.
-- [ ] Ensure feedback affects ranking only through the frozen, bounded Store contract.
+- [x] Test feedback correction semantics: audit log retains each rating while one latest target vote per turn/record drives ranking.
+- [x] Test feedback persistence across SQLite process reopen and full rollback of audit, targets and feedback flags.
+- [x] Add a privacy-safe feedback audit report with rating totals, target totals, orphan-target detection and ranking counts; notes are excluded.
+- [x] Keep ranking feedback bounded by the frozen Store v1.2 `feedback_tanh` contract.
+- [ ] Test memory migrations, reference resolution, memory updates and contradiction handling across restarts.
 - [ ] Define browser memory persistence separately; do not assume Python SQLite is available to GitHub Pages.
 
 ### P6 — Runtime, security and UI
@@ -126,11 +129,11 @@ Record Recall@1 below 100% is not automatically a bug: some labels require multi
 
 ## Immediate next implementation batch
 
-1. Extend the existing Python Local Agent evaluation path with a paired DataHub ablation mode, reusing the same ingested corpus, query fixture, ground-truth labels and metric definitions.
-2. Add tests proving that the baseline and ablated runs differ only in the metadata candidate adapter; Store v1.2 and ranking formula remain unchanged.
-3. Add an artifact report with per-group metric deltas and latency deltas.
-4. Run the full `Mộc Local Agent` workflow and inspect its benchmark artifact before changing retrieval behavior.
-5. Use measured failures to decide the next code correction; do not change weights or thresholds speculatively.
+1. Finish and inspect the current full `Mộc Local Agent` workflow, including the paired DataHub metadata ablation artifact.
+2. Run `--graph-audit` against the fully ingested repository data and review all graph integrity violations and unverified edges.
+3. Run `--feedback-audit` against a persistent local database and confirm that corrections, restart recovery and rollback behave as tested.
+4. Expand reviewed graph and feedback scenarios only from verified source records and observed user feedback; do not fabricate labels.
+5. Continue with Knowledge corpus integrity, Reasoning/Evidence Validator and Runtime/Security acceptance without changing Store v1.2 scoring speculatively.
 
 ## Completion rule
 
