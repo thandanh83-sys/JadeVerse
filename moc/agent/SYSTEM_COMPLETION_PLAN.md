@@ -1,0 +1,137 @@
+# Mộc — System Completion Plan
+
+**Repository:** `thandanh83-sys/JadeVerse`  
+**Branch:** `main`  
+**Audit date:** 2026-12-26  
+**Baseline commit:** `10109a2ddb1f76955ec5fccbc14c1ad88abacc29`
+
+This document is the execution checklist for completing Mộc. It records verified implementation separately from outstanding acceptance work. A green workflow is evidence only for the checks that workflow actually ran.
+
+## Architecture invariants
+
+1. Mộc remains an independent native system. ChatGPT, Gemini and Groq are development/review tools only, never Runtime dependencies.
+2. Keep the existing Store v1.2-FINAL-MASTER frozen. Do not change its mathematical formula without a separately approved specification and regression baseline.
+3. Keep one retrieval pipeline per runtime. Extend existing components; do not add a parallel Store, RAG engine, DataHub corpus or ranking implementation.
+4. Preserve source identity and provenance end to end: canonical ID, primary source path, repository path, content path, metadata path, matched branch and source provenance.
+5. Keep literary evidence, internal repository files and conversation context in isolated evidence lanes.
+6. Do not fabricate missing source text, authorship, metadata or citations.
+7. Browser JavaScript and Python Local Agent are independently executable runtimes. They share a logical data/evidence contract, not a falsely claimed identical ranking engine.
+
+## Verified baseline
+
+### Completed implementation
+
+- Structured browser input handoff: SmartInputParser/InputUnderstanding → AgenticRagPlanner → RagEngine/DataHub → Native Mộc Core.
+- Raw query preservation plus intent, focus, normalized query, core keyword, facet query, entities, reference and ambiguity forwarding.
+- Entity-aware and focus-aware query variants with a bounded query budget.
+- Python Local Agent unified result stream with isolated literary, internal-file and conversation lanes.
+- Existing Store v1.2 remains the sole Python literary scoring implementation.
+- Exact ID/title and exact source-path retrieval, metadata candidate lookup, candidate merging, deduplication and provenance preservation.
+- Existing typed graph store and verified-edge traversal are integrated into the Python retrieval path.
+- Retrieval evaluator reports record-level and work-level metrics, strict ID+path matching, evidence accuracy, false-positive rate, abstention and latency.
+- Persistent SQLite conversation memory, feedback audit/rollback and security controls exist in the Python Local Agent; their complete cross-runtime and adversarial acceptance remains open.
+- A reviewed 40-query integration fixture exists at `tests/fixtures/moc-retrieval-realworld-40.jsonl`.
+
+### Latest verified CI at audit time
+
+- Main commit: `10109a2ddb1f76955ec5fccbc14c1ad88abacc29`.
+- Browser E2E: run `51915054339`, success; integration tests, Service Worker cache contract and browser smoke all completed.
+- Focused RAG/DataHub validation: run `51915123074`, success; module syntax and focused JavaScript regressions completed.
+- Data validation: run `51915073085`, success.
+- Pages build/deployment: run `51915072827`, success.
+- Python Local Agent's latest documented full run: `51910986793`, 136 tests passed, full data ingestion, repository indexing, benchmark reports and unified-search smoke test succeeded. This run predates the current baseline commit and must be rerun after implementation changes.
+
+### Retrieval benchmark interpretation
+
+The documented 40-case reviewed integration fixture contains 32 answerable cases and 8 expected abstentions. Its latest documented report records 92.19% record Recall@1, 100% record Recall@3/@5, 100% exact-ID accuracy@1, 100% source-path accuracy@1, 0% record/work false-positive rates, 100% abstention accuracy and 100% answer-evidence accuracy@1/@3. These are results for this reviewed fixture only, not a statistical guarantee for all corpus queries.
+
+Record Recall@1 below 100% is not automatically a bug: some labels require multiple relevant works, and record-level recall differs from work-level recall. Do not change metric definitions or ranking just to force 100%.
+
+## Execution phases
+
+### P0 — Input and retrieval integration
+**Status: Implemented; browser CI verified.**
+
+- [x] Structured InputUnderstanding context reaches the browser RAG planner.
+- [x] Preserve the original query for exact ID/path resolution.
+- [x] Entity/focus/facet-aware variants remain bounded.
+- [x] Browser integration and smoke tests pass.
+
+### P1 — Unified retrieval acceptance
+**Status: Implemented baseline; broader acceptance remains open.**
+
+- [x] Existing Python retrieval branches use the canonical unified result stream.
+- [x] Literary/internal/conversation evidence lanes remain isolated.
+- [x] ID and full source path are evaluated together.
+- [x] Store v1.2 remains frozen and authoritative for Python literary scores.
+- [ ] Expand independently reviewed labels beyond the current 40-case seed set.
+- [ ] Add reviewed paraphrase, typo, ambiguous entity, incomplete source, multi-hop graph and adversarial query cases.
+- [ ] Run paired DataHub-on/DataHub-off evaluation on identical labels and corpus snapshots; report per-group recall, precision, false positives and latency.
+- [ ] Publish record-level and work-level metrics separately, with confidence intervals only when sample size and sampling design justify them.
+- [ ] Profile retrieval latency before optimizing.
+
+### P2 — Data and Knowledge integrity
+**Status: Existing ingestion and ID/path checks; full corpus audit remains open.**
+
+- [ ] Audit every tracked data file and every ingested record.
+- [ ] Verify stable IDs, primary paths, repository paths, content paths and metadata paths.
+- [ ] Detect duplicate IDs, broken references, orphan works/authors, missing text and invalid genre placement.
+- [ ] Produce a non-destructive machine-readable audit report.
+- [ ] Never auto-fill missing literary text or infer disputed authorship.
+
+### P3 — Graph acceptance
+**Status: Typed graph implementation exists; relationship coverage and quality acceptance remain open.**
+
+- [ ] Validate node/edge coverage against canonical source records.
+- [ ] Validate every accepted edge's source, target, type and verified flag.
+- [ ] Test multi-hop traversal, cycles, ambiguous entities and missing edges.
+- [ ] Ensure graph-derived candidates retain original source ID/path and never become unsupported literary facts.
+
+### P4 — Reasoning and evidence validation
+**Status: Bounded reasoning traces and template composition exist; end-to-end claim validation remains open.**
+
+- [ ] Define claim-to-evidence output schema.
+- [ ] Validate every factual claim against one or more retrieved source spans/records.
+- [ ] Detect conflicting sources and disputed attributions.
+- [ ] Add explicit insufficient-evidence and abstention paths.
+- [ ] Test multi-document comparison and analysis without introducing remote LLM dependencies.
+
+### P5 — Memory and feedback
+**Status: Python persistence/feedback baseline exists; full lifecycle acceptance remains open.**
+
+- [ ] Test persistence across process restarts and database migrations.
+- [ ] Test reference resolution, memory updates and contradiction handling.
+- [ ] Verify feedback audit, unique vote constraints and rollback.
+- [ ] Ensure feedback affects ranking only through the frozen, bounded Store contract.
+- [ ] Define browser memory persistence separately; do not assume Python SQLite is available to GitHub Pages.
+
+### P6 — Runtime, security and UI
+**Status: Components exist; cross-runtime and adversarial acceptance remains open.**
+
+- [ ] Test Browser and Python runtime contract parity for identity, paths, evidence and abstention.
+- [ ] Keep ranking differences explicit; do not claim score parity without a dedicated parity suite.
+- [ ] Test prompt-injection quarantine, secret redaction, tool deny-by-default and evidence-lane isolation.
+- [ ] Test timeout, cancellation, corrupted files, empty corpus and recovery.
+- [ ] Run browser E2E and local-agent integration against the same reviewed test scenarios.
+
+### P7 — Final acceptance
+**Status: Not accepted.**
+
+- [ ] Full Python test suite and full ingestion pass on the final main SHA.
+- [ ] Focused JavaScript tests and Browser E2E pass on the final main SHA.
+- [ ] Data audit has no unexplained identity/path violations.
+- [ ] Benchmark reports include reviewed labels and failure analysis.
+- [ ] Security, memory, graph, reasoning and runtime gates pass.
+- [ ] Publish a final acceptance report listing exact commit, workflow IDs, metrics, known limitations and unresolved defects.
+
+## Immediate next implementation batch
+
+1. Extend the existing Python Local Agent evaluation path with a paired DataHub ablation mode, reusing the same ingested corpus, query fixture, ground-truth labels and metric definitions.
+2. Add tests proving that the baseline and ablated runs differ only in the metadata candidate adapter; Store v1.2 and ranking formula remain unchanged.
+3. Add an artifact report with per-group metric deltas and latency deltas.
+4. Run the full `Mộc Local Agent` workflow and inspect its benchmark artifact before changing retrieval behavior.
+5. Use measured failures to decide the next code correction; do not change weights or thresholds speculatively.
+
+## Completion rule
+
+A phase is complete only when implementation, tests, CI evidence and a documented failure/limitation review all exist on the same final commit. This plan is not a claim that all phases are already implemented or accepted.
