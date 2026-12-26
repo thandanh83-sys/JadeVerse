@@ -63,6 +63,116 @@ def _record_contains_excerpt(document: Any, record_id: str, excerpt: str) -> boo
 
     return walk(document)
 
+
+def _parse_field_path(spec: str) -> tuple[list[str], tuple[int, int] | None] | None:
+    """Parse a JSON field path, optionally with a string character slice."""
+    value = spec.strip()
+    if not value:
+        return None
+    span = None
+    match = re.fullmatch(r"(.+)\[(\d+):(\d+)\]", value)
+    if match:
+        value = match.group(1)
+        span = (int(match.group(2)), int(match.group(3)))
+    if value.startswith("$."):
+        value = value[2:]
+    tokens: list[str] = []
+    index = 0
+    while index < len(value):
+        char = value[index]
+        if char in "./":
+            index += 1
+            continue
+        if char == "[":
+            close = value.find("]", index + 1)
+            if close < 0:
+                return None
+            token = value[index + 1:close]
+            if not token.isdigit():
+                return None
+            tokens.append(token)
+            index = close + 1
+            continue
+        end = index
+        while end < len(value) and value[end] not in "./[]":
+            end += 1
+        token = value[index:end]
+        if not token or any(ch.isspace() for ch in token):
+            return None
+        tokens.append(token)
+        index = end
+    return (tokens, span) if tokens else None
+
+
+def _resolve_field_path(record: Any, spec: str) -> Any:
+    parsed = _parse_field_path(spec)
+    if parsed is None:
+        return None
+    tokens, span = parsed
+    value = record
+    for token in tokens:
+        if isinstance(value, dict) and token in value:
+            value = value[token]
+        elif isinstance(value, list) and token.isdigit() and int(token) < len(value):
+            value = value[int(token)]
+        else:
+            return None
+    if span is not None:
+        start, end = span
+        if not isinstance(value, str) or end < start or end > len(value):
+            return None
+        value = value[start:end]
+    return value
+
+
+def _field_value_contains_excerpt(value: Any, record_id: str, excerpt: str, *, is_root: bool = True) -> bool:
+    if isinstance(value, dict):
+        if not is_root:
+            nested_ids = {str(value.get(key) or "").strip() for key in ("id", "recordId", "record_id")}
+            nested_ids.discard("")
+            if nested_ids and record_id not in nested_ids:
+                return False
+        return any(
+            _field_value_contains_excerpt(child, record_id, excerpt, is_root=False)
+            for child in value.values()
+        )
+    if isinstance(value, list):
+        return any(
+            _field_value_contains_excerpt(child, record_id, excerpt, is_root=False)
+            for child in value
+        )
+    return isinstance(value, str) and excerpt in value
+
+
+def _record_field_excerpt_status(
+    document: Any, record_id: str, field_or_span: str, excerpt: str
+) -> str:
+    outcomes: set[str] = set()
+    identity_keys = ("id", "recordId", "record_id")
+
+    def walk(value: Any) -> None:
+        if isinstance(value, dict):
+            if any(str(value.get(key) or "").strip() == record_id for key in identity_keys):
+                field_value = _resolve_field_path(value, field_or_span)
+                if field_value is None:
+                    outcomes.add("field_not_found")
+                elif _field_value_contains_excerpt(field_value, record_id, excerpt):
+                    outcomes.add("valid")
+                else:
+                    outcomes.add("excerpt_not_in_field")
+            for child in value.values():
+                walk(child)
+        elif isinstance(value, list):
+            for child in value:
+                walk(child)
+
+    walk(document)
+    if "valid" in outcomes:
+        return "valid"
+    if "excerpt_not_in_field" in outcomes:
+        return "excerpt_not_in_field"
+    return "field_not_found"
+
 def validate_graph_review_ledger(
     queue: Mapping[str, Any],
     ledger_rows: list[dict[str, Any]],
@@ -228,6 +338,14 @@ def validate_graph_review_ledger(
                 continue
             if not _record_contains_excerpt(source_document, record_id, excerpt):
                 error(index, "source_excerpt_not_in_cited_record", f"{record_id} @ {rel_path}")
+            else:
+                field_status = _record_field_excerpt_status(
+                    source_document, record_id, field_or_span, excerpt
+                )
+                if field_status == "field_not_found":
+                    error(index, "source_field_not_found", f"{field_or_span!r} in {record_id}")
+                elif field_status == "excerpt_not_in_field":
+                    error(index, "source_excerpt_not_in_cited_field", f"{field_or_span!r} in {record_id}")
 
     missing_ids = sorted(set(queue_by_id) - reviewed_ids)
     if require_complete and missing_ids:
