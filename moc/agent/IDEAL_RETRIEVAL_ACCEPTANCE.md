@@ -31,11 +31,16 @@ multiple relevant source records for one literary work.
 
 - `recall@k` / `record_recall@k`: relevant source-record ID+path pairs found
   in the first K records divided by all labelled relevant source-record pairs.
-- `hit_rate@k` (also `hit@k`): fraction of answerable queries with at least
-  one relevant source-record pair in the first K results.
-- `top1_hit_rate`: fraction of answerable queries whose first literary result
-  is relevant.
-- `mrr`: mean reciprocal rank of the first relevant source-record pair.
+- `record_hit_rate@k`: fraction of answerable queries with a relevant strict
+  ID+source-path record in the first K results.
+- `work_hit_rate@k`: fraction of answerable queries with a relevant stable
+  work in the first K results.
+- `hit_rate@k` (also `hit@k`): query-level success at the case's declared
+  `evidence_mode` (record or work).
+- `top1_hit_rate`: fraction of answerable queries whose first result is
+  relevant at the declared evidence mode.
+- `record_mrr` and `work_mrr`: reciprocal rank at strict record and stable
+  work level, respectively. `mrr` follows the case's evidence mode.
 - `work_recall@k`: relevant stable works found in the first K results divided
   by all labelled relevant works.
 - `precision@k`: relevant results divided by the number actually returned
@@ -43,11 +48,12 @@ multiple relevant source records for one literary work.
 - Exact ID and source-path accuracy are reported separately; strict record
   relevance requires ID and the record's own source path to match together.
 
-For a multi-record query, `mrr=1` and `top1_hit_rate=1` can coexist with
-`record_recall@1<1`: the first result is relevant, but one result cannot
-retrieve every relevant source record. This is not a contradiction or a
-ranking failure. Use work-level metrics for work discovery and record recall
-for source-file completeness.
+For a work-level query, the result may be a different source file for the same
+stable work. In that case work-level MRR/hit rate can be 1 while strict
+ID+path record recall is lower. For a multi-record query, record recall@1 can
+also be below 1 even when the first result is relevant. These are distinct
+measurement levels, not contradictions. Use work-level metrics for work
+discovery and record-level metrics for source-file completeness.
 
 ## Optimization sequence
 
