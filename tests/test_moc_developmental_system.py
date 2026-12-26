@@ -15,6 +15,12 @@ class DevelopmentalSystemTests(unittest.TestCase):
   self.assertEqual(profile["self_reference"],"Mộc")
   self.assertEqual(profile["identity_id"],"moc.single-childlike.v2")
   with self.assertRaisesRegex(ValueError,"MOC_PERSONALITY_VALUE_INVALID"): self.s.set_personality({"caution":"reckless"},reviewer="mentor")
+ def test_legacy_or_corrupted_profile_cannot_create_another_persona(self):
+  self.db.execute("UPDATE moc_personality_profile SET profile_json=? WHERE profile_id=1",('{"version":"moc.personality.v1","self_reference":"Tôi","persona_count":7,"voice":"calm"}',))
+  profile=self.s.personality()
+  self.assertEqual(profile["self_reference"],"Mộc")
+  self.assertEqual(profile["persona_count"],1)
+  self.assertEqual(profile["voice"],"natural")
  def test_research_is_proposal_only(self):
   p=self.s.research_plan({"knowledge_gaps":["missing_source"],"research_questions":["Find source"]},["poem-1"])
   self.assertEqual(p["status"],"proposed"); self.assertFalse(p["autonomous_web_search"]); self.assertEqual(p["tasks"][0]["status"],"proposed")
