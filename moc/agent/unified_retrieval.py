@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import re
 import sqlite3
+import unicodedata
 from time import perf_counter
 from pathlib import PurePosixPath
 from typing import Any, Mapping
@@ -38,7 +39,7 @@ GENERIC_RETRIEVAL_TERMS = frozenset({
     "tac", "pham", "bai", "tho", "van", "noi", "dung", "tim",
     "thong", "tin", "danh", "gia", "toan", "lay", "xuat", "ban",
     "nguoi", "hinh", "anh", "qua", "so", "sanh", "tap", "the",
-    "loai", "con", "voi", "nua", "khac", "mot", "nhung", "cac",
+    "loai", "con", "ba", "voi", "nua", "khac", "mot", "nhung", "cac", "ii",
 })
 
 
@@ -344,14 +345,32 @@ class UnifiedRetrieval:
         record_text = " ".join(
             str(record.get(key) or "") for key in ("title", "author", "body")
         )
-        record_tokens = set(tokenize_text(record_text))
         for variant in query_variants:
             query_tokens = set(tokenize_text(variant))
-            specific = query_tokens - GENERIC_RETRIEVAL_TERMS
-            if not specific:
+            specific_ascii = query_tokens - GENERIC_RETRIEVAL_TERMS
+            if not specific_ascii:
                 continue
-            overlap = len(specific & record_tokens)
-            required = 2 if len(specific) >= 3 else 1
+            # Store v1.2 deliberately folds accents for BM25. This admission
+            # check restores Vietnamese tone distinctions so "trắng" cannot
+            # be treated as "trăng" merely because their folded forms collide.
+            tone_aware = any(ord(char) > 127 for char in variant)
+            if tone_aware:
+                variant_tokens = {
+                    token for token in re.findall(
+                        r"[^\W_]+", unicodedata.normalize("NFC", variant).casefold(),
+                        flags=re.UNICODE,
+                    )
+                    if normalize_text(token) in specific_ascii
+                }
+                record_tokens = set(re.findall(
+                    r"[^\W_]+", unicodedata.normalize("NFC", record_text).casefold(),
+                    flags=re.UNICODE,
+                ))
+            else:
+                variant_tokens = specific_ascii
+                record_tokens = set(tokenize_text(record_text))
+            overlap = len(variant_tokens & record_tokens)
+            required = min(3, len(variant_tokens)) if len(variant_tokens) >= 3 else len(variant_tokens)
             if overlap >= required:
                 return True
         return False
