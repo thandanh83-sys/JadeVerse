@@ -78,6 +78,43 @@ class MocDataIntegrityAuditTests(unittest.TestCase):
         self.assertEqual(found["title"], "Bài thơ A")
 
 
+
+    def test_selected_poem_source_lookup_replays_collection_enrichment(self):
+        from tools.audit_moc_data_integrity import find_source_record
+        document = {
+            "id": "collection-a",
+            "title": "Tập thơ A",
+            "selectedPoems": [{
+                "id": "poem-a",
+                "title": "Bài thơ A",
+                "text": ["Dòng một"],
+            }],
+        }
+        found = find_source_record(
+            document,
+            "poem-a",
+            "poem",
+            "van/tac-pham/van-ban/thi-ca/collection-a.json",
+        )
+        self.assertIsNotNone(found)
+        self.assertEqual(
+            found["collectionId"],
+            "van/tac-pham/van-ban/thi-ca/collection-a.json#collection-a",
+        )
+        self.assertEqual(found["collectionTitle"], "Tập thơ A")
+
+    def test_static_javascript_record_source_is_parsed(self):
+        from tools.audit_moc_data_integrity import load_source
+        source = self.root / "data" / "works" / "genre.js"
+        source.write_text(
+            'const record = {"id":"genre-a","title":"Thể loại A"};\\nexport default record;\\n',
+            encoding="utf-8",
+        )
+        parsed = load_source(source)
+        self.assertEqual(parsed["id"], "genre-a")
+        self.assertEqual(parsed["title"], "Thể loại A")
+
+
     def test_body_mismatch_is_reported(self):
         db = sqlite3.connect(self.db_path)
         db.execute(
