@@ -33,6 +33,12 @@ import { run as task29 } from './quick-literary-comment.js';
 import { run as task30 } from './program-architecture.js';
 import { run as task31 } from './simulate-math.js';
 import { run as task32 } from './build-chart.js';
+import { run as task33 } from './review-code-diff.js';
+import { run as task34 } from './map-code-dependencies.js';
+import { run as task35 } from './audit-code-security.js';
+import { run as task36 } from './evaluate-expression.js';
+import { run as task37 } from './build-dashboard.js';
+
 
 const taskAliases = Object.freeze({
     'quick-praise': Object.freeze({ target: 'quick-literary-comment', mode: 'praise' }),
@@ -70,7 +76,12 @@ const tasks = Object.freeze({
     'quick-literary-comment': Object.freeze({ id: 'quick-literary-comment', run: task29, capabilityId: 'literature', methodName: 'quickComment' }),
     'program-architecture': Object.freeze({ id: 'program-architecture', run: task30, capabilityId: 'programming', methodName: 'designArchitecture' }),
     'simulate-math': Object.freeze({ id: 'simulate-math', run: task31, capabilityId: 'math-simulator', methodName: 'simulate' }),
-    'build-chart': Object.freeze({ id: 'build-chart', run: task32, capabilityId: 'visualization', methodName: 'createChart' })
+    'build-chart': Object.freeze({ id: 'build-chart', run: task32, capabilityId: 'visualization', methodName: 'createChart' }),
+    'review-code-diff': Object.freeze({ id: 'review-code-diff', run: task33, capabilityId: 'programming', methodName: 'reviewDiff' }),
+    'map-code-dependencies': Object.freeze({ id: 'map-code-dependencies', run: task34, capabilityId: 'programming', methodName: 'mapDependencies' }),
+    'audit-code-security': Object.freeze({ id: 'audit-code-security', run: task35, capabilityId: 'programming', methodName: 'auditSecurity' }),
+    'evaluate-expression': Object.freeze({ id: 'evaluate-expression', run: task36, capabilityId: 'math-simulator', methodName: 'evaluate' }),
+    'build-dashboard': Object.freeze({ id: 'build-dashboard', run: task37, capabilityId: 'visualization', methodName: 'createDashboard' })
 });
 
 export const MocTaskRegistry = Object.freeze({
