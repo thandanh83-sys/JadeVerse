@@ -906,7 +906,7 @@ class UnifiedRetrieval:
                 contextual_variants, resolved_author = self._contextual_query_variants(
                     raw_query, evidence_ids if isinstance(evidence_ids, list) else []
                 )
-                if re.search(r"\\b(khac|nua|them|another|other)\\b", normalize_text(raw_query)):
+                if re.search(r"\b(khac|nua|them|another|other)\b", normalize_text(raw_query)):
                     contextual_author_constraint = resolved_author
                 if len(contextual_variants) > 1:
                     route["query_variants"] = contextual_variants[:MAX_QUERY_VARIANTS]
