@@ -606,3 +606,54 @@ Repository map trong cùng lần cập nhật manifest báo cáo **656 tracked f
 - Không tự sửa hoặc tái tạo nội dung thơ/văn bị thiếu; không tự kết luận tác giả ở hồ sơ có attribution disputed.
 - Giữ DataHub ON trong kiểm thử và vận hành bình thường. Không thay đổi Store v1.2-FINAL-MASTER.
 - Tiếp tục kiểm tra các trường hợp có nhiều record cho một work, bản văn gốc thiếu/khác nhau, attribution tranh luận, và các cạnh Graph chưa xác minh.
+
+
+---
+
+## CHECKPOINT TRIỂN KHAI — LEVENSHTEIN GATE, REGRESSION VÀ BENCHMARK (2026-12-26)
+
+### Commit và thay đổi đã xác minh
+
+- Repository: `thandanh83-sys/JadeVerse`; branch triển khai: `main`.
+- Fix Levenshtein fallback gate: commit `0e4f2c59c4c8170779dd020f1d8df3c16794b80b`.
+- Regression test cho điều kiện fallback: commit `6a881b7bb45d7ab9a209613e6445166e24f818c8`.
+- Main đã tiếp tục nhận các cập nhật sau đó; CI thành công trên commit `f0302829360def1f8b9420e000697fdf45142177`, và manifest auto-update tiếp tục chạy sau đó.
+- Thay đổi chỉ thêm điều kiện `bm25_score < EPS` trước khi Unified Retrieval tự gọi `levenshtein_score`; không thay Store v1.2, không thay trọng số hoặc công thức xếp hạng.
+
+### Nguyên nhân và kiểm chứng regression
+
+- Trong `moc/agent/unified_retrieval.py`, nhánh tự tính Levenshtein trước đó chỉ kiểm tra `lev_score <= 0` và `exact_score <= 0`, nên có thể tự mở fallback dù BM25 đã có điểm dương.
+- Đã thêm điều kiện `bm25_score < EPS` để thống nhất với fallback gate của Store v1.2.
+- Regression test `test_unified_lane_does_not_label_lev_when_bm25_is_positive` được thêm để khóa hành vi: khi BM25 dương, Unified lane không tự gắn nhánh `levenshtein`.
+- Lần workflow chạy trên commit chỉ có test mới nhưng chưa có fix code báo FAIL đúng tại assertion này (147 tests, 1 failure). Đây là lỗi thứ tự commit khi kiểm tra, không được ghi nhận là pass.
+- Sau khi fix code được đưa vào main, Mộc Local Agent workflow run `51929651406` trên commit `f0302829360def1f8b9420e000697fdf45142177` chạy **SUCCESS**, gồm **149/149 unit tests** và toàn bộ các bước smoke/ingest/audit/benchmark.
+
+### Kết quả workflow mới nhất đã kiểm tra
+
+- Mộc Local Agent run: `51929651406`, job `160555526494`, SUCCESS.
+- Auto Update Manifests trên commit fix: run `51929651432`, SUCCESS.
+- Full repository internal index: **657/657 tracked files**, 0 read errors.
+- Full data ingest: **618 knowledge records**.
+- Graph audit: **766 nodes**, **24,899 edges**, **618/618 record nodes**, coverage **100%**, **0 structural violations**; vẫn còn **372 unverified edges**, không được nâng thành verified.
+- Feedback audit: SUCCESS về cấu trúc, nhưng **0 audit entries**, **0 record targets**, **0 orphan targets**. Chưa có dữ liệu feedback thực tế để chứng minh ranking đã học/cải thiện.
+- Chinh Phụ Ngâm diagnostic và unified retrieval smoke test Nguyễn Trãi: SUCCESS.
+
+### Benchmark regression 40 case
+
+- Bộ benchmark hiện chạy có **40 case**, không phải 1.000 case.
+- DataHub: **40/40 enabled**, **0 disabled**.
+- MRR: **1.000**; Top-1 Hit Rate: **1.000**; record/work Top-1 Hit Rate: **1.000**.
+- Coverage: **1.000**; zero-evidence rate: **0.000**.
+- Exact ID accuracy@1: **1.000**; source path accuracy@1: **1.000**.
+- Abstention accuracy: **1.000** (8 abstention cases).
+- False-positive rate: **0.03125** (3.125%) — còn lỗi cần xử lý, không được che đi.
+- Mean latency: **910.712 ms**; median: **839.709 ms**; max: **2685.658 ms**.
+- Benchmark có 32 answerable cases, 8 abstention cases và 3 context-required cases. Kết quả 40 case chỉ là regression seed, không chứng minh độ bao phủ phổ quát hoặc thay thế benchmark 1.000 câu.
+- Strict precision@K dùng mẫu số K, do đó khác precision trên số kết quả thực tế; không gộp hai định nghĩa.
+
+### Trạng thái triển khai
+
+- Đã sửa và khóa regression cho việc tự kích hoạt Levenshtein trong Unified Retrieval khi BM25 đã dương.
+- Store v1.2-FINAL-MASTER không bị sửa; DataHub được bật trong toàn bộ 40 benchmark cases.
+- Chưa nghiệm thu cuối cùng: cần điều tra false-positive rate 3.125%, kiểm tra benchmark holdout mở rộng, xác minh feedback bằng dữ liệu thực, rà soát các nhánh retrieval còn lại và đối chiếu JS runtime với Python runtime.
+- Không tuyên bố benchmark 1.000 câu đã chạy; không tuyên bố feedback đã học khi audit chưa có entries.
