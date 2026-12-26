@@ -8049,8 +8049,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 14668,
-      "sha256": "1962809a0f2581cb045b73b33eee629b236bedf47cc1fc7b728134d4caaae40f"
+      "bytes": 15308,
+      "sha256": "ef3ab0f99e23bdf6858fa3ede08340f5189ab862232ad8d5ac015c4afc73497b"
     },
     {
       "id": "file:./js/ai/validators/insight-validator.js",
@@ -9015,8 +9015,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 18578,
-      "sha256": "336c67c24d4b9894a4d9c8112a811d4711a6a9e7cf59ecf3f828f80b57d00742"
+      "bytes": 19093,
+      "sha256": "1906a8e2be34f8db0052096256882822308e4d0aa82883df95664c1afe3f5ade"
     },
     {
       "id": "file:./tests/answer-format.test.mjs",
