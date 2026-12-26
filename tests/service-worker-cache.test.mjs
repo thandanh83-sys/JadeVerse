@@ -281,3 +281,13 @@ test('Service Worker falls back to static precache for JSON data when offline do
     );
     await Promise.all(waitUntilPromises);
 });
+
+
+test('Current Mộc runtime assets are included in the static manifest and receive a fresh cache version', () => {
+    const manifest = JSON.parse(readFileSync(new URL('../data/manifests/static-assets.json', import.meta.url), 'utf8'));
+    const version = source.match(/const CACHE_VERSION = ['"]([^'"]+)['"]/)?.[1];
+    assert.equal(version, 'v0.0.5', 'runtime asset changes must install a new static cache');
+    assert.ok(manifest.js_core?.includes('./js/ai.js'), 'static manifest must precache the public Mộc facade');
+    assert.ok(manifest.js_core?.includes('./js/runtime/rag-engine.js'), 'static manifest must precache the unified RAG runtime');
+    assert.ok(manifest.js_network?.includes('./js/network/data-hub.js'), 'static manifest must precache DataHub');
+});
