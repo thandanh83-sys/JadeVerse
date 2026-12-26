@@ -1240,26 +1240,6 @@ class LocalStore:
     def language_check_letter(self, letter: str, learner_answer: str) -> dict[str, Any]:
         return self.language_tutor.check_letter(letter, learner_answer)
 
-    def speech_profile(self) -> dict[str, Any]:
-        """Return Mộc's current, human-reviewed speech-development stage."""
-        return self.speech_development.profile()
-
-    def speech_lesson(self) -> dict[str, Any]:
-        """Return one small practice lesson for Mộc's current stage."""
-        return self.speech_development.lesson()
-
-    def check_speech_practice(self, expected: str, submitted: str) -> dict[str, Any]:
-        """Check a text practice attempt without persisting the submitted text."""
-        return self.speech_development.check_practice(expected, submitted)
-
-    def advance_speech_stage(
-        self, target_stage: str, *, reviewer: str, note: str, approved: bool = False
-    ) -> dict[str, Any]:
-        """Advance exactly one speech stage after explicit mentor review."""
-        return self.speech_development.advance_stage(
-            target_stage, reviewer=reviewer, note=note, approved=approved
-        )
-
     def unified_search(self, query: str) -> dict[str, Any]:
         """Return one ranked result stream with typed, backward-compatible projections."""
         return self.unified_retrieval.retrieve(query)
@@ -2201,6 +2181,26 @@ class MocLocalAgent:
     ) -> dict[str, Any]:
         """Run one bounded defensive capability under Mộc's local policy."""
         return self.security_skill_registry.run(skill_id, input)
+
+    def speech_profile(self) -> dict[str, Any]:
+        """Return Mộc's current, human-reviewed speech-development stage."""
+        return self.speech_development.profile()
+
+    def speech_lesson(self) -> dict[str, Any]:
+        """Return one small practice lesson for Mộc's current stage."""
+        return self.speech_development.lesson()
+
+    def check_speech_practice(self, expected: str, submitted: str) -> dict[str, Any]:
+        """Check a text practice attempt without persisting the submitted text."""
+        return self.speech_development.check_practice(expected, submitted)
+
+    def advance_speech_stage(
+        self, target_stage: str, *, reviewer: str, note: str, approved: bool = False
+    ) -> dict[str, Any]:
+        """Advance exactly one speech stage after explicit mentor review."""
+        return self.speech_development.advance_stage(
+            target_stage, reviewer=reviewer, note=note, approved=approved
+        )
 
     def unified_search(self, query: str) -> dict[str, Any]:
         """Federated retrieval with strict evidence-lane separation."""
