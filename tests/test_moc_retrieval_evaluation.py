@@ -123,6 +123,38 @@ class RetrievalEvaluationTests(unittest.TestCase):
                 )
                 self.assertEqual(report["metrics"]["recall@1"], 0.0)
 
+    def test_same_id_is_disambiguated_by_each_source_path(self):
+        result = {
+            "literary_evidence": [
+                {"canonical_id": "catalog.json#work-a", "record": {
+                    "id": "catalog.json#work-a",
+                    "raw_json": '{"id":"work-a","_moc_source_path":"data/catalog.json"}',
+                }},
+                {"canonical_id": "text.json#work-a", "record": {
+                    "id": "text.json#work-a",
+                    "raw_json": '{"id":"work-a","_moc_source_path":"data/text.json"}',
+                }},
+                {"canonical_id": "other.json#work-a", "record": {
+                    "id": "other.json#work-a",
+                    "raw_json": '{"id":"work-a","_moc_source_path":"data/other.json"}',
+                }},
+            ],
+        }
+        report = evaluate_retrieval(
+            lambda _query: result,
+            [{
+                "query": "work A",
+                "relevant_records": [
+                    {"id": "work-a", "path": "data/catalog.json"},
+                    {"id": "work-a", "path": "data/text.json"},
+                ],
+            }],
+            k_values=(1, 2, 3),
+        )
+        self.assertEqual(report["metrics"]["recall@1"], 0.5)
+        self.assertEqual(report["metrics"]["recall@2"], 1.0)
+        self.assertAlmostEqual(report["metrics"]["precision@3"], 2 / 3)
+
     def test_cli_loads_jsonl_ground_truth_and_runs_benchmark(self):
         import contextlib
         import io
