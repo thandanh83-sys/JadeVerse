@@ -395,11 +395,32 @@ class UnifiedRetrieval:
                     matching_forms = folded_record_tokens.get(normalize_text(query_token), set())
                     if matching_forms and query_token not in matching_forms:
                         return False
+                # For phrase-like Vietnamese queries, require adjacent token
+                # evidence as well as a bag-of-words overlap. This prevents
+                # unrelated poems mentioning "trăng" elsewhere from matching
+                # a clue whose actual phrase is "thân em vừa trắng...".
+                phrase_tokens = re.findall(
+                    r"[^\W_]+", unicodedata.normalize("NFC", variant).casefold(),
+                    flags=re.UNICODE,
+                )
+                document_phrase_tokens = re.findall(
+                    r"[^\W_]+", unicodedata.normalize("NFC", record_text).casefold(),
+                    flags=re.UNICODE,
+                )
+                if len(phrase_tokens) >= 4:
+                    query_bigrams = set(zip(phrase_tokens, phrase_tokens[1:]))
+                    document_bigrams = set(zip(document_phrase_tokens, document_phrase_tokens[1:]))
+                    minimum_bigrams = max(2, (len(query_bigrams) + 1) // 2)
+                    if len(query_bigrams & document_bigrams) < minimum_bigrams:
+                        continue
             else:
                 variant_tokens = specific_ascii
                 record_tokens = set(tokenize_text(record_text))
             overlap = len(variant_tokens & record_tokens)
-            required = min(3, len(variant_tokens)) if len(variant_tokens) >= 3 else len(variant_tokens)
+            required = (
+                len(variant_tokens) if len(variant_tokens) <= 3
+                else max(3, (len(variant_tokens) + 1) // 2)
+            )
             if overlap >= required:
                 return True
         return False
@@ -522,15 +543,15 @@ class UnifiedRetrieval:
                 if value not in (None, "")
             }
             query_norm = normalize_text(query)
+            title_norm = normalize_text(str(row["title"] or ""))
             if (
                 lev_score <= 0.0
                 and exact_score <= 0.0
-                and bm25_score < EPS
                 and query_norm not in exact_metadata_values
+                and abs(len(query_norm) - len(title_norm)) <= 3
             ):
-                # Reuse the frozen Store v1.2 fallback function only; this
-                # adds candidates without converting exact metadata matches
-                # (for example an author lookup) into invented fuzzy scores.
+                # Reuse the frozen Store v1.2 fallback function only. A short
+                # title-length window keeps typo candidate generation bounded.
                 lev_score = levenshtein_score(query, row)
             breakdown = breakdowns.get(record_id, {})
             final_score = float(breakdown.get("total", exact_score + bm25_score + lev_score))
