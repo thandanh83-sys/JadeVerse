@@ -6858,8 +6858,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 6758,
-      "sha256": "61e9debaa0f41a4fd4d27ddfc140bb4e4e9982a5b350138a892d2678100cbbe9"
+      "bytes": 7779,
+      "sha256": "f89a3b7d7ba15d4c57baf42b2d0070f686032924e7cede71df368f5dcb95f9f0"
     },
     {
       "id": "file:./docs/ai-collaboration-protocol.md",
@@ -8918,7 +8918,7 @@
       },
       "format": "js",
       "bytes": 28217,
-      "sha256": "623f9e916e256d602c8017fbd05ffd9cd28589c6b41e7a7654f7cee2a360b4fb"
+      "sha256": "7d747d84cb77ae98c0bbd17b32ff1fec101d86b2058b4e21428cd6f14721fe21"
     },
     {
       "id": "file:./tests/accordion-request-race.test.mjs",
@@ -8959,8 +8959,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 12294,
-      "sha256": "f435dc45f39a6772b8efd483c18c0ef857d9ba1c60abc299db322967f16d0798"
+      "bytes": 12708,
+      "sha256": "4b7c1364b339cdeb18378c1811f133640a013be395302f8f3b65d1ecbcfa9ac6"
     },
     {
       "id": "file:./tests/answer-format.test.mjs",
@@ -9926,7 +9926,7 @@
       },
       "format": "mjs",
       "bytes": 12722,
-      "sha256": "2d6f1ac0e247393afe7b8a51223a2644389e402b9ebc24313b31e3e22b074423"
+      "sha256": "232c7b90509cf92d1819f970623c8046027fd0930a429a4f6d93e84cf715a15a"
     },
     {
       "id": "file:./tests/skills-engine.test.mjs",
