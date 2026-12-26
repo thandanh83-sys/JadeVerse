@@ -7867,8 +7867,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 152242,
-      "sha256": "ec2cdca64dff0120864af5d9851d0e2b21410bb642c5c5de6407a200a53382b9"
+      "bytes": 152354,
+      "sha256": "cacacca20b3cd136de881c7cacc0a575cb7324928023d378b29964e63cd15d2c"
     },
     {
       "id": "file:./js/ai/moc-style.js",
@@ -8259,8 +8259,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 13871,
-      "sha256": "a0914b2cb9039a731eba1c6df0daed088572f9b8f386b93b6548620ff337adef"
+      "bytes": 13993,
+      "sha256": "3a91a9577e6562a776729bd6da5b891fec5871ea380d79e9056691bb86fa22ae"
     },
     {
       "id": "file:./js/runtime/moc-core.js",
@@ -8287,8 +8287,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 16153,
-      "sha256": "72c2134fed80afdfaba1762453f2bf47fbb41dfa3e30ce65ce7af701fe2dbad2"
+      "bytes": 18133,
+      "sha256": "9b8487812b589efcbc01fcaf31630ca13cc0973aa47fc03ae3758e4cfa21cce5"
     },
     {
       "id": "file:./js/search.js",
