@@ -9698,7 +9698,7 @@
       },
       "format": "mjs",
       "bytes": 468,
-      "sha256": "967e8e9f7547a6127fdd8c01842d70d8b779c612590eb89bdeed9df4b735922a"
+      "sha256": "3ef03ed265a6d4a26f33729ac6a8407f68975c2aed824b428f59640a7f2b4cf1"
     },
     {
       "id": "file:./tests/memory-dialogue-literary.test.mjs",
