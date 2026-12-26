@@ -229,6 +229,7 @@ jobs:
           path: |
             moc-retrieval-*-report.json
             moc-chinh-phu-diagnostic.json
+            moc-data-integrity-report.json
             moc-graph-integrity-report.json
             moc-feedback-audit-report.json
           if-no-files-found: ignore
