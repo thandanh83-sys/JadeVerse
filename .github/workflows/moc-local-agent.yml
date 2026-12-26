@@ -104,7 +104,7 @@ jobs:
                   target = next((row for row in rows if "van-ban/thi-ca/" in
                                  json.loads(row["raw_json"]).get("_moc_repo_path", "")), None)
                   target_id = target["id"] if target else None
-                  print(json.dumps({
+                  diagnostic_cases.append({
                       "query": query,
                       "c0_contains_target": target_id in scored.get("c0_ids", set()) if target_id else False,
                       "candidate_contains_target": target_id in scored.get("candidate_ids", set()) if target_id else False,
@@ -118,7 +118,18 @@ jobs:
                           "branches": hit["matched_branches"],
                       } for hit in result["literary_evidence"][:5]],
                       "diagnostics": result["diagnostics"],
-                  }, ensure_ascii=False, indent=2))
+                  })
+                  print(json.dumps(diagnostic_cases[-1], ensure_ascii=False, indent=2))
+              from pathlib import Path
+              Path("moc-chinh-phu-diagnostic.json").write_text(
+                  json.dumps({"source_records": [{
+                      "id": row["id"], "body_chars": len(row["body"] or ""),
+                      "body_lines": len((row["body"] or "").splitlines()),
+                      "contains_second_source_line": "Khách má hồng nhiều nỗi truân chuyên" in (row["body"] or ""),
+                      "repository_path": json.loads(row["raw_json"]).get("_moc_repo_path"),
+                  } for row in rows], "queries": diagnostic_cases},
+                  ensure_ascii=False, indent=2), encoding="utf-8"
+              )
           finally:
               agent.close()
           PY
@@ -157,7 +168,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: moc-retrieval-benchmark-reports
-          path: moc-retrieval-*-report.json
+          path: |
+            moc-retrieval-*-report.json
+            moc-chinh-phu-diagnostic.json
           if-no-files-found: ignore
           retention-days: 30
       # Execute a real unified retrieval query against the freshly ingested corpus.
