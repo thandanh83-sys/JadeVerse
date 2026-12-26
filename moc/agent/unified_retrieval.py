@@ -787,10 +787,7 @@ class UnifiedRetrieval:
                     if normalize_text(contextual_variant) not in {
                         normalize_text(value) for value in route["query_variants"]
                     }:
-                        route["query_variants"] = (
-                            route["query_variants"][:max(0, MAX_QUERY_VARIANTS - 1)]
-                            + [contextual_variant]
-                        )
+                        route["query_variants"] = [contextual_variant]
                         contextual_query_used = True
                         contextual_query_source_turn = conversation[0]["canonical_id"]
         feedback_counts = (
@@ -822,7 +819,16 @@ class UnifiedRetrieval:
             variant_literary = self._literary_lane(variant, pipeline)
             branch_latency["literary_pipeline_ms"] += (perf_counter() - branch_started) * 1000.0
             branch_started = perf_counter()
-            variant_literary.extend(self._datahub_metadata_lane(variant, pipeline))
+            metadata_hits = self._datahub_metadata_lane(variant, pipeline)
+            if metadata_hits:
+                metadata_ids = {hit["canonical_id"] for hit in metadata_hits}
+                variant_literary = [
+                    hit for hit in variant_literary
+                    if hit["canonical_id"] in metadata_ids
+                    or any(branch in {"exact", "exact_path", "exact_alias", "alias", "verified_graph"}
+                           for branch in hit.get("matched_branches", []))
+                ]
+                variant_literary.extend(metadata_hits)
             branch_latency["datahub_metadata_ms"] += (perf_counter() - branch_started) * 1000.0
             branch_started = perf_counter()
             variant_internal = self._internal_lane(variant)
