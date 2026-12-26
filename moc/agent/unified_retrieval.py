@@ -356,6 +356,8 @@ class UnifiedRetrieval:
             return True
         if item.get("match_type") == "exact_alias":
             return True
+        if "body_phrase" in branches:
+            return True
         if "exact" in branches:
             exact_values = {
                 normalize_text(str(item.get("canonical_id") or "").rsplit("#", 1)[-1].replace("-", " ")),
@@ -441,7 +443,7 @@ class UnifiedRetrieval:
                 if len(phrase_tokens) >= 4:
                     query_bigrams = set(zip(phrase_tokens, phrase_tokens[1:]))
                     document_bigrams = set(zip(document_phrase_tokens, document_phrase_tokens[1:]))
-                    minimum_bigrams = max(2, (len(query_bigrams) + 1) // 2)
+                    minimum_bigrams = max(2, (len(query_bigrams) + 2) // 3)
                     if len(query_bigrams & document_bigrams) < minimum_bigrams:
                         continue
             else:
@@ -535,6 +537,7 @@ class UnifiedRetrieval:
         jaccard = data.get("jaccard_scores", {})
         breakdowns = pipeline.get("breakdowns", {})
         graph_ids = {hit.record_id for hit in pipeline.get("graph_hits", [])}
+        body_phrase_ids = set(data.get("body_phrase_ids", set()))
         # Preserve any explicit Store candidate rows, then add the remaining
         # local records solely for Store-owned Levenshtein fallback generation.
         supplied_rows = list(data.get("corpus_rows") or [])
@@ -608,6 +611,11 @@ class UnifiedRetrieval:
                 add(record_id, "partial_title", 2, final_score, "partial_title", row)
             if bm25_score > EPS:
                 add(record_id, "bm25_mml", 2, final_score, "bm25_mml", row)
+            if record_id in body_phrase_ids:
+                # Candidate-only exact contiguous phrase evidence. Its score
+                # remains the frozen Store output (possibly zero); this branch
+                # never manufactures a relevance bonus.
+                add(record_id, "body_phrase", 2, final_score, "body_phrase", row)
             if record_id in graph_ids:
                 add(record_id, "verified_graph", 3, final_score, "verified_graph", row)
             if record_id in candidates and float(jaccard.get(record_id, 0.0)) > 0.0:
@@ -1280,16 +1288,20 @@ class UnifiedRetrieval:
             source_path = str(
                 item.get("source_path") or item.get("repository_path")
                 or raw.get("_moc_source_path") or raw.get("_moc_repo_path") or ""
-            ).strip()
-            # Do not collapse synthetic/manual metadata records that have no
-            # source file identity. Real repository files sharing a work ID
-            # are deduplicated to their preferred canonical source record.
+            ).strip().replace("\\", "/")
+            canonical_id = str(item.get("canonical_id") or "")
+            # Repository ingestion keys each source record as path#stable_id.
+            # Use that stable suffix as a deterministic fallback when source
+            # metadata is incomplete or inconsistent across catalog/text files.
+            stable_id = canonical_id.rsplit("#", 1)[-1]
             if not source_path:
-                return "record:" + str(item.get("canonical_id") or "")
-            return "work:" + str(
-                raw.get("_moc_source_id") or raw.get("workId") or raw.get("work_id")
-                or raw.get("id") or str(item.get("canonical_id") or "").rsplit("#", 1)[-1]
-            ).strip()
+                return "record:" + canonical_id
+            if "/tac-pham/" in ("/" + source_path.lstrip("/").casefold()):
+                return "work:" + str(
+                    raw.get("_moc_source_id") or raw.get("workId") or raw.get("work_id")
+                    or raw.get("id") or stable_id
+                ).strip()
+            return "record:" + canonical_id
 
         def source_record_priority(item: dict[str, Any]) -> int:
             path = str(
