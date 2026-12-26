@@ -283,14 +283,36 @@ def evaluate_retrieval(
         ranked_relevance = [any(_is_relevant(identity, label) for label in labels) for identity in identities]
         relevant_work_ids = {label["work_id"] for label in labels}
         ranked_work_ids = [_work_ids(identity) for identity in identities]
-        first_relevant_rank = next(
+        ranked_work_relevance = [
+            bool(work_ids & relevant_work_ids) for work_ids in ranked_work_ids
+        ]
+        primary_relevance = (
+            ranked_work_relevance if evidence_mode == "work" else ranked_relevance
+        )
+        first_relevant_record_rank = next(
             (rank for rank, relevant in enumerate(ranked_relevance, 1) if relevant), None
         )
-        reciprocal_rank = 1.0 / first_relevant_rank if first_relevant_rank else 0.0
+        first_relevant_work_rank = next(
+            (rank for rank, relevant in enumerate(ranked_work_relevance, 1) if relevant), None
+        )
+        first_relevant_rank = (
+            first_relevant_work_rank if evidence_mode == "work"
+            else first_relevant_record_rank
+        )
+        record_reciprocal_rank = (
+            1.0 / first_relevant_record_rank if first_relevant_record_rank else 0.0
+        )
+        work_reciprocal_rank = (
+            1.0 / first_relevant_work_rank if first_relevant_work_rank else 0.0
+        )
+        reciprocal_rank = (
+            work_reciprocal_rank if evidence_mode == "work"
+            else record_reciprocal_rank
+        )
         top1 = identities[0] if identities else {"ids": set(), "paths": set()}
         exact_id_accuracy = 1.0 if _is_id_match(top1, labels) else 0.0
         source_path_accuracy = 1.0 if _is_path_match(top1, labels) else 0.0
-        max_k_hits = ranked_relevance[:max(ks)]
+        max_k_hits = primary_relevance[:max(ks)]
         false_positive_rate_record = (
             sum(not value for value in max_k_hits) / len(max_k_hits)
             if max_k_hits else 0.0
@@ -307,7 +329,9 @@ def evaluate_retrieval(
         metrics: dict[str, float] = {}
         for k in ks:
             top = ranked_relevance[:k]
+            primary_top = primary_relevance[:k]
             hit_count = sum(top)
+            primary_hit_count = sum(primary_top)
             recall = hit_count / len(labels) if labels else 0.0
             normalized_denom = min(k, len(labels))
             norm_recall = hit_count / normalized_denom if normalized_denom else 0.0
@@ -323,9 +347,10 @@ def evaluate_retrieval(
             metrics[f"recall@{k}"] = recall
             metrics[f"record_recall@{k}"] = recall
             metrics[f"norm_recall@{k}"] = norm_recall
-            metrics[f"hit@{k}"] = 1.0 if hit_count else 0.0
-            # Query-level success is distinct from record-level recall when a
-            # query has multiple relevant source records for one work.
+            metrics[f"record_hit_rate@{k}"] = 1.0 if hit_count else 0.0
+            metrics[f"work_hit_rate@{k}"] = 1.0 if any(ranked_work_relevance[:k]) else 0.0
+            # Primary query hit follows the case's declared evidence_mode.
+            metrics[f"hit@{k}"] = 1.0 if primary_hit_count else 0.0
             metrics[f"hit_rate@{k}"] = metrics[f"hit@{k}"]
             metrics[f"precision@{k}"] = precision
             metrics[f"precision_actual@{k}"] = precision
@@ -352,7 +377,13 @@ def evaluate_retrieval(
             "relevant_count": len(labels), "retrieved_literary_ids": _legacy_ids(result),
             "matched_relevant_count": sum(ranked_relevance),
             "first_relevant_rank": first_relevant_rank,
-            "top1_relevant": bool(ranked_relevance and ranked_relevance[0]),
+            "first_relevant_record_rank": first_relevant_record_rank,
+            "first_relevant_work_rank": first_relevant_work_rank,
+            "record_reciprocal_rank": record_reciprocal_rank,
+            "work_reciprocal_rank": work_reciprocal_rank,
+            "top1_record_relevant": bool(ranked_relevance and ranked_relevance[0]),
+            "top1_work_relevant": bool(ranked_work_relevance and ranked_work_relevance[0]),
+            "top1_relevant": bool(primary_relevance and primary_relevance[0]),
             "datahub_enabled": datahub_enabled,
             "matched_work_count": len(matched_work_ids),
             "retrieved_work_ids": sorted(retrieved_work_ids),
@@ -396,6 +427,8 @@ def evaluate_retrieval(
             "abstain_count": len(group_abstain),
             "mrr": avg(case["reciprocal_rank"] for case in group_answerable),
             "top1_hit_rate": avg(1.0 if case["top1_relevant"] else 0.0 for case in group_answerable),
+            "record_mrr": avg(case["record_reciprocal_rank"] for case in group_answerable),
+            "work_mrr": avg(case["work_reciprocal_rank"] for case in group_answerable),
             "coverage": avg(1.0 if case["covered"] else 0.0 for case in group_answerable),
             "exact_id_accuracy_at_1": avg(case["metrics"]["exact_id_accuracy_at_1"] for case in group_answerable),
             "source_path_accuracy_at_1": avg(case["metrics"]["source_path_accuracy_at_1"] for case in group_answerable),
@@ -410,7 +443,7 @@ def evaluate_retrieval(
         }
         for k in ks:
             for metric in (
-                "recall", "record_recall", "norm_recall", "hit", "hit_rate", "precision",
+                "recall", "record_recall", "norm_recall", "hit", "hit_rate", "record_hit_rate", "work_hit_rate", "precision",
                 "precision_actual", "precision_strict_k", "work_recall",
                 "work_precision", "ndcg", "answer_evidence_accuracy",
             ):
@@ -443,8 +476,10 @@ def evaluate_retrieval(
         "metric_definitions": {
             "recall@k": "Relevant source-record pairs retrieved in top K divided by all relevant source-record pairs.",
             "hit_rate@k": "Fraction of answerable queries with at least one relevant source-record pair in top K; alias of hit@k.",
-            "top1_hit_rate": "Fraction of answerable queries whose first returned literary record is relevant.",
-            "mrr": "Mean reciprocal rank of the first relevant source-record pair, over answerable queries only.",
+            "top1_hit_rate": "Fraction of answerable queries whose first result is relevant at the case's evidence_mode (record or work).",
+            "record_mrr": "Mean reciprocal rank of the first relevant ID+source-path record.",
+            "work_mrr": "Mean reciprocal rank of the first relevant stable work.",
+            "mrr": "Mean reciprocal rank at the case's declared evidence_mode.",
             "work_recall@k": "Relevant stable works retrieved in top K divided by all relevant stable works.",
         },
     }
