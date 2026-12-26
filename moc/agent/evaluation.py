@@ -45,7 +45,7 @@ def _hit_identity(hit: Mapping[str, Any]) -> dict[str, set[str]]:
         "source_path", "content_path", "metadata_path",
         "sourcePath", "sourceFile", "filePath", "file", "path",
         "contentPath", "contentFile", "textFile", "text_path", "textPath",
-        "metadataPath", "metadataFile", "metadata_file", "_moc_source_path",
+        "metadataPath", "metadataFile", "metadata_file", "_moc_repo_path", "_moc_source_path",
     )
     for source in (hit, raw):
         for key in path_keys:
