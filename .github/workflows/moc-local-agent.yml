@@ -30,6 +30,13 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check JavaScript input contract syntax
+        run: node --experimental-default-type=module --check js/ai/smart-input-parser.js
+      - name: Run browser-runtime input and RAG contract regressions
+        run: node --experimental-default-type=module --test tests/agentic-rag.test.mjs
       - name: Test Mộc internal defensive skills
         run: python -m unittest discover -s tests -p "test_moc_security_skills.py" -v
       - name: Test Mộc local agent
