@@ -158,12 +158,16 @@ def _evidence_source_ref(record: dict[str, Any]) -> dict[str, Any]:
         source_status = "restricted"
     elif any(marker in status_values for marker in ("catalog_reference_only", "catalog-reference-only")):
         source_status = "metadata_only"
-    elif body.strip():
+    elif any(marker in status_values for marker in ("complete", "incomplete", "verified", "unverified", "transcribed")):
         source_status = "available"
-    elif raw.get("excerpt"):
-        source_status = "excerpt_only"
     else:
         source_status = "unknown"
+    content_status = (
+        "original_text_verified" if bool(body.strip()) and str(
+            raw.get("contentReferenceStatus") or raw.get("content_reference_status") or ""
+        ).strip().lower() == "verified"
+        else ("available_unverified" if body.strip() else ("excerpt_only" if raw.get("excerpt") else "missing"))
+    )
     rights_note = str(raw.get("rightsNote") or raw.get("rights_note")
                       or raw.get("license") or record.get("rights_note") or "").strip()
     explicit_rights_status = str(raw.get("rightsStatus") or raw.get("rights_status") or "").strip().lower()
@@ -197,6 +201,7 @@ def _evidence_source_ref(record: dict[str, Any]) -> dict[str, Any]:
         "canonical_id": record_id,
         "evidence_lane": "literary_evidence",
         "source_status": source_status,
+        "content_status": content_status,
         "rights_status": rights_status,
         "rights_note": rights_note or None,
         "provenance": {
@@ -1720,6 +1725,7 @@ class MocLocalAgent:
                     "evidence_lane": item.get("evidence_lane", "literary_evidence"),
                     "identity_status": item.get("identity_status", "missing_provenance"),
                     "source_status": item.get("source_status", "unknown"),
+                    "content_status": item.get("content_status", "missing"),
                     "rights_status": item.get("rights_status", "unknown"),
                     "rights_note": item.get("rights_note"),
                     "content_reference_status": item.get("content_reference_status", "unknown"),
