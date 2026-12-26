@@ -76,6 +76,10 @@ def validate_benchmark_rows(
             error(index, "missing_ground_truth", "A non-abstention case needs at least one relevant record.")
         if not isinstance(case.get("acceptance"), str) or not case["acceptance"].strip():
             error(index, "missing_acceptance_rule", "Each case needs an explicit acceptance rule.")
+        if case.get("review_status") != "approved":
+            error(index, "ground_truth_not_reviewed", "Only human-reviewed cases with review_status='approved' are accepted.")
+        if not isinstance(case.get("reviewed_at"), str) or not case["reviewed_at"].strip():
+            error(index, "missing_review_timestamp", "Each approved case needs reviewed_at.")
 
         seen_pairs: set[tuple[str, str]] = set()
         relevant_ids: set[str] = set()
