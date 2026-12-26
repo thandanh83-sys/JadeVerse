@@ -7,6 +7,11 @@ import json
 import sqlite3
 from pathlib import Path
 from typing import Any, Iterator
+import sys
+
+REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+if str(REPOSITORY_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPOSITORY_ROOT))
 
 from moc.agent.local_agent import _pick, _primary_author, _record_body, normalize
 
