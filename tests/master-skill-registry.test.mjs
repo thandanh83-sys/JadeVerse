@@ -6,6 +6,6 @@ test('Mộc validates skill profiles and MasterAI remains a strict compatibility
     assert.equal(MasterAI, MocAI);
     const result = MocAI.validate();
     assert.equal(result.totalCapabilities, 14);
-    assert.equal(result.skillRegistry.expectedCapabilityCount, 11);
+    assert.equal(result.skillRegistry.expectedCapabilityCount, 14);
     assert.equal(result.skillRegistry.ok, true);
 });

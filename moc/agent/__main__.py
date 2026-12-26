@@ -29,6 +29,13 @@ def main() -> int:
     parser.add_argument("--self-model", action="store_true", help="Hiển thị mô hình năng lực/giới hạn của Mộc")
     parser.add_argument("--memory-audit", action="store_true", help="Kiểm toán bộ nhớ hội thoại local")
     parser.add_argument("--learning-audit", action="store_true", help="Kiểm toán học có kiểm soát từ feedback")
+    parser.add_argument("--growth-report", action="store_true", help="Báo cáo lộ trình phát triển có người hướng dẫn duyệt")
+    parser.add_argument("--growth-plan", action="store_true", help="Hiển thị kế hoạch học tập có kiểm soát")
+    parser.add_argument("--growth-review", metavar="MILESTONE", help="Duyệt một mốc phát triển (cần quyết định, người duyệt, ghi chú và bằng chứng)")
+    parser.add_argument("--growth-decision", choices=("approve", "reject"), help="Quyết định duyệt mốc")
+    parser.add_argument("--growth-reviewer", default="mentor", help="Nhãn người duyệt tại máy local; không phải xác thực danh tính")
+    parser.add_argument("--growth-note", help="Lý do duyệt/từ chối, 8–500 ký tự; chỉ lưu SHA-256")
+    parser.add_argument("--growth-evidence", action="append", default=[], help="Tham chiếu HTTPS URL, Git SHA hoặc đường dẫn kiểm thử trong repo; có thể lặp")
     parser.add_argument("--graph-audit", action="store_true", help="Kiểm tra tính toàn vẹn Graph đã nạp")
     parser.add_argument("--graph-export-unverified", type=Path,
                         help="Xuất toàn bộ cạnh Graph chưa xác minh thành JSON để duyệt thủ công; không thay đổi trạng thái cạnh")
@@ -48,6 +55,14 @@ def main() -> int:
     parser.add_argument("--benchmark", type=Path,
                         help="JSONL gồm query, nhãn relevant_records/relevant_ids hoặc expect_abstain; dùng với chế độ benchmark")
     args = parser.parse_args()
+    growth_fields = (args.growth_decision, args.growth_note, bool(args.growth_evidence))
+    if args.growth_review:
+        if not args.growth_decision or not args.growth_note or not args.growth_evidence:
+            parser.error("--growth-review yêu cầu --growth-decision, --growth-note và ít nhất một --growth-evidence")
+    elif any(growth_fields):
+        parser.error("--growth-decision/--growth-note/--growth-evidence chỉ dùng cùng --growth-review")
+    if args.growth_review and (args.growth_report or args.growth_plan or args.serve or args.once is not None):
+        parser.error("--growth-review không dùng đồng thời với chế độ report/plan/serve/once")
     if args.serve and not args.allowed_origin:
         parser.error("--serve yêu cầu ít nhất một --allowed-origin chính xác")
     if args.serve and args.host != "127.0.0.1":
@@ -84,6 +99,7 @@ def main() -> int:
             args.ingest or args.ingest_all or args.ingest_repository or args.stats
             or args.evaluate_retrieval or args.evaluate_datahub_ablation
             or args.self_model or args.memory_audit or args.learning_audit
+            or args.growth_report or args.growth_plan or args.growth_review
             or args.graph_audit or args.graph_export_unverified is not None or args.feedback_audit
             or args.source_conflict_audit or args.serve
         )
@@ -109,6 +125,15 @@ def main() -> int:
             print(json.dumps(agent.memory_audit_report(), ensure_ascii=False, indent=2))
         if args.learning_audit:
             print(json.dumps(agent.learning_audit_report(), ensure_ascii=False, indent=2))
+        if args.growth_report:
+            print(json.dumps(agent.development_report(), ensure_ascii=False, indent=2))
+        if args.growth_plan:
+            print(json.dumps(agent.development_learning_plan(), ensure_ascii=False, indent=2))
+        if args.growth_review:
+            print(json.dumps(agent.review_development_milestone(
+                args.growth_review, args.growth_decision, reviewer=args.growth_reviewer,
+                note=args.growth_note, evidence_refs=args.growth_evidence,
+            ), ensure_ascii=False, indent=2))
         if args.graph_audit:
             print(json.dumps(agent.store.index.graph_integrity_report(), ensure_ascii=False, indent=2))
         if args.graph_export_unverified is not None:
@@ -135,7 +160,8 @@ def main() -> int:
             print(json.dumps(agent.store.source_conflict_audit_report(), ensure_ascii=False, indent=2))
         if (args.graph_audit or args.graph_export_unverified is not None
                 or args.feedback_audit or args.source_conflict_audit
-                or args.self_model or args.memory_audit or args.learning_audit):
+                or args.self_model or args.memory_audit or args.learning_audit
+                or args.growth_report or args.growth_plan or args.growth_review):
             return 0
         if args.evaluate_datahub_ablation:
             from .evaluation import evaluate_retrieval
@@ -278,7 +304,7 @@ def main() -> int:
         if args.once is not None:
             print(json.dumps(agent.ask(args.once).to_public_dict(), ensure_ascii=False, indent=2))
             return 0
-        if not args.ingest and not args.ingest_all and not args.ingest_repository and not args.stats and not args.self_model and not args.memory_audit and not args.learning_audit:
+        if not args.ingest and not args.ingest_all and not args.ingest_repository and not args.stats and not args.self_model and not args.memory_audit and not args.learning_audit and not args.growth_report and not args.growth_plan and not args.growth_review:
             print("Mộc Local Agent — nhập câu hỏi; /exit để thoát.")
             for line in sys.stdin:
                 query = line.strip()
@@ -343,6 +369,12 @@ def main() -> int:
                         continue
                     if command[0].lower() == "/learning":
                         print(json.dumps(agent.learning_audit_report(), ensure_ascii=False, indent=2))
+                        continue
+                    if command[0].lower() == "/growth":
+                        print(json.dumps(agent.development_report(), ensure_ascii=False, indent=2))
+                        continue
+                    if command[0].lower() == "/growth-plan":
+                        print(json.dumps(agent.development_learning_plan(), ensure_ascii=False, indent=2))
                         continue
                     print(json.dumps(agent.ask(query).to_public_dict(), ensure_ascii=False))
                 except (ValueError, OSError) as exc:

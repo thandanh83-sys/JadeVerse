@@ -8269,8 +8269,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 80158,
-      "sha256": "130d360da78bdbe0e57329d26c36a3f5e0c8f88945b06d7721c06a942cc59096"
+      "bytes": 80462,
+      "sha256": "46c62c5a52fadbab04404ecf99c951c4145d3e42883fa3428706b6e7a0c6ab48"
     },
     {
       "id": "file:./js/ai/smart-input-parser.js",
@@ -9698,7 +9698,7 @@
       },
       "format": "mjs",
       "bytes": 468,
-      "sha256": "967e8e9f7547a6127fdd8c01842d70d8b779c612590eb89bdeed9df4b735922a"
+      "sha256": "3ef03ed265a6d4a26f33729ac6a8407f68975c2aed824b428f59640a7f2b4cf1"
     },
     {
       "id": "file:./tests/memory-dialogue-literary.test.mjs",
@@ -9753,8 +9753,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 10512,
-      "sha256": "1932337f04f5e61e780fc4e8ec701457f16e69667d6e186454ad628ce5699125"
+      "bytes": 10551,
+      "sha256": "d60f5424691876ff0f64829652cb074234f5544cb17f9a87da7ac249edffe5fd"
     },
     {
       "id": "file:./tests/moc-claude-skills-import.test.mjs",
@@ -10411,8 +10411,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 11714,
-      "sha256": "6e6623ba140637f09f073bfc5a4a9bcfe0996609643b5c3e21a59c24cc0a0cdc"
+      "bytes": 11765,
+      "sha256": "18752c8bf2f5322161158f8067eeed291f97230991d109415fb469eea4fafc8a"
     },
     {
       "id": "file:./tests/test_build_data_map.py",

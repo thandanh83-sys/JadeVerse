@@ -136,3 +136,27 @@ Internal diagnostics:
     python -m moc.agent --learning-audit
 
 Interactive commands: /self, /memory, /learning. These diagnostics are not part of the public literary-answer surface.
+
+
+## Human-mentored development and capability growth
+
+The development ledger treats growth as a software verification process, not as a claim that Mộc is a child, conscious, or emotionally aware.
+
+- A fixed identity charter states Mộc's role, communication principles, evidence duties and limits.
+- Six capability milestones cover identity, episodic memory, grounded reasoning, dialogue expression, metacognitive review and controlled learning.
+- Progress is append-only and hash-chained in separate \`moc_development_*\` tables. It does not alter Store v1.2 knowledge rows, FTS indexes, retrieval weights or Graph verification state.
+- A milestone changes to \`approved\` only after an explicit local mentor review with a reviewer label, a note and at least one evidence reference. The note is stored as a digest, not plaintext.
+- Reviewer labels and evidence references are not independently authenticated by the local process. The ledger detects later tampering; it does not prove the reviewer identity or the semantic truth of a test result.
+- Mộc may report gaps and recommend the next learning steps, but it cannot approve itself, rewrite code, change literary sources or promote Graph edges.
+
+Inspect the profile and milestones:
+
+    python -m moc.agent --growth-report
+    python -m moc.agent --growth-plan
+
+A human operator can record a review after personally checking its result:
+
+    python -m moc.agent --growth-review identity_charter --growth-decision approve --growth-reviewer mentor --growth-note "Đã kiểm tra tiêu chí và kết quả kiểm thử." --growth-evidence tests/test_moc_development.py
+
+Replace the milestone, evidence reference and review note with the actual verified values. The command records the decision; it does not execute tests or authenticate the reviewer's identity. A rejected milestone remains visible and can be reviewed again with new evidence.
+Interactive commands: \`/growth\` and \`/growth-plan\`.
