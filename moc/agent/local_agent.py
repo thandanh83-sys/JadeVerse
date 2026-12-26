@@ -172,7 +172,10 @@ class LocalStore:
         self.index.rebuild_fts_index()
         self.index.rebuild_relations_from_corpus()
         from .unified_retrieval import UnifiedRetrieval
-        self.unified_retrieval = UnifiedRetrieval(self.db, self.index)
+        self.unified_retrieval = UnifiedRetrieval(
+            self.db, self.index,
+            feedback_counts_provider=self._feedback_counts_snapshot,
+        )
         self.last_reasoning_trace: dict[str, Any] = {}
         self.last_ranking_breakdown: dict[str, dict[str, float]] = {}
         self.last_top_ids: list[str] = []
@@ -726,6 +729,24 @@ class LocalStore:
                          rating=excluded.rating,note=excluded.note,created_at=excluded.created_at""",
                     (row["turn_id"], record_id, row["rating"], row["note"], row["created_at"]),
                 )
+
+    def _feedback_counts_snapshot(self) -> dict[str, tuple[int, int]]:
+        """Load all per-record feedback in one deterministic aggregate query."""
+        rows = self.db.execute("""
+            SELECT record_id,
+                   SUM(CASE WHEN rating='good' THEN 1 ELSE 0 END) AS good_count,
+                   SUM(CASE WHEN rating='bad' THEN 1 ELSE 0 END) AS bad_count
+            FROM feedback_targets
+            WHERE rating IN ('good','bad')
+            GROUP BY record_id
+            ORDER BY record_id
+        """).fetchall()
+        return {
+            str(row["record_id"]): (
+                int(row["good_count"] or 0), int(row["bad_count"] or 0)
+            )
+            for row in rows
+        }
 
     def _feedback_counts(self, record_id: str) -> tuple[int, int]:
         rows = self.db.execute(
