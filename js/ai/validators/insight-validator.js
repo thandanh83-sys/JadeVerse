@@ -68,7 +68,7 @@ const EMPTY_PRAISE_PHRASES = Object.freeze([
  */
 const CONTEMPLATIVE_PHRASES = Object.freeze([
     'Mộc tự hỏi', 'bạn thử', 'có một gợi mở',
-    'có thể', 'đôi khi', 'Mộc nhận thấy', 'ta nghĩ',
+    'có thể', 'đôi khi', 'Mộc nhận thấy', 'Mộc nghĩ',
     'bạn có thể', 'thử xem', 'ngẫm xem'
 ]);
 
@@ -287,7 +287,7 @@ export const InsightValidator = {
             return {
                 valid: false,
                 reason: `Dùng cụm khen sáo rỗng "${foundPhrase}" mà không có trích dẫn cụ thể.`,
-                suggestion: `Thay "${foundPhrase}" bằng một nhận xét cụ thể gắn với câu thơ. Ví dụ: "Ta thấy đẹp ở câu **'...'** vì chữ '...' gợi..."`,
+                suggestion: `Thay "${foundPhrase}" bằng một nhận xét cụ thể gắn với câu thơ. Ví dụ: "Mộc nhận thấy điểm đáng chú ý ở câu **'...'** vì chữ '...' gợi..."`,
                 foundPhrase
             };
         }

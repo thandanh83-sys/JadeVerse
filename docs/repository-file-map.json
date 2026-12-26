@@ -8843,8 +8843,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 6110,
-      "sha256": "f5f9b7da675a68ff716408b2f81dc619195a53f935af06a245c263de1afface7"
+      "bytes": 6372,
+      "sha256": "a88d91aa776b756bcae61776d66015a3ba2555b84f638d17c31fb44a58974ef0"
     },
     {
       "id": "file:./moc/agent/cognitive_core.py",
@@ -8913,8 +8913,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 13515,
-      "sha256": "ccb18f2885e1f1e4071e46890aaed09f3562b9a68e1b81168c1ab3f4677e6c3d"
+      "bytes": 13618,
+      "sha256": "2ecaa248308af4d5e7de8f4cd68896688fa24ad48a1a2d837fc4103216bf83a5"
     },
     {
       "id": "file:./moc/agent/evaluation.py",
@@ -8955,8 +8955,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 17469,
-      "sha256": "f75794f06b4c9ac43cbda0d818421fe3f332623d8315278af7155185fd0ef3dc"
+      "bytes": 17792,
+      "sha256": "9ba371c2fadaf44c798d12e0c2ad2f869dfaaad6a4ac87755d072afb39a528e6"
     },
     {
       "id": "file:./moc/agent/input_contract.py",
@@ -10061,8 +10061,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 4562,
-      "sha256": "02cbe7e2bfa1d57f106f09763117c8bfe6954210f89e3942e06bd0e006da96a9"
+      "bytes": 4564,
+      "sha256": "e1ca5f9570c0b9a7a2fe7a8d731b558077fdb107d924e0b8b361b08ff4a52c33"
     },
     {
       "id": "file:./tests/moc/_helpers.mjs",
@@ -10789,8 +10789,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 5321,
-      "sha256": "eccd2847a41db28434180c45a63ee5c2c94540ae5280213a298ba1f5a8af1667"
+      "bytes": 5620,
+      "sha256": "a28e2b747ebe0a88cb06220a47f94884622dd083908ad9da44a3ce3b7bc642ab"
     },
     {
       "id": "file:./tests/test_moc_input_contract_parity.py",
