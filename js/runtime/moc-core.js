@@ -3,7 +3,7 @@ import { LiteraryEngine } from '../ai/literary-engine.js';
 import { CapabilityEngine, SkillEngine } from '../ai/skills-engine.js';
 import { InputUnderstanding } from '../ai/input-understanding.js';
 import { formatWorkAttribution, isRecommendationWork, isVerifiedSingleAuthorAttribution } from '../ai/work-policy.js';
-import { canExportFullText, resolveRightsStatus } from './rights-policy.js';
+import { canExportFullText, protectedSourceTextLeaks, resolveRightsStatus } from './rights-policy.js';
 
 export const MOC_CORE_VERSION = '0.0.0';
 const MAX_RECORDS = 5;
@@ -457,6 +457,16 @@ export class NativeMocCore {
             return { answer: '', source: 'moc-native-empty', detail: 'Không có bản ghi nội bộ đủ điều kiện.', meta: [], evidenceIds: [] };
         }
         const draft = SynthesisEngine.compose(reasoning);
+        if (protectedSourceTextLeaks(draft, evidence)) {
+            return {
+                answer: 'Mộc đã chặn đầu ra vì phát hiện đoạn văn trùng khớp với nguồn không được phép xuất toàn văn.',
+                detail: 'Protected Literary Vault output guard: blocked.',
+                source: 'moc-native-rights-blocked',
+                meta: [],
+                evidenceIds: [],
+                inputUnderstanding
+            };
+        }
         const validation = VerificationEngine.verify(draft, evidence);
         if (!validation.ok) {
             return { answer: '', source: 'moc-native-invalid', detail: validation.reason, meta: [], evidenceIds: [] };

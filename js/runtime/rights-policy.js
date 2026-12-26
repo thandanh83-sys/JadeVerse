@@ -43,6 +43,38 @@ export function resolveRightsStatus(record = {}, suppliedData = null) {
 export function canExportFullText(recordOrStatus) {
     const status = typeof recordOrStatus === 'string'
         ? normalizeRightsStatus(recordOrStatus)
-        : normalizeRightsStatus(recordOrStatus?.rightsStatus);
+        : resolveRightsStatus(recordOrStatus, recordOrStatus?.data);
     return EXPORTABLE_SET.has(status);
+}
+
+function normalizeForProtectedMatch(value) {
+    return String(value || '')
+        .normalize('NFD')
+        .replace(/[\\u0300-\\u036f]/g, '')
+        .toLowerCase()
+        .replace(/đ/g, 'd')
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim()
+        .replace(/\\s+/g, ' ');
+}
+
+/** Deterministic fail-closed check for verbatim echoes from non-exportable sources. */
+export function protectedSourceTextLeaks(answer, records = []) {
+    if (typeof answer !== 'string' || !answer.trim() || !Array.isArray(records)) return false;
+    const normalizedAnswer = normalizeForProtectedMatch(answer);
+    if (!normalizedAnswer) return false;
+    const paddedAnswer = ' ' + normalizedAnswer + ' ';
+    for (const record of records) {
+        if (!record || typeof record !== 'object' || canExportFullText(record)) continue;
+        for (const source of [record.body, record.content, record.summary]) {
+            if (typeof source !== 'string' || !source.trim()) continue;
+            const normalizedSource = normalizeForProtectedMatch(source);
+            if (normalizedSource.length >= 32 && normalizedAnswer.includes(normalizedSource)) return true;
+            for (const line of source.split(/\\r?\\n/)) {
+                const normalizedLine = normalizeForProtectedMatch(line);
+                if (normalizedLine.length >= 24 && paddedAnswer.includes(' ' + normalizedLine + ' ')) return true;
+            }
+        }
+    }
+    return false;
 }
