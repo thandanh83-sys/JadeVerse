@@ -11,6 +11,17 @@ on:
       - "tools/validate_moc_benchmark.py"
       - "tools/validate_data.py"
       - "tools/audit_moc_data_integrity.py"
+      - "js/ai/**"
+      - "js/runtime/**"
+      - "js/network/data-hub.js"
+      - "tests/agentic-rag.test.mjs"
+      - "tests/data-hub-rag-search.test.mjs"
+      - "tests/rag-context-forwarding.test.mjs"
+      - "tests/rag-optional-moc.test.mjs"
+      - ".github/workflows/validate-runtime.yml"
+      - ".github/workflows/browser-e2e.yml"
+      - ".github/workflows/live-browser-e2e.yml"
+      - ".github/workflows/deploy.yml"
       - ".github/workflows/moc-local-agent.yml"
   pull_request:
     paths:
