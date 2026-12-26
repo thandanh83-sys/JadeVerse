@@ -91,8 +91,38 @@ export const SmartInputParser = {
     if (Array.from(sourceText).length > 5000) throw new RangeError('MOC_INPUT_TOO_LONG: maximum 5000 Unicode code points.');
     const boundedSource = sourceText;
     const cleanText = boundedSource.trim();
+    const sourceOptions = options && typeof options === 'object' && !Array.isArray(options)
+      ? options
+      : {};
+    // Accept the canonical snake_case contract and the legacy camelCase
+    // caller API, then normalize both once for InputUnderstanding and output.
+    const rawExcludeIds = Array.isArray(sourceOptions.exclude_ids)
+      ? sourceOptions.exclude_ids
+      : sourceOptions.excludeIds;
+    const excludeIds = Array.isArray(rawExcludeIds)
+      ? [...new Set(rawExcludeIds.filter(value => typeof value === 'string' && value.trim()))]
+      : [];
+    const rawContextEntities = Array.isArray(sourceOptions.context_entities)
+      ? sourceOptions.context_entities
+      : sourceOptions.contextEntities;
+    const contextEntities = Array.isArray(rawContextEntities)
+      ? rawContextEntities
+        .filter(entity => entity && typeof entity === 'object' && !Array.isArray(entity))
+        .map(entity => ({
+          id: typeof entity.id === 'string' ? entity.id : null,
+          name: typeof entity.name === 'string' ? entity.name : null,
+          type: typeof entity.type === 'string' ? entity.type : null
+        }))
+      : [];
+    const parserOptions = {
+      ...sourceOptions,
+      excludeIds,
+      exclude_ids: excludeIds,
+      contextEntities,
+      context_entities: contextEntities
+    };
     if (!cleanText) {
-      const understanding = InputUnderstanding.analyze('', options);
+      const understanding = InputUnderstanding.analyze('', parserOptions);
       const contractEntities = Array.isArray(understanding?.entities)
         ? understanding.entities
         : (Array.isArray(understanding?.semanticAxis?.entities)
@@ -103,10 +133,6 @@ export const SmartInputParser = {
       }));
       // Empty input cannot establish that entity ambiguity was evaluated.
       const ambiguityStatus = 'not_evaluated';
-      const excludeIds = Array.isArray(options.excludeIds)
-        ? [...new Set(options.excludeIds.filter(value => typeof value === 'string' && value.trim()))]
-        : [];
-      const contextEntities = Array.isArray(options.contextEntities) ? options.contextEntities : [];
       return {
         raw: '', normalized: '', coreKeyword: '',
         intent: 'search', mood: null, isDeepQuery: false, isFactoid: false,
@@ -140,7 +166,7 @@ export const SmartInputParser = {
     }
 
     // 1. Hiểu và thích ứng đầu vào trước khi phân loại intent.
-    const understanding = InputUnderstanding.analyze(boundedSource, options);
+    const understanding = InputUnderstanding.analyze(boundedSource, parserOptions);
     const inputEnvelope = InputIntegrityGuard.create(
       sourceText,
       understanding.preservedText || boundedSource,
@@ -321,8 +347,8 @@ export const SmartInputParser = {
           || understanding?.semanticAxis?.ambiguity?.detected === true ? 'detected'
           : (understanding?.ambiguity?.detected === false
             || understanding?.semanticAxis?.ambiguity?.detected === false ? 'clear' : 'not_evaluated'),
-        exclude_ids: Array.isArray(options.excludeIds) ? [...new Set(options.excludeIds.filter(value => typeof value === 'string'))] : [],
-        context_entities: Array.isArray(options.contextEntities) ? options.contextEntities : [],
+        exclude_ids: excludeIds,
+        context_entities: contextEntities,
         core_keyword: coreKeyword,
         facet_query: facetQuery,
         query_variants: [...new Set([subjectQuery, coreKeyword, facetQuery].filter(Boolean))].slice(0, 3),
