@@ -8273,8 +8273,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 16027,
-      "sha256": "f22691a017e2f03a19e4286d359278ec968ab98c2a0e961e2a5da829587438d4"
+      "bytes": 16210,
+      "sha256": "0c51b059538361d1a6252b74577dd0b0386168772121badc238aeba3b2cecd8c"
     },
     {
       "id": "file:./js/runtime/moc-core.js",
@@ -9225,8 +9225,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 19228,
-      "sha256": "5c6ef143340dd9e12f6d2632caa8be0923fa61d2f30e873a6f2ebcb1c34ed5f2"
+      "bytes": 21035,
+      "sha256": "a8d18d7bfbb2e1c6b418b49bce9049283de460e20163e35992f1a1d415d97e3f"
     },
     {
       "id": "file:./tests/master-skill-registry.test.mjs",
