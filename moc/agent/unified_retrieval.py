@@ -292,6 +292,10 @@ class UnifiedRetrieval:
         if raw and not internal_requested:
             comparison_parts = re.split(r"\s+(?:and|và)\s+", raw, flags=re.IGNORECASE)
             if len(comparison_parts) > 1 and re.search(r"so sanh|doi chieu|compare", normalize_text(raw)):
+                comparison_parts[0] = re.sub(
+                    r"^\s*(?:so\s+sánh|đối\s+chiếu|compare)\s+",
+                    "", comparison_parts[0], flags=re.IGNORECASE,
+                )
                 variants.extend(part.strip() for part in comparison_parts if part.strip())
             else:
                 variants.extend(part.strip() for part in re.split(r"[;,，]", raw) if part.strip())
