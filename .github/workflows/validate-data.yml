@@ -23,7 +23,9 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: "validate-data-main"
+  # Keep source-SHA and post-manifest audits independent; a later dispatch
+  # must not replace the same-commit push audit while it is pending.
+  group: "validate-data-${{ github.ref }}-${{ github.sha }}"
   cancel-in-progress: false
 
 permissions:
