@@ -200,7 +200,7 @@ class MocLocalAgentTests(unittest.TestCase):
 
         database_path = self.root / "concurrent-memory.sqlite3"
         setup_agent = MocLocalAgent(database_path)
-        setup_agent.ingest(self.corpus)
+        setup_agent.ingest(self.corpus, source_root=self.root)
         setup_agent.close()
 
         def ask_in_own_connection(query):

@@ -510,6 +510,7 @@ class LocalStore:
                 stored_item = dict(item)
                 if relative_source_path:
                     stored_item.update({
+                        "_moc_ingestion_mode": "jsonl",
                         "_moc_source_path": relative_source_path,
                         "_moc_repo_path": f"data/{relative_source_path}",
                         "_moc_source_id": item_id,
@@ -686,6 +687,7 @@ class LocalStore:
                     status = _pick(item, "textStatus", "verificationStatus",
                                    "referenceStatus", "contentReferenceStatus", "recordStatus")
                     stored = dict(item)
+                    stored["_moc_ingestion_mode"] = "directory"
                     # Preserve legacy data-relative provenance and add full repository path.
                     stored["_moc_source_path"] = relative
                     stored["_moc_repo_path"] = f"data/{relative}"
@@ -1097,6 +1099,29 @@ class LocalStore:
         by_id = {row["id"]: row for row in rows}
         return [by_id[record_id] for record_id in ids if record_id in by_id]
 
+    def has_exact_literary_match(self, query: str) -> bool:
+        """Allow a title/ID-only question only when it names a catalogue record exactly."""
+        raw = str(query or "").strip()
+        normalized = normalize(raw)
+        if not raw or not normalized:
+            return False
+        for row in self.db.execute("SELECT id,title,raw_json FROM knowledge"):
+            if raw.casefold() in {str(row["id"] or "").casefold(), str(row["title"] or "").casefold()}:
+                return True
+            if normalized in {normalize(str(row["id"] or "")), normalize(str(row["title"] or ""))}:
+                return True
+            try:
+                metadata = json.loads(row["raw_json"] or "{}")
+            except (TypeError, json.JSONDecodeError):
+                metadata = {}
+            if isinstance(metadata, dict):
+                for key in ("aliases", "alias", "slug", "key"):
+                    values = metadata.get(key, [])
+                    values = values if isinstance(values, list) else [values]
+                    if any(normalize(str(value)) == normalized for value in values if value):
+                        return True
+        return False
+
     def unified_search(self, query: str) -> dict[str, Any]:
         """Return one ranked result stream with typed, backward-compatible projections."""
         return self.unified_retrieval.retrieve(query)
@@ -1145,7 +1170,7 @@ class LocalStore:
                 item = json.loads(row["raw_json"])
             except (TypeError, json.JSONDecodeError):
                 continue
-            if isinstance(item, dict) and item.get("_moc_source_path"):
+            if isinstance(item, dict) and item.get("_moc_ingestion_mode") == "directory":
                 return True
         return False
 
@@ -1558,7 +1583,7 @@ class MocLocalAgent:
                 source_urls=[],
                 confidence=0.0,
             )
-        elif not self.security_policy.allows_query(query):
+        elif not self.security_policy.allows_query(query) and not self.store.has_exact_literary_match(query):
             result = AgentResult(
                 answer=LiteraryOnlyPolicy.REFUSAL,
                 intent="blocked",
@@ -1601,7 +1626,7 @@ class MocLocalAgent:
                 if isinstance(hit, dict) and isinstance(hit.get("record"), dict)
             ]
             records = []
-            quarantined = 0
+            quarantined = len(retrieval.get("identity_rejections", []))
             for record in retrieved:
                 inspection = self.untrusted_content_scanner.inspect(
                     (record.get("body") or "") + "\n" + (record.get("raw_json") or "")

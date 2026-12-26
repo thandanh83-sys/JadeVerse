@@ -597,7 +597,7 @@ class RetrievalTests(unittest.TestCase):
         self.assertEqual(no_evidence["exact"]["feedback"], 0.0)
 
     def test_feedback_changes_ranking_without_mutating_corpus(self):
-        self.agent.ingest(self.corpus)
+        self.agent.ingest(self.corpus, source_root=self.root)
         self.agent.store.hybrid_search("trăng sáng")
         baseline = self.agent.store.last_ranking_breakdown["bai-tho-a"]["total"]
         first = self.agent.ask("Bài thơ A")
@@ -614,7 +614,7 @@ class RetrievalTests(unittest.TestCase):
             "bai-tho-a"]["feedback"]), 3.0)
 
     def test_feedback_is_unique_per_turn_and_record(self):
-        self.agent.ingest(self.corpus)
+        self.agent.ingest(self.corpus, source_root=self.root)
         result = self.agent.ask("Bài thơ A")
         self.agent.feedback(result.turn_id, "good")
         self.agent.feedback(result.turn_id, "good")
@@ -628,7 +628,7 @@ class RetrievalTests(unittest.TestCase):
         self.assertEqual(self.agent.store._feedback_counts("bai-tho-a"), (0, 1))
 
     def test_feedback_time_rollback_restores_previous_vote(self):
-        self.agent.ingest(self.corpus)
+        self.agent.ingest(self.corpus, source_root=self.root)
         result = self.agent.ask("Bài thơ A")
         self.agent.feedback(result.turn_id, "good", "initial positive vote")
         self.agent.feedback(result.turn_id, "bad", "later correction")
@@ -650,7 +650,7 @@ class RetrievalTests(unittest.TestCase):
         self.assertEqual(self.agent.stats()["feedback_records"], 1)
 
     def test_feedback_reset_rolls_back_adaptation(self):
-        self.agent.ingest(self.corpus)
+        self.agent.ingest(self.corpus, source_root=self.root)
         result = self.agent.ask("Bài thơ A")
         self.agent.feedback(result.turn_id, "good", "useful")
         self.assertEqual(self.agent.stats()["feedback_records"], 1)
@@ -659,13 +659,13 @@ class RetrievalTests(unittest.TestCase):
         self.assertEqual(self.agent.stats()["feedback_records"], 0)
 
     def test_reasoning_trace_preserves_exact_evidence_ids(self):
-        self.agent.ingest(self.corpus)
+        self.agent.ingest(self.corpus, source_root=self.root)
         result = self.agent.ask("Bài thơ A")
         self.assertIn("bai-tho-a", result.reasoning_trace["evidence_ids"])
         self.assertTrue(result.reasoning_trace["steps"])
 
     def test_response_style_preference_is_applied(self):
-        self.agent.ingest(self.corpus)
+        self.agent.ingest(self.corpus, source_root=self.root)
         self.agent.set_preference("response_style", "concise")
         result = self.agent.ask("Phân tích Bài thơ A")
         self.assertEqual(result.intent, "analysis")
