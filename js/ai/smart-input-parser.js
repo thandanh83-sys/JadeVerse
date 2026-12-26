@@ -274,7 +274,15 @@ export const SmartInputParser = {
         context_entities: Array.isArray(options.contextEntities) ? options.contextEntities : [],
         core_keyword: coreKeyword,
         facet_query: facetQuery,
-        query_variants: [...new Set([cleanText, coreKeyword, facetQuery].filter(Boolean))].slice(0, 3)
+        query_variants: [...new Set([cleanText, coreKeyword, facetQuery].filter(Boolean))].slice(0, 3),
+        // Transitional aliases keep existing JS consumers operational while
+        // both runtimes migrate to the canonical snake_case contract.
+        originalQuery: sourceText,
+        normalizedQuery: normText,
+        retrievalQuery: cleanText,
+        coreKeyword,
+        facetQuery,
+        queryVariants: [...new Set([cleanText, coreKeyword, facetQuery].filter(Boolean))].slice(0, 3)
       }
     };
   }
