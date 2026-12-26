@@ -43,6 +43,10 @@ remain owned by Store v1.2.
   handling.
 - Cross-branch candidate deduplication and provenance.
 - Per-branch latency and hit diagnostics.
+- Store v1.2 receives the existing per-record feedback counts and one shared
+  query timestamp; feedback and time decay are not bypassed by unified search.
+- Cross-turn context indexes prior query, answer and intent while remaining in
+  the isolated conversation evidence lane.
 
 ## P2 — Evaluation and observability foundation implemented
 
@@ -50,6 +54,9 @@ remain owned by Store v1.2.
   Precision@K, MRR, NDCG@K, coverage, zero-evidence rate and latency.
 - Added tests for the metric calculations and literary-lane filtering.
 - Added per-branch and total retrieval latency diagnostics.
+- Added CLI entry point: `python -m moc.agent --db <sqlite-path> --evaluate-retrieval --benchmark <labels.jsonl>`.
+  Each non-empty JSONL line must contain `query` and non-empty `relevant_ids`.
+  Evaluation does not auto-ingest data or modify ranking.
 
 **Not yet measured:** corpus-level Recall@K, Precision@K, MRR, NDCG@K and
 DataHub recall gain. These require a reviewed query-to-relevant-record
