@@ -73,6 +73,25 @@ jobs:
         run: |
           python -m moc.agent --db /tmp/moc-full-data.sqlite3 --graph-audit > moc-graph-integrity-report.json
           cat moc-graph-integrity-report.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("moc-graph-integrity-report.json").read_text(encoding="utf-8"))
+          assert report["ok"], report
+          assert report["violation_count"] == 0, report
+          assert report["record_node_coverage"] == 1.0, report
+          PY
+      - name: Audit feedback store after full data ingestion
+        run: |
+          python -m moc.agent --db /tmp/moc-full-data.sqlite3 --feedback-audit > moc-feedback-audit-report.json
+          cat moc-feedback-audit-report.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("moc-feedback-audit-report.json").read_text(encoding="utf-8"))
+          assert report["ok"], report
+          assert report["orphan_targets"] == 0, report
+          PY
       # Trace the real Chinh Phụ Ngâm source record and each retrieval gate.
       - name: Diagnose Chinh Phụ Ngâm body and candidate gates
         run: |
@@ -207,6 +226,7 @@ jobs:
             moc-retrieval-*-report.json
             moc-chinh-phu-diagnostic.json
             moc-graph-integrity-report.json
+            moc-feedback-audit-report.json
           if-no-files-found: ignore
           retention-days: 30
       # Execute a real unified retrieval query against the freshly ingested corpus.
