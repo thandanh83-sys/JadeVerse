@@ -601,6 +601,83 @@ class MocLocalAgentTests(unittest.TestCase):
         self.assertFalse(ToolInvocationPolicy.authorize("run_shell", "read"))
 
 
+    def test_ingest_directory_expands_selected_poems_and_skips_generated_indexes(self):
+        data_root = self.root / "data"
+        data_root.mkdir()
+        collection = {
+            "id": "quoc-am-thi-tap",
+            "title": "Quốc Âm Thi Tập",
+            "author": "Nguyễn Trãi (tác phẩm được gán)",
+            "selectedPoems": [
+                {
+                    "id": "poem-a", "title": "Bài A", "number": "I",
+                    "text": ["Câu thơ A."], "textStatus": "complete",
+                    "sourceUrl": "https://example.org/poem-a",
+                    "sourceEdition": "Bản nguồn A", "rightsNote": "Giữ ghi công."
+                },
+                {
+                    "id": "poem-b", "title": "Bài B", "number": "II",
+                    "text": ["Câu thơ B."], "textStatus": "incomplete",
+                    "sourceUrl": "https://example.org/poem-b",
+                    "sourceEdition": "Bản nguồn B", "rightsNote": "Giữ ghi công."
+                },
+            ],
+            "selectedPoemsLicense": "CC BY-SA",
+        }
+        (data_root / "quoc-am-thi-tap.json").write_text(
+            json.dumps(collection, ensure_ascii=False), encoding="utf-8"
+        )
+        (data_root / "muc-luc.json").write_text(json.dumps({
+            "generatedFrom": "./danh-muc.json",
+            "groups": [{"id": "thi-ca", "works": [{"id": "poem-a"}]}],
+        }, ensure_ascii=False), encoding="utf-8")
+
+        stats = self.agent.ingest_all(data_root)
+        self.assertEqual(stats["files_found"], 2)
+        self.assertEqual(stats["files_read"], 2)
+        self.assertEqual(stats["records_read"], 3)
+        self.assertEqual(stats["records_in_store"], 3)
+
+        collection_row = self.agent.store.db.execute(
+            "SELECT record_kind,author,body,raw_json FROM knowledge "
+            "WHERE id='quoc-am-thi-tap.json#quoc-am-thi-tap'"
+        ).fetchone()
+        self.assertIsNotNone(collection_row)
+        self.assertEqual(collection_row["record_kind"], "poetry_collection")
+        self.assertEqual(collection_row["author"], "Nguyễn Trãi (tác phẩm được gán)")
+        self.assertNotIn("Câu thơ A.", collection_row["body"])
+        collection_raw = json.loads(collection_row["raw_json"])
+        self.assertNotIn("selectedPoems", collection_raw)
+
+        poem_row = self.agent.store.db.execute(
+            "SELECT record_kind,raw_json,body FROM knowledge "
+            "WHERE id='quoc-am-thi-tap.json#poem-a'"
+        ).fetchone()
+        self.assertIsNotNone(poem_row)
+        self.assertEqual(poem_row["record_kind"], "poem")
+        poem_raw = json.loads(poem_row["raw_json"])
+        self.assertEqual(
+            poem_raw["collectionId"], "quoc-am-thi-tap.json#quoc-am-thi-tap"
+        )
+        self.assertEqual(poem_raw["_moc_source_id"], "poem-a")
+        self.assertIn("Câu thơ A.", poem_row["body"])
+        self.assertIsNone(self.agent.store.db.execute(
+            "SELECT 1 FROM knowledge WHERE id='muc-luc.json#record-1'"
+        ).fetchone())
+
+    def test_primary_author_preserves_attribution_qualification(self):
+        from moc.agent.local_agent import _primary_author
+
+        self.assertEqual(
+            _primary_author("Nguyễn Trãi (tác phẩm được gán)"),
+            "Nguyễn Trãi (tác phẩm được gán)",
+        )
+        self.assertEqual(
+            _primary_author("Hồ Xuân Hương (nữ sĩ)"),
+            "Hồ Xuân Hương",
+        )
+
+
 class OutputAttestorTests(unittest.TestCase):
     def test_tampered_payload_fails_integrity_check(self):
         attestor = OutputAttestor(key=b"k" * 32)
