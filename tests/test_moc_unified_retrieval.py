@@ -267,6 +267,10 @@ class UnifiedRetrievalTests(unittest.TestCase):
                     for value in hit["provenance"]
                 ))
                 self.assertTrue(result["diagnostics"]["branch_hits"]["datahub_metadata"])
+                self.assertGreaterEqual(result["diagnostics"]["latency_ms"], 0.0)
+                self.assertGreaterEqual(
+                    result["diagnostics"]["branch_latency_ms"]["datahub_metadata_ms"], 0.0
+                )
                 # Metadata lookup must not invent a Store v1.2 relevance bonus.
                 self.assertEqual(hit["score"], 0.0)
 
