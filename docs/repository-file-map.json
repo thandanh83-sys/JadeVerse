@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 665,
     "directoryCount": 106,
-    "referenceEdgeCount": 2131,
+    "referenceEdgeCount": 2133,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -1258,8 +1258,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 16555,
-      "sha256": "4aa0ccb819cb52e356748c72f3355be50c5d344fec2f30682f9ec637054b1e29"
+      "bytes": 16932,
+      "sha256": "b5b195c58b576d6a14aa98219a6bdb5d46c47a5088baf457b953876d63453978"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -8049,8 +8049,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 17742,
-      "sha256": "dadf8e09462e58116c4ad3e554833bbb089a82ba6163514dfe084c577fc7c980"
+      "bytes": 18642,
+      "sha256": "db6ac783d78467ac25dd1498ab7ab907d3fde6485863762db77e58fc1ea5bcd2"
     },
     {
       "id": "file:./js/ai/validators/insight-validator.js",
@@ -8371,8 +8371,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 66481,
-      "sha256": "fe6ea54f931cd1e02649d2ec4b0fa47e4af9772931c6d8b54940daf46953e447"
+      "bytes": 68365,
+      "sha256": "bf6e4754cf38976ada2e79d082e40cf2b094c39732f2d9c5aa4d9f04602f2f31"
     },
     {
       "id": "file:./moc/CONTINUOUS_COLLABORATION_PROTOCOL.md",
@@ -8441,8 +8441,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 30559,
-      "sha256": "fd34fe807e48ac00fb645802bb385353cebe8f7363fac03f7f5e6c540c563b0f"
+      "bytes": 33829,
+      "sha256": "ccef7931d86488a4574c575763df7d33708f12c420b4b1facf70c3753fd2f628"
     },
     {
       "id": "file:./moc/agent/UNIFIED_RETRIEVAL_STATUS.md",
@@ -9015,8 +9015,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 22892,
-      "sha256": "57d9a665849fe8b38e563056b7014f58601636fa6253d39c7328eb6264a469c4"
+      "bytes": 24123,
+      "sha256": "a8495ff689fa60b4c923e55529a2a7485e1c7aca5812bade9a3b6cc320da579b"
     },
     {
       "id": "file:./tests/answer-format.test.mjs",
@@ -10906,9 +10906,21 @@
     },
     {
       "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "file:./js/ai/smart-input-parser.js",
+      "relation": "workflow-path-literal",
+      "specifier": "js/ai/smart-input-parser.js"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
       "to": "file:./js/runtime/rag-engine.js",
       "relation": "workflow-path-literal",
       "specifier": "js/runtime/rag-engine.js"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "file:./tests/agentic-rag.test.mjs",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/agentic-rag.test.mjs"
     },
     {
       "from": "file:./.github/workflows/moc-local-agent.yml",
