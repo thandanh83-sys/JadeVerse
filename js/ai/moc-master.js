@@ -1332,7 +1332,7 @@ async function internalHandle(rawQuery, options = {}) {
                 : [];
             const semanticEntities = Array.isArray(understanding.semanticAxis?.entities)
                 ? understanding.semanticAxis.entities : [];
-            const inputEntities = [...inputEntityGroups, ...semanticEntities, ...(Array.isArray(context?.entities) ? context.entities : [])]
+            const inputEntities = [...inputEntityGroups, ...semanticEntities]
                 .filter(entity => entity && typeof entity === 'object' && !Array.isArray(entity))
                 .map(entity => ({
                     id: typeof entity.id === 'string' ? entity.id : null,
@@ -1350,10 +1350,8 @@ async function internalHandle(rawQuery, options = {}) {
                 ? parsed.facetQuery.trim()
                 : (typeof parsed.coreKeyword === 'string' ? parsed.coreKeyword.trim() : '');
             const ragContext = {
-                // Keep the original request first so exact ID/path resolution still sees it.
-                retrievalQuery: previousEntity && !activeEntity
-                    ? (previousEntity.name + ' ' + safeQuery)
-                    : safeQuery,
+                // Keep the original request unchanged so exact ID/path resolution still sees it.
+                retrievalQuery: safeQuery,
                 coreKeyword: parsed.coreKeyword || '',
                 facetQuery: inputCoreQuery,
                 normalizedQuery: parsed.normalized || understanding.normalized || '',
@@ -1375,7 +1373,7 @@ async function internalHandle(rawQuery, options = {}) {
                     }
                     : null,
                 previousQuery: context?.previousQuery || null,
-                entities: inputEntities
+                entities: [...inputEntities, ...(Array.isArray(context?.entities) ? context.entities : [])]
             };
             const ragResult = await MocAI.invokeCapability('system:moc-rag', 'ask', [safeQuery, {
                 onProgress: options?.onProgress,
