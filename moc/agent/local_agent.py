@@ -2462,6 +2462,11 @@ class MocLocalAgent:
             reflection=reflection, evidence_validation=evidence_validation,
             claim_validation=claim_validation, source_conflicts=source_conflicts,
         )
+        self.developmental.record_cognitive_cycle(
+            developmental_cognition.get("experience_signature", {}),
+            developmental_cognition.get("decision", "unknown"),
+            developmental_cognition.get("cycles_completed", 0),
+        )
         brain_state = BrainEngine.think(
             intent=result.intent,
             perception=perception_frame,

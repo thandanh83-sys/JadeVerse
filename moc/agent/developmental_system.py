@@ -92,6 +92,38 @@ class DevelopmentalSystem:
             except (TypeError,ValueError): p={}
             out.append({"proposal_id":r["proposal_id"],"status":r["status"],"reviewer_label":r["reviewer_label"],"created_at":r["created_at"],"reviewed_at":r["reviewed_at"],"proposal":p})
         return out
+    def record_cognitive_cycle(self, signature: Mapping[str,Any], decision: str, cycles_completed: int):
+        """Persist bounded experience features without storing dialogue or claims."""
+        if not isinstance(signature, Mapping):
+            raise ValueError("MOC_COGNITIVE_SIGNATURE_REQUIRED")
+        intent = str(signature.get("intent_pattern") or "")[:32]
+        evidence_state = str(signature.get("evidence_state") or "unknown")[:32]
+        entity_types = [str(x)[:32] for x in signature.get("entity_types", [])
+                        if isinstance(x, str)][:6]
+        error_codes = [str(x)[:80] for x in signature.get("prediction_error_codes", [])
+                       if isinstance(x, str)][:8]
+        facet_count = signature.get("requested_facet_count", 0)
+        if not isinstance(facet_count, int) or not 0 <= facet_count <= 32:
+            facet_count = 0
+        cycles = max(0, min(int(cycles_completed), 3))
+        payload = {
+            "intent_pattern": intent,
+            "evidence_state": evidence_state,
+            "entity_types": entity_types,
+            "requested_facet_count": facet_count,
+            "prediction_error_codes": error_codes,
+            "decision": str(decision or "unknown")[:64],
+            "cycles_completed": cycles,
+            "raw_dialogue_stored": False,
+            "answer_text_stored": False,
+            "literary_evidence": False,
+            "automatic_learning": False,
+        }
+        event_id = self._event("cognitive_cycle", payload)
+        self.db.commit()
+        return {"event_id": event_id, "stored_features_only": True,
+                "raw_dialogue_stored": False, "automatic_learning": False}
+
     def audit(self):
         rows=self.db.execute("SELECT * FROM moc_life_events ORDER BY event_id").fetchall(); prev=GENESIS; errors=[]
         for r in rows:
@@ -99,4 +131,13 @@ class DevelopmentalSystem:
             if r["previous_hash"]!=prev or r["event_hash"]!=expected: errors.append(r["event_id"])
             prev=r["event_hash"]
         pending=self.db.execute("SELECT COUNT(*) FROM moc_learning_proposals WHERE status='pending'").fetchone()[0]
-        return {"version":"moc.developmental-system.v1","autobiographical_events":len(rows),"integrity":"valid" if not errors else "tampered","integrity_error_event_ids":errors,"pending_learning_proposals":pending,"personality":self.personality(),"privacy":{"raw_queries_stored":False,"answer_text_stored":False,"conversation_is_literary_evidence":False},"governance":{"human_review_required_for_adoption":True,"reviewer_identity_authenticated":False,"automatic_code_or_corpus_changes":False}}
+        cognitive_rows=self.db.execute("SELECT payload_json FROM moc_life_events WHERE event_type='cognitive_cycle' ORDER BY event_id DESC LIMIT 500").fetchall()
+        decision_counts={}; error_counts={}
+        for item in cognitive_rows:
+            try: payload=json.loads(item["payload_json"])
+            except (TypeError,ValueError): payload={}
+            decision=str(payload.get("decision") or "unknown")
+            decision_counts[decision]=decision_counts.get(decision,0)+1
+            for code in payload.get("prediction_error_codes",[]) if isinstance(payload.get("prediction_error_codes"),list) else []:
+                if isinstance(code,str): error_counts[code]=error_counts.get(code,0)+1
+        return {"version":"moc.developmental-system.v1","autobiographical_events":len(rows),"integrity":"valid" if not errors else "tampered","integrity_error_event_ids":errors,"pending_learning_proposals":pending,"personality":self.personality(),"cognitive_experience":{"recorded_cycles":len(cognitive_rows),"decision_counts":decision_counts,"prediction_error_counts":error_counts,"raw_dialogue_stored":False,"automatic_rule_learning":False},"privacy":{"raw_queries_stored":False,"answer_text_stored":False,"conversation_is_literary_evidence":False},"governance":{"human_review_required_for_adoption":True,"reviewer_identity_authenticated":False,"automatic_code_or_corpus_changes":False}}
