@@ -24,7 +24,7 @@ const EXPECTED_CAPABILITIES = [
     'programming',
     'math-simulator',
     'visualization'
-];
+].sort();
 
 test('Mộc có đúng một capability registry chuẩn và đủ các năng lực hiện hành', () => {
     assert.deepEqual(MocCapabilityRegistry.getAllCapabilityIds().sort(), EXPECTED_CAPABILITIES);
@@ -93,7 +93,7 @@ const EXPECTED_TASKS = [
     'find-related','find-author-info','list-author-works','find-authors-by-nationality','find-authors-by-style','explore',
     'find-works-by-era','find-authors-by-era','get-historical-context',
     'compare-entities','find-common-thread','praise-work','open-depth','quick-literary-comment',
-    'analyze-work','fortune','translate-work','get-character-info','program-architecture','simulate-math','build-chart'
+    'analyze-work','fortune','translate-work','get-character-info','program-architecture','simulate-math','build-chart','review-code-diff','map-code-dependencies','audit-code-security','evaluate-expression','build-dashboard'
 ];
 
 test('Mỗi tác vụ Mộc có module riêng và đúng một entrypoint run', async () => {
