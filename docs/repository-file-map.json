@@ -29,7 +29,7 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 656,
+    "fileCount": 659,
     "directoryCount": 106,
     "referenceEdgeCount": 2091,
     "unresolvedStaticReferenceCount": 0,
@@ -38,14 +38,14 @@
       "application-code": 93,
       "assets": 12,
       "automation": 13,
-      "build-and-validation-tools": 10,
+      "build-and-validation-tools": 11,
       "data": 363,
       "documentation": 17,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
       "root-or-configuration": 42,
       "styles": 6,
-      "tests": 88
+      "tests": 90
     },
     "filesByMocRole": {
       "application-organ": 6,
@@ -66,11 +66,11 @@
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
       "system-configuration": 40,
-      "system-maintenance": 10,
-      "verification": 88,
+      "system-maintenance": 11,
+      "verification": 90,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 656
+    "filesWithMocFootprint": 659
   },
   "directories": [
     {
@@ -9117,6 +9117,20 @@
       "sha256": "77573ef879d0451fb40eb3f0724af0ba9640e0bbc010e1a31b5fd35a57e8ad66"
     },
     {
+      "id": "file:./tests/fixtures/moc-retrieval-1000.manifest.json",
+      "path": "./tests/fixtures/moc-retrieval-1000.manifest.json",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "json",
+      "bytes": 1847,
+      "sha256": "ff64dc6a08979c4b162320edba279319ebfdb38a27005cb785eb1798f32b50e6"
+    },
+    {
       "id": "file:./tests/fixtures/moc-retrieval-benchmark.jsonl",
       "path": "./tests/fixtures/moc-retrieval-benchmark.jsonl",
       "category": "tests",
@@ -10013,6 +10027,20 @@
       "sha256": "626fce9f583918e5dcb6670d706ac6b0de8125b0bc1d6139271c75086a972af3"
     },
     {
+      "id": "file:./tests/test_moc_benchmark_contract.py",
+      "path": "./tests/test_moc_benchmark_contract.py",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 2961,
+      "sha256": "0b89b7a0027d64744cdae6a0a3bfbd908d0c0504d72628d3854129f32ca7e4ac"
+    },
+    {
       "id": "file:./tests/test_moc_cli.py",
       "path": "./tests/test_moc_cli.py",
       "category": "tests",
@@ -10037,8 +10065,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 31520,
-      "sha256": "8af840e4374fcf0035aa976f3c52c5d0d72b38cb132017bf29f86cb0b450d610"
+      "bytes": 35003,
+      "sha256": "9b6a9c31c569ea79dffcde29618e45d3b1e6727cffeeee6b66818e541d2805e9"
     },
     {
       "id": "file:./tests/test_moc_retrieval.py",
@@ -10319,6 +10347,20 @@
       "format": "py",
       "bytes": 37625,
       "sha256": "d8f108717a7a3e5245116c9c142da065f10368068408476c2e3651b5b6ed6df5"
+    },
+    {
+      "id": "file:./tools/validate_moc_benchmark.py",
+      "path": "./tools/validate_moc_benchmark.py",
+      "category": "build-and-validation-tools",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-maintenance",
+        "relation": "build-audit-and-integrity-tools",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 7306,
+      "sha256": "16d2175bb6875264ff0dadb177c924a9970bdfbd7e0b62be83eadc7a2be97e84"
     }
   ],
   "references": [
