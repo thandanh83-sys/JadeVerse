@@ -44,6 +44,8 @@ class BrainEngineTests(unittest.TestCase):
         self.assertTrue(result["safety_invariants"]["conversation_is_not_literary_evidence"])
         self.assertEqual(result["identity"]["persona_count"], 1)
         self.assertEqual(result["identity"]["self_reference"], "Mộc")
+        self.assertEqual(result["identity"]["speech_development"]["initial_stage"], "babble")
+        self.assertEqual(result["identity"]["speech_development"]["progression"], "human_review_required")
         self.assertTrue(result["safety_invariants"]["one_stable_personality"])
         self.assertIn("curiosity", [stage["stage"] for stage in result["stages"]])
 
