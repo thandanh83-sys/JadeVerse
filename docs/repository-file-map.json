@@ -8441,8 +8441,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 8535,
-      "sha256": "099071a46c4ed8c43e1dd7a59bf48ad2474a5fe5f7618d3193c09bc1b93a28aa"
+      "bytes": 8533,
+      "sha256": "32d7902809541c0a52151a000115a8c4a61ab0feac60c2bb7ef631b4a8c6945f"
     },
     {
       "id": "file:./moc/agent/language.py",
@@ -9085,8 +9085,8 @@
         "runtime": "development"
       },
       "format": "jsonl",
-      "bytes": 1672,
-      "sha256": "ef0fe7af085d5ada6f56e03d71f6ad5a824838ae36038c913cd166a4ca94e37b"
+      "bytes": 2049,
+      "sha256": "564dd768315003c97478c5711c98020c6005af67d2d61913dedf83bdb346501c"
     },
     {
       "id": "file:./tests/fortune-reflection-ui.test.mjs",
