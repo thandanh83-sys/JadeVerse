@@ -342,7 +342,7 @@ test('Evidence Contract v2 carries canonical identity, source and rights status'
         repositoryPath: 'data/thi-ca/poem-a.json',
         identityStatus: 'verified',
         referenceStatus: 'verified',
-        contentReferenceStatus: 'complete',
+        contentReferenceStatus: 'verified',
         content: 'Câu thơ gốc',
         contentSourcePath: 'data/thi-ca/poem-a.txt',
         contentSourceType: 'original-text',
