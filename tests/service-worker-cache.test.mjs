@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
 const source = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
+const cacheVersion = source.match(/const CACHE_VERSION = ['"]([^'"]+)['"]/)?.[1];
+assert.ok(cacheVersion, 'Service Worker cache version must be discoverable');
 
 test('Service Worker fallback precache covers every nested Mộc JavaScript module', () => {
     const match = source.match(/const FALLBACK_ASSETS = \[([\s\S]*?)\n\];/);
@@ -161,7 +163,7 @@ test('Service Worker serves the precached app shell when first navigation missed
         },
         caches: {
             async open(name) {
-                return name === 'jadeverse-html-v0.0.10' ? htmlCache : staticCache;
+                return name === `jadeverse-html-${cacheVersion}` ? htmlCache : staticCache;
             },
             async keys() { return []; },
             async delete() { return true; }
@@ -204,7 +206,7 @@ test('Service Worker ignores a failed navigation preload and still checks the ap
             addEventListener(name, handler) { listeners.set(name, handler); }
         },
         caches: {
-            async open(name) { return name === 'jadeverse-html-v0.0.10' ? htmlCache : staticCache; },
+            async open(name) { return name === `jadeverse-html-${cacheVersion}` ? htmlCache : staticCache; },
             async keys() { return []; },
             async delete() { return true; }
         },
@@ -248,9 +250,9 @@ test('Service Worker falls back to static precache for JSON data when offline do
         },
         caches: {
             async open(name) {
-                if (name === 'jadeverse-data-v0.0.10') return dataCache;
+                if (name === `jadeverse-data-${cacheVersion}`) return dataCache;
                 if (name === 'jadeverse-core-v0.0.3') return offlineCache;
-                if (name === 'jadeverse-static-v0.0.10') return staticCache;
+                if (name === `jadeverse-static-${cacheVersion}`) return staticCache;
                 throw new Error('Unexpected cache: ' + name);
             },
             async keys() { return []; },
@@ -286,7 +288,7 @@ test('Service Worker falls back to static precache for JSON data when offline do
 test('Current Mộc runtime assets are included in the static manifest and receive a fresh cache version', () => {
     const manifest = JSON.parse(readFileSync(new URL('../data/manifests/static-assets.json', import.meta.url), 'utf8'));
     const version = source.match(/const CACHE_VERSION = ['"]([^'"]+)['"]/)?.[1];
-    assert.equal(version, 'v0.0.10', 'runtime asset changes must install a new static cache');
+    assert.equal(version, cacheVersion, 'runtime asset changes must install a new static cache');
     assert.ok(manifest.js_core?.includes('./js/ai.js'), 'static manifest must precache the public Mộc facade');
     assert.ok(manifest.js_core?.includes('./js/runtime/rag-engine.js'), 'static manifest must precache the unified RAG runtime');
     assert.ok(manifest.js_network?.includes('./js/network/data-hub.js'), 'static manifest must precache DataHub');
