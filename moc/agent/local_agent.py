@@ -171,6 +171,8 @@ class LocalStore:
         self.index = MocKnowledgeIndex(self.db)
         self.index.rebuild_fts_index()
         self.index.rebuild_relations_from_corpus()
+        from .unified_retrieval import UnifiedRetrieval
+        self.unified_retrieval = UnifiedRetrieval(self.db, self.index)
         self.last_reasoning_trace: dict[str, Any] = {}
         self.last_ranking_breakdown: dict[str, dict[str, float]] = {}
         self.last_top_ids: list[str] = []
@@ -815,6 +817,10 @@ class LocalStore:
         by_id = {row["id"]: row for row in rows}
         return [by_id[record_id] for record_id in ids if record_id in by_id]
 
+    def unified_search(self, query: str) -> dict[str, Any]:
+        """Return isolated literary, internal-file, and conversation evidence lanes."""
+        return self.unified_retrieval.retrieve(query)
+
     def remember_turn(self, query: str, result: AgentResult) -> int:
         cursor = self.db.execute(
             "INSERT INTO turns(query,answer,intent,evidence_ids) VALUES(?,?,?,?)",
@@ -1071,6 +1077,10 @@ class MocLocalAgent:
         self.security_skills = self.security_skill_registry.load_all()
         self.untrusted_content_scanner = UntrustedContentScanner()
         self.tool_invocation_policy = ToolInvocationPolicy()
+
+    def unified_search(self, query: str) -> dict[str, Any]:
+        """Federated retrieval with strict evidence-lane separation."""
+        return self.store.unified_search(query)
 
     def ingest(self, corpus_path: str | Path) -> dict[str, int]:
         return self.store.ingest_jsonl(corpus_path)
