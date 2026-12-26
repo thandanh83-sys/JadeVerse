@@ -973,6 +973,39 @@ class LocalStore:
             (key[:100], value[:1000]))
         self.db.commit()
 
+    def feedback_audit_report(self) -> dict[str, Any]:
+        """Return aggregate feedback health without exposing user notes."""
+        rating_rows = self.db.execute(
+            "SELECT rating,COUNT(*) AS total FROM feedback GROUP BY rating ORDER BY rating"
+        ).fetchall()
+        target_rows = self.db.execute(
+            "SELECT rating,COUNT(*) AS total FROM feedback_targets GROUP BY rating ORDER BY rating"
+        ).fetchall()
+        orphan_targets = int(self.db.execute(
+            """SELECT COUNT(*) FROM feedback_targets ft
+               LEFT JOIN knowledge k ON k.id=ft.record_id
+               WHERE k.id IS NULL"""
+        ).fetchone()[0])
+        return {
+            "audit_entries": int(self.db.execute(
+                "SELECT COUNT(*) FROM feedback"
+            ).fetchone()[0]),
+            "record_targets": int(self.db.execute(
+                "SELECT COUNT(*) FROM feedback_targets"
+            ).fetchone()[0]),
+            "distinct_target_records": int(self.db.execute(
+                "SELECT COUNT(DISTINCT record_id) FROM feedback_targets"
+            ).fetchone()[0]),
+            "orphan_targets": orphan_targets,
+            "audit_by_rating": {str(row["rating"]): int(row["total"]) for row in rating_rows},
+            "targets_by_rating": {str(row["rating"]): int(row["total"]) for row in target_rows},
+            "ranking_feedback_counts": {
+                record_id: {"good": counts[0], "bad": counts[1]}
+                for record_id, counts in self._feedback_counts_snapshot().items()
+            },
+            "ok": orphan_targets == 0,
+        }
+
     def stats(self) -> dict[str, int]:
         return {
             "knowledge_records": self.db.execute("SELECT COUNT(*) FROM knowledge").fetchone()[0],
