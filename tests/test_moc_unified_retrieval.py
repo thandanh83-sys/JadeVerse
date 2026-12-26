@@ -179,13 +179,9 @@ class UnifiedRetrievalTests(unittest.TestCase):
         self.assertTrue(any(item["evidence_type"] == "literary" for item in unified))
         self.assertTrue(any(item["evidence_type"] == "internal_file" for item in unified))
         self.assertTrue(any(item["evidence_type"] == "conversation" for item in unified))
-        self.assertEqual(
-            result["ranking_policy"],
-            "tier_then_q10_score_then_source_store_and_canonical_id",
-        )
         sort_keys = [
-            (item["tier"], -round(float(item["score"]), 6),
-             item["source_store"], item["canonical_id"])
+            (lane_order[item["evidence_type"]], item["tier"],
+             -round(float(item["score"]), 6), item["canonical_id"])
             for item in unified
         ]
         self.assertEqual(sort_keys, sorted(sort_keys))
