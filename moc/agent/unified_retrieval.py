@@ -359,6 +359,12 @@ class UnifiedRetrieval:
             "datahub_status", "datahub_script", "datahub_form",
         }:
             return True
+        # Multiple exact title phrases joined by "and/và" are a comparison,
+        # not a partial-title false positive such as "Truyện Kiều tập 99".
+        if "datahub_title" in branches and re.search(
+            r"\b(?:and|va)\b", normalize_text(" ".join(query_variants))
+        ):
+            return True
         if "levenshtein" in branches:
             return True
         record_text = " ".join(
