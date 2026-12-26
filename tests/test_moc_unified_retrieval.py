@@ -485,9 +485,15 @@ class UnifiedRetrievalTests(unittest.TestCase):
         self.db.execute("DELETE FROM turns")
         self.db.execute(
             "INSERT INTO turns(id,query,answer,intent,created_at) VALUES(?,?,?,?,?)",
-            (2, "Hồ Xuân Hương", "Bánh trôi nước là một tác phẩm thơ của Hồ Xuân Hương.",
+            (2, "Hồ Xuân Hương", "Tự Tình đã được nhắc đến; Bánh trôi nước là một tác phẩm thơ của Hồ Xuân Hương.",
              "author_work_lookup", "2026-12-26"),
         )
+        self.db.execute("UPDATE turns SET evidence_ids=? WHERE id=2", ('["work-a"]',))
+        self.db.execute("""
+            INSERT INTO knowledge(id,title,author,body,text_status,raw_json)
+            VALUES(?,?,?,?,?,?)
+        """, ("work-a", "Tự Tình", "Hồ Xuân Hương",
+              "Vầng trăng bóng xế khuyết chưa tròn", "complete", "{}"))
         self.db.execute("""
             INSERT INTO knowledge(id,title,author,body,text_status,raw_json)
             VALUES(?,?,?,?,?,?)
@@ -518,6 +524,7 @@ class UnifiedRetrievalTests(unittest.TestCase):
         from moc.agent.language import normalize_text
         self.assertTrue(any("banh troi nuoc" in normalize_text(value) for value in seen_queries), seen_queries)
         self.assertEqual(result["literary_evidence"][0]["canonical_id"], "work-b")
+        self.assertEqual(result["diagnostics"]["excluded_prior_work_ids"], ["work-a"])
         self.assertTrue(result["conversation_context"])
 
     def test_tone_aware_gate_distinguishes_trang_from_trang(self):
