@@ -273,7 +273,7 @@ class SecuritySkillRegistry:
 
 
 class ToolInvocationPolicy:
-    """Deny-by-default boundary; the current Local Agent exposes no external tools."""
+    """Deny-by-default boundary for local read-only literary tools only."""
 
     READ_ONLY_ALLOWLIST = frozenset({
         "search_literary_corpus",
