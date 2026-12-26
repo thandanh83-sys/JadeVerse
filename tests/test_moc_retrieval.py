@@ -409,6 +409,8 @@ class RetrievalTests(unittest.TestCase):
         hits = self.index.expand_graph(["bai-tho-a"], max_hops=3)
         self.assertEqual(next(h for h in hits if h.record_id=="bai-tho-b").hop,2)
         self.assertEqual(self.index.detect_graph_hops("relationship path",1),3)
+        for query in ("liên hệ tác giả", "đường đi giữa tác phẩm", "thể loại của bài thơ", "phiên bản tác phẩm"):
+            self.assertEqual(self.index.detect_graph_hops(query, 1), 3, query)
         self.assertEqual(self.index.detect_graph_hops("moon",2),3)
         self.assertEqual(self.index.detect_graph_hops("moon",1),2)
 
