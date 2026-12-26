@@ -47,5 +47,18 @@ class EvidenceValidationTests(unittest.TestCase):
  def test_exact_span_is_valid_but_not_semantic_proof(self):
   x=record(); b=x["body"]; c={"version":"moc.claim-evidence.v1","claims":[{"claim_id":"line-1","status":"supported","supports":[{"record_id":x["id"],"source_path":"van/tac-pham/van-ban/thi-ca/a.json","fields":[],"support_kind":"exact_source","body_span":{"start_char":0,"end_char":len(b),"text":b}}]}]}; r=audit_claim_evidence_contract(c,[x]); self.assertTrue(r["valid"],r); self.assertEqual(r["semantic_entailment"],"not_proven")
  def test_author_disagreement_is_flagged_not_resolved(self):
-  a=record(author="Tác giả A"); b=record(path="van/tac-pham/danh-gia/a.json",author="Tác giả B"); r=detect_source_conflicts([a,b]); self.assertEqual(r["status"],"review_required"); self.assertEqual(r["conflicts"][0]["resolution"],"unresolved_requires_review")
+  a=record(author="Tác giả A"); b=record(path="van/tac-pham/danh-gia/a.json",author="Tác giả B")
+  for item in (a,b):
+   raw=json.loads(item["raw_json"]); raw["canonicalWorkId"]="work-a"; item["raw_json"]=json.dumps(raw,ensure_ascii=False)
+  r=detect_source_conflicts([a,b]); self.assertEqual(r["status"],"review_required"); self.assertEqual(r["conflicts"][0]["resolution"],"unresolved_requires_review")
+ def test_record_rights_note_is_recognized_as_declared_metadata(self):
+  x=record(); x["rights_note"]="Declared by source"; c=contract(x); c["items"][0]["rights_status"]="declared"
+  r=audit_evidence_contract_v2(c,[x]); self.assertTrue(r["valid"],r)
+ def test_attributed_status_is_not_automatically_a_dispute(self):
+  x=record(); raw=json.loads(x["raw_json"]); raw["attributionStatus"]="attributed_to"; x["raw_json"]=json.dumps(raw)
+  r=detect_source_conflicts([x]); self.assertEqual(r["status"],"no_conflict_detected")
+ def test_reused_local_source_ids_do_not_merge_unrelated_works(self):
+  a=record(path="van/tac-pham/van-ban/a.json",author="Tác giả A")
+  b=record(path="van/tac-pham/van-ban/b.json",author="Tác giả B")
+  r=detect_source_conflicts([a,b]); self.assertEqual(r["status"],"no_conflict_detected")
 if __name__=="__main__": unittest.main()
