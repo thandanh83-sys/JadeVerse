@@ -6,6 +6,7 @@ ID and repository-relative source path.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 from typing import Any, Mapping
 
@@ -113,12 +114,21 @@ class ToolGateway:
             hits = result.get("literary_evidence", []) if isinstance(result, Mapping) else []
             records: list[dict[str, Any]] = []
             literary_evidence: list[dict[str, Any]] = []
+            identity_rejections: list[dict[str, str]] = []
             for hit in hits if isinstance(hits, list) else []:
                 if not isinstance(hit, Mapping) or not isinstance(hit.get("record"), Mapping):
                     continue
                 record = dict(hit["record"])
                 identity = self._source_identity(record)
                 if identity is None:
+                    raw_value = record.get("raw_json")
+                    digest = hashlib.sha256(
+                        str(raw_value or "").encode("utf-8", errors="replace")
+                    ).hexdigest()
+                    identity_rejections.append({
+                        "id": str(record.get("id") or ""),
+                        "digest": digest,
+                    })
                     continue
                 records.append({
                     "id": str(record.get("id") or ""),
@@ -143,6 +153,7 @@ class ToolGateway:
                     "count": len(records),
                     "results": records,
                     "literary_evidence": literary_evidence,
+                    "identity_rejections": identity_rejections,
                     "ranking_policy": result.get("ranking_policy") if isinstance(result, Mapping) else None,
                     "graph_status": result.get("graph_status") if isinstance(result, Mapping) else None,
                     "graph_message": result.get("graph_message") if isinstance(result, Mapping) else None,
