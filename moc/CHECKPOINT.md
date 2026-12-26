@@ -529,3 +529,80 @@ The 254-record Quốc Âm Thi Tập corpus is prepared in the repository, but th
 - Full ingest: 618 records từ 314 file đọc được; 49 empty placeholders được phân loại riêng.
 - Internal repository index: 646/646 tracked files; 0 read errors; 0 skipped.
 - Kết quả: API một luồng và smoke query thực tế đều SUCCESS. Không thay đổi Store v1.2-FINAL-MASTER; các projection cũ chỉ giữ để tương thích ngược.
+
+
+---
+
+## CHECKPOINT MỚI — ĐỐI SOÁT TOÀN BỘ ID, ĐƯỜNG DẪN VÀ FILE REPOSITORY (2026-12-26)
+
+### Phạm vi và commit
+
+- Repository: `thandanh83-sys/JadeVerse`
+- Branch: `main`
+- Main HEAD đã xác minh: `4016a5656d70fa55af00374993b552a906092080`.
+- Python Local Agent workflow: run `51928241650`, job SUCCESS, chạy trên snapshot ngay trước commit manifest `4016a565` (commit triển khai Mộc được kiểm thử là `6f6817e6e9f48961ebf4a3554b50f3c28cfbc118`).
+- Auto Update Manifests workflow: run `51928241732`, SUCCESS; đã tạo commit manifest `4016a565` trực tiếp trên `main`.
+
+### Đọc và lập chỉ mục repository
+
+- Git-tracked files được Python Local Agent kiểm kê: **657/657**.
+- `internal_files` đã lập chỉ mục: **657/657**; text và binary đều có mục chỉ mục; 10 file binary được xử lý theo dạng metadata/hash phù hợp, không khẳng định đã giải mã nội dung nhị phân.
+- File không đọc được: **0**; file bị bỏ qua: **0**.
+- Có **2 giá trị nhạy cảm được redaction**; không ghi bí mật plaintext vào kho nội bộ.
+- Phạm vi là Git-tracked files tại snapshot workflow; file untracked, nội dung repository con của submodule và bí mật đã che không được xem là văn bản đã đọc.
+
+### Nạp toàn bộ dữ liệu văn học và xác minh ID/path
+
+Kết quả ingest từ `data/` của cùng workflow:
+
+| Hạng mục | Kết quả |
+|---|---:|
+| File dữ liệu tìm thấy | 363 |
+| File được đọc | 314 |
+| Placeholder rỗng được bỏ qua có chủ đích | 49 |
+| Bản ghi nạp | 618 |
+| Bản ghi trong Store | 618 |
+| Bản ghi có ID + path provenance được xác minh | 618 |
+
+Quy tắc identity đã được kiểm tra cho từng bản ghi:
+
+- `_moc_source_id` phải tồn tại.
+- `_moc_source_path` phải tồn tại.
+- `_moc_repo_path == "data/" + _moc_source_path`.
+- Khóa lưu trong Store phải đúng dạng `_moc_source_path + "#" + _moc_source_id`.
+- Repository path tương ứng phải trỏ tới file tồn tại.
+
+Do đó 618/618 bản ghi đã nạp có identity/path provenance hợp lệ trong smoke test. 49 placeholder rỗng không bị tính là bản ghi có nội dung và không được tự điền.
+
+### Đối soát catalogue và liên kết dữ liệu
+
+Workflow Auto Update Manifests chạy các bước build map, strict repository map và `python tools/validate_data.py` trước khi cập nhật manifest. Kết quả validator:
+
+- 94 works.
+- 82 authors.
+- 24 genres.
+- 18 theory volumes.
+- **0 errors, 0 warnings**.
+
+Validator kiểm tra ID duy nhất và cross-domain ID, path hồ sơ tác giả theo ID, path đánh giá theo category ID + work ID, text-record/content path theo work ID, đối chiếu ID/title giữa catalogue và detail, author references và các quan hệ tác giả được phân biệt theo trường ID riêng; đồng thời kiểm tra liên kết từ hồ sơ tác giả ngược về đúng work ID, assessment path, catalogue path, text path và content path.
+
+Repository map trong cùng lần cập nhật manifest báo cáo **656 tracked files, 2,090 references, 0 unresolved static references**. Con số 656 thuộc snapshot của tiến trình tạo map; Local Agent indexing chạy trên snapshot workflow riêng và ghi nhận 657/657. Không gộp hai số thành một thống kê cùng snapshot.
+
+### Kiểm thử Mộc và DataHub
+
+- Python unit tests: **146 tests, OK**.
+- Full data ingestion: SUCCESS.
+- Graph audit: 766 nodes, 24,899 edges, 618 knowledge records, 618 record nodes, coverage 100%, 0 structural violations; 372 edges vẫn unverified và không được nâng thành quan hệ đã xác minh.
+- Feedback audit: workflow SUCCESS; số liệu feedback rỗng không được diễn giải thành bằng chứng hệ thống đã học từ phản hồi thật.
+- Unified retrieval smoke test cho “Nguyễn Trãi”: SUCCESS; DataHub bật; trả về các evidence có canonical ID và source path, bao gồm Quốc Âm Thi Tập và Bình Ngô Đại Cáo.
+- Benchmark workflow yêu cầu `datahub_policy=mandatory_on`, số case DataHub enabled phải bằng tổng số case và disabled count bằng 0.
+- Benchmark artifact: `moc-retrieval-benchmark-reports`, artifact ID `17903459143`.
+
+### Trạng thái và giới hạn
+
+- Đã hoàn tất kiểm kê/index toàn bộ Git-tracked files trong snapshot Local Agent, nạp toàn bộ tập dữ liệu mà ingest nhận diện, và kiểm tra ID/path cho 618 bản ghi.
+- Đã chạy data validator với 0 errors/0 warnings trên snapshot Auto Update Manifests.
+- Đây là bằng chứng cho snapshot và các kiểm tra cụ thể nêu trên; không có nghĩa mọi file binary đã được giải mã, mọi placeholder có nội dung, mọi văn bản gốc đều đã được xác thực học thuật, hay toàn bộ Mộc đã nghiệm thu.
+- Không tự sửa hoặc tái tạo nội dung thơ/văn bị thiếu; không tự kết luận tác giả ở hồ sơ có attribution disputed.
+- Giữ DataHub ON trong kiểm thử và vận hành bình thường. Không thay đổi Store v1.2-FINAL-MASTER.
+- Tiếp tục kiểm tra các trường hợp có nhiều record cho một work, bản văn gốc thiếu/khác nhau, attribution tranh luận, và các cạnh Graph chưa xác minh.
