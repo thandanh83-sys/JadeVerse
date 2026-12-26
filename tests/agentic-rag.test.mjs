@@ -394,7 +394,7 @@ test('SmartInputParser keeps empty input on the canonical moc.input.v2 contract'
     assert.equal(contract.subject_query, '');
     assert.equal(contract.intent, 'search');
     assert.ok(Array.isArray(contract.entities));
-    assert.ok(['detected', 'clear', 'not_evaluated'].includes(contract.ambiguity_status));
+    assert.equal(contract.ambiguity_status, 'not_evaluated');
     assert.deepEqual(contract.exclude_ids, ['work-a']);
     assert.deepEqual(contract.context_entities, [{ id: 'work-b', name: 'Bài thơ B', type: 'work' }]);
     assert.deepEqual(contract.query_variants, []);
