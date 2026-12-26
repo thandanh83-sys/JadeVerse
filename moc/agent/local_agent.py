@@ -2033,7 +2033,7 @@ class TextComposer:
                     if excerpts:
                         answer_lines.append("Trích đoạn làm căn cứ:\n" + "\n".join(f"- {part}" for part in excerpts))
                 else:
-                    answer_lines.append("Văn bản nguồn có trạng thái quyền " + classify_record_rights(best) + "; Mộc không xuất nguyên văn hoặc trích đoạn từ bản ghi này.")
+                    answer_lines.append("Văn bản nguồn có trạng thái quyền: " + classify_record_rights(best) + "; Mộc không xuất nguyên văn hoặc trích đoạn từ bản ghi này.")
                 answer_lines.append("Nhận định của Mộc: có thể khảo sát cấu trúc và dấu hiệu hình thức; kết luận về bối cảnh lịch sử, dụng ý tác giả hoặc giá trị nghệ thuật cần đối chiếu nguồn đáng tin cậy.")
                 answer = "\n".join(answer_lines)
             else:
