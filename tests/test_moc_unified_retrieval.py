@@ -497,7 +497,8 @@ class UnifiedRetrievalTests(unittest.TestCase):
 
         class FakeIndex:
             def run_pipeline(self, query):
-                exact = {"work-b": 5.0} if "banh troi nuoc" in query.lower() else {}
+                from moc.agent.language import normalize_text
+                exact = {"work-b": 5.0} if "banh troi nuoc" in normalize_text(query) else {}
                 breakdowns = {"work-b": {"total": 5.0}} if exact else {}
                 return {
                     "score_data": {
