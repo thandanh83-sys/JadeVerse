@@ -29,23 +29,23 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 659,
+    "fileCount": 661,
     "directoryCount": 106,
-    "referenceEdgeCount": 2096,
+    "referenceEdgeCount": 2097,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
       "application-code": 93,
       "assets": 12,
       "automation": 13,
-      "build-and-validation-tools": 11,
+      "build-and-validation-tools": 12,
       "data": 363,
       "documentation": 17,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
       "root-or-configuration": 42,
       "styles": 6,
-      "tests": 90
+      "tests": 91
     },
     "filesByMocRole": {
       "application-organ": 6,
@@ -66,11 +66,11 @@
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
       "system-configuration": 40,
-      "system-maintenance": 11,
-      "verification": 90,
+      "system-maintenance": 12,
+      "verification": 91,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 659
+    "filesWithMocFootprint": 661
   },
   "directories": [
     {
@@ -1258,8 +1258,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 13935,
-      "sha256": "9ebbf201d648ffa7caf83fcc691faf7c170b6344bfd46f76abf3e537d4478ad4"
+      "bytes": 14191,
+      "sha256": "470509f938586eff5d859cb4de930e2117ed063bf3c5933b83f4190c5f51dc33"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -10055,6 +10055,20 @@
       "sha256": "f49b6658a55f93605764af6123d0c3c6a7b3204fdd72ada64422d40cdc327b0f"
     },
     {
+      "id": "file:./tests/test_moc_data_integrity_audit.py",
+      "path": "./tests/test_moc_data_integrity_audit.py",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 2648,
+      "sha256": "554ccfb83d3e423ddb697516d75aca0e03ab2b3603ac5038a54b01c4e63eed9b"
+    },
+    {
       "id": "file:./tests/test_moc_local_agent.py",
       "path": "./tests/test_moc_local_agent.py",
       "category": "tests",
@@ -10207,6 +10221,20 @@
       "format": "mjs",
       "bytes": 11120,
       "sha256": "20a7e88124f5a8c91216b5996203e66e1d7ca84c70b27983ed0dfa2d29c50170"
+    },
+    {
+      "id": "file:./tools/audit_moc_data_integrity.py",
+      "path": "./tools/audit_moc_data_integrity.py",
+      "category": "build-and-validation-tools",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-maintenance",
+        "relation": "build-audit-and-integrity-tools",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 6692,
+      "sha256": "f5465c7d2e033f29d92489dd6fe71c09274f2b8cba2c6c76076604d69d0be9eb"
     },
     {
       "id": "file:./tools/auto_fill_content.py",
@@ -10825,6 +10853,12 @@
       "to": "file:./tests/test_moc_local_agent.py",
       "relation": "workflow-path-literal",
       "specifier": "tests/test_moc_local_agent.py"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "file:./tools/audit_moc_data_integrity.py",
+      "relation": "workflow-path-literal",
+      "specifier": "tools/audit_moc_data_integrity.py"
     },
     {
       "from": "file:./.github/workflows/moc-local-agent.yml",
