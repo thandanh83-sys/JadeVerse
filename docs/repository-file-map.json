@@ -29,7 +29,7 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 655,
+    "fileCount": 656,
     "directoryCount": 106,
     "referenceEdgeCount": 2090,
     "unresolvedStaticReferenceCount": 0,
@@ -43,7 +43,7 @@
       "documentation": 17,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
-      "root-or-configuration": 41,
+      "root-or-configuration": 42,
       "styles": 6,
       "tests": 88
     },
@@ -65,12 +65,12 @@
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
-      "system-configuration": 39,
+      "system-configuration": 40,
       "system-maintenance": 10,
       "verification": 88,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 655
+    "filesWithMocFootprint": 656
   },
   "directories": [
     {
@@ -8375,6 +8375,20 @@
       "sha256": "1a8e301d792627db1d691cea3a9685b8ec7a6d4f5b4a899508bce84690af252b"
     },
     {
+      "id": "file:./moc/agent/IDEAL_RETRIEVAL_ACCEPTANCE.md",
+      "path": "./moc/agent/IDEAL_RETRIEVAL_ACCEPTANCE.md",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "md",
+      "bytes": 5276,
+      "sha256": "c1c026b8dc11f159699b8d5db4538e361a02beaab82ceee32e712c2ac08d1601"
+    },
+    {
       "id": "file:./moc/agent/MATHEMATICAL_SPEC.md",
       "path": "./moc/agent/MATHEMATICAL_SPEC.md",
       "category": "root-or-configuration",
@@ -8469,8 +8483,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 21591,
-      "sha256": "8723f2a070edbba928e8f176dcfece6374675a44247487481d108d79bfb19dfd"
+      "bytes": 22091,
+      "sha256": "b3d7227143c66346ccb496426826a4719e690a48e0045c8570402d7980ccb987"
     },
     {
       "id": "file:./moc/agent/language.py",
@@ -10051,8 +10065,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 18789,
-      "sha256": "8f4df542facba094c5590877b0cc8e2e027e65142373472336ec3f7b552591ce"
+      "bytes": 18977,
+      "sha256": "820de73c3239f9cd60c5b0143934c2f02902e6a6dad721a0f30591e0d4c0ef7a"
     },
     {
       "id": "file:./tests/test_moc_schema_adapter.py",
