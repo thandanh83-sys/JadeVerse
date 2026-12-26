@@ -67,6 +67,13 @@ def main() -> int:
     agent = MocLocalAgent(args.db)
     try:
         if args.serve:
+            # Bootstrap both data lanes before accepting browser requests.
+            if Path(args.data_root).is_dir():
+                print("Mộc đang đồng bộ dữ liệu văn học trước khi mở local bridge...")
+                print(json.dumps(agent.ingest_all(args.data_root), ensure_ascii=False, indent=2))
+            if Path(args.repository_root).is_dir():
+                print("Mộc đang đồng bộ tham chiếu nội bộ trong lane riêng...")
+                print(json.dumps(agent.ingest_repository(args.repository_root), ensure_ascii=False, indent=2))
             from .server import serve_local_agent
             serve_local_agent(agent, host=args.host, port=args.port, allowed_origins=args.allowed_origin)
             return 0
