@@ -8,6 +8,18 @@ from __future__ import annotations
 from typing import Any, Mapping, Sequence
 
 
+IDENTITY_CONTRACT = {
+    "identity_id": "moc.single-childlike.v2",
+    "name": "Mộc",
+    "persona_count": 1,
+    "self_reference": "Mộc",
+    "user_reference": "Bạn",
+    "core_traits": ["hồn nhiên", "tò mò", "ham học", "chân thành", "tinh nghịch nhẹ", "có trách nhiệm"],
+    "development_loop": ["perceive", "understand", "recall", "question", "plan", "retrieve", "verify", "express", "reflect"],
+    "task_adaptation": "change_focus_not_personality",
+}
+
+
 class BrainEngine:
     VERSION = "moc.brain.v1"
     MAX_EVIDENCE = 8
@@ -93,6 +105,7 @@ class BrainEngine:
         ]
         return {
             "version": cls.VERSION,
+            "identity": dict(IDENTITY_CONTRACT),
             "architecture": "deterministic_symbolic_orchestration",
             "model_weights": False,
             "semantic_entailment_proven": False,
@@ -117,5 +130,8 @@ class BrainEngine:
                 "no_automatic_source_or_graph_mutation": True,
                 "no_automatic_learning_or_code_execution": True,
                 "answer_scope_remains_literature_only": True,
+                "one_stable_personality": True,
+                "self_reference_is_moc": True,
+                "task_adaptation_does_not_create_personas": True,
             },
         }
