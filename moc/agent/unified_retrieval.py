@@ -336,7 +336,9 @@ class UnifiedRetrieval:
             "datahub_exact_title", "alias",
         }:
             return True
-        if "verified_graph" in branches:
+        if "verified_graph" in branches and not (
+            branches & {"bm25_mml", "metadata_jaccard", "partial_title", "levenshtein", "alias"}
+        ):
             return True
         if any(branch.startswith("datahub_") for branch in branches):
             return True
@@ -860,8 +862,11 @@ class UnifiedRetrieval:
                 variant_literary = [
                     hit for hit in variant_literary
                     if hit["canonical_id"] in metadata_ids
-                    or any(branch in {"exact", "exact_path", "exact_alias", "alias", "verified_graph"}
-                           for branch in hit.get("matched_branches", []))
+                    or any(
+                        branch in {"exact", "exact_path", "exact_alias", "alias"}
+                        or (route["relationship_mode"] and branch == "verified_graph")
+                        for branch in hit.get("matched_branches", [])
+                    )
                 ]
                 variant_literary.extend(metadata_hits)
             branch_latency["datahub_metadata_ms"] += (perf_counter() - branch_started) * 1000.0
