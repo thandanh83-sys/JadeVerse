@@ -8,6 +8,8 @@ on:
       - "tests/fixtures/moc-retrieval-benchmark.jsonl"
       - "tests/fixtures/moc-retrieval-realworld.jsonl"
       - "tests/fixtures/moc-retrieval-realworld-40.jsonl"
+      - "tools/validate_moc_benchmark.py"
+      - "tools/audit_moc_data_integrity.py"
       - ".github/workflows/moc-local-agent.yml"
   pull_request:
     paths:
