@@ -1258,8 +1258,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 20460,
-      "sha256": "9f0e0f743f13e17bb86f2a3716a541b1f83e0e9b55a34e9c60ea0b66c51ad4f3"
+      "bytes": 20509,
+      "sha256": "c90b9bd4449b2b9398103112d2548bd14e5d965d99bd10ac02855e0411d2473b"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
