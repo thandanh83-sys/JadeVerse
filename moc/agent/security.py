@@ -67,7 +67,7 @@ class Attestation:
             "expires_at": self.issued_at + max(1, int(ttl_seconds)),
             "answer_sha256": self.digest,
             "context_sha256": self.context_digest,
-            "signature": self.code,
+            "signature": self.code.rsplit(".", 1)[-1],
         }
 
 
