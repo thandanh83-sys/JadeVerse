@@ -456,7 +456,7 @@ class UnifiedRetrievalTests(unittest.TestCase):
                     "graph_hits": [SimpleNamespace(record_id="work-b")],
                 }
 
-        result = UnifiedRetrieval(self.db, FakeIndex()).retrieve("bài thơ liên quan")
+        result = UnifiedRetrieval(self.db, FakeIndex()).retrieve("trăng sáng")
         self.assertEqual(result["literary_evidence"][0]["canonical_id"], "work-a")
         tiers = {item["canonical_id"]: item["tier"] for item in result["literary_evidence"]}
         self.assertEqual(tiers["work-a"], 2)
