@@ -8,6 +8,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from typing import Any, Iterable
 from urllib.parse import urlsplit
 from .input_contract import InputContractError, validate_input_contract
+from .runtime_lifecycle import RuntimeLifecycle, RuntimeState
 
 MAX_REQUEST_BYTES = 16 * 1024
 MAX_QUERY_CODEPOINTS = 5000
@@ -21,7 +22,27 @@ class LocalMocHTTPServer(HTTPServer):
             if isinstance(origin, str) and origin.strip()
         )
         self.session_token = secrets.token_urlsafe(32)
-        super().__init__(address, LocalMocRequestHandler)
+        self.lifecycle = RuntimeLifecycle()
+        self.lifecycle.transition(RuntimeState.STARTING, "listener_initializing")
+        try:
+            super().__init__(address, LocalMocRequestHandler)
+        except Exception:
+            self.lifecycle.transition(RuntimeState.FAILED, "listener_bind_failed")
+            raise
+        self.lifecycle.transition(RuntimeState.READY, "listener_bound")
+
+    def shutdown(self) -> None:
+        if self.lifecycle.state in {RuntimeState.READY, RuntimeState.DEGRADED}:
+            self.lifecycle.transition(RuntimeState.STOPPING, "shutdown_requested")
+        super().shutdown()
+
+    def server_close(self) -> None:
+        state = self.lifecycle.state
+        if state in {RuntimeState.READY, RuntimeState.DEGRADED, RuntimeState.FAILED}:
+            self.lifecycle.transition(RuntimeState.STOPPING, "listener_closing")
+        super().server_close()
+        if self.lifecycle.state == RuntimeState.STOPPING:
+            self.lifecycle.transition(RuntimeState.STOPPED, "listener_closed")
 
 
 class LocalMocRequestHandler(BaseHTTPRequestHandler):
@@ -91,7 +112,7 @@ class LocalMocRequestHandler(BaseHTTPRequestHandler):
                 "token": self.server.session_token,
             }, cors=True)
         else:
-            self._json(200, {"version": "moc.local-health.v1", "status": "ready"}, cors=True)
+            self._json(200, self.server.lifecycle.public_health(), cors=True)
 
     def do_POST(self) -> None:
         if urlsplit(self.path).path != "/v1/ask":
