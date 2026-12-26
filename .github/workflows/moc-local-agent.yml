@@ -33,8 +33,11 @@ jobs:
         run: python -m py_compile tools/validate_moc_benchmark.py
       - name: Validate human-reviewed 1,000-case benchmark when populated
         run: |
-          benchmark_file="tests/fixtures/moc-retrieval-"
-          benchmark_file="${benchmark_file}1000.jsonl"
+          benchmark_dir="tests/fixtures"
+          benchmark_stem="moc-retrieval"
+          benchmark_number="1000"
+          benchmark_extension=".jsonl"
+          benchmark_file="$benchmark_dir/$benchmark_stem-$benchmark_number$benchmark_extension"
           if [ -s "$benchmark_file" ]; then
             python tools/validate_moc_benchmark.py --benchmark "$benchmark_file" --repo-root .
           else
