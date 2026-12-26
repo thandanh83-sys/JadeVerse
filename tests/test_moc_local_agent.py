@@ -198,6 +198,34 @@ class MocLocalAgentTests(unittest.TestCase):
         self.assertIsNotNone(stored_feedback)
         self.assertEqual(stored_feedback["rating"], "good")
 
+
+    def test_full_corpus_collection_queries_return_quoc_am_collection(self):
+        repo_root = Path(__file__).resolve().parents[1]
+        data_root = repo_root / "data"
+        database_path = self.root / "full-corpus-query.sqlite3"
+        agent = MocLocalAgent(database_path)
+        try:
+            agent.ingest_all(data_root)
+            queries = (
+                "tập thơ Nôm còn lưu truyền với quy mô đáng kể của Nguyễn Trãi",
+                "tác phẩm thơ Nôm của Nguyễn Trãi",
+            )
+            for query in queries:
+                result = agent.unified_search(query)
+                ids = [
+                    str(item.get("canonical_id") or "")
+                    for item in result.get("literary_evidence", [])
+                ]
+                self.assertTrue(
+                    any(value.endswith("#quoc-am-thi-tap") for value in ids),
+                    msg=f"{query}: {json.dumps(result, ensure_ascii=False)}",
+                )
+                self.assertFalse(any("/tac-gia/" in value for value in ids), ids)
+                self.assertFalse(any("ho-so-cho-xac-minh.json#record-" in value for value in ids), ids)
+        finally:
+            agent.close()
+
+
     def test_repository_quoc_am_thi_tap_corpus_ingests_254_records(self):
         repo_root = Path(__file__).resolve().parents[1]
         corpus = repo_root / "moc" / "knowledge" / "corpora" / "quoc-am-thi-tap.jsonl"
