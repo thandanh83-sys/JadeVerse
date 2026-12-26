@@ -38,6 +38,14 @@ class BrainEngineTests(unittest.TestCase):
         result = self.call(intent="blocked")
         self.assertEqual(result["state"]["posture"], "blocked")
 
+    def test_speech_stage_is_part_of_the_same_brain_state(self):
+        result = self.call(speech_profile={"stage": "first_words"})
+        self.assertEqual(
+            result["identity"]["speech_development"]["current_stage"], "first_words"
+        )
+        self.assertIn("speech_expression", [stage["stage"] for stage in result["stages"]])
+        self.assertTrue(result["safety_invariants"]["babble_is_practice_only"])
+
     def test_output_is_audit_summary_not_chain_of_thought(self):
         result = self.call()
         self.assertFalse(result["private_chain_of_thought_exposed"])
