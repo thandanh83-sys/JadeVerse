@@ -197,7 +197,7 @@ jobs:
           ):
               report = json.loads(Path(name).read_text(encoding="utf-8"))
               metrics = report["metrics"]
-              assert metrics["datahub_policy"] == "mandatory_on", (name, metrics)
+              assert report["datahub_policy"] == "mandatory_on", (name, report)
               assert metrics["datahub_enabled_case_count"] == report["case_count"], (name, metrics)
               assert metrics["datahub_disabled_case_count"] == 0, (name, metrics)
           PY
