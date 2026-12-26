@@ -34,7 +34,8 @@ This preserves Mộc's independence. ChatGPT, Gemini and Groq are not dependenci
 
 The input-to-retrieval handoff is a structured contract, not a second parser:
 
-- Preserve the exact raw question as `retrievalQuery`; exact ID and repository-path resolution must inspect this unchanged string first.
+- Preserve the exact raw question as `original_query` / `retrieval_query`; exact ID and repository-path resolution must inspect this unchanged string first.
+- Keep `subject_query` separate: it removes leading task operators and is the query used for subject-focused ranking. `analysis_query` is the normalized full question, not a replacement for either exact input or subject query.
 - Forward `coreKeyword` and `facetQuery` as bounded search variants. The planner does not replace the original question with a lossy normalized form.
 - Forward the parser's intent/focus and Input Understanding's semantic intent. Explicit source-verification, comparison, literary-analysis and poetics intents take precedence over weaker lexical classification.
 - Forward resolved entity ID/name, extracted work/author/character/genre/era entities, reference state and ambiguity state.
