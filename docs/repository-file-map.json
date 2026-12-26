@@ -1258,8 +1258,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 16007,
-      "sha256": "a4d71199b500ec4583bf0aeb44b8781e4f92068a57beaf1fbe65cdbeaedb8603"
+      "bytes": 16522,
+      "sha256": "aaa250dc7370f31ea9c2976d99c6f59bb3f3b939b915dd7719a833622d9a4014"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -10247,8 +10247,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 7593,
-      "sha256": "f5dd0f6c7caab214b00f717a139a0772db433312502fe303fdeebcbbdf60048c"
+      "bytes": 9173,
+      "sha256": "379839ea7b852dc829ebb0cc5be7db4d81fa303faddc217ee39c64a13fbdf092"
     },
     {
       "id": "file:./tests/work-content-routing.test.mjs",
@@ -10429,8 +10429,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 37625,
-      "sha256": "d8f108717a7a3e5245116c9c142da065f10368068408476c2e3651b5b6ed6df5"
+      "bytes": 38579,
+      "sha256": "13faff66ff8053b8b72c8ef56d635f7b6b73bc899234b6641ceabf0ce9954570"
     },
     {
       "id": "file:./tools/validate_moc_benchmark.py",
