@@ -365,7 +365,7 @@ class UnifiedRetrieval:
                 "score": similarity,
                 "record": dict(row),
                 "matched_branches": ["conversation_context"],
-                "provenance": ["turns"],
+                "provenance": ["turns", "conversation_context"],
             })
         candidates.sort(key=lambda item: (-q10(item["score"], 6), item["canonical_id"]))
         return candidates[:MAX_CONVERSATION]
