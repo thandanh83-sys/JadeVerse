@@ -29,9 +29,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 653,
+    "fileCount": 654,
     "directoryCount": 106,
-    "referenceEdgeCount": 2089,
+    "referenceEdgeCount": 2090,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -43,7 +43,7 @@
       "documentation": 17,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
-      "root-or-configuration": 40,
+      "root-or-configuration": 41,
       "styles": 6,
       "tests": 87
     },
@@ -65,12 +65,12 @@
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
-      "system-configuration": 38,
+      "system-configuration": 39,
       "system-maintenance": 10,
       "verification": 87,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 653
+    "filesWithMocFootprint": 654
   },
   "directories": [
     {
@@ -8401,6 +8401,20 @@
       "format": "md",
       "bytes": 13695,
       "sha256": "e19aaf78bf84faf68bc72abe867491ab1bdbfdc80fdd104e55fd8ae39d75dfc3"
+    },
+    {
+      "id": "file:./moc/agent/SYSTEM_COMPLETION_PLAN.md",
+      "path": "./moc/agent/SYSTEM_COMPLETION_PLAN.md",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "md",
+      "bytes": 9561,
+      "sha256": "59c297456c7d1acedc763e0a4b8cc7541cda38833e126426d8d075bf2a9a1420"
     },
     {
       "id": "file:./moc/agent/UNIFIED_RETRIEVAL_STATUS.md",
@@ -21385,6 +21399,12 @@
       "to": "file:./tools/validate_data.py",
       "relation": "markdown-code-path",
       "specifier": "tools/validate_data.py"
+    },
+    {
+      "from": "file:./moc/agent/SYSTEM_COMPLETION_PLAN.md",
+      "to": "file:./tests/fixtures/moc-retrieval-realworld-40.jsonl",
+      "relation": "markdown-code-path",
+      "specifier": "tests/fixtures/moc-retrieval-realworld-40.jsonl"
     },
     {
       "from": "file:./moc/agent/UNIFIED_RETRIEVAL_STATUS.md",
