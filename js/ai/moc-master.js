@@ -1313,16 +1313,62 @@ async function internalHandle(rawQuery, options = {}) {
             const previousEntity = context?.targetEntity
                 ? EntityExtractor.resolveEntity(context.targetEntity, { mocServices: createMocServiceContext(requestContext) })
                 : null;
+            const understoodEntity = parsed.resolvedEntity
+                || understanding.reference?.primaryEntity
+                || (understanding.reference?.primaryId
+                    ? EntityExtractor.resolveEntity(understanding.reference.primaryId, {
+                        mocServices: createMocServiceContext(requestContext)
+                    })
+                    : null);
+            const activeEntity = understoodEntity || previousEntity || requestContext.activeEntity || null;
+            const inputEntityGroups = understanding.entities && typeof understanding.entities === 'object'
+                ? ['works', 'authors', 'characters', 'all'].flatMap(key =>
+                    Array.isArray(understanding.entities[key]) ? understanding.entities[key] : [])
+                : [];
+            const semanticEntities = Array.isArray(understanding.semanticAxis?.entities)
+                ? understanding.semanticAxis.entities : [];
+            const inputEntities = [...inputEntityGroups, ...semanticEntities, ...(Array.isArray(context?.entities) ? context.entities : [])]
+                .filter(entity => entity && typeof entity === 'object' && !Array.isArray(entity))
+                .map(entity => ({
+                    id: typeof entity.id === 'string' ? entity.id : null,
+                    name: typeof (entity.name || entity.title) === 'string' ? (entity.name || entity.title) : '',
+                    group: typeof entity.group === 'string' ? entity.group : null,
+                    type: typeof entity.type === 'string' ? entity.type : null
+                }))
+                .filter(entity => entity.id || entity.name)
+                .filter((entity, index, list) => list.findIndex(item =>
+                    (entity.id && item.id === entity.id)
+                    || (!entity.id && !item.id && normalizeMocQueryText(item.name) === normalizeMocQueryText(entity.name))
+                ) === index)
+                .slice(0, 12);
+            const inputCoreQuery = typeof parsed.facetQuery === 'string' && parsed.facetQuery.trim()
+                ? parsed.facetQuery.trim()
+                : (typeof parsed.coreKeyword === 'string' ? parsed.coreKeyword.trim() : '');
             const ragContext = {
-                retrievalQuery: previousEntity ? (previousEntity.name + ' ' + safeQuery) : safeQuery,
-                conversationContext: previousEntity
-                    ? `Câu hỏi tiếp nối về "${previousEntity.name}" (ID: ${previousEntity.id}).`
+                // Keep the original request first so exact ID/path resolution still sees it.
+                retrievalQuery: previousEntity && !activeEntity
+                    ? (previousEntity.name + ' ' + safeQuery)
+                    : safeQuery,
+                coreKeyword: parsed.coreKeyword || '',
+                facetQuery: inputCoreQuery,
+                normalizedQuery: parsed.normalized || understanding.normalized || '',
+                inputIntent: parsed.intent || understanding.intent || '',
+                inputFocus: parsed.focus || parsed.subType || understanding.subType || '',
+                inputReference: understanding.reference || null,
+                inputAmbiguity: understanding.ambiguity || null,
+                inputEntities,
+                conversationContext: activeEntity
+                    ? `Đối tượng đầu vào đã nhận diện: "${activeEntity.name || activeEntity.title || activeEntity.id}" (ID: ${activeEntity.id || 'chưa có'}).`
                     : '',
-                targetEntity: previousEntity
-                    ? { id: previousEntity.id, name: previousEntity.name, title: previousEntity.title }
+                targetEntity: activeEntity?.id
+                    ? {
+                        id: activeEntity.id,
+                        name: activeEntity.name || activeEntity.title || '',
+                        title: activeEntity.title || activeEntity.name || ''
+                    }
                     : null,
                 previousQuery: context?.previousQuery || null,
-                entities: Array.isArray(context?.entities) ? context.entities : []
+                entities: inputEntities
             };
             const ragResult = await MocAI.invokeCapability('system:moc-rag', 'ask', [safeQuery, {
                 onProgress: options?.onProgress,
