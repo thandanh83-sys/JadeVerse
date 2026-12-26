@@ -89,8 +89,12 @@ class UnifiedRetrievalTests(unittest.TestCase):
                 ]
                 return {
                     "score_data": {
-                        "corpus_rows": [], "exact_scores": {value: 5.0 for value in ids},
+                        "corpus_rows": [],
+                        # The catalogue copy receives a better retrieval tier;
+                        # generic work lookup must still prefer the text source.
+                        "exact_scores": {ids[0]: 5.0},
                         "bm25_scores": {}, "lev_scores": {}, "jaccard_scores": {},
+                        "body_phrase_ids": {ids[2]},
                     },
                     "breakdowns": {value: {"total": 5.0} for value in ids},
                     "graph_hits": [],
@@ -108,8 +112,9 @@ class UnifiedRetrievalTests(unittest.TestCase):
             }
             self.db.execute(
                 "INSERT INTO knowledge(id,title,author,body,text_status,raw_json) VALUES(?,?,?,?,?,?)",
-                (record_id, "Tác phẩm kiểm thử", "Tác giả A", "Nội dung", "complete",
-                 json.dumps(raw, ensure_ascii=False)),
+                (record_id, "Tác phẩm kiểm thử", "Tác giả A",
+                 "shared-work" if "/van-ban/" in source_path else "Nội dung",
+                 "complete", json.dumps(raw, ensure_ascii=False)),
             )
         self.db.commit()
 
