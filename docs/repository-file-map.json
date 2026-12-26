@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 672,
     "directoryCount": 106,
-    "referenceEdgeCount": 2173,
+    "referenceEdgeCount": 2181,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -1216,8 +1216,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 3406,
-      "sha256": "2cb8c93ad964f049ab3730210ad2c868e0bf3a7fe79c900f4c8f34f195b351ea"
+      "bytes": 3452,
+      "sha256": "6e9fa43d72934e3af48b1e9117439a0057c15981af9f8da1abcda27b03cce197"
     },
     {
       "id": "file:./.github/workflows/deploy.yml",
@@ -1230,8 +1230,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 5238,
-      "sha256": "8ecc8070ea20eb4f74109be1b3f2e4bbacf4ae539ab92e88cfe0cfcaa4edbeec"
+      "bytes": 5284,
+      "sha256": "a8a8b9a6073bfc19805f5746b70a6109be328b991ab6270990f06577d81ac4cf"
     },
     {
       "id": "file:./.github/workflows/live-browser-e2e.yml",
@@ -1244,8 +1244,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 4093,
-      "sha256": "51ec6f899deded3fcbae0621855f8ecced8f01b540eaf8a935e89f3fbf902f84"
+      "bytes": 4139,
+      "sha256": "647fffb31b86cf999b9cdc4665c330142e29fa6c42310e67074c9066e3db007b"
     },
     {
       "id": "file:./.github/workflows/moc-local-agent.yml",
@@ -1300,8 +1300,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 3203,
-      "sha256": "f440b76e7f2971b03f1d69e1dbb95eeaa0a14c612516a7de5272ab866069f8ae"
+      "bytes": 3559,
+      "sha256": "71a2090008cb6ba1d96e83fabc6dace1f39043aba6692fb5d1b11d74612ae021"
     },
     {
       "id": "file:./.github/workflows/validate-runtime.yml",
@@ -1314,8 +1314,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 2520,
-      "sha256": "127d25ce998a812a06638f8742250752e009967e91e38786d647897d5d5ac947"
+      "bytes": 2566,
+      "sha256": "dd252b47889542bdbb610007f416f47dc6abc23460b97927afbc6afbb493e98f"
     },
     {
       "id": "file:./.gitignore",
@@ -10163,8 +10163,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 7526,
-      "sha256": "13f8f23986cf730a7c097fb4f503803755d6012b9a2a618902a68b02b85422a5"
+      "bytes": 8683,
+      "sha256": "77252e35d66ca6f5b6f672a3200f8ad7319822cb4c623db74ceb4fd05b3f81a7"
     },
     {
       "id": "file:./tests/test_moc_input_contract_parity.py",
@@ -10541,8 +10541,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 11909,
-      "sha256": "b769dbe02e27724dbf3f63c5f706ce2245d7d5f6d2d53d94be153f1f5192f337"
+      "bytes": 12745,
+      "sha256": "8935a6545c7271d9832d3cf225cdfab682b1e987a88f35d00868a20e914a2cf0"
     }
   ],
   "references": [
@@ -10878,6 +10878,12 @@
     },
     {
       "from": "file:./.github/workflows/browser-e2e.yml",
+      "to": "file:./.github/workflows/validate-data.yml",
+      "relation": "workflow-path-literal",
+      "specifier": ".github/workflows/validate-data.yml"
+    },
+    {
+      "from": "file:./.github/workflows/browser-e2e.yml",
       "to": "file:./.github/workflows/validate-runtime.yml",
       "relation": "workflow-path-literal",
       "specifier": ".github/workflows/validate-runtime.yml"
@@ -10950,6 +10956,12 @@
     },
     {
       "from": "file:./.github/workflows/deploy.yml",
+      "to": "file:./.github/workflows/validate-data.yml",
+      "relation": "workflow-path-literal",
+      "specifier": ".github/workflows/validate-data.yml"
+    },
+    {
+      "from": "file:./.github/workflows/deploy.yml",
       "to": "file:./data/manifests/static-assets.json",
       "relation": "workflow-path-literal",
       "specifier": "data/manifests/static-assets.json"
@@ -11001,6 +11013,12 @@
       "to": "file:./.github/workflows/moc-local-agent.yml",
       "relation": "workflow-path-literal",
       "specifier": ".github/workflows/moc-local-agent.yml"
+    },
+    {
+      "from": "file:./.github/workflows/live-browser-e2e.yml",
+      "to": "file:./.github/workflows/validate-data.yml",
+      "relation": "workflow-path-literal",
+      "specifier": ".github/workflows/validate-data.yml"
     },
     {
       "from": "file:./.github/workflows/live-browser-e2e.yml",
@@ -11256,6 +11274,24 @@
     },
     {
       "from": "file:./.github/workflows/validate-data.yml",
+      "to": "file:./.github/workflows/browser-e2e.yml",
+      "relation": "workflow-path-literal",
+      "specifier": ".github/workflows/browser-e2e.yml"
+    },
+    {
+      "from": "file:./.github/workflows/validate-data.yml",
+      "to": "file:./.github/workflows/deploy.yml",
+      "relation": "workflow-path-literal",
+      "specifier": ".github/workflows/deploy.yml"
+    },
+    {
+      "from": "file:./.github/workflows/validate-data.yml",
+      "to": "file:./.github/workflows/live-browser-e2e.yml",
+      "relation": "workflow-path-literal",
+      "specifier": ".github/workflows/live-browser-e2e.yml"
+    },
+    {
+      "from": "file:./.github/workflows/validate-data.yml",
       "to": "file:./.github/workflows/moc-local-agent.yml",
       "relation": "workflow-path-literal",
       "specifier": ".github/workflows/moc-local-agent.yml"
@@ -11265,6 +11301,12 @@
       "to": "file:./.github/workflows/validate-data.yml",
       "relation": "workflow-path-literal",
       "specifier": ".github/workflows/validate-data.yml"
+    },
+    {
+      "from": "file:./.github/workflows/validate-data.yml",
+      "to": "file:./.github/workflows/validate-runtime.yml",
+      "relation": "workflow-path-literal",
+      "specifier": ".github/workflows/validate-runtime.yml"
     },
     {
       "from": "file:./.github/workflows/validate-data.yml",
@@ -11361,6 +11403,12 @@
       "to": "file:./.github/workflows/moc-local-agent.yml",
       "relation": "workflow-path-literal",
       "specifier": ".github/workflows/moc-local-agent.yml"
+    },
+    {
+      "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "file:./.github/workflows/validate-data.yml",
+      "relation": "workflow-path-literal",
+      "specifier": ".github/workflows/validate-data.yml"
     },
     {
       "from": "file:./.github/workflows/validate-runtime.yml",
