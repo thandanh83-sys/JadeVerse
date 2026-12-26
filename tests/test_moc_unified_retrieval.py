@@ -56,8 +56,15 @@ class UnifiedRetrievalTests(unittest.TestCase):
         self.db.close()
 
     def test_path_normalization_and_parts(self):
-        self.assertEqual(normalize_path(r".\\DATA\\Van///File.JSON"), "data/van/file.json")
+        self.assertEqual(normalize_path(r".\\DATA\\Van///File.JSON"), "DATA/Van/File.JSON")
         self.assertEqual(path_parts("src/main.py")[1:], ("main.py", ".py", "src"))
+
+    def test_path_normalization_preserves_case_sensitive_identity(self):
+        upper = normalize_path("SRC/Readme.md")
+        lower = normalize_path("src/Readme.md")
+        self.assertNotEqual(upper, lower)
+        self.assertEqual(upper, "SRC/Readme.md")
+        self.assertEqual(lower, "src/Readme.md")
 
     def test_exact_official_path_maps_to_literary_anchor(self):
         class FakeIndex:
@@ -159,6 +166,15 @@ class UnifiedRetrievalTests(unittest.TestCase):
         self.assertEqual(
             len({(item["source_store"], item["canonical_id"]) for item in unified}),
             len(unified),
+        )
+        lane_order = {"literary": 0, "internal_file": 1, "conversation": 2}
+        self.assertEqual(
+            [lane_order[item["evidence_type"]] for item in unified],
+            sorted(lane_order[item["evidence_type"]] for item in unified),
+        )
+        self.assertEqual(
+            result["ranking_policy"],
+            "evidence_lane_then_tier_then_q10_score_then_canonical_id",
         )
         self.assertTrue(any(item["evidence_type"] == "literary" for item in unified))
         self.assertTrue(any(item["evidence_type"] == "internal_file" for item in unified))
