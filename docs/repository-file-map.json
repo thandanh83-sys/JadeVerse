@@ -29,13 +29,13 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 672,
+    "fileCount": 675,
     "directoryCount": 106,
-    "referenceEdgeCount": 2181,
+    "referenceEdgeCount": 2182,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
-      "application-code": 93,
+      "application-code": 96,
       "assets": 12,
       "automation": 13,
       "build-and-validation-tools": 13,
@@ -61,7 +61,7 @@
       "native-model-runtime": 11,
       "native-runtime-engine": 4,
       "navigation-adapter": 1,
-      "owned-capability": 43,
+      "owned-capability": 46,
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
@@ -70,7 +70,7 @@
       "verification": 97,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 672
+    "filesWithMocFootprint": 675
   },
   "directories": [
     {
@@ -1735,7 +1735,7 @@
       },
       "format": "json",
       "bytes": 37117,
-      "sha256": "aa33177102798598829aaaa9db95e3e75d4dfd3ccde9795448ec9761889bdd6d"
+      "sha256": "5ea7991d301236118756d484b447b6889e8171190d6044edbae577af47d6df7c"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1818,8 +1818,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 24918,
-      "sha256": "eda4b84545cdd65828c841e995b8b1ba25a7ce4d146e69b487136e540cbc8851"
+      "bytes": 25186,
+      "sha256": "e58f9e353149dde215c95d21ff70b278ecc02d2be1c2923e853f6f362a5e7609"
     },
     {
       "id": "file:./data/manifests/system-map.json",
@@ -7269,6 +7269,20 @@
       "sha256": "46ac6471a163f3161eee4716a02aba202ce074312045fcf202350a4bd59cd5a7"
     },
     {
+      "id": "file:./js/ai/capabilities/math-simulator.js",
+      "path": "./js/ai/capabilities/math-simulator.js",
+      "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "owned-capability",
+        "relation": "invoked-through-moc-registry",
+        "runtime": "active"
+      },
+      "format": "js",
+      "bytes": 4053,
+      "sha256": "572a5538a6dcc6ae6e526a1dea22ec9490bfb2aceb7a06880873282db871d9c6"
+    },
+    {
       "id": "file:./js/ai/capabilities/poetics.js",
       "path": "./js/ai/capabilities/poetics.js",
       "category": "application-code",
@@ -7281,6 +7295,20 @@
       "format": "js",
       "bytes": 12542,
       "sha256": "fb848efd2a7f3a1ce15bb1ff0d042bbfd2c5814b3ebb5d470fa841b6b5d671e4"
+    },
+    {
+      "id": "file:./js/ai/capabilities/programming.js",
+      "path": "./js/ai/capabilities/programming.js",
+      "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "owned-capability",
+        "relation": "invoked-through-moc-registry",
+        "runtime": "active"
+      },
+      "format": "js",
+      "bytes": 1742,
+      "sha256": "ebc751d9332ac2040ebfbf60178dce5d73ad48af6b781073dbbab97e6f635676"
     },
     {
       "id": "file:./js/ai/capabilities/semantics.js",
@@ -7715,6 +7743,20 @@
       "format": "js",
       "bytes": 1922,
       "sha256": "c7cd5bc7b958048b50e5af250ba4752838bf3513b2ac277ef03c829a7c73bdc8"
+    },
+    {
+      "id": "file:./js/ai/capabilities/visualization.js",
+      "path": "./js/ai/capabilities/visualization.js",
+      "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "owned-capability",
+        "relation": "invoked-through-moc-registry",
+        "runtime": "active"
+      },
+      "format": "js",
+      "bytes": 2666,
+      "sha256": "d0c5baee126d21f7b1df2015d14963b5a8887cf11a868b0db151eb37e37f0c59"
     },
     {
       "id": "file:./js/ai/contemplative-engine.js",
@@ -10541,8 +10583,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 17004,
-      "sha256": "419939c824fd7c79c42ba9719348160057da221ef525afc7f041262583ffb977"
+      "bytes": 17014,
+      "sha256": "9d79bf0a5be202f60b2a1a91047ec2035c59090ed13b37d265ab55a1ba19f46a"
     }
   ],
   "references": [
@@ -20901,6 +20943,12 @@
       "to": "file:./js/utils.js",
       "relation": "module-import",
       "specifier": "../../utils.js"
+    },
+    {
+      "from": "file:./js/ai/capabilities/programming.js",
+      "to": "file:./js/ai/native-skills/workflow-toolkit.js",
+      "relation": "module-import",
+      "specifier": "../native-skills/workflow-toolkit.js"
     },
     {
       "from": "file:./js/ai/capabilities/semantics.js",

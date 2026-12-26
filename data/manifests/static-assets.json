@@ -44,7 +44,9 @@
     "./js/ai/capabilities/literature-game-utils.js",
     "./js/ai/capabilities/literature-games.js",
     "./js/ai/capabilities/literature.js",
+    "./js/ai/capabilities/math-simulator.js",
     "./js/ai/capabilities/poetics.js",
+    "./js/ai/capabilities/programming.js",
     "./js/ai/capabilities/semantics.js",
     "./js/ai/capabilities/tasks/analyze-work.js",
     "./js/ai/capabilities/tasks/compare-entities.js",
@@ -76,6 +78,7 @@
     "./js/ai/capabilities/tasks/summarize-work.js",
     "./js/ai/capabilities/tasks/translate-work.js",
     "./js/ai/capabilities/translation.js",
+    "./js/ai/capabilities/visualization.js",
     "./js/ai/contemplative-engine.js",
     "./js/ai/core.js",
     "./js/ai/dialogue-engine.js",
@@ -117,7 +120,9 @@
     "./js/ai/capabilities/literature-game-utils.js",
     "./js/ai/capabilities/literature-games.js",
     "./js/ai/capabilities/literature.js",
+    "./js/ai/capabilities/math-simulator.js",
     "./js/ai/capabilities/poetics.js",
+    "./js/ai/capabilities/programming.js",
     "./js/ai/capabilities/semantics.js",
     "./js/ai/capabilities/tasks/analyze-work.js",
     "./js/ai/capabilities/tasks/compare-entities.js",
@@ -148,7 +153,8 @@
     "./js/ai/capabilities/tasks/search.js",
     "./js/ai/capabilities/tasks/summarize-work.js",
     "./js/ai/capabilities/tasks/translate-work.js",
-    "./js/ai/capabilities/translation.js"
+    "./js/ai/capabilities/translation.js",
+    "./js/ai/capabilities/visualization.js"
   ],
   "js_network": [
     "./js/network/bus.js",
