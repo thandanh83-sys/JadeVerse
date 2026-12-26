@@ -26,6 +26,30 @@ EXPECTED_DISTRIBUTION = {
 EXPECTED_TOTAL = 1000
 
 
+
+def _record_contains_excerpt(document: Any, record_id: str, excerpt: str) -> bool:
+    """Bind benchmark evidence to the cited record, not just its containing file."""
+    identity_keys = {"id", "recordId", "record_id"}
+
+    def walk(value: Any):
+        if isinstance(value, dict):
+            if any(str(value.get(key) or "").strip() == record_id for key in identity_keys):
+                yield value
+            for child in value.values():
+                yield from walk(child)
+        elif isinstance(value, list):
+            for child in value:
+                yield from walk(child)
+
+    for record in walk(document):
+        try:
+            serialized = json.dumps(record, ensure_ascii=False, sort_keys=True)
+        except (TypeError, ValueError):
+            continue
+        if excerpt in serialized:
+            return True
+    return False
+
 def validate_benchmark_rows(
     rows: list[dict[str, Any]],
     repo_root: str | Path,
@@ -137,6 +161,14 @@ def validate_benchmark_rows(
                 continue
             if excerpt not in source_text:
                 error(index, "source_excerpt_not_found", f"{record_id} @ {rel_path}")
+                continue
+            try:
+                source_document = json.loads(source_text)
+            except json.JSONDecodeError:
+                error(index, "source_not_valid_json", rel_path)
+                continue
+            if not _record_contains_excerpt(source_document, record_id, excerpt):
+                error(index, "source_excerpt_not_in_cited_record", f"{record_id} @ {rel_path}")
                 continue
             source_checks += 1
         overlap = relevant_ids.intersection(str(x) for x in forbidden)
