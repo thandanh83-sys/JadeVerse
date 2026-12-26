@@ -1258,8 +1258,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 19869,
-      "sha256": "ea7eac2f07aedf1b440277cab9a254115f732c778f33168de9bd41887f00dc4f"
+      "bytes": 20365,
+      "sha256": "6770069ba178237c7f269bb0acf092d11ac37a7c6493b3d01af4849ef338c5ef"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -8525,8 +8525,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 12885,
-      "sha256": "bf10e409503bcdaf4068c2483dec404dde8ebad8c11bf4c9c67f98cef7922c62"
+      "bytes": 14804,
+      "sha256": "994b74ff278a1ace944d3c6e22862bc7cefb64b4904a8c931076794e562ba12d"
     },
     {
       "id": "file:./moc/agent/language.py",
@@ -10149,8 +10149,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 6657,
-      "sha256": "de733f8f8c52d68f5e698e093c0f11698ce71666723be8eafccdb7d8057efabc"
+      "bytes": 7635,
+      "sha256": "13e0993855b5a4305db9098c16e203ea8da03ec53091f1a24096c7a170820d91"
     },
     {
       "id": "file:./tests/test_moc_graph_review_contract.py",
