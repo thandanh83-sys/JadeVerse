@@ -940,12 +940,17 @@ class UnifiedRetrieval:
         # paired evaluation or text record without borrowing those files' paths.
         work_metadata: dict[str, dict[str, list[Any]]] = {}
         row_work_ids: dict[str, str] = {}
+        row_raw: dict[str, dict[str, Any]] = {}
         work_author_uncertain: set[str] = set()
+
+        # Pass 1 discovers uncertainty across every source copy before author
+        # IDs are classified. This is independent of SQLite row order.
         for row in rows:
+            record_id = str(row["id"])
             raw = _json_object(row["raw_json"] if "raw_json" in columns else "{}")
-            work_id = _stable_work_id(raw, str(row["id"]))
-            row_work_ids[str(row["id"])] = work_id
-            field_map = work_metadata.setdefault(work_id, {})
+            row_raw[record_id] = raw
+            work_id = _stable_work_id(raw, record_id)
+            row_work_ids[record_id] = work_id
             author_status = " ".join(
                 str(raw.get(key) or "")
                 for key in ("authorshipStatus", "attributionStatus", "_moc_authorship_status")
@@ -955,6 +960,13 @@ class UnifiedRetrieval:
                 author_status,
             ):
                 work_author_uncertain.add(work_id)
+
+        # Pass 2 merges metadata only after the work-level uncertainty set is final.
+        for row in rows:
+            record_id = str(row["id"])
+            raw = row_raw[record_id]
+            work_id = row_work_ids[record_id]
+            field_map = work_metadata.setdefault(work_id, {})
             for field_name, values in values_for_row(row, raw):
                 field_map.setdefault(field_name, []).extend(values)
             if work_id in work_author_uncertain:
