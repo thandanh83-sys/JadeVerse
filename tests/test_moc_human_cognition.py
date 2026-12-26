@@ -31,6 +31,10 @@ class HumanCognitionTests(unittest.TestCase):
         self.assertEqual(identity["persona_count"],1)
         self.assertEqual(identity["self_reference"],"Mộc")
         self.assertEqual(identity["identity_id"],"moc.single-childlike.v2")
+        speech=identity["speech_development"]
+        self.assertEqual(speech["initial_stage"],"babble")
+        self.assertEqual(speech["progression"],"human_review_required")
+        self.assertEqual(speech["practice_modality"],"text_only")
 
     def test_perception_is_text_only_and_does_not_echo_query(self):
         report=PerceptionEngine.observe("Vì sao tác phẩm này có nhiều cách hiểu?")
