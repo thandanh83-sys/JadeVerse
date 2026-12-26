@@ -726,14 +726,15 @@ class MocLocalAgentTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "phải là object JSON"):
             self.agent.ingest_all(data_root)
 
-    def test_ask_emits_versioned_evidence_contract_and_preserves_unverified_identity(self):
+    def test_ask_emits_versioned_evidence_contract_and_preserves_source_identity(self):
+        self.agent.ingest(self.corpus, source_root=self.root)
         result = self.agent.ask("Bài thơ A")
         contract = result.evidence_contract
         self.assertEqual(contract["version"], "moc.evidence.v1")
         self.assertEqual(contract["status"], "available")
         self.assertIn("bai-tho-a", contract["selectedIds"])
         item = next(value for value in contract["items"] if value["id"] == "bai-tho-a")
-        self.assertEqual(item["identityStatus"], "missing_provenance")
+        self.assertEqual(item["identityStatus"], "verified")
         self.assertFalse(item["contentVerified"])
         self.assertEqual(result.reasoning_trace["evidence_contract"], contract)
 

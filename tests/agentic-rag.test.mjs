@@ -114,7 +114,7 @@ test('RagEngine applies the agentic plan and records bounded retrieval assessmen
     engine.retrieve = async (_query, options) => {
         received = options;
         return {
-            records: [{ id: 'work-a', title: 'Tác phẩm A', type: 'tinh-hoa', data: { title: 'Tác phẩm A' } }],
+            records: [{ id: 'work-a', title: 'Tác phẩm A', type: 'tinh-hoa', sourcePath: 'van/work-a.json', contentSourcePath: 'van/work-a.txt', contentSourceType: 'original-text', content: 'Văn bản gốc.', data: { title: 'Tác phẩm A', referenceStatus: 'verified', contentReferenceStatus: 'verified' } }],
             assessment: { decision: 'synthesize', recordCount: 1, usefulRecordCount: 1 }
         };
     };
