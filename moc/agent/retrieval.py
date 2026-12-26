@@ -637,14 +637,15 @@ class MocKnowledgeIndex:
         phrase_tokens = tokenize_text(query)
         body_phrase_ids: set[str] = set()
         if len(phrase_tokens) >= 2:
-            width = len(phrase_tokens)
-            for row in rows:
-                body_tokens = tokenize_text(str(row["body"] or ""))
-                if any(
-                    body_tokens[index:index + width] == phrase_tokens
-                    for index in range(max(0, len(body_tokens) - width + 1))
-                ):
-                    body_phrase_ids.add(str(row["id"]))
+            # SQLite performs the exact Unicode substring scan in C; avoid
+            # re-tokenizing every long poem in Python on every query.
+            body_phrase_ids = {
+                str(row["id"])
+                for row in self.conn.execute(
+                    "SELECT id FROM knowledge WHERE instr(lower(COALESCE(body,'')), lower(?)) > 0",
+                    (query,),
+                ).fetchall()
+            }
             candidate_ids.update(body_phrase_ids)
             candidate_rows = [
                 row for row in rows if str(row["id"]) in candidate_ids
