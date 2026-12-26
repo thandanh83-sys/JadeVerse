@@ -280,7 +280,6 @@ export class RagEngine {
                 const relationFields = seed.type === 'tinh-hoa'
                     ? [
                         ['author', 'written_by'],
-                        ['attributedAuthors', 'traditional_attribution'],
                         ['collectiveAuthors', 'collective_authorship'],
                         ['collectionSubjects', 'collection_subject'],
                         ['sourceWork', 'source_work'],
@@ -288,7 +287,6 @@ export class RagEngine {
                     ]
                     : [
                         ['works', 'wrote'],
-                        ['attributedWorks', 'traditional_attribution'],
                         ['collections', 'collection'],
                         ['collectiveWorks', 'collective_authorship']
                     ];
