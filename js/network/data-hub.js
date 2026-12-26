@@ -829,7 +829,7 @@ export const DataHub = {
             const sourceReferences = Array.isArray(data.sourceReferences) ? data.sourceReferences : [];
             const sourceUrl = typeof data.sourceUrl === 'string' && data.sourceUrl.trim()
                 ? data.sourceUrl.trim()
-                : (sourceReferences.find(value => typeof value === 'string' && /^https?:\\/\\//i.test(value)) || '');
+                : (sourceReferences.find(value => typeof value === 'string' && (value.startsWith('https://') || value.startsWith('http://'))) || '');
             return {
                 id: metadata.id,
                 title,
