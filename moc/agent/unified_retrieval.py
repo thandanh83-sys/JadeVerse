@@ -33,7 +33,7 @@ RELATIONSHIP_QUERY = re.compile(
 )
 IDENTIFIER = re.compile(r"\b[A-Za-z_][A-Za-z0-9_]{2,}\b")
 FOLLOW_UP_QUERY = re.compile(
-    r"\b(con|ba|ong|ay|do|nua|them|tiep|another|those|that|them|it)\b"
+    r"\b(con|ba|ong|ay|do|nua|them|khac|tiep|another|other|those|that|them|it)\b"
 )
 GENERIC_RETRIEVAL_TERMS = frozenset({
     "tac", "pham", "bai", "tho", "van", "noi", "dung", "tim",
@@ -742,7 +742,7 @@ class UnifiedRetrieval:
         if not query_tokens:
             return []
         rows = self.db.execute("""
-            SELECT id,query,answer,intent,created_at FROM turns
+            SELECT id,query,answer,intent,evidence_ids,created_at FROM turns
             ORDER BY id DESC LIMIT 100
         """).fetchall()
         candidates = []
@@ -812,9 +812,22 @@ class UnifiedRetrieval:
         branch_latency["conversation_context_ms"] += (perf_counter() - branch_started) * 1000.0
         contextual_query_used = False
         contextual_query_source_turn = None
+        excluded_prior_work_ids: set[str] = set()
         if conversation and FOLLOW_UP_QUERY.search(normalize_text(raw_query)):
             context_record = conversation[0].get("record", {})
             if isinstance(context_record, Mapping):
+                if re.search(r"\b(khac|nua|them|another|other)\b", normalize_text(raw_query)):
+                    evidence_ids = context_record.get("evidence_ids", [])
+                    if isinstance(evidence_ids, str):
+                        try:
+                            evidence_ids = json.loads(evidence_ids)
+                        except (TypeError, ValueError, json.JSONDecodeError):
+                            evidence_ids = []
+                    if isinstance(evidence_ids, list):
+                        for evidence_id in evidence_ids:
+                            value = str(evidence_id or "").strip()
+                            if value:
+                                excluded_prior_work_ids.add(value.rsplit("#", 1)[-1])
                 context_text = " ".join((
                     str(context_record.get("query") or ""),
                     str(context_record.get("answer") or ""),
@@ -887,6 +900,8 @@ class UnifiedRetrieval:
                 item, route["query_variants"],
                 relationship_mode=route["relationship_mode"],
             )
+            and str(item.get("canonical_id") or "").rsplit("#", 1)[-1]
+                not in excluded_prior_work_ids
         ]
         literary.sort(key=lambda item: (item["tier"], -q10(item["score"], 6), item["canonical_id"]))
         internal.sort(key=lambda item: (item["tier"], -q10(item["score"], 6), item["canonical_id"]))
@@ -976,6 +991,7 @@ class UnifiedRetrieval:
                 "multi_query_count": len(route["query_variants"]),
                 "contextual_query_used": contextual_query_used,
                 "contextual_query_source_turn": contextual_query_source_turn,
+                "excluded_prior_work_ids": sorted(excluded_prior_work_ids),
                 "dedup_ratio": duplicates / branch_observations if branch_observations else 0.0,
                 # DataHub is a metadata/content hydrator, not a second candidate ranker.
                 # Recall gain requires a labelled baseline/ground-truth evaluation;
