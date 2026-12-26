@@ -49,7 +49,7 @@ Lưu quyết định ngoài Store v1.2, theo JSONL hoặc một tệp review có
     {
       "path": "data/đường-dẫn-thực-tế.json",
       "record_id": "ID bản ghi nguồn",
-      "field_or_span": "trường hoặc đoạn đã kiểm tra",
+      "field_or_span": "JSON path như note, content.body, versions/0/text; có thể dùng note[0:80] cho span ký tự",
       "excerpt": "Đoạn trích nguyên văn tối đa 500 ký tự",
       "excerpt_sha256": "SHA-256 của đoạn trích nguyên văn"
     }
@@ -58,6 +58,8 @@ Lưu quyết định ngoài Store v1.2, theo JSONL hoặc một tệp review có
   "conflict_status": "none | unresolved"
 }
 ```
+
+**Cú pháp `field_or_span` được validator chấp nhận:** tên trường cấp một (ví dụ `body`), đường dẫn lồng nhau dùng dấu chấm hoặc dấu gạch chéo (ví dụ `content.body`, `versions/0/text`, `/content/body`), chỉ số mảng bằng `[0]`, và span chuỗi bằng `field[start:end]`. Excerpt phải xuất hiện trong đúng giá trị được trỏ tới; excerpt nằm ở trường khác của cùng record sẽ bị từ chối.
 
 Không điền tên reviewer, thời gian, excerpt hash hoặc quyết định hộ người duyệt. Không commit ledger có các giá trị placeholder như một quyết định thật. Nếu thay đổi snapshot corpus/artifact, phải rà soát lại những quyết định phụ thuộc vào nguồn đã đổi.
 

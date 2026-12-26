@@ -121,6 +121,24 @@ class MocGraphReviewContractTests(unittest.TestCase):
         report = validate_graph_review_ledger(self.queue, [row], self.root)
         self.assertIn("source_excerpt_not_in_cited_record", {item["code"] for item in report["errors"]})
 
+    def test_excerpt_must_be_in_the_declared_field(self):
+        row = self.review_row()
+        row["source_refs"][0]["field_or_span"] = "author"
+        report = validate_graph_review_ledger(self.queue, [row], self.root)
+        self.assertIn("source_excerpt_not_in_cited_field", {item["code"] for item in report["errors"]})
+
+    def test_missing_declared_field_is_rejected(self):
+        row = self.review_row()
+        row["source_refs"][0]["field_or_span"] = "content.missing"
+        report = validate_graph_review_ledger(self.queue, [row], self.root)
+        self.assertIn("source_field_not_found", {item["code"] for item in report["errors"]})
+
+    def test_character_span_field_reference_is_supported(self):
+        row = self.review_row()
+        row["source_refs"][0]["field_or_span"] = f"note[0:{len(self.excerpt)}]"
+        report = validate_graph_review_ledger(self.queue, [row], self.root)
+        self.assertTrue(report["ok"], report["errors"])
+
     def test_source_reference_must_match_record_endpoint_of_edge(self):
         document = {
             "id": "work-a", "author": "Tác giả A", "note": self.excerpt,
