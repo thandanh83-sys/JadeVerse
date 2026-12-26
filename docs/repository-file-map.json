@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 653,
     "directoryCount": 106,
-    "referenceEdgeCount": 2086,
+    "referenceEdgeCount": 2087,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -1216,8 +1216,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 2785,
-      "sha256": "6cd94c52e6876ed09bbcbce00ab2d970107e9e14cbd64c5324adc1f33f36882e"
+      "bytes": 2947,
+      "sha256": "4c3e0cc6c88016ccac5fab2d30279e9215a732e4180ea0188044b17df8f42014"
     },
     {
       "id": "file:./.github/workflows/deploy.yml",
@@ -10603,6 +10603,12 @@
       "to": "file:./tests/browser-smoke.mjs",
       "relation": "workflow-path-literal",
       "specifier": "tests/browser-smoke.mjs"
+    },
+    {
+      "from": "file:./.github/workflows/browser-e2e.yml",
+      "to": "file:./tests/service-worker-cache.test.mjs",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/service-worker-cache.test.mjs"
     },
     {
       "from": "file:./.github/workflows/deploy.yml",
