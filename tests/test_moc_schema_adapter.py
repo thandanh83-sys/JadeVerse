@@ -41,7 +41,7 @@ class RepositorySchemaAdapterTests(unittest.TestCase):
                 nam = store.db.execute(
                     "SELECT * FROM knowledge WHERE id LIKE '%#nam-quoc-son-ha'"
                 ).fetchone()
-                self.assertEqual(nam["author"], "Nguyễn Trãi")
+                self.assertEqual(nam["author"], "Nguyễn Trãi (tác phẩm được gán)")
                 self.assertIn("Nam quốc sơn hà", nam["body"])
                 self.assertEqual(nam["status"], "verified")
                 self.assertEqual(nam["completeness"], "complete")
