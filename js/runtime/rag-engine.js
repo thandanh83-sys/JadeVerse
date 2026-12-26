@@ -7,6 +7,7 @@ import { SmartInputParser } from '../ai/smart-input-parser.js';
 import { getNativeMocCore } from './moc-core.js';
 import { AgenticRagPlanner } from './agentic-rag.js';
 import { stripHtml } from '../utils.js';
+import { resolveRightsStatus } from './rights-policy.js';
 
 export function buildEvidenceContract(records = [], status = 'available') {
  const rows = Array.isArray(records) ? records : [];
@@ -20,10 +21,7 @@ export function buildEvidenceContract(records = [], status = 'available') {
    : /catalog[_-]reference[_-]only/.test(rawStatus) ? 'metadata_only'
    : (/(complete|incomplete|verified|unverified|transcribed)/.test(rawStatus) ? 'available' : 'unknown');
   const rightsNote = row.rightsNote || row.rights_note || data.rightsNote || data.rights_note || data.license || null;
-  const explicitRightsStatus = String(row.rightsStatus || row.rights_status || data.rightsStatus || data.rights_status || '').toLowerCase();
-  const rightsStatus = ['restricted', 'public_domain', 'licensed', 'permission_granted', 'unknown'].includes(explicitRightsStatus)
-   ? explicitRightsStatus
-   : (/copyright[_-]restricted/.test(rawStatus) ? 'restricted' : (rightsNote ? 'declared' : 'unknown'));
+  const rightsStatus = resolveRightsStatus(row, data);
   const sourceId = row.sourceId || data.id || row.id;
   const sourcePath = row.sourcePath || data.file || data.sourcePath || data.source_path || null;
   const repositoryPath = row.repositoryPath || data.repositoryPath || data.repository_path || null;

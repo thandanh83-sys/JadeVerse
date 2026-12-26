@@ -3,6 +3,7 @@ import { LiteraryEngine } from '../ai/literary-engine.js';
 import { CapabilityEngine, SkillEngine } from '../ai/skills-engine.js';
 import { InputUnderstanding } from '../ai/input-understanding.js';
 import { formatWorkAttribution, isRecommendationWork, isVerifiedSingleAuthorAttribution } from '../ai/work-policy.js';
+import { canExportFullText, resolveRightsStatus } from './rights-policy.js';
 
 export const MOC_CORE_VERSION = '0.0.0';
 const MAX_RECORDS = 5;
@@ -40,37 +41,6 @@ function sourceReferences(value) {
         .slice(0, 10);
 }
 
-
-const RIGHTS_STATUSES = new Set(['public_domain', 'licensed', 'authorized', 'restricted', 'unknown']);
-const EXPORTABLE_RIGHTS = new Set(['public_domain', 'licensed', 'authorized']);
-
-function normalizeRightsStatus(value) {
-    const status = typeof value === 'string' ? value.trim().toLowerCase() : '';
-    if (status === 'permission_granted') return 'authorized';
-    if (status === 'public-domain' || status === 'public domain') return 'public_domain';
-    if (['copyright_restricted', 'copyright-restricted', 'full_text_not_mirrored_without_permission',
-        'reading_reference_only_copyright_restricted', 'restricted_read_only'].includes(status)) return 'restricted';
-    return RIGHTS_STATUSES.has(status) ? status : 'unknown';
-}
-
-function resolveRightsStatus(record, data) {
-    const explicit = data.rightsStatus ?? data.rights_status ?? record.rightsStatus ?? record.rights_status;
-    const normalized = normalizeRightsStatus(explicit);
-    if (normalized !== 'unknown') return normalized;
-    const sourceStatus = [
-        record.sourceStatus, record.source_status, record.recordStatus, record.contentReferenceStatus,
-        record.textStatus, data.sourceStatus, data.source_status, data.recordStatus,
-        data.externalTextStatus, data.contentReferenceStatus, data.textStatus
-    ].filter(value => typeof value === 'string').join(' ').toLowerCase();
-    if (/(copyright[_-]restricted|full_text_not_mirrored_without_permission|reading_reference_only_copyright_restricted)/.test(sourceStatus)) {
-        return 'restricted';
-    }
-    return 'unknown';
-}
-
-function canExportFullText(record) {
-    return Boolean(record && EXPORTABLE_RIGHTS.has(record.rightsStatus));
-}
 
 function normalizeRecord(record) {
     if (!record || typeof record !== 'object' || Array.isArray(record)) return null;
