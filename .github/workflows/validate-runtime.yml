@@ -17,6 +17,9 @@ on:
       - "tests/rag-context-forwarding.test.mjs"
       - "tests/rag-optional-moc.test.mjs"
       - "tests/om0/assistant.test.mjs"
+      - "moc/agent/**"
+      - "tests/test_moc_*.py"
+      - ".github/workflows/moc-local-agent.yml"
       - ".github/workflows/validate-runtime.yml"
   workflow_dispatch:
 
