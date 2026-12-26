@@ -348,7 +348,7 @@ class UnifiedRetrieval:
                 add(record_id, "bm25_mml", 2, final_score, "bm25_mml", row)
             if record_id in graph_ids:
                 add(record_id, "verified_graph", 2, final_score, "verified_graph", row)
-            if float(jaccard.get(record_id, 0.0)) > 0.0:
+            if record_id in candidates and float(jaccard.get(record_id, 0.0)) > 0.0:
                 add(record_id, "metadata_jaccard", 2, final_score, "metadata_jaccard", row)
             if lev_score > 0:
                 add(record_id, "lev_fallback", 3, final_score, "levenshtein", row)
@@ -357,9 +357,9 @@ class UnifiedRetrieval:
             aliases = _aliases(raw, row["aliases"] if "aliases" in row.keys() else "")
             q_norm = normalize_text(query)
             if q_norm and any(normalize_text(alias) == q_norm for alias in aliases):
-                add(record_id, "exact_alias", 2, max(final_score, 2.0), "alias", row)
+                add(record_id, "exact_alias", 2, final_score, "alias", row)
             elif q_norm and any(q_norm in normalize_text(alias) for alias in aliases if normalize_text(alias)):
-                add(record_id, "partial_alias", 2, max(final_score, 1.0), "alias", row)
+                add(record_id, "partial_alias", 2, final_score, "alias", row)
 
         q_path = normalize_path(query)
         if q_path:
