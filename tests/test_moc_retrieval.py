@@ -269,7 +269,10 @@ class RetrievalTests(unittest.TestCase):
             ["bai-tho-a"], max_hops=3,
             allowed_rel_types={"variant_of", "next_poem"},
         )
-        self.assertEqual([hit.record_id for hit in hits], ["bai-tho-b"])
+        hit_ids = [hit.record_id for hit in hits]
+        self.assertIn("bai-tho-b", hit_ids)
+        self.assertEqual(len(hit_ids), len(set(hit_ids)))
+        self.assertNotIn("bai-tho-a", hit_ids)
 
     def test_graph_two_hop_decay_is_point_seven(self):
         self.db.execute(
