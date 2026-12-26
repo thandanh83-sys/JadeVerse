@@ -215,3 +215,37 @@ test('RagEngine resolves an exact file path before title search and hydrates ver
     assert.match(master, /methods: \['resolveIdFromPath', 'resolveIdFromQuery'/);
     assert.match(master, /resolveIdFromPath: \(\.\.\.args\) => invokeSync\('data-hub', 'resolveIdFromPath', args\)/);
 });
+
+
+test('Agentic RAG consumes the structured Input Understanding query, intent, reference and entities', () => {
+    const plan = AgenticRagPlanner.plan('Còn nghệ thuật thì sao?', {
+        retrievalQuery: 'Còn nghệ thuật thì sao?',
+        inputIntent: 'analyze',
+        inputFocus: 'rhetoric',
+        normalizedQuery: 'con nghe thuat thi sao',
+        coreKeyword: 'nghe thuat',
+        facetQuery: 'nghe thuat',
+        targetEntity: { id: 'truyen-kieu', name: 'Truyện Kiều' },
+        inputEntities: [
+            { id: 'truyen-kieu', name: 'Truyện Kiều', group: 'tinh-hoa' },
+            { id: 'tac-gia-nguyen-du', name: 'Nguyễn Du', group: 'ky-tai' }
+        ],
+        inputReference: { resolved: true, primaryId: 'truyen-kieu' },
+        inputAmbiguity: { detected: false }
+    });
+
+    assert.equal(plan.intent, 'analysis', 'the Input Parser intent must override weaker lexical reclassification');
+    assert.equal(plan.targetEntity.id, 'truyen-kieu');
+    assert.equal(plan.input.intent, 'analyze');
+    assert.equal(plan.input.focus, 'rhetoric');
+    assert.equal(plan.input.referenceResolved, true);
+    assert.equal(plan.input.ambiguous, false);
+    assert.ok(plan.queryVariants[0].includes('Truyện Kiều'), 'follow-up retrieval must retain the resolved work');
+    assert.ok(plan.queryVariants.some(query => query.includes('nghe thuat')), 'retrieval must include the extracted core/facet query');
+    assert.ok(plan.queryVariants.length <= 2);
+});
+
+test('Agentic RAG maps source-verification and comparison intents from Input Understanding', () => {
+    assert.equal(AgenticRagPlanner.plan('Kiểm tra nguồn', { inputIntent: 'SOURCE_VERIFICATION' }).intent, 'source');
+    assert.equal(AgenticRagPlanner.plan('Đối chiếu hai tác phẩm', { inputIntent: 'compare' }).intent, 'comparison');
+});
