@@ -354,6 +354,7 @@ test('Evidence Contract v2 carries canonical identity, source and rights status'
         content: 'Câu thơ gốc',
         contentSourcePath: 'data/thi-ca/poem-a.txt',
         contentSourceType: 'original-text',
+        rightsStatus: 'public_domain',
         rightsNote: 'Public domain',
         sourceReferences: ['https://example.org/source']
     }]);
@@ -366,7 +367,7 @@ test('Evidence Contract v2 carries canonical identity, source and rights status'
     assert.equal(item.identity_status, 'verified');
     assert.equal(item.source_status, 'available');
     assert.equal(item.content_status, 'original_text_verified');
-    assert.equal(item.rights_status, 'declared');
+    assert.equal(item.rights_status, 'public_domain');
     assert.equal(item.content_verified, true);
     assert.equal(item.provenance.source_path, 'thi-ca/poem-a.json');
 });
@@ -498,4 +499,24 @@ test('Shared moc.input.v2 parity fixture: browser parser follows the shared cont
         assert.ok(Array.isArray(contract.entities));
         assert.ok(Array.isArray(contract.query_variants));
     }
+});
+
+
+test('Evidence Contract v2 does not treat a rights note as export permission', () => {
+    const contract = buildEvidenceContract([{
+        id: 'poem-rights-note-only',
+        content: 'Văn bản nguồn.',
+        rightsNote: 'Public domain',
+        license: 'CC-BY'
+    }]);
+    assert.equal(contract.items[0].rights_status, 'unknown');
+});
+
+test('Evidence Contract v2 normalizes legacy permission_granted status', () => {
+    const contract = buildEvidenceContract([{
+        id: 'poem-authorized',
+        rightsStatus: 'permission_granted',
+        content: 'Văn bản được cho phép sử dụng.'
+    }]);
+    assert.equal(contract.items[0].rights_status, 'authorized');
 });

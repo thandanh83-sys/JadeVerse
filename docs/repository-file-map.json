@@ -8343,8 +8343,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 29114,
-      "sha256": "1b4eeab6db50e7c47ef6b23d34260bf48dbef35b112cbe53d3af254c4ba28a45"
+      "bytes": 31743,
+      "sha256": "7bbe2ae3ba77cd263d395911577e980af514253263e884ab436b92366d7a79ff"
     },
     {
       "id": "file:./js/runtime/rag-engine.js",
@@ -9491,8 +9491,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 5019,
-      "sha256": "ae1dec5996da5f845ff08116aa60a3b666a3e4dff34a86a45aae0f6bc27ea9e7"
+      "bytes": 7974,
+      "sha256": "f74468274da25d6aa53a18a23a644448063834227162381ccb45c5ccbdc01b88"
     },
     {
       "id": "file:./tests/moc-core.test.mjs",
