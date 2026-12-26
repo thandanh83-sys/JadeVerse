@@ -28,8 +28,7 @@ MAX_CONVERSATION = 5
 MAX_UNIFIED_RESULTS = MAX_LITERARY + MAX_INTERNAL + MAX_CONVERSATION
 MAX_QUERY_VARIANTS = 3
 RELATIONSHIP_QUERY = re.compile(
-    r"\b(lien he|quan he|relationship|path|duong di|ket noi|"
-    r"tac gia|tac pham|the loai|phien ban)\b"
+    r"\b(lien he|quan he|relationship|path|duong di|ket noi|graph|do thi)\b"
 )
 IDENTIFIER = re.compile(r"\b[A-Za-z_][A-Za-z0-9_]{2,}\b")
 FOLLOW_UP_QUERY = re.compile(
