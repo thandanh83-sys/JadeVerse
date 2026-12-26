@@ -23,6 +23,8 @@ def main() -> int:
                         help="Thư mục dữ liệu gốc, mặc định: data")
     parser.add_argument("--ingest-repository", action="store_true",
                         help="Đọc/index mã nguồn và tài liệu repository vào kho nội bộ tách biệt")
+    parser.add_argument("--reflect-repository", action="store_true",
+                        help="Đọc toàn bộ file Git-tracked rồi suy ngẫm cấu trúc qua 4 lượt; chỉ đọc, không thực thi")
     parser.add_argument("--repository-root", default=".",
                         help="Thư mục repository gốc, mặc định: .")
     parser.add_argument("--stats", action="store_true", help="Hiển thị thống kê local")
@@ -96,7 +98,7 @@ def main() -> int:
             serve_local_agent(agent, host=args.host, port=args.port, allowed_origins=args.allowed_origin)
             return 0
         explicit_action = (
-            args.ingest or args.ingest_all or args.ingest_repository or args.stats
+            args.ingest or args.ingest_all or args.ingest_repository or args.reflect_repository or args.stats
             or args.evaluate_retrieval or args.evaluate_datahub_ablation
             or args.self_model or args.memory_audit or args.learning_audit
             or args.growth_report or args.growth_plan or args.growth_review
@@ -116,6 +118,9 @@ def main() -> int:
             print(json.dumps(agent.ingest_all(args.data_root), ensure_ascii=False, indent=2))
         if args.ingest_repository:
             print(json.dumps(agent.ingest_repository(args.repository_root),
+                             ensure_ascii=False, indent=2))
+        if args.reflect_repository:
+            print(json.dumps(agent.reflect_repository(args.repository_root),
                              ensure_ascii=False, indent=2))
         if args.stats:
             print(json.dumps(agent.stats(), ensure_ascii=False, indent=2))
