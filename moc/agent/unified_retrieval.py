@@ -321,6 +321,8 @@ class UnifiedRetrieval:
         self.index = literary_index
         self.feedback_counts_provider = feedback_counts_provider
         self.now_provider = now_provider
+        self.last_datahub_query_constraints: list[str] = []
+        self.last_datahub_metadata_candidate_ids: list[str] = []
         self._ensure_schema()
 
     @property
@@ -1029,6 +1031,7 @@ class UnifiedRetrieval:
                     continue
                 if any(phrase_in_query(value) for value in values if value not in (None, "")):
                     query_constraints.add(field_name)
+        self.last_datahub_query_constraints = sorted(query_constraints)
 
         output: list[dict[str, Any]] = []
         for row in rows:
@@ -1118,6 +1121,9 @@ class UnifiedRetrieval:
         output.sort(key=lambda item: (
             item["tier"], -q10(item["score"], 6), item["canonical_id"]
         ))
+        self.last_datahub_metadata_candidate_ids = [
+            str(item.get("canonical_id") or "") for item in output
+        ]
         return output
 
     def _internal_lane(self, query: str) -> list[dict[str, Any]]:
@@ -1702,6 +1708,8 @@ class UnifiedRetrieval:
                 "recall_gain_from_datahub": None,
                 "recall_gain_status": "not_measured_without_ground_truth",
                 "datahub_enabled": self.include_datahub_metadata,
+                "datahub_query_constraints": list(self.last_datahub_query_constraints),
+                "datahub_metadata_candidate_ids": list(self.last_datahub_metadata_candidate_ids),
                 "candidate_observations_before_dedup": branch_observations,
                 "unique_candidates_after_dedup": len(unique_keys),
                 "datahub_enriched_candidates": sum(
