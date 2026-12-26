@@ -335,6 +335,20 @@ class UnifiedRetrieval:
         if not isinstance(record, Mapping):
             record = {}
 
+        source_path = str(
+            item.get("source_path") or item.get("repository_path")
+            or item.get("canonical_id") or ""
+        ).replace("\\", "/").casefold()
+        query_specificity = max(
+            (len(set(tokenize_text(variant)) - GENERIC_RETRIEVAL_TERMS)
+             for variant in query_variants),
+            default=0,
+        )
+        if "/tu-dien/" in ("/" + source_path.lstrip("/")) and query_specificity >= 4:
+            # Dictionary entries may answer short lexical lookups, but must not
+            # masquerade as literary source evidence for a multi-token verse.
+            return False
+
         # Only genuinely exact anchors bypass lexical evidence checks.
         # Store exact-score candidates can also arise from a title embedded in
         # a longer query (e.g. "Truyện Kiều tập 99"), so verify the whole query.
