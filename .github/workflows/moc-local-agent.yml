@@ -18,6 +18,7 @@ on:
       - "tests/memory-dialogue-literary.test.mjs"
       - "tests/input-understanding-semantic-matrix.test.mjs"
       - "tests/language-adaptation-benchmark.test.mjs"
+      - "tests/moc-ledger-and-cancellation.test.mjs"
       - "tests/data-hub-rag-search.test.mjs"
       - "tests/rag-context-forwarding.test.mjs"
       - "tests/rag-optional-moc.test.mjs"
@@ -56,6 +57,7 @@ jobs:
           tests/memory-dialogue-literary.test.mjs
           tests/input-understanding-semantic-matrix.test.mjs
           tests/language-adaptation-benchmark.test.mjs
+          tests/moc-ledger-and-cancellation.test.mjs
       - name: Test Mộc internal defensive skills
         run: python -m unittest discover -s tests -p "test_moc_security_skills.py" -v
       - name: Test Mộc local agent
