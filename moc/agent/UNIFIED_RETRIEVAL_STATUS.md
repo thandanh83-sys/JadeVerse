@@ -64,6 +64,41 @@ ground-truth dataset. The runtime reports DataHub recall gain as
 `null / not_measured_without_ground_truth`; it must not fabricate a zero or
 a positive gain.
 
+## First GitHub benchmark run — seed set only
+
+Run: https://github.com/thandanh83-sys/JadeVerse/actions/runs/51892796081  
+Commit under test: `6bf12a673e20a003a96e644d9886444703c6682a`  
+Artifact: `moc-retrieval-benchmark-report` (30-day retention).
+
+The workflow ingested 618 literary records (314 files read; 49 empty
+placeholders skipped) and evaluated 8 exact-title queries. The benchmark labels
+use full source-specific canonical IDs (`path#id`), so multiple catalog,
+analysis and text representations of the same work are separately relevant.
+
+Observed seed metrics:
+
+| Metric | Result |
+|---|---:|
+| MRR | 1.000 |
+| Coverage | 1.000 |
+| Zero-evidence rate | 0.000 |
+| Recall@1 | 0.375 |
+| Recall@3 / @5 / @8 | 1.000 |
+| Precision@1 | 1.000 |
+| Precision@3 | 0.917 |
+| Precision@5 | 0.550 |
+| Precision@8 | 0.344 |
+| NDCG@1 / @3 / @5 / @8 | 1.000 |
+| Mean latency | 308.29 ms |
+| Median latency | 339.70 ms |
+| Maximum latency | 371.03 ms |
+
+These results are an exact-title smoke baseline, not a representative quality
+claim. The labels are source-record-level and deliberately count each
+source-specific representation; the 8 queries do not test paraphrase, typo,
+long-tail, graph, cross-turn or adversarial retrieval. DataHub recall gain
+remains unmeasured because a no-DataHub paired baseline has not yet been run.
+
 ## Store v1.2 freeze
 
 `moc/agent/store.py` remains the sole literary scoring implementation.
