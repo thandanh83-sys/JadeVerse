@@ -330,7 +330,7 @@ def evaluate_retrieval(
         "metrics": aggregate,
         "cases": per_case,
         "ground_truth_required": True,
-        "identity_policy": "same_literary_record_must_match_id_and_explicit_path",
+        "identity_policy": "same_literary_record_must_match_id_and_at_least_one_path",
         "path_policy": "exact_path_or_explicit_data_root_prefix_only",
         "ranking_modified": False,
     }
