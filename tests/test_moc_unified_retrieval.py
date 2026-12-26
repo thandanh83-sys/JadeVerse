@@ -8,7 +8,10 @@ from pathlib import Path
 from unittest.mock import patch
 
 from moc.agent.local_agent import LocalStore
-from moc.agent.unified_retrieval import normalize_path, path_parts, UnifiedRetrieval
+from moc.agent.unified_retrieval import (
+    normalize_path, path_parts, UnifiedRetrieval, _collapse_literary_records,
+    _literary_source_type, _requested_source_types,
+)
 
 
 class UnifiedRetrievalTests(unittest.TestCase):
@@ -139,6 +142,64 @@ class UnifiedRetrievalTests(unittest.TestCase):
                 "traditional_attribution_disputed",
             )
             self.assertNotIn("datahub_author", item["matched_branches"])
+
+    def test_explicit_multi_source_query_keeps_each_requested_source_copy(self):
+        def item(source_type, score):
+            paths = {
+                "text": "data/van/tac-pham/van-ban/thi-ca/tu-tinh.json",
+                "assessment": "data/van/tac-pham/danh-gia/thi-ca/tu-tinh.json",
+                "catalog": "data/van/tac-pham/danh-muc.json",
+                "classification": "data/van/tac-pham/danh-gia/phan-loai/tac-pham-co-tac-gia.json",
+            }
+            path = paths[source_type]
+            return {
+                "canonical_id": f"{path}#tu-tinh",
+                "source_path": path,
+                "matched_branches": ["bm25_mml"],
+                "tier": 1,
+                "score": score,
+            }
+
+        items = [
+            item("text", 1.0),
+            item("assessment", 0.9),
+            item("catalog", 0.8),
+            item("classification", 5.0),
+        ]
+        query = "thông tin đánh giá và toàn văn Tự Tình (bài II)"
+        requested = _requested_source_types(query)
+        self.assertEqual(requested, ("assessment", "text"))
+        result = _collapse_literary_records(
+            items, lambda candidate: "work:tu-tinh", requested
+        )
+        self.assertEqual(
+            {_literary_source_type(candidate) for candidate in result},
+            {"assessment", "text", "catalog"},
+        )
+        self.assertEqual(len(result), 3)
+
+    def test_generic_and_single_facet_queries_still_choose_one_source_per_work(self):
+        items = [
+            {
+                "canonical_id": "data/van/tac-pham/van-ban/thi-ca/tu-tinh.json#tu-tinh",
+                "source_path": "data/van/tac-pham/van-ban/thi-ca/tu-tinh.json",
+                "matched_branches": ["bm25_mml"], "tier": 1, "score": 1.0,
+            },
+            {
+                "canonical_id": "data/van/tac-pham/danh-gia/thi-ca/tu-tinh.json#tu-tinh",
+                "source_path": "data/van/tac-pham/danh-gia/thi-ca/tu-tinh.json",
+                "matched_branches": ["bm25_mml"], "tier": 1, "score": 0.9,
+            },
+        ]
+        identity = lambda candidate: "work:tu-tinh"
+        generic = _collapse_literary_records(items, identity, ())
+        assessment = _collapse_literary_records(
+            items, identity, _requested_source_types("đánh giá Tự Tình")
+        )
+        self.assertEqual(len(generic), 1)
+        self.assertEqual(_literary_source_type(generic[0]), "text")
+        self.assertEqual(len(assessment), 1)
+        self.assertEqual(_literary_source_type(assessment[0]), "assessment")
 
     def test_path_normalization_and_parts(self):
         self.assertEqual(normalize_path(r".\\DATA\\Van///File.JSON"), "DATA/Van/File.JSON")
