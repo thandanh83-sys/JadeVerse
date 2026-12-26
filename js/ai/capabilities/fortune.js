@@ -22,7 +22,7 @@
  *
  * 3. KHÔNG DÙNG TỪ PHÁN XÉT:
  *    - Không "tệ", "kém", "dở", "sai".
- *    - Chỉ dùng "Ta tự hỏi...", "Bạn thử xem...", "Có một gợi mở...".
+ *    - Chỉ dùng "Mộc tự hỏi...", "Bạn thử xem...", "Có một gợi mở...".
  *
  * 4. FALLBACK GRACEFUL:
  *    - Nếu năng lực con lỗi → vẫn trả về lời bình thiền vị từ fortune_texts.
@@ -257,8 +257,8 @@ function _getEmptyFortune(fortuneKey) {
             + 'Nhưng vẫn có một lời chiêm nghiệm dành cho Bạn:'),
         fortuneReflection: escapeHTML('Vạn sự tùy duyên. Mọi sự đến rồi đi, chỉ có tâm là ở lại.'),
         praiseCommentary: 'Cần thêm thời gian để cảm nhận trọn vẹn một áng văn.',
-        criticCommentary: 'Có một chiều sâu ta muốn cùng Bạn đào thêm.',
-        goiMoCommentary: 'Có một chiều sâu ta muốn cùng Bạn đào thêm.',
+        criticCommentary: 'Có một chiều sâu Mộc muốn cùng Bạn đào thêm.',
+        goiMoCommentary: 'Có một chiều sâu Mộc muốn cùng Bạn đào thêm.',
         adviceHtml: `
             <div style="margin-bottom: 10px;">
                 <span style="color: var(--accent-text); font-weight: 700;">Nên:</span>

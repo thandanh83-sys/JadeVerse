@@ -7261,8 +7261,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 14356,
-      "sha256": "41dc6b717aa039a9552d74df33e763b81474daff1f99b882e9d2f5f6d817fc87"
+      "bytes": 14365,
+      "sha256": "e63e89cd83dbb57fddb247fd1326a86e5d9bdb31caed812fbbfc91b8b943f834"
     },
     {
       "id": "file:./js/ai/capabilities/goi-mo.js",
@@ -8017,8 +8017,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 19858,
-      "sha256": "3d30e1c919e492e5d78689bb780a30a61c5ceab96455111ca2ea89fa90cc1072"
+      "bytes": 19867,
+      "sha256": "598340cc07a18868fc628870084d946ba3cb4ce9c0aec4583618875f1076798d"
     },
     {
       "id": "file:./js/ai/core.js",
@@ -8353,8 +8353,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 19143,
-      "sha256": "fce7ac4061bf2c049fb0f510ef6d5cb924421903fd833d0d447890a536bc42c2"
+      "bytes": 19162,
+      "sha256": "4ad35d91d65663fc45caa2e0c303df1080be10c26c1e408c44659cd03bf6ca41"
     },
     {
       "id": "file:./js/ai/work-policy.js",

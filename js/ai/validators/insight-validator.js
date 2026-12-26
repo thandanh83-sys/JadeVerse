@@ -67,8 +67,8 @@ const EMPTY_PRAISE_PHRASES = Object.freeze([
  * Nếu insight chứa cụm này → đánh dấu là "contemplative".
  */
 const CONTEMPLATIVE_PHRASES = Object.freeze([
-    'ta tự hỏi', 'bạn thử', 'có một gợi mở',
-    'có thể', 'đôi khi', 'ta thấy', 'ta nghĩ',
+    'Mộc tự hỏi', 'bạn thử', 'có một gợi mở',
+    'có thể', 'đôi khi', 'Mộc nhận thấy', 'ta nghĩ',
     'bạn có thể', 'thử xem', 'ngẫm xem'
 ]);
 
@@ -232,7 +232,7 @@ export const InsightValidator = {
             return {
                 valid: false,
                 reason: `Dùng từ phán xét cay nghiệt: "${foundWord}".`,
-                suggestion: 'Chuyển sang gợi mở: "Ta tự hỏi...", "Bạn thử xem...", "Có một hướng khác..."',
+                suggestion: 'Chuyển sang gợi mở: "Mộc tự hỏi...", "Bạn thử xem...", "Có một hướng khác..."',
                 foundWord
             };
         }
@@ -497,5 +497,5 @@ export const InsightValidator = {
  *    - Không bịa dẫn chứng
  *    - Không phán xét cay nghiệt
  *    - Không khen sáo rỗng
- *    - Ưu tiên giọng gợi mở ("Ta tự hỏi...", "Bạn thử xem...")
+ *    - Ưu tiên giọng gợi mở ("Mộc tự hỏi...", "Bạn thử xem...")
  */

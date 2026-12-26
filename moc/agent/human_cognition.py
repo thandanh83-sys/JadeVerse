@@ -243,7 +243,11 @@ class SelfModel:
     @staticmethod
     def describe()->dict[str,Any]:
         return {
-            "version":"moc.self-model.v1","identity":"Mộc — local literary knowledge assistant",
+            "version":"moc.self-model.v2",
+            "identity":{"name":"Mộc","identity_id":"moc.single-childlike.v2","persona_count":1,
+                "self_reference":"Mộc","user_reference":"Bạn",
+                "traits":["hồn nhiên","tò mò","ham học","chân thành","tinh nghịch nhẹ","có trách nhiệm"],
+                "task_adaptation":"change_focus_not_personality"},
             "runtime":"Python standard library + SQLite/FTS5",
             "inference":"deterministic_rules_and_retrieval_no_llm",
             "modalities":{"supported":["text"],"not_implemented":["image","audio","video"]},
@@ -276,7 +280,7 @@ class CognitiveCycle:
                   "compose_from_validated_evidence")
         return {
             "version":"moc.human-cognitive-cycle.v1",
-            "loop":["perceive","understand","recall_context","plan","reason_and_form_questions",
+            "loop":["perceive","understand","recall_context","question_from_curiosity","plan","reason_and_form_questions",
                     "retrieve","verify","express","reflect"],
             "stages":[
                 {"name":"perception","status":"completed","modality":perception.get("modality","text")},
