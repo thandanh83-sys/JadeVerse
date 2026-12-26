@@ -6872,8 +6872,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 7779,
-      "sha256": "f89a3b7d7ba15d4c57baf42b2d0070f686032924e7cede71df368f5dcb95f9f0"
+      "bytes": 8026,
+      "sha256": "6ee32cc4b864a38a2e2cf24bcba41a7062b9377acee4ea31cf7260675714492e"
     },
     {
       "id": "file:./docs/ai-collaboration-protocol.md",
@@ -8049,8 +8049,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 15308,
-      "sha256": "ef3ab0f99e23bdf6858fa3ede08340f5189ab862232ad8d5ac015c4afc73497b"
+      "bytes": 15371,
+      "sha256": "052a6c08b2c440591d39a60fd98bd43bd6410d05dcc7e4e0970f6719875e6fb6"
     },
     {
       "id": "file:./js/ai/validators/insight-validator.js",
@@ -8525,8 +8525,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 92404,
-      "sha256": "de02593e7d067de99a2ff8fe82e1198e031dbed7fa22bf275ee8b06c1f7338c2"
+      "bytes": 92438,
+      "sha256": "0253abc3ab41d64449e02ead9af43bf7a30e9b79cf95224af922e1729eef2c99"
     },
     {
       "id": "file:./moc/agent/ranking.py",
@@ -9015,8 +9015,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 21556,
-      "sha256": "fd5344b9c4df7af12ecb7fe3de616cf2bd609deebc993d2ebb8a43b7874802d1"
+      "bytes": 21627,
+      "sha256": "0cd7106ac7aeab8a54d534c3301972db468d01d0ae1c9feb518e6c9bdfdb5760"
     },
     {
       "id": "file:./tests/answer-format.test.mjs",
@@ -10107,8 +10107,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 49868,
-      "sha256": "43e6a7dcc25c2b3488d5eff3fe9465cc2b492c23275ea023b0804c4a50ca7b46"
+      "bytes": 49939,
+      "sha256": "ae3056e40b61fe36effdb1b8eb0dd75150a41be642ce119a7b6df18832a77095"
     },
     {
       "id": "file:./tests/test_moc_retrieval.py",
