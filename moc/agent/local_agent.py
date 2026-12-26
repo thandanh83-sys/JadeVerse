@@ -195,7 +195,8 @@ def _evidence_source_ref(record: dict[str, Any]) -> dict[str, Any]:
         "source_excerpt_end_char": len(excerpt),
         "source_excerpt_sha256": hashlib.sha256(excerpt.encode("utf-8")).hexdigest(),
         "content_available": bool(body.strip()),
-        "content_verified": bool(body.strip()) and content_reference_status.strip().lower() == "verified",
+        "content_verified": bool(body.strip()) and identity_status == "verified"
+            and content_reference_status.strip().lower() == "verified",
         "content_reference_status": content_reference_status,
         "source_store": "sqlite_knowledge",
         "canonical_id": record_id,
