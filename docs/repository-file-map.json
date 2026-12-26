@@ -8483,8 +8483,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 28060,
-      "sha256": "f49cd0872f984bb1377e8d8bf27e986f508ba54bbd6c4ea2794a0816cb5d0f0d"
+      "bytes": 28860,
+      "sha256": "f7fdab03a8dc59ccee780679e2093a5b1057345cbc5eb42c958696c09eeb2114"
     },
     {
       "id": "file:./moc/agent/language.py",
@@ -10093,8 +10093,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 22500,
-      "sha256": "9b0a0218081522014ae6caddd96e899f6d44914985a97932864256b9cba7b708"
+      "bytes": 22630,
+      "sha256": "3e91bc959d21d9c354d1207a4215528e4be449e81223f82932337b968ef432b5"
     },
     {
       "id": "file:./tests/test_moc_schema_adapter.py",
