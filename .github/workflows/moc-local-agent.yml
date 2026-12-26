@@ -57,6 +57,7 @@ jobs:
           assert db.execute("SELECT 1 FROM internal_files WHERE path='js/runtime/rag-engine.js'").fetchone()
           print({"tracked_files": tracked, "internal_files_indexed": indexed,
                  "read_errors": skipped})
+          PY
       # Execute a real unified retrieval query against the freshly ingested corpus.
       - name: Run Mộc unified retrieval for Nguyễn Trãi
         run: |
@@ -92,5 +93,4 @@ jobs:
               }, ensure_ascii=False, indent=2))
           finally:
               agent.close()
-          PY
           PY
