@@ -20,7 +20,10 @@ const EXPECTED_CAPABILITIES = [
     'knowledge',
     'literature',
     'poetics',
-    'translation'
+    'translation',
+    'programming',
+    'math-simulator',
+    'visualization'
 ];
 
 test('Mộc có đúng một capability registry chuẩn và đủ các năng lực hiện hành', () => {
