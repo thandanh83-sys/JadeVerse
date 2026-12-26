@@ -1,5 +1,6 @@
 import hashlib
 import json
+import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
@@ -416,6 +417,66 @@ class MocLocalAgentTests(unittest.TestCase):
         self.assertEqual(snapshot, {"bai-tho-a": (1, 0)})
         unified = self.agent.unified_search("Bài thơ A")
         self.assertTrue(unified["literary_evidence"])
+
+
+    def test_legacy_feedback_migration_marks_unknown_version_without_fabricating(self):
+        database_path = self.root / "legacy-feedback.sqlite3"
+        db = sqlite3.connect(database_path)
+        db.executescript("""
+            CREATE TABLE knowledge(
+                id TEXT PRIMARY KEY,title TEXT NOT NULL,author TEXT,poem_number TEXT,
+                body TEXT,text_status TEXT,source_url TEXT,source_edition TEXT,
+                rights_note TEXT,raw_json TEXT NOT NULL,
+                record_kind TEXT NOT NULL DEFAULT 'literary_work'
+            );
+            CREATE TABLE turns(
+                id INTEGER PRIMARY KEY AUTOINCREMENT,query TEXT NOT NULL,
+                answer TEXT NOT NULL,intent TEXT NOT NULL,evidence_ids TEXT NOT NULL,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            );
+            CREATE TABLE feedback(
+                id INTEGER PRIMARY KEY AUTOINCREMENT,turn_id INTEGER,
+                rating TEXT NOT NULL,note TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            );
+            CREATE TABLE feedback_targets(
+                turn_id INTEGER NOT NULL,record_id TEXT NOT NULL,
+                rating TEXT NOT NULL,note TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE(turn_id,record_id)
+            );
+        """)
+        db.execute(
+            "INSERT INTO knowledge(id,title,author,body,text_status,raw_json) VALUES(?,?,?,?,?,?)",
+            ("bai-tho-a", "Bài thơ A", "Nguyễn Trãi", "Dòng một", "complete", "{}"),
+        )
+        db.execute(
+            "INSERT INTO turns(id,query,answer,intent,evidence_ids) VALUES(1,?,?,?,?)",
+            ("Bài thơ A", "Kết quả cũ", "lookup", json.dumps(["bai-tho-a"])),
+        )
+        db.execute(
+            "INSERT INTO feedback(turn_id,rating,note) VALUES(1,'good','legacy vote')"
+        )
+        db.commit()
+        db.close()
+
+        agent = MocLocalAgent(database_path)
+        try:
+            target = agent.store.db.execute(
+                "SELECT query_id,system_version,result_snapshot_sha256 FROM feedback_targets"
+            ).fetchone()
+            self.assertEqual(target["query_id"], "1")
+            self.assertIsNone(target["system_version"])
+            self.assertIsNone(target["result_snapshot_sha256"])
+            audit = agent.store.feedback_audit_report()
+            self.assertEqual(audit["missing_system_versions"], 1)
+            self.assertEqual(audit["missing_result_snapshots"], 1)
+            self.assertFalse(audit["ok"])
+            with self.assertRaisesRegex(ValueError, "lượt truy vấn"):
+                agent.store.add_feedback(None, "good")
+        finally:
+            agent.close()
+
 
     def test_feedback_latest_vote_per_record_is_reversible_and_persistent(self):
         self.agent.ingest(self.corpus)
