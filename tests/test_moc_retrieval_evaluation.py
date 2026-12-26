@@ -5,6 +5,39 @@ from moc.agent.evaluation import evaluate_retrieval
 
 class RetrievalEvaluationTests(unittest.TestCase):
 
+    def test_work_mode_uses_work_identity_for_mrr_and_query_hit_rate(self):
+        report = evaluate_retrieval(
+            lambda _query: {
+                "literary_evidence": [{
+                    "canonical_id": "work-a-text",
+                    "record": {
+                        "id": "work-a-text",
+                        "raw_json": '{"work_id":"work-a","sourcePath":"data/works/a-text.json"}',
+                    },
+                }],
+            },
+            [{
+                "query": "find work a",
+                "evidence_mode": "work",
+                "relevant_records": [{
+                    "id": "work-a-catalog",
+                    "work_id": "work-a",
+                    "path": "data/works/catalog.json",
+                }],
+            }],
+            k_values=(1, 3),
+        )
+        metrics = report["metrics"]
+        self.assertEqual(metrics["mrr"], 1.0)
+        self.assertEqual(metrics["work_mrr"], 1.0)
+        self.assertEqual(metrics["record_mrr"], 0.0)
+        self.assertEqual(metrics["hit_rate@1"], 1.0)
+        self.assertEqual(metrics["record_hit_rate@1"], 0.0)
+        self.assertEqual(metrics["work_hit_rate@1"], 1.0)
+        self.assertEqual(metrics["work_recall@1"], 1.0)
+        self.assertEqual(report["cases"][0]["first_relevant_work_rank"], 1)
+
+
     def test_multi_record_recall_is_distinct_from_query_hit_rate_and_mrr(self):
         report = evaluate_retrieval(
             lambda _query: {
