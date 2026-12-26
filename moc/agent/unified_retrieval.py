@@ -663,9 +663,22 @@ class UnifiedRetrieval:
                         output.append(value)
                 return output
 
+            author_values = collect(
+                row["author"] if "author" in columns else None, raw.get("author")
+            )
+            uncertain_author = any(marker in normalize_text(" ".join(map(str, author_values))) for marker in (
+                "quy thuoc", "tranh luan", "chua xac dinh", "nghi van",
+            ))
+            if uncertain_author or any(
+                marker in normalize_text(str(raw.get(key) or ""))
+                for key in ("authorshipStatus", "attributionStatus")
+                for marker in ("disputed", "uncertain", "contested")
+            ):
+                author_values = []
+
             return [
                 ("title", collect(row["title"], raw.get("title"))),
-                ("author", collect(row["author"] if "author" in columns else None, raw.get("author"))),
+                ("author", author_values),
                 ("genre", collect(
                     row["genre"] if "genre" in columns else None,
                     raw.get("genreIds"), raw.get("genre_ids"), raw.get("genre"),
