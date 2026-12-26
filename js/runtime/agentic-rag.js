@@ -93,7 +93,11 @@ export class AgenticRagPlanner {
         const input = typeof question === 'string' ? question.trim() : '';
         if (Array.from(input).length > 5000) throw new RangeError('MOC_INPUT_TOO_LONG');
         const contract = context?.requestContract && typeof context.requestContract === 'object' ? context.requestContract : {};
-        const intent = intentFromInput(context?.inputIntent || contract.intent, classifyIntent(input));
+        const suppliedIntent = context?.inputIntent || contract.intent;
+        const trustedIntent = typeof suppliedIntent === 'string'
+            && !['', 'search', 'lookup', 'general', 'unknown'].includes(suppliedIntent.trim().toLowerCase())
+            ? suppliedIntent : null;
+        const intent = intentFromInput(trustedIntent, classifyIntent(input));
         const targetEntity = safeEntity(context?.targetEntity)
             || safeEntity(context?.activeEntity);
         const retrievalCandidate = context?.retrievalQuery || contract.retrievalQuery;

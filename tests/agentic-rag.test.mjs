@@ -348,3 +348,11 @@ test('AgenticRagPlanner consumes canonical request-contract fields', () => {
     assert.equal(plan.retrievalQuery, 'Truyện Kiều');
     assert.equal(plan.input.normalizedQuery, contract.normalizedQuery);
 });
+
+
+test('Generic search intent from an upstream parser cannot override a specific planner intent', () => {
+    const plan = AgenticRagPlanner.plan('Nêu nội dung chính của tác phẩm', {
+        requestContract: { version: 'moc.input.v1', intent: 'search', retrievalQuery: 'Nêu nội dung chính của tác phẩm' }
+    });
+    assert.equal(plan.intent, 'summary');
+});
