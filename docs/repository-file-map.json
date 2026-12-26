@@ -8199,8 +8199,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 6660,
-      "sha256": "35f4555f5d346c41544ade6c4bfb3a4f1463302885de9b6c33a1f7923c3ea10e"
+      "bytes": 6666,
+      "sha256": "2d333c4bcd94d48315844f0a095c920a5055bde5919e417366aa5a0e4b2b2354"
     },
     {
       "id": "file:./js/ai/native-skills/a11y-audit.js",
@@ -8353,8 +8353,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 19162,
-      "sha256": "4ad35d91d65663fc45caa2e0c303df1080be10c26c1e408c44659cd03bf6ca41"
+      "bytes": 19191,
+      "sha256": "1a61bed3fe80349e3109102753d93d2c11c6229ddc974a12e7e08ea3d85ddcf0"
     },
     {
       "id": "file:./js/ai/work-policy.js",
