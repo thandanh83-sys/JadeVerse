@@ -29,9 +29,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 661,
+    "fileCount": 662,
     "directoryCount": 106,
-    "referenceEdgeCount": 2097,
+    "referenceEdgeCount": 2101,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -43,7 +43,7 @@
       "documentation": 17,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
-      "root-or-configuration": 42,
+      "root-or-configuration": 43,
       "styles": 6,
       "tests": 91
     },
@@ -65,12 +65,12 @@
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
-      "system-configuration": 40,
+      "system-configuration": 41,
       "system-maintenance": 12,
       "verification": 91,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 661
+    "filesWithMocFootprint": 662
   },
   "directories": [
     {
@@ -8427,8 +8427,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 22924,
-      "sha256": "c7d5073c7db5a9dacd6f9b9eb4ba26867f3a962dcebad16d042e206b11f451ac"
+      "bytes": 27114,
+      "sha256": "d4811b8c6983ce961795dc42fec658282f185a43980b3bbba9639f094351f97e"
     },
     {
       "id": "file:./moc/agent/UNIFIED_RETRIEVAL_STATUS.md",
@@ -8511,8 +8511,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 72830,
-      "sha256": "5736e5189037f62c1505a0adfdee74b9734d3610e49423a4e041483f1b7fbaea"
+      "bytes": 73223,
+      "sha256": "bf8f7d15baa4b57136bc6655314a3a77c3a2f6be3422a244a0e0da5c01bf2e67"
     },
     {
       "id": "file:./moc/agent/ranking.py",
@@ -8709,6 +8709,20 @@
       "format": "py",
       "bytes": 27647,
       "sha256": "36e73dbd7e36d24b6b4d743f6cad53466eb6113e438c97d93c5fe9e43a6b6d1e"
+    },
+    {
+      "id": "file:./moc/agent/tool_gateway.py",
+      "path": "./moc/agent/tool_gateway.py",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "py",
+      "bytes": 9183,
+      "sha256": "a3037937ff78ad48eb0bead27da4503a14a2145a1d18782ba18a68b5bfbf4df2"
     },
     {
       "id": "file:./moc/agent/unified_retrieval.py",
@@ -21547,6 +21561,18 @@
       "specifier": "tests/test_moc_retrieval.py"
     },
     {
+      "from": "file:./moc/agent/SYSTEM_COMPLETION_PLAN.md",
+      "to": "file:./tools/audit_moc_data_integrity.py",
+      "relation": "markdown-code-path",
+      "specifier": "tools/audit_moc_data_integrity.py"
+    },
+    {
+      "from": "file:./moc/agent/SYSTEM_COMPLETION_PLAN.md",
+      "to": "file:./tools/validate_moc_benchmark.py",
+      "relation": "markdown-code-path",
+      "specifier": "tools/validate_moc_benchmark.py"
+    },
+    {
       "from": "file:./moc/agent/UNIFIED_RETRIEVAL_STATUS.md",
       "to": "file:./data/van/tac-pham/van-ban/thi-ca/chinh-phu-ngam-khuc.json",
       "relation": "markdown-code-path",
@@ -21596,6 +21622,12 @@
     },
     {
       "from": "file:./moc/agent/local_agent.py",
+      "to": "file:./moc/agent/tool_gateway.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/tool_gateway.py"
+    },
+    {
+      "from": "file:./moc/agent/local_agent.py",
       "to": "file:./moc/agent/unified_retrieval.py",
       "relation": "python-import",
       "specifier": "moc/agent/unified_retrieval.py"
@@ -21623,6 +21655,12 @@
       "to": "file:./moc/agent/language.py",
       "relation": "python-import",
       "specifier": "moc/agent/language.py"
+    },
+    {
+      "from": "file:./moc/agent/tool_gateway.py",
+      "to": "file:./moc/agent/security.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/security.py"
     },
     {
       "from": "file:./moc/agent/unified_retrieval.py",
