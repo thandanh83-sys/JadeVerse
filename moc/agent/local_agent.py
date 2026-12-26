@@ -507,7 +507,16 @@ class LocalStore:
                     }]
                 else:
                     parsed = json.loads(path.read_text(encoding="utf-8"))
-                    items = parsed if isinstance(parsed, list) else [parsed]
+                    if isinstance(parsed, list):
+                        items = parsed
+                    elif isinstance(parsed, dict) and isinstance(parsed.get("records"), list):
+                        # Aggregate classification/catalogue files hold the
+                        # actual entities under "records". Index those stable
+                        # records individually instead of manufacturing one
+                        # generic record-1 for the entire container document.
+                        items = parsed["records"]
+                    else:
+                        items = [parsed]
                 if not items:
                     files_read += 1
                     continue
