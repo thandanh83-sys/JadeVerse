@@ -50,6 +50,7 @@ Lưu quyết định ngoài Store v1.2, theo JSONL hoặc một tệp review có
       "path": "data/đường-dẫn-thực-tế.json",
       "record_id": "ID bản ghi nguồn",
       "field_or_span": "trường hoặc đoạn đã kiểm tra",
+      "excerpt": "Đoạn trích nguyên văn tối đa 500 ký tự",
       "excerpt_sha256": "SHA-256 của đoạn trích nguyên văn"
     }
   ],
@@ -117,6 +118,19 @@ Validator xác minh đường dẫn phải nằm trong `data/`, file tồn tại
 - Workflow báo SUCCESS khi file 1.000 case chưa tồn tại có thể chỉ có nghĩa bước validation có điều kiện đã bỏ qua; phải đọc log xác nhận case count mới được nói benchmark đã chạy.
 - Một con số Recall/Precision không có reviewed labels không chứng minh chất lượng toàn corpus.
 - Phải báo cáo riêng record-level và work-level retrieval, abstention, false positives, latency, nhóm lỗi và cỡ mẫu.
+
+### Kiểm định ledger trước khi nhập vào quy trình kiểm soát
+
+Công cụ kiểm định độc lập: `tools/validate_moc_graph_review.py`.
+
+```bash
+python tools/validate_moc_graph_review.py \
+  --queue moc-graph-unverified-review.json \
+  --ledger moc-graph-review.jsonl \
+  --repo-root .
+```
+
+Thêm `--require-complete` để yêu cầu ledger có quyết định cho toàn bộ edge trong snapshot. Mặc định cho phép duyệt theo batch và báo số cạnh còn thiếu. Validator kiểm tra edge ID, hai endpoint, relationship, reviewer, timestamp có timezone, rationale, quyết định, path nguồn, excerpt nguyên văn và SHA-256; ledger sai hoặc thiếu không được chấp nhận. Exit code 0 là ledger hợp lệ theo schema, 1 là lỗi validation, 2 là lỗi đọc/JSON. Công cụ không sửa SQLite, không cập nhật `verified`, không ghi quyết định trở lại queue.
 
 ## 4. Cổng nghiệm thu sau khi review
 
