@@ -131,6 +131,8 @@ export class AgenticRagPlanner {
 
 const EVIDENCE_FIELDS = Object.freeze([
     'id', 'title', 'name', 'type', '_group', 'author', 'authors', 'authorId',
+    'sourcePath', 'contentPath', 'metadataPath', 'matchedPath', 'pathKind',
+    'contentSourcePath', 'contentSourceType',
     'nationality', 'era', 'period', 'date', 'the_loai', 'genres', 'genre',
     'loai_hinh', 'summary', 'tom_tat', 'desc', 'description', 'bio', 'content',
     'style', 'phong_cach', 'tags', 'keywords', 'authorshipStatus',
