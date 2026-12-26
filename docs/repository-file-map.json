@@ -29,13 +29,13 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 700,
+    "fileCount": 701,
     "directoryCount": 107,
-    "referenceEdgeCount": 2216,
+    "referenceEdgeCount": 2218,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
-      "application-code": 108,
+      "application-code": 109,
       "assets": 12,
       "automation": 13,
       "build-and-validation-tools": 14,
@@ -61,7 +61,7 @@
       "native-model-runtime": 11,
       "native-runtime-engine": 7,
       "navigation-adapter": 1,
-      "owned-capability": 54,
+      "owned-capability": 55,
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
@@ -70,7 +70,7 @@
       "verification": 102,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 700
+    "filesWithMocFootprint": 701
   },
   "directories": [
     {
@@ -1745,7 +1745,7 @@
       },
       "format": "json",
       "bytes": 37117,
-      "sha256": "776435eb9b86e3e394df414a148ae57c1a0adc13eb231cfb93e117ce217d6451"
+      "sha256": "b6039347ec341e86901d06869ef04be7436581740f7752118b95d1f7e4fc92a5"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1828,8 +1828,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 26222,
-      "sha256": "51cb16d6d1bae2482d4c910878b4d37c1198562adaef1ba29e149d2acb11cb04"
+      "bytes": 26350,
+      "sha256": "0384564119c3835f3a2336cfb09fd855e89a369c706872ca23a358908926e5f8"
     },
     {
       "id": "file:./data/manifests/system-map.json",
@@ -7415,8 +7415,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 204,
-      "sha256": "7c251d1e96c10a67146fea14f87fefaf2ddeabaf0f8657826a9625225ab9fcf1"
+      "bytes": 213,
+      "sha256": "3ec68e42bbc8d0a6ba9d4f4c999b378e5356c8afb7c18cc04a3328955ee088fc"
     },
     {
       "id": "file:./js/ai/capabilities/tasks/build-chart.js",
@@ -7429,8 +7429,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 195,
-      "sha256": "b5eb929a9226e5efb1bcb892f52c389e8aaeff4f9b64b4936e006e816ec7b027"
+      "bytes": 204,
+      "sha256": "479f2eb89df3946ac379a61f53eb2764d800ee92c6d2a46b8ccd797c5810e924"
     },
     {
       "id": "file:./js/ai/capabilities/tasks/build-dashboard.js",
@@ -7443,8 +7443,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 203,
-      "sha256": "49a7e8664575a979c4bfc99ca391e717f6238eccc6eb8979acf3a8aa85874cff"
+      "bytes": 212,
+      "sha256": "4182c0589655a76bb1eb2d62c163d1e3700374e45ed22464439703bced71cef5"
     },
     {
       "id": "file:./js/ai/capabilities/tasks/compare-entities.js",
@@ -7499,8 +7499,22 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 212,
-      "sha256": "6205dbdc4c7e0490d2a7dc149e1b508fa84d2cb91fac3792c5682390cc5a0f1f"
+      "bytes": 221,
+      "sha256": "ba4903c6fe2c19754bc7f267ef2b7d5625f43b089af9d36d319758ba150cc781"
+    },
+    {
+      "id": "file:./js/ai/capabilities/tasks/exact-binomial-probability.js",
+      "path": "./js/ai/capabilities/tasks/exact-binomial-probability.js",
+      "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "owned-capability",
+        "relation": "invoked-through-moc-registry",
+        "runtime": "active"
+      },
+      "format": "js",
+      "bytes": 234,
+      "sha256": "f90ba6d9522c28a76cafc50c62e93d82512769dc8178495586adea3a850e8f88"
     },
     {
       "id": "file:./js/ai/capabilities/tasks/explain-allusion.js",
@@ -7737,8 +7751,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 10061,
-      "sha256": "d033328ba6d80fcdaeb2102959c12c7914267403e59a42e03a329a0c320c29e6"
+      "bytes": 10298,
+      "sha256": "c2c1ed94510e19fb62f3a56af8c70f02a4abaa256c9dfc52abb369c6cc866ffd"
     },
     {
       "id": "file:./js/ai/capabilities/tasks/list-author-works.js",
@@ -7765,8 +7779,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 204,
-      "sha256": "df30df0645e9526d6d126d0c0197f2a02350eaa121a3699a67ccac0b71d3aeb8"
+      "bytes": 213,
+      "sha256": "8d6f131b6a91eef17881a0cb609830eff91eb6385709ced72a8a8f59f9d1c254"
     },
     {
       "id": "file:./js/ai/capabilities/tasks/open-depth.js",
@@ -7807,8 +7821,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 206,
-      "sha256": "4fc82f517c3465e8369ad29dbdec9355b77903ddd2d42cd7fa2b3b02c8dbd404"
+      "bytes": 215,
+      "sha256": "57cd04ae2ab56924f9280afdb6450a112a801496927f2e3740c4e55dae783893"
     },
     {
       "id": "file:./js/ai/capabilities/tasks/quick-literary-comment.js",
@@ -7849,8 +7863,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 198,
-      "sha256": "00caefcad3fc70efab7dea69ff2b176fb3348f715330f0856097626c11adab4e"
+      "bytes": 207,
+      "sha256": "6798abe0dd13d5c0453363b570c5e6cc244e3efe046925de936630aafeeee50e"
     },
     {
       "id": "file:./js/ai/capabilities/tasks/search.js",
@@ -7877,8 +7891,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 196,
-      "sha256": "397dfb5877e8d68c810863e7f57a54378c711e726d0f7959903071e5ba30d4fc"
+      "bytes": 205,
+      "sha256": "bed7ee647b3f8f72ea624349b235587471a80ef2cff25f97faed7659ee359b92"
     },
     {
       "id": "file:./js/ai/capabilities/tasks/summarize-work.js",
@@ -9319,8 +9333,8 @@
         "runtime": "configuration"
       },
       "format": "js",
-      "bytes": 30715,
-      "sha256": "a0eb588352d42d9852e88bbbebb8cd4dd318421983e94fda263e9080e0bc9210"
+      "bytes": 31432,
+      "sha256": "65b4032ba4431d134e5d0acd305381b5cd2a8ee653a00eec234e2420a9b2d19c"
     },
     {
       "id": "file:./tests/accordion-request-race.test.mjs",
@@ -9418,7 +9432,7 @@
       },
       "format": "mjs",
       "bytes": 47558,
-      "sha256": "26ea110eef190fc92835e93de351e31976b73a45b1899d429604b61329ea2406"
+      "sha256": "2c970b96d1715d51e24277ead90097e14d561beb87dfadd6d877bad67b2f7bf3"
     },
     {
       "id": "file:./tests/catalog-path-integrity.test.mjs",
@@ -9670,7 +9684,7 @@
       },
       "format": "mjs",
       "bytes": 468,
-      "sha256": "0a65ef1f1806525250b02e37618ebd811be72e3b7db6fbe01bc64e21f01c7c23"
+      "sha256": "967e8e9f7547a6127fdd8c01842d70d8b779c612590eb89bdeed9df4b735922a"
     },
     {
       "id": "file:./tests/memory-dialogue-literary.test.mjs",
@@ -9725,8 +9739,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 10384,
-      "sha256": "4501a13b6a9bd153ded95f4b6e57311f18ff4aa283d2599513d445d93c894097"
+      "bytes": 10512,
+      "sha256": "1932337f04f5e61e780fc4e8ec701457f16e69667d6e186454ad628ce5699125"
     },
     {
       "id": "file:./tests/moc-claude-skills-import.test.mjs",
@@ -9740,7 +9754,7 @@
       },
       "format": "mjs",
       "bytes": 10956,
-      "sha256": "ab95315bb9bfe3d22aacca82691c054ac4e580840cf61e39db999a9f5beeb9cc"
+      "sha256": "78dcd75fc83150f5706f6ee79fb90ba563a5c181f7619bccd0f6046a521344a3"
     },
     {
       "id": "file:./tests/moc-core-v2.test.mjs",
@@ -9852,7 +9866,7 @@
       },
       "format": "mjs",
       "bytes": 43370,
-      "sha256": "12dd65f14c1ac34131dbcbda0ce186bcdd700bc73a10a48feff6f0a307ed27ff"
+      "sha256": "a8faeea44d6684dc4353ca5d496b34f731e642989479f8ac51efbe9f2952c9c0"
     },
     {
       "id": "file:./tests/moc-provider-boundary.test.mjs",
@@ -21413,6 +21427,12 @@
       "specifier": "../math-simulator.js"
     },
     {
+      "from": "file:./js/ai/capabilities/tasks/exact-binomial-probability.js",
+      "to": "file:./js/ai/capabilities/math-simulator.js",
+      "relation": "module-import",
+      "specifier": "../math-simulator.js"
+    },
+    {
       "from": "file:./js/ai/capabilities/tasks/explain-allusion.js",
       "to": "file:./js/ai/capabilities/poetics.js",
       "relation": "module-import",
@@ -21555,6 +21575,12 @@
       "to": "file:./js/ai/capabilities/tasks/evaluate-expression.js",
       "relation": "module-import",
       "specifier": "./evaluate-expression.js"
+    },
+    {
+      "from": "file:./js/ai/capabilities/tasks/index.js",
+      "to": "file:./js/ai/capabilities/tasks/exact-binomial-probability.js",
+      "relation": "module-import",
+      "specifier": "./exact-binomial-probability.js"
     },
     {
       "from": "file:./js/ai/capabilities/tasks/index.js",
