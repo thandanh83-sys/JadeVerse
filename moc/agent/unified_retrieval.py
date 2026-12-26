@@ -771,6 +771,8 @@ class UnifiedRetrieval:
             )
             uncertain_author = any(marker in normalize_text(" ".join(map(str, author_values))) for marker in (
                 "quy thuoc", "tranh luan", "chua xac dinh", "nghi van",
+                "tac pham duoc gan", "gan cho", "attributed", "disputed",
+                "uncertain", "possibly", "traditional attribution",
             ))
             if uncertain_author or any(
                 marker in normalize_text(str(raw.get(key) or ""))
@@ -854,6 +856,8 @@ class UnifiedRetrieval:
                 marker in attribution_status for marker in ("disputed", "uncertain", "contested")
             ) and not any(marker in normalize_text(author_value) for marker in (
                 "quy thuoc", "tranh luan", "chua xac dinh", "nghi van",
+                "tac pham duoc gan", "gan cho", "attributed", "disputed",
+                "uncertain", "possibly", "traditional attribution",
             )):
                 author_ids_by_name.setdefault(normalize_text(author_value), set()).add(
                     normalize_text(author_id)
@@ -1444,13 +1448,15 @@ class UnifiedRetrieval:
                 item.get("source_path") or item.get("repository_path")
                 or item.get("canonical_id") or ""
             ).replace("\\", "/").casefold()
+            if "/phan-loai/" in ("/" + path.lstrip("/")):
+                return 3
             if "/van-ban/" in ("/" + path.lstrip("/")):
                 return 0
             if "/danh-gia/" in ("/" + path.lstrip("/")):
                 return 1
             if "/danh-muc" in ("/" + path.lstrip("/")):
                 return 2
-            return 3
+            return 4
 
         # Collapse catalogue/evaluation/text copies into one canonical
         # source record per work for every query mode, not only T1. The
