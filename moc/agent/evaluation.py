@@ -256,6 +256,7 @@ def evaluate_retrieval(
             per_case.append({
                 "query": query, "group": group, "expect_abstain": True, "abstained": abstained, "context_hit": context_hit if context_required else None,
                 "relevant_count": 0, "retrieved_literary_ids": _legacy_ids(result),
+                "first_relevant_rank": None, "top1_relevant": False,
                 "matched_relevant_count": 0, "matched_work_count": 0,
                 "retrieved_work_ids": [], "reciprocal_rank": 0.0,
                 "covered": False, "metrics": {
@@ -277,9 +278,10 @@ def evaluate_retrieval(
         ranked_relevance = [any(_is_relevant(identity, label) for label in labels) for identity in identities]
         relevant_work_ids = {label["work_id"] for label in labels}
         ranked_work_ids = [_work_ids(identity) for identity in identities]
-        reciprocal_rank = next(
-            (1.0 / rank for rank, relevant in enumerate(ranked_relevance, 1) if relevant), 0.0
+        first_relevant_rank = next(
+            (rank for rank, relevant in enumerate(ranked_relevance, 1) if relevant), None
         )
+        reciprocal_rank = 1.0 / first_relevant_rank if first_relevant_rank else 0.0
         top1 = identities[0] if identities else {"ids": set(), "paths": set()}
         exact_id_accuracy = 1.0 if _is_id_match(top1, labels) else 0.0
         source_path_accuracy = 1.0 if _is_path_match(top1, labels) else 0.0
@@ -344,6 +346,8 @@ def evaluate_retrieval(
             "context_hit": context_hit if context_required else None,
             "relevant_count": len(labels), "retrieved_literary_ids": _legacy_ids(result),
             "matched_relevant_count": sum(ranked_relevance),
+            "first_relevant_rank": first_relevant_rank,
+            "top1_relevant": bool(ranked_relevance and ranked_relevance[0]),
             "matched_work_count": len(matched_work_ids),
             "retrieved_work_ids": sorted(retrieved_work_ids),
             "reciprocal_rank": reciprocal_rank, "covered": any(ranked_relevance),
@@ -382,6 +386,7 @@ def evaluate_retrieval(
             "answerable_count": len(group_answerable),
             "abstain_count": len(group_abstain),
             "mrr": avg(case["reciprocal_rank"] for case in group_answerable),
+            "top1_hit_rate": avg(1.0 if case["top1_relevant"] else 0.0 for case in group_answerable),
             "coverage": avg(1.0 if case["covered"] else 0.0 for case in group_answerable),
             "exact_id_accuracy_at_1": avg(case["metrics"]["exact_id_accuracy_at_1"] for case in group_answerable),
             "source_path_accuracy_at_1": avg(case["metrics"]["source_path_accuracy_at_1"] for case in group_answerable),
@@ -428,6 +433,7 @@ def evaluate_retrieval(
         "metric_definitions": {
             "recall@k": "Relevant source-record pairs retrieved in top K divided by all relevant source-record pairs.",
             "hit_rate@k": "Fraction of answerable queries with at least one relevant source-record pair in top K; alias of hit@k.",
+            "top1_hit_rate": "Fraction of answerable queries whose first returned literary record is relevant.",
             "mrr": "Mean reciprocal rank of the first relevant source-record pair, over answerable queries only.",
             "work_recall@k": "Relevant stable works retrieved in top K divided by all relevant stable works.",
         },
