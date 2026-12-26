@@ -289,7 +289,17 @@ export class RagEngine {
                 facetQuery: context?.facetQuery || parsedInput.facetQuery,
                 normalizedQuery: context?.normalizedQuery || parsedInput.normalized
             };
-            const plan = AgenticRagPlanner.plan(text, planningContext);
+            let plan = AgenticRagPlanner.plan(text, planningContext);
+            if (plan.intent === 'lookup') {
+                const lexicalPlan = AgenticRagPlanner.plan(text);
+                if (lexicalPlan.intent !== 'lookup') {
+                    plan = AgenticRagPlanner.plan(text, {
+                        ...planningContext,
+                        inputIntent: undefined,
+                        requestContract: { ...planningContext.requestContract, intent: undefined }
+                    });
+                }
+            }
             if (requestContext && typeof requestContext === 'object') requestContext.agenticPlan = plan;
             const retrievalQuery = plan.retrievalQuery;
             requestContext?.trace?.push?.({

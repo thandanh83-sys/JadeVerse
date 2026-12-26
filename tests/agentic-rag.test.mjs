@@ -137,7 +137,11 @@ test('RagEngine applies the agentic plan and records bounded retrieval assessmen
     assert.equal(result.source, 'moc-native-grounded');
     assert.equal(received.plan.strategy, 'bounded-agentic-rag');
     assert.equal(received.plan.targetEntity.id, 'work-a');
-    assert.equal(requestContext.agenticPlan.intent, 'summary');
+    assert.equal(requestContext.agenticPlan.intent, 'summary', JSON.stringify({
+        parserIntent: SmartInputParser.parse('Nêu nội dung chính của tác phẩm này').intent,
+        parserContract: SmartInputParser.parse('Nêu nội dung chính của tác phẩm này').requestContract,
+        plan: requestContext.agenticPlan
+    }));
     assert.equal(requestContext.agenticAssessment.decision, 'synthesize');
     assert.ok(requestContext.trace.some(item => item.stage === 'agentic-rag-planning'));
     assert.ok(requestContext.trace.some(item => item.stage === 'agentic-rag-assessment'));
