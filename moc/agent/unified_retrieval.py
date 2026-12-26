@@ -2,7 +2,9 @@
 
 Keeps the frozen Store v1.2 literary scorer as the only literary ranker.
 Internal repository files and conversation turns are returned in isolated
-EvidencePack lanes and can never be promoted into literary evidence.
+EvidencePack lanes and can never be promoted into literary evidence. The
+canonical result stream orders evidence lanes first; score comparisons remain
+within each lane because their score scales are intentionally incomparable.
 """
 from __future__ import annotations
 
