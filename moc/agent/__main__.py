@@ -29,6 +29,8 @@ def main() -> int:
                         help="Chạy benchmark truy xuất offline từ bộ nhãn JSONL")
     parser.add_argument("--benchmark", type=Path,
                         help="JSONL gồm query, nhãn relevant_records/relevant_ids hoặc expect_abstain; dùng với --evaluate-retrieval")
+    parser.add_argument("--disable-datahub-metadata", action="store_true",
+                        help="Tắt riêng metadata candidate adapter để chạy benchmark đối chứng; không đổi Store v1.2")
     args = parser.parse_args()
     if args.once is not None and args.unified_search is not None:
         parser.error("--once và --unified-search không dùng đồng thời")
@@ -40,6 +42,8 @@ def main() -> int:
         parser.error("--evaluate-retrieval không dùng đồng thời với --once/--unified-search")
 
     agent = MocLocalAgent(args.db)
+    if args.disable_datahub_metadata:
+        agent.store.unified_retrieval.include_datahub_metadata = False
     try:
         explicit_action = (
             args.ingest or args.ingest_all or args.ingest_repository or args.stats
