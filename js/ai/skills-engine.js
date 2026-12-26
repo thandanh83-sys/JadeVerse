@@ -58,7 +58,10 @@ const SPECIALTY_SKILLS = Object.freeze({
     character:["nhan-dien-nhan-vat-tu-van-ban","quan-he-nhan-vat-co-nguon"],
     comparison:["so-sanh-theo-tieu-chi","tach-diem-tuong-dong-va-khac-biet"],
     translation:["bao-toan-sac-thai-va-thuat-ngu","kiem-tra-do-trung-thanh-ban-dich"],
-    fortune:["chiem-nghiem-van-hoc","khong-du-doan-van-menh"]
+    fortune:["chiem-nghiem-van-hoc","khong-du-doan-van-menh"],
+    programming:["phan-tich-kien-truc-phan-mem","lap-ban-do-phu-thuoc","kiem-tra-diff-va-mau-lo-hong"],
+    "math-simulator":["tinh-bieu-thuc-co-gioi-han","mo-phong-ham-mot-bien","xac-suat-nhi-thuc-chinh-xac"],
+    visualization:["kiem-dinh-du-lieu-bieu-do","xay-dung-bieu-do-svg","tong-hop-dashboard"]
 });
 
 export const CAPABILITY_SKILL_PROFILES = Object.freeze(Object.fromEntries(

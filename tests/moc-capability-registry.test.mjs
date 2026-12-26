@@ -161,7 +161,7 @@ test('Programming, math and visualization capabilities are registered and functi
     assert.equal(program.designArchitecture({goal:'Thiết kế hệ thống truy xuất văn học',tools:['DataHub']}).ok,true);
     const dependencies=program.mapDependencies({tasks:[{id:'retrieve'},{id:'answer',dependsOn:['retrieve']}]});
     assert.deepEqual(dependencies.layers,[['retrieve'],['answer']]);
-    const diff=['diff --git a/a.js b/a.js','+++ b/a.js','+console.log("debug")',''].join('\\n');
+    const diff=['diff --git a/a.js b/a.js','+++ b/a.js','+const API_KEY = "supersecretvalue";','+console.log(API_KEY);',''].join('\n');
     assert.ok(program.reviewCodeDiff({diff}).findings.some(x=>x.code==='DEBUG_OUTPUT'));
     assert.ok(program.auditCodeSecurity({files:[{content:'eval(userInput)'}]}).findings.some(x=>x.code==='DYNAMIC_CODE_EXECUTION'));
     const math=MocCapabilityMap['math-simulator'];
