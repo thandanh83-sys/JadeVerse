@@ -2504,6 +2504,7 @@ class MocLocalAgent:
             curiosity=curiosity_state,
             reflection=reflection,
             evidence_ids=result.evidence_ids,
+            speech_profile=self.speech_development.profile(),
         )
         # The validation bundle is embedded before HMAC attestation below.
         result.claim_evidence_contract["validation"] = validation_bundle
@@ -2525,7 +2526,7 @@ class MocLocalAgent:
             "developmental_system": developmental_snapshot,
             "personality_profile": personality_profile,
             "research_plan": self.developmental.research_plan(curiosity_state, result.evidence_ids),
-            "self_model": SelfModel.describe(),
+            "self_model": {**SelfModel.describe(), "speech_profile": self.speech_development.profile()},
             "metacognition": reflection,
             "cognitive_cycle": CognitiveCycle.trace(
                 perception_frame, semantic_frame, memory_snapshot, cognitive_plan,
@@ -2583,7 +2584,7 @@ class MocLocalAgent:
         return self.store.stats()
 
     def self_model_report(self) -> dict[str, Any]:
-        return SelfModel.describe()
+        return {**SelfModel.describe(), "speech_profile": self.speech_development.profile()}
 
     def memory_audit_report(self) -> dict[str, Any]:
         return MemoryModel.audit(self.store)
