@@ -472,7 +472,7 @@ The 254-record Quốc Âm Thi Tập corpus is prepared in the repository, but th
 - Diagnostics gồm branch hit rate, branch hit map, dedup ratio, DataHub enrichment count, recall gain (0 khi chỉ hydrate metadata), zero-evidence rate và số candidate mỗi lane.
 - Thêm tests/test_moc_unified_retrieval.py và mở rộng tests/data-hub-rag-search.test.mjs.
 - CI ban đầu bắt được hai lỗi kiểm thử mới (alias fixture và conversation provenance). Conversation provenance đã được sửa; lần chạy Mộc Local Agent trên commit 4ca4808daebf372e5d05e7640e48fcb0e2877af7 báo test, smoke ingest và repository indexing đều SUCCESS. Một test tích hợp API công khai được bổ sung sau đó; phải chờ CI của commit mới nhất để xác nhận.
-- Trạng thái nghiệm thu: IMPLEMENTATION IN PROGRESS — chưa tuyên bố hoàn tất cho đến khi CI mới nhất và các kiểm thử DataHub/Validate Data trên cùng HEAD kết thúc SUCCESS.
+- Trạng thái nghiệm thu tại checkpoint này: IMPLEMENTED — 87/87 unit tests Mộc, full ingest, repository indexing, Validate Data, Focused RAG/DataHub và Pages build/deploy đều SUCCESS theo các run được liệt kê bên dưới.
 
 ## Ranh giới không được phá vỡ
 
@@ -497,3 +497,14 @@ The 254-record Quốc Âm Thi Tập corpus is prepared in the repository, but th
 
 - Thêm --unified-search và lệnh tương tác /unified-search (alias /search-all) để gọi EvidencePack trực tiếp. --once vẫn là luồng hỏi đáp văn học và không dùng chung với --unified-search.
 - Kiểm thử 86/86 trên commit 51c18ffb1203004077b352ff7cbfea7c91e2b7d5 đã thành công; sau đó bổ sung CLI entrypoint và kiểm thử riêng. Kết quả CI cho commit mới phải được xác nhận trước khi đóng checkpoint.
+## Kết quả nghiệm thu cuối — 2026-12-26
+
+- HEAD main đã xác minh: 87b39f0120862048dcde149156cfc690891dc621 (auto-update manifests, kế thừa toàn bộ mã triển khai đã kiểm thử).
+- Mộc Local Agent run 51883857107 trên commit 5e38964de7f53199cadc5ced62935c2fe0a5e0dc: 87/87 tests SUCCESS; smoke ingest 618 records; internal repository index 646/646 files; 0 read errors, 0 skipped, 2 secret values redacted.
+- Validate Data run 51883878892 trên HEAD 87b39f0120862048dcde149156cfc690891dc621: SUCCESS.
+- Focused RAG and DataHub validation run 51883933256 trên HEAD 87b39f0120862048dcde149156cfc690891dc621: SUCCESS.
+- GitHub Pages build/deployment run 51883878625 trên HEAD 87b39f0120862048dcde149156cfc690891dc621: SUCCESS.
+- Browser E2E — Mộc and public UI run 51883336340: SUCCESS. Live Browser E2E run 51883336345 trước đó bị timeout tại tests/browser-smoke.mjs:66 sau khi đã xác minh Pages phục vụ đúng source commit; lỗi này thuộc public browser journey, không thuộc retrieval unit/RAG tests và chưa được sửa trong phạm vi triển khai này.
+- Không sửa store.py, retrieval.py hoặc công thức BM25-MML v1.2-FINAL-MASTER. Unified Retrieval chỉ tích hợp kết quả và provenance bên ngoài scorer canonical.
+- Có thể gọi bằng Python API MocLocalAgent.unified_search(query), CLI --unified-search hoặc lệnh tương tác /unified-search. Lệnh hỏi đáp --once vẫn giữ LiteraryOnlyPolicy.
+- Trạng thái: **UNIFIED RETRIEVAL IMPLEMENTED AND CI-VALIDATED**. Live Browser E2E timeout được giữ lại như một lỗi kiểm thử trình duyệt độc lập.
