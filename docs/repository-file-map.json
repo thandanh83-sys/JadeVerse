@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 718,
     "directoryCount": 107,
-    "referenceEdgeCount": 2227,
+    "referenceEdgeCount": 2228,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -8045,8 +8045,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 7185,
-      "sha256": "113eb2711f14c8310135e1fac3c8c9c578ff2607ae83ade54eaed2a96b4a8e61"
+      "bytes": 2898,
+      "sha256": "38fef0c0e1f59a63bf8e2aef44c6b4e09277457a750e797982e90d2a8a080be6"
     },
     {
       "id": "file:./js/ai/html-sanitizer.js",
@@ -8311,8 +8311,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 36824,
-      "sha256": "f27d370b5626c615707f07f3bc3f79dd82e66fc6264133c671bbca4cb3a2195f"
+      "bytes": 35845,
+      "sha256": "876b98de3d4d503415969ffcd996a157d20199fdc382d39665775979487323a2"
     },
     {
       "id": "file:./js/ai/skills-engine.js",
@@ -10047,8 +10047,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 3510,
-      "sha256": "164ecaf21cec54149140609f6b119d6a9fdb8cd80bbcf74828c2a5c8e2162f6c"
+      "bytes": 4078,
+      "sha256": "ecb8bd095c8d4c364455feb78548618d6b71239b88e7a063f47db2b279450942"
     },
     {
       "id": "file:./tests/moc/_helpers.mjs",
@@ -23889,6 +23889,12 @@
       "to": "file:./js/runtime/rights-policy.js",
       "relation": "module-import",
       "specifier": "../js/runtime/rights-policy.js"
+    },
+    {
+      "from": "file:./tests/moc-style-prompt.test.mjs",
+      "to": "file:./js/ai/dialogue-engine.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/dialogue-engine.js"
     },
     {
       "from": "file:./tests/moc-style-prompt.test.mjs",
