@@ -221,3 +221,56 @@ Interpretation:
 
 The original 8-query exact-title smoke benchmark remains separate and unchanged; its Record Recall@1 = 37.5% is preserved as a legacy baseline. Neither benchmark changes the frozen Store v1.2 scoring formula.
 
+## Retrieval hardening — 2026-12-26
+
+The post-P2 practical fixes preserve Store v1.2 and the evaluator contract:
+
+- Graph-only neighbours are admitted only for explicit relationship/path/graph
+  requests. Ordinary mentions of an author, work, genre or edition no longer
+  activate graph path mode.
+- Metadata lookup remains a candidate constraint. Only exact ID/title anchors
+  are Tier 1; other metadata-only candidates remain Tier 2 and do not receive
+  an invented Store score.
+- Follow-up subqueries are derived from structured prior evidence IDs and the
+  referenced records' title/author fields. Prior assistant prose is not
+  concatenated into BM25 queries.
+- “Other work” follow-ups are scoped to an unambiguous author recovered from
+  prior evidence. Qualified/disputed attributions are not used as hard author
+  constraints.
+- Pronoun-only follow-ups prefer the newest evidence-bearing turn. If no turn
+  carries structured evidence IDs, the prior lexical context fallback remains
+  available.
+- Regression coverage includes graph-only admission, entity-vs-relationship
+  routing, metadata tiering, author-scoped follow-ups and recent evidence-turn
+  selection.
+
+The frozen `moc/agent/store.py` and metric definitions in
+`moc/agent/evaluation.py` were not changed.
+
+Latest CI: https://github.com/thandanh83-sys/JadeVerse/actions/runs/51905500569
+Result: SUCCESS. Unit tests, full data ingestion, full repository indexing,
+both labelled retrieval benchmarks and the Nguyễn Trãi unified-search smoke
+test completed successfully.
+
+Latest real-world 8-group seed report (one reviewed query per group):
+
+| Metric | Result |
+|---|---:|
+| Record Recall@1 | 64.29% |
+| Normalized Recall@1 | 100.00% |
+| Work Recall@1 | 83.33% |
+| Record Recall@3 | 85.71% |
+| Work Recall@3 | 95.24% |
+| Record Precision@3 | 61.90% |
+| Work Precision@3 | 100.00% |
+| NDCG@3 | 87.92% |
+| MRR | 1.000 |
+| Abstention accuracy | 100.00% |
+| Context retrieval accuracy | 100.00% |
+| False-positive rate (declared work granularity) | 0.00% |
+| Mean latency | 1,242.95 ms |
+
+The legacy 8-query exact-title smoke baseline remains unchanged: Record
+Recall@1 = 37.50%, Normalized Recall@1 = 100%, Work Recall@1 = 100%,
+Precision@3 = 100%, and MRR = 1.000. These are still seed benchmarks, not
+statistically representative corpus-wide acceptance evidence.
