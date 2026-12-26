@@ -1258,8 +1258,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 16522,
-      "sha256": "aaa250dc7370f31ea9c2976d99c6f59bb3f3b939b915dd7719a833622d9a4014"
+      "bytes": 16555,
+      "sha256": "4aa0ccb819cb52e356748c72f3355be50c5d344fec2f30682f9ec637054b1e29"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -10429,8 +10429,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 38579,
-      "sha256": "13faff66ff8053b8b72c8ef56d635f7b6b73bc899234b6641ceabf0ce9954570"
+      "bytes": 38583,
+      "sha256": "5831a7fb7e4e6a26b203d6a17f789a19e994ba203c65ee7dbef4843ac3042895"
     },
     {
       "id": "file:./tools/validate_moc_benchmark.py",
