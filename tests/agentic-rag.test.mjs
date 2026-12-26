@@ -334,6 +334,40 @@ test('Agentic RAG retains lexical intent classification when no Input Parser int
 });
 
 
+test('Evidence Contract v2 carries canonical identity, source and rights status', () => {
+    const contract = buildEvidenceContract([{
+        id: 'poem-a',
+        sourceId: 'source-a',
+        sourcePath: 'thi-ca/poem-a.json',
+        repositoryPath: 'data/thi-ca/poem-a.json',
+        identityStatus: 'verified',
+        referenceStatus: 'verified',
+        contentReferenceStatus: 'complete',
+        content: 'Câu thơ gốc',
+        contentSourcePath: 'data/thi-ca/poem-a.txt',
+        contentSourceType: 'original-text',
+        rightsNote: 'Public domain',
+        sourceReferences: ['https://example.org/source']
+    }]);
+    assert.equal(contract.version, 'moc.evidence.v2');
+    assert.deepEqual(contract.selected_ids, ['poem-a']);
+    const item = contract.items[0];
+    assert.equal(item.source_store, 'datahub');
+    assert.equal(item.canonical_id, 'poem-a');
+    assert.equal(item.evidence_lane, 'literary_evidence');
+    assert.equal(item.identity_status, 'verified');
+    assert.equal(item.source_status, 'available');
+    assert.equal(item.rights_status, 'declared');
+    assert.equal(item.content_verified, true);
+    assert.equal(item.provenance.source_path, 'thi-ca/poem-a.json');
+});
+
+test('Evidence Contract v2 does not infer public-domain rights from missing metadata', () => {
+    const contract = buildEvidenceContract([{ id: 'poem-unknown', content: 'Excerpt' }]);
+    assert.equal(contract.items[0].rights_status, 'unknown');
+    assert.equal(contract.items[0].content_verified, false);
+});
+
 test('SmartInputParser emits the canonical cross-runtime request contract without truncation', () => {
     const original = '  Phân tích Truyện Kiều  ';
     const parsed = SmartInputParser.parse(original);
