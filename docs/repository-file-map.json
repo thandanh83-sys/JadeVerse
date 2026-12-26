@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 665,
     "directoryCount": 106,
-    "referenceEdgeCount": 2124,
+    "referenceEdgeCount": 2128,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -1230,8 +1230,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 5090,
-      "sha256": "9ee7b62deb79839fc9bd6952c3f37c5d0ed5cf4db56612192a41ac483a5756a2"
+      "bytes": 5137,
+      "sha256": "76726a2c20694de632004e0385a27ed3cd28076aed88501282e4e2cb7c5ecf45"
     },
     {
       "id": "file:./.github/workflows/live-browser-e2e.yml",
@@ -1244,8 +1244,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 3305,
-      "sha256": "16a812d669e2403980a2e568c3ae86368ef813b1ac5b2497f89cc38f30d65447"
+      "bytes": 3899,
+      "sha256": "74e7c0d54bf4a9a6421f81118fccfc5574ee41f3bafcdacdc284cfb1431f2759"
     },
     {
       "id": "file:./.github/workflows/moc-local-agent.yml",
@@ -10789,6 +10789,30 @@
       "to": "file:./tests/service-worker-cache.test.mjs",
       "relation": "workflow-path-literal",
       "specifier": "tests/service-worker-cache.test.mjs"
+    },
+    {
+      "from": "file:./.github/workflows/deploy.yml",
+      "to": "dir:./assets",
+      "relation": "workflow-path-literal",
+      "specifier": "assets/**"
+    },
+    {
+      "from": "file:./.github/workflows/deploy.yml",
+      "to": "dir:./css",
+      "relation": "workflow-path-literal",
+      "specifier": "css/**"
+    },
+    {
+      "from": "file:./.github/workflows/deploy.yml",
+      "to": "dir:./data",
+      "relation": "workflow-path-literal",
+      "specifier": "data/**"
+    },
+    {
+      "from": "file:./.github/workflows/deploy.yml",
+      "to": "dir:./js",
+      "relation": "workflow-path-literal",
+      "specifier": "js/**"
     },
     {
       "from": "file:./.github/workflows/deploy.yml",
