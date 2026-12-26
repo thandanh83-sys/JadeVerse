@@ -349,3 +349,77 @@ All workflow steps passed: unit tests, full data ingestion, Chinh Phụ Ngâm
 diagnostic, repository-file indexing, all three benchmark reports, artifact
 upload, and the Nguyễn Trãi unified-search smoke test. The frozen Store v1.2
 scoring implementation remains unchanged.
+
+## Real-world hardening acceptance — 2026-12-26
+
+Latest verified Mộc Local Agent run:
+https://github.com/thandanh83-sys/JadeVerse/actions/runs/51910986793
+
+Artifact: `moc-retrieval-benchmark-reports` (ID `17897752008`).
+
+The latest run includes 136 passing tests, full repository ingestion,
+Chinh Phụ Ngâm source diagnostics, full repository-file indexing, all
+benchmark reports, and the Nguyễn Trãi unified-search smoke test.
+
+### 40-query reviewed integration fixture
+
+| Metric | Result |
+|---|---:|
+| Cases | 40 |
+| Answerable cases | 32 |
+| Expected abstentions | 8 |
+| Coverage | 100.00% |
+| MRR | 1.000 |
+| Record Recall@1 | 92.19% |
+| Record Recall@3 / @5 | 100.00% |
+| Work Recall@3 / @5 | 100.00% |
+| Exact ID accuracy@1 | 100.00% |
+| Source Path accuracy@1 | 100.00% |
+| Record / Work FPR | 0.00% |
+| Abstention accuracy | 100.00% |
+| Work Precision@3 / @5 | 100.00% |
+| Answer Evidence Accuracy@1 / @3 | 100.00% |
+| Mean latency | 884.4 ms |
+| Median latency | 772.0 ms |
+| Maximum latency | 2,626.9 ms |
+
+Record Recall@1 is below 100% because some comparison/author cases require
+multiple relevant works; all labelled relevant works are retrieved by @3.
+This 40-case fixture is reviewed integration coverage, not a statistically
+representative sample of every possible query.
+
+### Final corrections in this run
+
+- The schema adapter is implemented in the existing `local_agent.py`
+  ingestion layer; no separate `schema_adapter.py` module was introduced.
+- Nested object content is read without reconstructing missing text.
+- Primary-author normalization removes editorial semicolon and trailing
+  parenthetical qualifiers. Disputed author attributions are not treated as
+  confirmed author constraints.
+- Repository verification/completeness statuses are mapped without modifying
+  source JSON or the Store v1.2 score formula.
+- Query routing recognizes `and`, `và`, `or`, and `hoặc`.
+- The pre-filter candidate window remains complete until evidence gates and
+  source-kind selection run.
+- Literary duplicates are grouped by stable work identity when repository
+  source paths exist; the preferred source is `van-ban`, then `danh-gia`,
+  then `danh-muc`. Exact path requests retain their own source record.
+- Linked `content_path` and `metadata_path` values do not impersonate the
+  record's primary source path.
+- Multi-token verse evidence requires contiguous phrase support. Body-phrase
+  admission preserves Vietnamese accents when the query contains diacritics,
+  so `trăng` cannot be substituted for `trắng`; accentless queries may use
+  folded-token matching.
+- Typo fallback is anchored to a sufficiently similar title or stable ID;
+  unrelated BM25 body mentions cannot ride along with a typo result.
+- Pronoun follow-ups stay anchored to the referenced work. "Other work"
+  follow-ups use the confirmed author and exclude already cited work IDs.
+- The frozen `moc/agent/store.py` was not changed. DataHub remains a candidate
+  and metadata adapter; Store v1.2 remains the only literary scorer.
+
+Chinh Phụ Ngâm source diagnostics confirmed that the stored text contains
+both `Nhẽ trời đất thường khi gió bụi` and
+`Khách má hồng nhiều nỗi truân chuyên`. The query
+`thuở trời đất nổi cơn gió bụi` is a paraphrase rather than the exact stored
+opening line; it is retrieved through lexical evidence. The second query is
+also supported by exact contiguous body-phrase evidence.
