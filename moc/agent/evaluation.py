@@ -185,6 +185,9 @@ def evaluate_retrieval(
         if not labels and not expect_abstain:
             raise ValueError(f"case {index} requires relevant_records/relevant_ids or expect_abstain=true")
 
+        prepare_case = getattr(search, "prepare_case", None)
+        if callable(prepare_case):
+            prepare_case(case)
         started = clock()
         result = search(query)
         elapsed_ms = max(0.0, (clock() - started) * 1000.0)
