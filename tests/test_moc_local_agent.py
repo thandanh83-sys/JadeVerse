@@ -977,12 +977,17 @@ class UnifiedInputContractTests(unittest.TestCase):
         original = "  Phân tích Truyện Kiều  "
         prepared = IntentEngine.prepare(original)
         contract = prepared["request_contract"]
-        self.assertEqual(contract["version"], "moc.input.v1")
-        self.assertEqual(contract["originalQuery"], original)
-        self.assertEqual(contract["retrievalQuery"], original.strip())
-        self.assertEqual(contract["queryVariants"][1], "Truyện Kiều")
+        self.assertEqual(contract["version"], "moc.input.v2")
+        self.assertEqual(contract["original_query"], original)
+        self.assertEqual(contract["analysis_query"], "phan tich truyen kieu")
+        self.assertEqual(contract["retrieval_query"], original.strip())
+        self.assertEqual(contract["query_variants"][1], "Truyện Kiều")
         self.assertEqual(contract["intent"], "analysis")
-        self.assertLessEqual(len(contract["queryVariants"]), 3)
+        self.assertEqual(contract["ambiguity_status"], "not_evaluated")
+        self.assertEqual(contract["entities"], [])
+        self.assertEqual(contract["exclude_ids"], [])
+        self.assertEqual(contract["context_entities"], [])
+        self.assertLessEqual(len(contract["query_variants"]), 3)
 
     def test_local_agent_rejects_overlong_input_instead_of_silently_truncating(self):
         with tempfile.TemporaryDirectory() as directory:
