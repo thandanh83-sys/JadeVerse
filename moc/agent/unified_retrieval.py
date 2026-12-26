@@ -1183,9 +1183,16 @@ class UnifiedRetrieval:
                     str(current.get("canonical_id") or ""),
                 ):
                     best_by_work[key] = item
-            # An exact path is already unambiguous; exact ID/title/comparison
-            # queries are narrowed to their direct anchors only.
-            literary = list(best_by_work.values())
+            # Preserve an explicitly requested path verbatim. For direct
+            # ID/title and comparison queries, collapse duplicate metadata/text
+            # records to one preferred source record per work.
+            if any("exact_path" in item.get("matched_branches", []) for item in exact_t1):
+                literary = [
+                    item for item in exact_t1
+                    if "exact_path" in item.get("matched_branches", [])
+                ]
+            else:
+                literary = list(best_by_work.values())
 
         literary.sort(key=lambda item: (
             item["tier"],
