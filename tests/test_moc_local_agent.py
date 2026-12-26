@@ -133,6 +133,18 @@ class MocLocalAgentTests(unittest.TestCase):
         ).fetchall()
         self.assertEqual([row["id"] for row in matches], ["bai-tho-a"])
 
+    def test_input_intent_is_removed_from_retrieval_query_but_preserved_for_response(self):
+        from moc.agent.local_agent import IntentEngine
+
+        analysis = IntentEngine.prepare("Phân tích Bài thơ A")
+        comparison = IntentEngine.prepare("So sánh Bài thơ A và Bài thơ B")
+
+        self.assertEqual(analysis["intent"], "analysis")
+        self.assertEqual(analysis["raw"], "Phân tích Bài thơ A")
+        self.assertEqual(analysis["retrieval_query"], "Bài thơ A")
+        self.assertEqual(comparison["intent"], "comparison")
+        self.assertEqual(comparison["retrieval_query"], "Bài thơ A và Bài thơ B")
+
     def test_ask_routes_input_through_unified_retrieval(self):
         self.agent.ingest(self.corpus)
         original_unified_search = self.agent.store.unified_search
