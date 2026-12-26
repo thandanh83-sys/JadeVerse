@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 653,
     "directoryCount": 106,
-    "referenceEdgeCount": 2087,
+    "referenceEdgeCount": 2089,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -1216,8 +1216,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 2947,
-      "sha256": "4c3e0cc6c88016ccac5fab2d30279e9215a732e4180ea0188044b17df8f42014"
+      "bytes": 3256,
+      "sha256": "32b45f60afce20aa8cee92dad5c6454160ec46cde6cd9d65f23c4ff45a07d065"
     },
     {
       "id": "file:./.github/workflows/deploy.yml",
@@ -10600,9 +10600,21 @@
     },
     {
       "from": "file:./.github/workflows/browser-e2e.yml",
+      "to": "file:./tests/agentic-rag.test.mjs",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/agentic-rag.test.mjs"
+    },
+    {
+      "from": "file:./.github/workflows/browser-e2e.yml",
       "to": "file:./tests/browser-smoke.mjs",
       "relation": "workflow-path-literal",
       "specifier": "tests/browser-smoke.mjs"
+    },
+    {
+      "from": "file:./.github/workflows/browser-e2e.yml",
+      "to": "file:./tests/master-agent-dispatch.test.mjs",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/master-agent-dispatch.test.mjs"
     },
     {
       "from": "file:./.github/workflows/browser-e2e.yml",
