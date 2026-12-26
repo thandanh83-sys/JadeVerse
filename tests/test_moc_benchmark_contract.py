@@ -36,7 +36,8 @@ class MocBenchmarkContractTests(unittest.TestCase):
             "expect_abstain": False,
             "acceptance": "work-a must be returned with its source path.",
             "review_status": "approved",
-            "reviewed_at": "2026-12-26",
+            "reviewed_at": "2026-12-26T10:00:00+07:00",
+            "reviewer": "unit-test-reviewer",
         }]
         report = validate_benchmark_rows(
             rows, self.root, expected_total=1, expected_distribution={"lookup": 1}
@@ -56,7 +57,8 @@ class MocBenchmarkContractTests(unittest.TestCase):
             "forbidden_record_ids": [], "expect_abstain": False,
             "acceptance": "Exact source excerpt must be present.",
             "review_status": "approved",
-            "reviewed_at": "2026-12-26",
+            "reviewed_at": "2026-12-26T10:00:00+07:00",
+            "reviewer": "unit-test-reviewer",
         }]
         report = validate_benchmark_rows(
             rows, self.root, expected_total=1, expected_distribution={"lookup": 1}
@@ -74,13 +76,40 @@ class MocBenchmarkContractTests(unittest.TestCase):
             "forbidden_record_ids": [], "expect_abstain": True,
             "acceptance": "Must abstain.",
             "review_status": "approved",
-            "reviewed_at": "2026-12-26",
+            "reviewed_at": "2026-12-26T10:00:00+07:00",
+            "reviewer": "unit-test-reviewer",
         }]
         report = validate_benchmark_rows(
             rows, self.root, expected_total=1, expected_distribution={"lookup": 1}
         )
         self.assertIn("abstention_has_relevant_records", {x["code"] for x in report["errors"]})
 
+
+    def test_approved_case_requires_reviewer_identity(self):
+        rows = [{
+            "query_id": "case-reviewer", "query": "Không có dữ liệu", "category": "lookup",
+            "evidence_mode": "record", "relevant_records": [], "forbidden_record_ids": [],
+            "expect_abstain": True, "acceptance": "Must abstain.",
+            "review_status": "approved", "reviewed_at": "2026-12-26T10:00:00+07:00",
+            "reviewer": "   ",
+        }]
+        report = validate_benchmark_rows(
+            rows, self.root, expected_total=1, expected_distribution={"lookup": 1}
+        )
+        self.assertIn("missing_reviewer", {x["code"] for x in report["errors"]})
+
+    def test_approved_case_requires_timezone_aware_iso_timestamp(self):
+        rows = [{
+            "query_id": "case-timezone", "query": "Không có dữ liệu", "category": "lookup",
+            "evidence_mode": "record", "relevant_records": [], "forbidden_record_ids": [],
+            "expect_abstain": True, "acceptance": "Must abstain.",
+            "review_status": "approved", "reviewed_at": "2026-12-26T10:00:00",
+            "reviewer": "unit-test-reviewer",
+        }]
+        report = validate_benchmark_rows(
+            rows, self.root, expected_total=1, expected_distribution={"lookup": 1}
+        )
+        self.assertIn("review_timestamp_missing_timezone", {x["code"] for x in report["errors"]})
 
 if __name__ == "__main__":
     unittest.main()
