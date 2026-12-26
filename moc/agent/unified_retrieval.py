@@ -18,7 +18,7 @@ from typing import Any, Mapping
 from .language import normalize_text, tokenize_text
 from .store import (
     EPS, bm25_mml_scores, levenshtein_similarity, q10,
-    simhash64, simhash_similarity,
+    simhash64, simhash_similarity, NO_VERIFIED_RELATIONSHIP,
 )
 
 MAX_LITERARY = 8
@@ -718,12 +718,24 @@ class UnifiedRetrieval:
         branch_observations = len(literary_hits) + len(internal_hits) + len(conversation)
         duplicates = max(0, branch_observations - len(unique_keys))
         evidence_count = len(literary) + len(internal) + len(conversation)
+        graph_found = branches["verified_graph"]
+        graph_status = (
+            "verified_paths_found" if graph_found else
+            "no_verified_relationship" if route["relationship_mode"] else
+            "not_requested"
+        )
+        graph_message = None
+        if route["relationship_mode"] and not graph_found:
+            message_fn = getattr(self.index, "graph_no_path_message", None)
+            graph_message = message_fn() if callable(message_fn) else NO_VERIFIED_RELATIONSHIP
         return {
             "query": raw_query,
             "route": route,
             # Canonical API: all evidence types in one deterministic result stream.
             "results": unified_results,
             "ranking_policy": "evidence_lane_then_tier_then_q10_score_then_canonical_id",
+            "graph_status": graph_status,
+            "graph_message": graph_message,
             # Backward-compatible typed views; these are projections, not separate engines.
             "literary_evidence": literary,
             "internal_references": internal,
