@@ -10009,8 +10009,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 8033,
-      "sha256": "52c9f95227a9a689cf9d2bd08e7182652ea07e4f3c990b3a4146c3b03ecfd236"
+      "bytes": 8238,
+      "sha256": "d6aa1ed3580dc853d3aa5c8bd8bb548b9a34bed6f1b6464a7bdb1660da1afabf"
     },
     {
       "id": "file:./tests/record-metadata-ui.test.mjs",
