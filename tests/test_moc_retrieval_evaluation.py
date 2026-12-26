@@ -408,6 +408,23 @@ class RetrievalEvaluationTests(unittest.TestCase):
         self.assertEqual(metrics["false_positive_rate_work"], 0.0)
         self.assertEqual(metrics["false_positive_rate"], 0.0)
 
+    def test_duplicate_retrieved_pairs_are_counted_once(self):
+        duplicate = {
+            "canonical_id": "work-a",
+            "record": {"id": "work-a", "raw_json": '{"_moc_source_path":"works/a.json"}'},
+        }
+        report = evaluate_retrieval(
+            lambda _query: {"literary_evidence": [duplicate, dict(duplicate)]},
+            [{"query": "duplicate result", "relevant_records": [
+                {"id": "work-a", "path": "data/works/a.json"},
+            ]}],
+            k_values=(1, 3),
+        )
+        metrics = report["metrics"]
+        self.assertEqual(metrics["record_recall@1"], 1.0)
+        self.assertEqual(metrics["precision@3"], 1.0)
+        self.assertAlmostEqual(metrics["precision_strict_k@3"], 1 / 3)
+
 
 if __name__ == "__main__":
     unittest.main()
