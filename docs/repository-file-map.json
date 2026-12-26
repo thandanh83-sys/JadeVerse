@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 672,
     "directoryCount": 106,
-    "referenceEdgeCount": 2164,
+    "referenceEdgeCount": 2171,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -1300,8 +1300,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 2960,
-      "sha256": "7f22203a67784a7d94155219d6b11705df32c891b35d1b9a3d616949ce0dc605"
+      "bytes": 3155,
+      "sha256": "a13ea90b5aae6d97dff7804bda97b698a30c8fbf80e3219a89178c4b45996029"
     },
     {
       "id": "file:./.github/workflows/validate-runtime.yml",
@@ -11226,6 +11226,18 @@
     },
     {
       "from": "file:./.github/workflows/validate-data.yml",
+      "to": "dir:./js/runtime",
+      "relation": "workflow-path-literal",
+      "specifier": "js/runtime/**"
+    },
+    {
+      "from": "file:./.github/workflows/validate-data.yml",
+      "to": "dir:./tests",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/test_moc_*.py"
+    },
+    {
+      "from": "file:./.github/workflows/validate-data.yml",
       "to": "dir:./tools",
       "relation": "workflow-path-literal",
       "specifier": "tools/**"
@@ -11253,6 +11265,36 @@
       "to": "file:./docs/repository-file-map.json",
       "relation": "workflow-path-literal",
       "specifier": "docs/repository-file-map.json"
+    },
+    {
+      "from": "file:./.github/workflows/validate-data.yml",
+      "to": "file:./js/ai.js",
+      "relation": "workflow-path-literal",
+      "specifier": "js/ai/**"
+    },
+    {
+      "from": "file:./.github/workflows/validate-data.yml",
+      "to": "file:./js/network/data-hub.js",
+      "relation": "workflow-path-literal",
+      "specifier": "js/network/data-hub.js"
+    },
+    {
+      "from": "file:./.github/workflows/validate-data.yml",
+      "to": "file:./tests/test_normalize_all.py",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/test_normalize_all.py"
+    },
+    {
+      "from": "file:./.github/workflows/validate-data.yml",
+      "to": "file:./tests/test_update_manifests.py",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/test_update_manifests.py"
+    },
+    {
+      "from": "file:./.github/workflows/validate-data.yml",
+      "to": "file:./tests/test_validate_data.py",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/test_validate_data.py"
     },
     {
       "from": "file:./.github/workflows/validate-data.yml",
