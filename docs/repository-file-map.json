@@ -6896,8 +6896,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 5120,
-      "sha256": "b082194cb0e39149d555839503d34d06aee34402aa7e631e3e234d887af9fd66"
+      "bytes": 5817,
+      "sha256": "beff80092a60a2725f2277a31d6269c37596a699a4520dc4bf24ae0e797897b8"
     },
     {
       "id": "file:./docs/MOC_SKILL_OWNERSHIP_AND_DEDUP_AUDIT.md",
@@ -8759,8 +8759,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 20552,
-      "sha256": "dc6d0ef2762627e94ca7706249e415811efa2868f935fefa34c6cf8213afdf40"
+      "bytes": 20822,
+      "sha256": "40a37299c0d1d2d11f807d4e153c1ce1bc94c56d3f4be821b7d3bc8021e1059d"
     },
     {
       "id": "file:./moc/agent/REVIEW_PROTOCOL.md",
@@ -8829,8 +8829,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 24338,
-      "sha256": "ce78f9ca6647a2673ee7a658c51b262f3ff3bdf1abb1713ff8d9a8f439009241"
+      "bytes": 25221,
+      "sha256": "164fe47d6e0794df81ea6b5ae689f695147d45d3c6b2736c01daeb6cd17236d0"
     },
     {
       "id": "file:./moc/agent/brain.py",
