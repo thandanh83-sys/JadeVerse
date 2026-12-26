@@ -188,6 +188,32 @@ class UnifiedRetrievalTests(unittest.TestCase):
         ]
         self.assertEqual(sort_keys, sorted(sort_keys))
 
+    def test_unified_pipeline_receives_feedback_and_fixed_query_timestamp(self):
+        class FakeIndex:
+            def __init__(self):
+                self.received = []
+
+            def run_pipeline(self, query, feedback_counts=None, now=None):
+                self.received.append((query, feedback_counts, now))
+                return {
+                    "score_data": {
+                        "corpus_rows": [], "exact_scores": {},
+                        "bm25_scores": {}, "lev_scores": {},
+                    },
+                    "breakdowns": {}, "graph_hits": [],
+                }
+
+        index = FakeIndex()
+        engine = UnifiedRetrieval(
+            self.db, index,
+            feedback_counts_provider=lambda: {"work-a": (2, 1)},
+            now_provider=lambda: "fixed-evaluation-time",
+        )
+        engine.retrieve("Bài thơ A")
+        self.assertEqual(len(index.received), 1)
+        self.assertEqual(index.received[0][1], {"work-a": (2, 1)})
+        self.assertEqual(index.received[0][2], "fixed-evaluation-time")
+
     def test_relationship_query_returns_exact_no_verified_graph_message(self):
         class FakeIndex:
             def run_pipeline(self, query):
