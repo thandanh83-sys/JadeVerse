@@ -1191,6 +1191,31 @@ class UnifiedRetrievalEvidenceGateRegressionTests(unittest.TestCase):
             "record": {"title": title, "author": "", "body": body},
         }
 
+    def test_bm25_title_typo_candidates_are_admitted_without_lev_score(self):
+        cases = (
+            ("banh troi nuocq", "Bánh Trôi Nước"),
+            ("hoang hac lao", "Hoàng Hạc Lâu"),
+            ("truyen kiue", "Truyện Kiều"),
+        )
+        for query, title in cases:
+            with self.subTest(query=query):
+                item = self._item(
+                    "", branches=("bm25_mml",), canonical_id="work-typo",
+                    title=title,
+                )
+                self.assertTrue(UnifiedRetrieval._passes_query_evidence_gate(
+                    item, [query]
+                ))
+
+    def test_bm25_title_typo_gate_rejects_unrelated_title(self):
+        item = self._item(
+            "", branches=("bm25_mml",), canonical_id="work-unrelated",
+            title="Quốc Âm Thi Tập",
+        )
+        self.assertFalse(UnifiedRetrieval._passes_query_evidence_gate(
+            item, ["hoang hac lao"]
+        ))
+
     def test_vietnamese_tone_collision_is_rejected(self):
         item = self._item("Thân em vừa trắng lại vừa tròn")
         self.assertFalse(UnifiedRetrieval._passes_query_evidence_gate(
