@@ -789,14 +789,8 @@ export const OutputAI = {
      * Lời dẫn dự phòng (khi DialogueEngine không khả dụng).
      * @private
      */
-    _fallbackIntro(source) {
-        const intros = {
-            dictionary: 'Về khái niệm này:',
-            analysis: 'Có thể phân tích vấn đề qua các luận điểm sau:',
-            'master-pipeline': 'Mộc tổng hợp các góc nhìn có căn cứ như sau:',
-            default: 'Mộc trả lời như sau:'
-        };
-        return intros[source] || intros.default;
+    _fallbackIntro() {
+        return '';
     },
 
     _fallbackOutro() {
