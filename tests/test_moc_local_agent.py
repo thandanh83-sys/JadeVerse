@@ -334,6 +334,13 @@ class MocLocalAgentTests(unittest.TestCase):
         self.assertEqual(stats["records_in_store"], 7)
         result = self.agent.ask("Tác phẩm A")
         self.assertEqual(result.evidence_ids[0], "tac-pham/work.json#work-a")
+        stored = self.agent.store.db.execute(
+            "SELECT raw_json FROM knowledge WHERE id=?", (result.evidence_ids[0],)
+        ).fetchone()
+        provenance = json.loads(stored["raw_json"])
+        self.assertEqual(provenance["_moc_source_id"], "work-a")
+        self.assertEqual(provenance["_moc_source_path"], "tac-pham/work.json")
+        self.assertEqual(provenance["_moc_repo_path"], "data/tac-pham/work.json")
         self.assertIn("Dòng văn bản thứ nhất", result.answer)
         self.assertIn("customMetadata", result.answer)
         self.assertEqual(result.source_urls, ["https://example.org/work-a"])
