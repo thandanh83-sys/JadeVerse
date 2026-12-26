@@ -8343,8 +8343,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 3803,
-      "sha256": "30f44ee82ff0d0bf0e0ee5ddb75bf8941390a6a8609e623a76e6deb68122dd24"
+      "bytes": 3981,
+      "sha256": "0834996eda127ab7478da6e1355666f0f21593c36b9d61f8d9e03c6e13abe96b"
     },
     {
       "id": "file:./js/runtime/moc-core.js",
@@ -8371,8 +8371,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 27084,
-      "sha256": "f0a952aeefc1edcc9958585208309c296ccf382b0e4f2dc32a7cbb3c1e940ff1"
+      "bytes": 27156,
+      "sha256": "119ba71a35e111ed78790e374aae7f8d08616a16e05748b155f1cef063ff7250"
     },
     {
       "id": "file:./js/runtime/rights-policy.js",
@@ -10065,8 +10065,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 11158,
-      "sha256": "048f94493897bdbb1430e7b41ee6c81b2057ac87826d22226b832b7b72722acb"
+      "bytes": 11476,
+      "sha256": "6807af06a3159e88295e9b87c572c8e86b27c53679d361732fe597073c6b5a10"
     },
     {
       "id": "file:./tests/record-metadata-ui.test.mjs",
