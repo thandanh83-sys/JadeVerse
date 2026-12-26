@@ -8333,8 +8333,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 43521,
-      "sha256": "2d2ddac1b5ae3634aea94a8975f054423a15b8b8f2a920c88deb723c36d64437"
+      "bytes": 46628,
+      "sha256": "4692c2dc4f6ef242181ea93a9a65fe68384cf9aba166886e748b43fdd772f7a0"
     },
     {
       "id": "file:./moc/CONTINUOUS_COLLABORATION_PROTOCOL.md",
@@ -8375,8 +8375,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 11345,
-      "sha256": "08562828c5a7e02eb262a81062be442a48f55f7cd267e0525e40d98419d3231a"
+      "bytes": 13820,
+      "sha256": "ffc813d1e3a912edef634096e7790b0d25fd731570f62a9232edbd5d907c4270"
     },
     {
       "id": "file:./moc/agent/__init__.py",
