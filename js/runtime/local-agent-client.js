@@ -1,0 +1,88 @@
+/** Optional loopback client for the Python Mộc runtime. */
+const ENDPOINT = 'http://127.0.0.1:8765';
+const NEGATIVE_CACHE_MS = 5000;
+const SESSION_TIMEOUT_MS = 700;
+let token = null;
+let unavailableUntil = 0;
+let pendingSession = null;
+
+async function getSession(signal) {
+    if (token) return token;
+    if (Date.now() < unavailableUntil) return null;
+    if (pendingSession) return pendingSession;
+    pendingSession = (async () => {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), SESSION_TIMEOUT_MS);
+        const relayAbort = () => controller.abort();
+        if (signal?.aborted) controller.abort();
+        else signal?.addEventListener?.('abort', relayAbort, { once: true });
+        try {
+            const response = await fetch(ENDPOINT + '/v1/session', {
+                method: 'GET', mode: 'cors', credentials: 'omit', cache: 'no-store',
+                headers: { Accept: 'application/json' }, signal: controller.signal
+            });
+            if (!response.ok) throw new Error('LOCAL_AGENT_UNAVAILABLE');
+            const payload = await response.json();
+            if (payload?.version !== 'moc.local-session.v1' ||
+                typeof payload.token !== 'string' || payload.token.length < 32) {
+                throw new Error('LOCAL_AGENT_INVALID_SESSION');
+            }
+            token = payload.token;
+            unavailableUntil = 0;
+            return token;
+        } catch {
+            token = null;
+            unavailableUntil = Date.now() + NEGATIVE_CACHE_MS;
+            return null;
+        } finally {
+            clearTimeout(timeout);
+            signal?.removeEventListener?.('abort', relayAbort);
+            pendingSession = null;
+        }
+    })();
+    return pendingSession;
+}
+
+export const LocalAgentClient = Object.freeze({
+    async ask(query, { signal } = {}) {
+        if (typeof query !== 'string' || !query.trim() || Array.from(query).length > 5000) return null;
+        const session = await getSession(signal);
+        if (!session || signal?.aborted) return null;
+        try {
+            const response = await fetch(ENDPOINT + '/v1/ask', {
+                method: 'POST', mode: 'cors', credentials: 'omit', cache: 'no-store',
+                headers: {
+                    Accept: 'application/json',
+                    'Content-Type': 'application/json',
+                    Authorization: 'Bearer ' + session
+                },
+                body: JSON.stringify({ query }), signal
+            });
+            if (!response.ok) {
+                token = null;
+                unavailableUntil = Date.now() + NEGATIVE_CACHE_MS;
+                return null;
+            }
+            const payload = await response.json();
+            if (payload?.version !== 'moc.local-response.v1' ||
+                !payload.result || typeof payload.result.answer !== 'string') return null;
+            return {
+                ...payload.result,
+                source: 'moc-python-local-agent',
+                meta: [],
+                datahubStatus: 'local-agent',
+                datahubFailures: [],
+                evidenceContract: null
+            };
+        } catch {
+            token = null;
+            unavailableUntil = Date.now() + NEGATIVE_CACHE_MS;
+            return null;
+        }
+    },
+    reset() {
+        token = null;
+        unavailableUntil = 0;
+        pendingSession = null;
+    }
+});

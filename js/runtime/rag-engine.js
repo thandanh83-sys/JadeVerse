@@ -8,6 +8,7 @@ import { getNativeMocCore } from './moc-core.js';
 import { AgenticRagPlanner } from './agentic-rag.js';
 import { stripHtml } from '../utils.js';
 import { resolveRightsStatus } from './rights-policy.js';
+import { LocalAgentClient } from './local-agent-client.js';
 
 export function buildEvidenceContract(records = [], status = 'available') {
  const rows = Array.isArray(records) ? records : [];
@@ -340,6 +341,15 @@ export class RagEngine {
     async ask(question, { onProgress, onToken, resolveConversationContext, signal, invokeCapability, requestContext } = {}) {
         const text = typeof question === 'string' ? question.trim() : '';
         if (!text) return { answer: 'Hãy nhập câu hỏi trước khi tra cứu.', source: 'empty', meta: [] };
+        const localResult = await LocalAgentClient.ask(text, { signal });
+        if (localResult) {
+            requestContext?.trace?.push?.({
+                stage: 'python-local-agent', status: 'completed', owner: 'moc-master-orchestrator'
+            });
+            onProgress?.({ stage: 'local-agent', message: 'Mộc đã xử lý bằng Python local runtime.' });
+            onToken?.(localResult.answer);
+            return localResult;
+        }
         if (Array.from(text).length > 5000) return { answer: 'Câu hỏi vượt giới hạn 5000 ký tự Unicode; Mộc không xử lý truy vấn bị cắt cụt.', source: 'moc-input-invalid', meta: [], error: 'MOC_INPUT_TOO_LONG' };
         try {
             const context = typeof resolveConversationContext === 'function' ? await resolveConversationContext() : {};
