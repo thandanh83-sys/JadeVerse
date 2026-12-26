@@ -121,6 +121,28 @@ class MocGraphReviewContractTests(unittest.TestCase):
         report = validate_graph_review_ledger(self.queue, [row], self.root)
         self.assertIn("source_excerpt_not_in_cited_record", {item["code"] for item in report["errors"]})
 
+    def test_source_reference_must_match_record_endpoint_of_edge(self):
+        document = {
+            "id": "work-a", "author": "Tác giả A", "note": self.excerpt,
+            "related": {"id": "work-b", "note": self.excerpt},
+        }
+        self.source_path.write_text(json.dumps(document, ensure_ascii=False), encoding="utf-8")
+        row = self.review_row()
+        row["source_refs"][0]["record_id"] = "work-b"
+        report = validate_graph_review_ledger(self.queue, [row], self.root)
+        self.assertIn("source_record_not_edge_endpoint", {item["code"] for item in report["errors"]})
+
+    def test_source_path_must_match_record_endpoint_of_edge(self):
+        second_path = self.root / "data" / "duplicate.json"
+        second_path.write_text(
+            json.dumps({"id": "work-a", "note": self.excerpt}, ensure_ascii=False),
+            encoding="utf-8",
+        )
+        row = self.review_row()
+        row["source_refs"][0]["path"] = "data/duplicate.json"
+        report = validate_graph_review_ledger(self.queue, [row], self.root)
+        self.assertIn("source_path_not_edge_endpoint", {item["code"] for item in report["errors"]})
+
     def test_excerpt_cannot_be_borrowed_from_unrelated_record(self):
         document = {"id": "work-a", "author": "Tác giả A", "note": "Nội dung bản ghi A."}
         document["related"] = {"id": "work-b", "note": self.excerpt}
