@@ -39,6 +39,20 @@ Hợp đồng nhân cách dùng chung được đồng bộ giữa `js/ai/identi
 - Feedback Store: good/bad tạo Δfb = 3*tanh(clamp(good-bad,-20,20)/5), cộng ngoài E_rel và S_non_exact. Feedback chỉ đổi xếp hạng, không sửa corpus hay văn bản gốc; UNIQUE(turn_id,record_id), audit và rollback.
 - Security Skill (`moc/agent/security.py`) kết hợp 6 playbook phòng thủ nội bộ trong `moc/agent/security_skills/`: phát hiện prompt injection gián tiếp, bảo vệ ranh giới gọi công cụ, quản lý bí mật, gia cố CI/CD và chuỗi cung ứng, xác minh đầu ra/nhật ký, ứng phó sự cố. Registry chỉ đọc Markdown, kiểm tra cấu trúc và không thực thi nội dung skill. Bộ quét đánh dấu đầu vào đáng ngờ và cách ly bản ghi truy xuất có dấu hiệu chỉ dẫn chèn; sự kiện chỉ lưu digest/nguồn/quyết định, không lưu payload. Tool policy mặc định từ chối, chỉ cho phép hai thao tác tra cứu chỉ-đọc được liệt kê.
 
+## Speech Development — tiến trình học nói của Mộc
+
+Mộc có một chương trình luyện biểu đạt tiếng Việt theo năm giai đoạn: `babble` (bập bẹ/âm tiết đầu tiên) → `first_words` (từ đầu tiên) → `two_word_phrases` (ghép từ) → `simple_sentences` (câu ngắn) → `natural_dialogue` (hội thoại tự nhiên). Giai đoạn đầu bắt đầu với các âm tiết và từ mẫu như "a", "ba", "ma", "mẹ", "ba mẹ".
+
+Đây là curriculum văn bản cho khả năng biểu đạt, không phải hệ thống nghe âm thanh, nhận diện phoneme hoặc tạo giọng nói. Mộc không được giả vờ đã nghe/phát âm. Tiếng bập bẹ chỉ xuất hiện trong bài luyện; không làm méo câu trả lời tri thức, cảnh báo an toàn hoặc nội dung cần chính xác. Mọi giai đoạn chỉ tiến lên từng bước sau khi người hướng dẫn duyệt; không tự động tăng cấp. Lần chạy đầu bắt đầu ở `babble`.
+
+API Python trên `MocLocalAgent`:
+- `speech_profile()`: đọc giai đoạn hiện tại.
+- `speech_lesson()`: lấy bài luyện hiện tại.
+- `check_speech_practice(expected, submitted)`: kiểm tra bài luyện văn bản; không lưu nội dung lần thử.
+- `advance_speech_stage(target_stage, reviewer=..., note=..., approved=True)`: duyệt lên đúng một giai đoạn; thiếu phê duyệt chỉ trả về `review_required`.
+
+Trạng thái nằm trong các bảng `moc_speech_profile` và `moc_speech_events`, tách khỏi kho văn học, retrieval và Graph. Nhật ký chỉ lưu digest của ghi chú duyệt, không lưu nội dung luyện nói thô.
+
 ## Hai launcher
 
 - `Start-Moc.ps1`: đồng bộ nhánh `main` từ GitHub (nếu working tree sạch), sau đó mở website tĩnh tại `http://127.0.0.1:8000/`. Launcher này không khởi chạy Python Local Agent và không tự nạp SQLite.
