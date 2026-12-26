@@ -81,7 +81,7 @@ def main() -> int:
                 for seed in case.get("context_seed", []):
                     if not isinstance(seed, dict):
                         raise ValueError("context_seed entries must be JSON objects")
-                    agent.db.execute(
+                    agent.store.db.execute(
                         "INSERT INTO turns(query,answer,intent,evidence_ids) VALUES(?,?,?,?)",
                         (
                             str(seed.get("query") or ""),
@@ -91,7 +91,7 @@ def main() -> int:
                         ),
                     )
                 if case.get("context_seed"):
-                    agent.db.commit()
+                    agent.store.db.commit()
 
             benchmark_search.prepare_case = prepare_benchmark_case
             report = evaluate_retrieval(benchmark_search, cases)
