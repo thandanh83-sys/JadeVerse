@@ -1117,6 +1117,8 @@ class LocalStore:
     def add_feedback(self, turn_id: int | None, rating: str, note: str = "") -> None:
         if rating not in {"good", "bad", "neutral"}:
             raise ValueError("rating phải là good, bad hoặc neutral")
+        if turn_id is None:
+            raise ValueError("feedback phải gắn với một lượt truy vấn")
         evidence_ids: list[str] = []
         query_id: str | None = None
         system_version: str | None = None
@@ -1202,6 +1204,15 @@ class LocalStore:
         missing_result_snapshots = int(self.db.execute(
             "SELECT COUNT(*) FROM feedback WHERE result_snapshot_sha256 IS NULL OR result_snapshot_sha256=''"
         ).fetchone()[0])
+        missing_target_query_ids = int(self.db.execute(
+            "SELECT COUNT(*) FROM feedback_targets WHERE query_id IS NULL OR query_id=''"
+        ).fetchone()[0])
+        missing_target_versions = int(self.db.execute(
+            "SELECT COUNT(*) FROM feedback_targets WHERE system_version IS NULL OR system_version=''"
+        ).fetchone()[0])
+        missing_target_snapshots = int(self.db.execute(
+            "SELECT COUNT(*) FROM feedback_targets WHERE result_snapshot_sha256 IS NULL OR result_snapshot_sha256=''"
+        ).fetchone()[0])
         return {
             "audit_entries": int(self.db.execute(
                 "SELECT COUNT(*) FROM feedback"
@@ -1216,13 +1227,24 @@ class LocalStore:
             "missing_query_ids": missing_query_ids,
             "missing_system_versions": missing_system_versions,
             "missing_result_snapshots": missing_result_snapshots,
+            "missing_target_query_ids": missing_target_query_ids,
+            "missing_target_system_versions": missing_target_versions,
+            "missing_target_result_snapshots": missing_target_snapshots,
             "audit_by_rating": {str(row["rating"]): int(row["total"]) for row in rating_rows},
             "targets_by_rating": {str(row["rating"]): int(row["total"]) for row in target_rows},
             "ranking_feedback_counts": {
                 record_id: {"good": counts[0], "bad": counts[1]}
                 for record_id, counts in self._feedback_counts_snapshot().items()
             },
-            "ok": orphan_targets == 0 and missing_query_ids == 0 and missing_result_snapshots == 0,
+            "ok": (
+                orphan_targets == 0
+                and missing_query_ids == 0
+                and missing_system_versions == 0
+                and missing_result_snapshots == 0
+                and missing_target_query_ids == 0
+                and missing_target_versions == 0
+                and missing_target_snapshots == 0
+            ),
         }
 
     def stats(self) -> dict[str, int]:
