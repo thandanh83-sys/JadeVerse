@@ -29,7 +29,7 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 680,
+    "fileCount": 682,
     "directoryCount": 106,
     "referenceEdgeCount": 2184,
     "unresolvedStaticReferenceCount": 0,
@@ -43,9 +43,9 @@
       "documentation": 21,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
-      "root-or-configuration": 47,
+      "root-or-configuration": 48,
       "styles": 6,
-      "tests": 99
+      "tests": 100
     },
     "filesByMocRole": {
       "application-organ": 6,
@@ -65,12 +65,12 @@
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
-      "system-configuration": 45,
+      "system-configuration": 46,
       "system-maintenance": 13,
-      "verification": 99,
+      "verification": 100,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 680
+    "filesWithMocFootprint": 682
   },
   "directories": [
     {
@@ -8823,6 +8823,20 @@
       "sha256": "28d0de9061ca02fc150276a1953e90e27208ce212fcf74d9074ee483cb9d9179"
     },
     {
+      "id": "file:./moc/agent/server.py",
+      "path": "./moc/agent/server.py",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "py",
+      "bytes": 7673,
+      "sha256": "015f29fd3b1e9fee3ed0c6eb35e811e49278238ec5790f083ab561298404299c"
+    },
+    {
       "id": "file:./moc/agent/store.py",
       "path": "./moc/agent/store.py",
       "category": "root-or-configuration",
@@ -10291,6 +10305,20 @@
       "format": "py",
       "bytes": 62219,
       "sha256": "ce925d9db56a6bc216841a7f0cc62b2d9ed9a4e3faeece1d1562d54542b00507"
+    },
+    {
+      "id": "file:./tests/test_moc_local_server.py",
+      "path": "./tests/test_moc_local_server.py",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 4313,
+      "sha256": "dbe7bd834914f34f7d3b186eb43443d4d2a14df44c9a0206d39e0fa4e0e26fe0"
     },
     {
       "id": "file:./tests/test_moc_protected_vault.py",
