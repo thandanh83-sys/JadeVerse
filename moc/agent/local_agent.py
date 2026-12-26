@@ -37,6 +37,7 @@ from .human_cognition import (
     MemoryModel, Metacognition, NaturalLanguageEngine, PerceptionEngine,
     SelfModel, SemanticUnderstanding,
 )
+from .development import DevelopmentLedger
 
 
 def normalize(text: str) -> str:
@@ -2128,6 +2129,9 @@ class MocLocalAgent:
             db_path or os.environ.get("MOC_AGENT_DB", default_db),
             datahub_ablation=datahub_ablation,
         )
+        # Development metadata lives in separate, append-only SQLite tables;
+        # the Store v1.2 knowledge/retrieval schema and scoring remain untouched.
+        self.development = DevelopmentLedger(self.store.db)
         self.security_policy = LiteraryOnlyPolicy()
         self.output_attestor = OutputAttestor()
         self.security_skill_registry = SecuritySkillRegistry(attestor=self.output_attestor)
@@ -2178,6 +2182,7 @@ class MocLocalAgent:
         perception_frame = PerceptionEngine.observe(original_query)
         memory_snapshot = MemoryModel.snapshot(self.store)
         learning_snapshot = ControlledLearner.audit(self.store)
+        development_snapshot = self.development.report()
         semantic_frame: dict[str, Any] = {}
         discourse_plan: dict[str, Any] = {}
         curiosity_state: dict[str, Any] = {}
@@ -2458,6 +2463,7 @@ class MocLocalAgent:
             "discourse_plan": discourse_plan,
             "curiosity": curiosity_state,
             "learning": learning_snapshot,
+            "development": development_snapshot,
             "self_model": SelfModel.describe(),
             "metacognition": reflection,
             "cognitive_cycle": CognitiveCycle.trace(
@@ -2519,6 +2525,21 @@ class MocLocalAgent:
 
     def learning_audit_report(self) -> dict[str, Any]:
         return ControlledLearner.audit(self.store)
+
+    def development_report(self) -> dict[str, Any]:
+        return self.development.report()
+
+    def development_learning_plan(self) -> dict[str, Any]:
+        return self.development.learning_plan()
+
+    def review_development_milestone(
+        self, milestone_id: str, decision: str, *, reviewer: str,
+        note: str, evidence_refs: list[str],
+    ) -> dict[str, Any]:
+        return self.development.review_milestone(
+            milestone_id, decision, reviewer=reviewer, note=note,
+            evidence_refs=evidence_refs,
+        )
 
     def close(self) -> None:
         self.store.close()
