@@ -26,6 +26,12 @@ class FakeStore:
 class HumanCognitionTests(unittest.TestCase):
     def setUp(self): self.store=FakeStore()
 
+    def test_self_model_declares_one_moc_identity(self):
+        identity=SelfModel.describe()["identity"]
+        self.assertEqual(identity["persona_count"],1)
+        self.assertEqual(identity["self_reference"],"Mộc")
+        self.assertEqual(identity["identity_id"],"moc.single-childlike.v2")
+
     def test_perception_is_text_only_and_does_not_echo_query(self):
         report=PerceptionEngine.observe("Vì sao tác phẩm này có nhiều cách hiểu?")
         self.assertEqual(report["modality"],"text")
