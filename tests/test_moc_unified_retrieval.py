@@ -490,11 +490,10 @@ class UnifiedRetrievalTests(unittest.TestCase):
              "author_work_lookup", "2026-12-26"),
         )
         self.db.execute("UPDATE turns SET evidence_ids=? WHERE id=2", ('["work-a"]',))
-        self.db.execute("""
-            INSERT INTO knowledge(id,title,author,body,text_status,raw_json)
-            VALUES(?,?,?,?,?,?)
-        """, ("work-a", "Tự Tình", "Hồ Xuân Hương",
-              "Vầng trăng bóng xế khuyết chưa tròn", "complete", "{}"))
+        self.db.execute(
+            "UPDATE knowledge SET title=?,author=?,body=? WHERE id=?",
+            ("Tự Tình", "Hồ Xuân Hương", "Vầng trăng bóng xế khuyết chưa tròn", "work-a"),
+        )
         self.db.execute("""
             INSERT INTO knowledge(id,title,author,body,text_status,raw_json)
             VALUES(?,?,?,?,?,?)
