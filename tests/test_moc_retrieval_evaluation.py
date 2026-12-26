@@ -35,8 +35,62 @@ class RetrievalEvaluationTests(unittest.TestCase):
         self.assertEqual(metrics["record_hit_rate@1"], 0.0)
         self.assertEqual(metrics["work_hit_rate@1"], 1.0)
         self.assertEqual(metrics["work_recall@1"], 1.0)
+        self.assertEqual(metrics["recall@1"], 1.0)
+        self.assertEqual(metrics["record_recall@1"], 0.0)
+        self.assertEqual(metrics["precision@1"], 1.0)
+        self.assertEqual(metrics["work_precision@1"], 1.0)
         self.assertEqual(report["cases"][0]["first_relevant_work_rank"], 1)
 
+
+    def test_mixed_suite_aggregates_record_and_work_metrics_only_in_their_modes(self):
+        responses = {
+            "work query": {
+                "literary_evidence": [{
+                    "canonical_id": "work-a-text",
+                    "record": {
+                        "id": "work-a-text",
+                        "raw_json": '{"work_id":"work-a","sourcePath":"data/works/a-text.json"}',
+                    },
+                }],
+            },
+            "record query": {
+                "literary_evidence": [{
+                    "canonical_id": "work-b",
+                    "record": {
+                        "id": "work-b",
+                        "raw_json": '{"sourcePath":"data/works/b.json"}',
+                    },
+                }],
+            },
+        }
+        report = evaluate_retrieval(
+            lambda query: responses[query],
+            [
+                {
+                    "query": "work query",
+                    "evidence_mode": "work",
+                    "relevant_records": [{
+                        "id": "work-a-catalog", "work_id": "work-a",
+                        "path": "data/works/catalog.json",
+                    }],
+                },
+                {
+                    "query": "record query",
+                    "evidence_mode": "record",
+                    "relevant_records": [{
+                        "id": "work-b", "path": "data/works/b.json",
+                    }],
+                },
+            ],
+            k_values=(1, 3),
+        )
+        metrics = report["metrics"]
+        self.assertEqual(metrics["recall@1"], 1.0)
+        self.assertEqual(metrics["precision@1"], 1.0)
+        self.assertEqual(metrics["record_recall@1"], 1.0)
+        self.assertEqual(metrics["work_recall@1"], 1.0)
+        self.assertEqual(metrics["record_mode_answerable_case_count"], 1)
+        self.assertEqual(metrics["work_mode_answerable_case_count"], 1)
 
     def test_multi_record_recall_is_distinct_from_query_hit_rate_and_mrr(self):
         report = evaluate_retrieval(
