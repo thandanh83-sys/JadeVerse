@@ -29,6 +29,9 @@ class RetrievalEvaluationTests(unittest.TestCase):
         self.assertEqual(metrics["hit_rate@1"], 1.0)
         self.assertEqual(metrics["hit@1"], 1.0)
         self.assertEqual(metrics["mrr"], 1.0)
+        self.assertEqual(metrics["top1_hit_rate"], 1.0)
+        self.assertEqual(report["cases"][0]["first_relevant_rank"], 1)
+        self.assertTrue(report["cases"][0]["top1_relevant"])
         self.assertEqual(metrics["recall@3"], 0.5)
         self.assertIn("hit_rate@k", report["metric_definitions"])
 
