@@ -157,16 +157,41 @@ def detect_source_conflicts(records: list[Mapping[str,Any]]) -> dict[str,Any]:
             group_key=("source_record_only",str(record.get("id") or ident["source_path"] or "unknown"))
         groups[group_key].append((record,ident))
     conflicts=[]
+    def status_value(raw: Mapping[str,Any], *keys: str) -> str:
+        values=[str(raw.get(key) or "").strip() for key in keys]
+        return " | ".join(value for value in values if value)
     for (grouping_basis,group_value),rows in sorted(groups.items()):
-        authors={}; disputed=[]; sources=[]
+        authors={}; disputed=[]; reference_issues=[]; verification_issues=[]; sources=[]
         for record,ident in rows:
             author=str(record.get("author") or "").strip()
             if author: authors.setdefault(_norm(author),author)
             raw=ident["raw"]
-            state=" ".join(str(raw.get(k) or "") for k in ("authorshipStatus","attributionStatus","_moc_authorship_status","referenceStatus","verificationStatus")).casefold()
-            sources.append({"record_id":record.get("id"),"source_path":ident["source_path"],"author":author or None})
-            if any(x in state for x in ("disputed","conflict","uncertain")):
-                disputed.append({"record_id":record.get("id"),"source_path":ident["source_path"],"status":state[:160]})
+            authorship_status=status_value(
+                raw, "authorshipStatus", "authorship_status",
+                "attributionStatus", "attribution_status", "_moc_authorship_status",
+            )
+            reference_status=status_value(raw, "referenceStatus", "reference_status")
+            verification_status=status_value(raw, "verificationStatus", "verification_status")
+            sources.append({
+                "record_id":record.get("id"),
+                "source_path":ident["source_path"],
+                "author":author or None,
+                "authorship_status":authorship_status or None,
+                "reference_status":reference_status or None,
+                "verification_status":verification_status or None,
+            })
+            authorship_state=authorship_status.casefold()
+            reference_state=reference_status.casefold()
+            verification_state=verification_status.casefold()
+            if any(x in authorship_state for x in ("disputed","conflict","uncertain")):
+                disputed.append({"record_id":record.get("id"),"source_path":ident["source_path"],
+                                 "authorship_status":authorship_status})
+            if any(x in reference_state for x in ("disputed","conflict","uncertain")):
+                reference_issues.append({"record_id":record.get("id"),"source_path":ident["source_path"],
+                                         "reference_status":reference_status})
+            if any(x in verification_state for x in ("disputed","conflict","uncertain")):
+                verification_issues.append({"record_id":record.get("id"),"source_path":ident["source_path"],
+                                             "verification_status":verification_status})
         identity = {
             "work_id": group_value if grouping_basis == "explicit_work_id" else None,
             "record_id": group_value if grouping_basis == "source_record_only" else None,
@@ -177,6 +202,12 @@ def detect_source_conflicts(records: list[Mapping[str,Any]]) -> dict[str,Any]:
                               "sources":sources,"resolution":"unresolved_requires_review"})
         for item in disputed:
             conflicts.append({"kind":"disputed_attribution_marker",**identity,"sources":[item],
+                              "resolution":"unresolved_requires_review"})
+        for item in reference_issues:
+            conflicts.append({"kind":"disputed_reference_marker",**identity,"sources":[item],
+                              "resolution":"unresolved_requires_review"})
+        for item in verification_issues:
+            conflicts.append({"kind":"disputed_verification_marker",**identity,"sources":[item],
                               "resolution":"unresolved_requires_review"})
     return {"version":"moc.source-conflicts.v1","status":"review_required" if conflicts else "no_conflict_detected",
             "conflicts":conflicts,"checked_records":len(records),"scope":"retrieved_evidence_records_only",
