@@ -494,23 +494,41 @@ class UnifiedRetrieval:
         exact_scores = score_data.get("exact_scores", {})
 
         def values_for_row(row: Any, raw: Mapping[str, Any]) -> list[tuple[str, list[Any]]]:
-            genre_value = (
-                row["genre"] if "genre" in columns and row["genre"]
-                else raw.get("genreIds", raw.get("genre_ids", raw.get("genre", raw.get("genreId", raw.get("categoryId")))))
-            )
-            if isinstance(genre_value, (list, tuple, set)):
-                genre_values = list(genre_value)
-            else:
-                genre_values = [genre_value]
+            def collect(*values: Any) -> list[Any]:
+                output: list[Any] = []
+                for value in values:
+                    if isinstance(value, (list, tuple, set)):
+                        output.extend(value)
+                    elif isinstance(value, str) and "|" in value:
+                        output.extend(part.strip() for part in value.split("|") if part.strip())
+                    elif value not in (None, ""):
+                        output.append(value)
+                return output
+
             return [
-                ("title", [row["title"]]),
-                ("author", [row["author"] if "author" in columns else raw.get("author")]),
-                ("genre", genre_values),
-                ("edition", [row["edition"] if "edition" in columns and row["edition"] else raw.get("edition", raw.get("sourceEdition"))]),
-                ("status", [row["status"] if "status" in columns and row["status"] else raw.get("referenceStatus", raw.get("verificationStatus"))]),
-                ("record_kind", [row["record_kind"] if "record_kind" in columns else raw.get("recordKind", raw.get("record_kind"))]),
-                ("script", [raw.get("script", raw.get("writingSystem"))]),
-                ("form", [raw.get("loai_hinh", raw.get("form", raw.get("genreName")))]),
+                ("title", collect(row["title"], raw.get("title"))),
+                ("author", collect(row["author"] if "author" in columns else None, raw.get("author"))),
+                ("genre", collect(
+                    row["genre"] if "genre" in columns else None,
+                    raw.get("genreIds"), raw.get("genre_ids"), raw.get("genre"),
+                    raw.get("genreId"), raw.get("genre_id"),
+                    raw.get("categoryId"), raw.get("category_id"),
+                )),
+                ("edition", collect(
+                    row["edition"] if "edition" in columns else None,
+                    raw.get("edition"), raw.get("sourceEdition"), raw.get("source_edition"),
+                )),
+                ("status", collect(
+                    row["status"] if "status" in columns else None,
+                    raw.get("referenceStatus"), raw.get("verificationStatus"),
+                    raw.get("textStatus"), raw.get("text_status"),
+                )),
+                ("record_kind", collect(
+                    row["record_kind"] if "record_kind" in columns else None,
+                    raw.get("recordKind"), raw.get("record_kind"),
+                )),
+                ("script", collect(raw.get("script"), raw.get("writingSystem"))),
+                ("form", collect(raw.get("loai_hinh"), raw.get("form"), raw.get("genreName"))),
             ]
 
         def phrase_in_query(value: Any) -> bool:
