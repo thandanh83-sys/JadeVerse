@@ -64,6 +64,20 @@ class MocDataIntegrityAuditTests(unittest.TestCase):
         self.assertEqual(report["body_records_checked"], 1)
         self.assertEqual(report["error_count"], 0)
 
+
+    def test_source_lookup_normalizes_path_qualified_source_ids(self):
+        from tools.audit_moc_data_integrity import find_source_record
+        document = [{
+            "id": "work-a",
+            "title": "Bài thơ A",
+        }]
+        found = find_source_record(
+            document, "van/tac-pham/van-ban/work-a.json#work-a"
+        )
+        self.assertIsNotNone(found)
+        self.assertEqual(found["title"], "Bài thơ A")
+
+
     def test_body_mismatch_is_reported(self):
         db = sqlite3.connect(self.db_path)
         db.execute(
