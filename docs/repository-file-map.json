@@ -29,9 +29,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 672,
+    "fileCount": 673,
     "directoryCount": 106,
-    "referenceEdgeCount": 2180,
+    "referenceEdgeCount": 2181,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -43,7 +43,7 @@
       "documentation": 18,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
-      "root-or-configuration": 45,
+      "root-or-configuration": 46,
       "styles": 6,
       "tests": 97
     },
@@ -65,12 +65,12 @@
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
-      "system-configuration": 43,
+      "system-configuration": 44,
       "system-maintenance": 13,
       "verification": 97,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 672
+    "filesWithMocFootprint": 673
   },
   "directories": [
     {
@@ -8497,8 +8497,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 18281,
-      "sha256": "1c8a77fbe0df2b7d3fb632222375e46b7ef3c46cb4e1b75cd3f2c488b13d54cf"
+      "bytes": 18295,
+      "sha256": "9cbf758391a18279505885a421e4b07d15ec7935825eb727597b3cc122490936"
     },
     {
       "id": "file:./moc/agent/evaluation.py",
@@ -8553,8 +8553,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 114538,
-      "sha256": "e10a0fbe34d4e925160d420216974a191fb09b31137a2242b113d9cf23e3e3ad"
+      "bytes": 115749,
+      "sha256": "ec861adf4774dacbc8b13f8c31befe602bd86d9a66d85667bace440b895330f1"
     },
     {
       "id": "file:./moc/agent/ranking.py",
@@ -8599,6 +8599,20 @@
       "sha256": "a63efbc0ab0e6975147193f2699e98d2d350540c6cb66d36da4752ec89798fb8"
     },
     {
+      "id": "file:./moc/agent/rights.py",
+      "path": "./moc/agent/rights.py",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "py",
+      "bytes": 4012,
+      "sha256": "300be676951f5b7e520aa6af49551e4aeb5b3e36b8441a083f34832f1f1ffe25"
+    },
+    {
       "id": "file:./moc/agent/security.py",
       "path": "./moc/agent/security.py",
       "category": "root-or-configuration",
@@ -8609,8 +8623,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 22606,
-      "sha256": "addf4c13292a7b0a493043f5501cf7f1aea2267dde0acd33e787f768fb6f9b81"
+      "bytes": 23266,
+      "sha256": "318a9ea7ae18f2b0e11fe259af1f6fd346cae97d0482cfcf416ea7bdd63366f4"
     },
     {
       "id": "file:./moc/agent/security_skills/LICENSE-APACHE-2.0",
@@ -10191,8 +10205,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 61824,
-      "sha256": "65b140ea7b9c83916a84241cf1df68bbedd5c6107ab11699c2422b5d12c3eff9"
+      "bytes": 61983,
+      "sha256": "5c20859c0598de13563de2461ddbe250275e10d7d3ee90858af8269d228816a7"
     },
     {
       "id": "file:./tests/test_moc_retrieval.py",
@@ -22221,6 +22235,12 @@
       "to": "file:./moc/agent/retrieval.py",
       "relation": "python-import",
       "specifier": "moc/agent/retrieval.py"
+    },
+    {
+      "from": "file:./moc/agent/local_agent.py",
+      "to": "file:./moc/agent/rights.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/rights.py"
     },
     {
       "from": "file:./moc/agent/local_agent.py",
