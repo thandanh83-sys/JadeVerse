@@ -34,6 +34,30 @@ def _timestamp_error(value: Any) -> str | None:
     return None
 
 
+
+def _record_contains_excerpt(document: Any, record_id: str, excerpt: str) -> bool:
+    """Require the cited excerpt to belong to the cited JSON record, not merely its file."""
+    identity_keys = {"id", "recordId", "record_id"}
+
+    def walk(value: Any):
+        if isinstance(value, Mapping):
+            if any(str(value.get(key) or "").strip() == record_id for key in identity_keys):
+                yield value
+            for child in value.values():
+                yield from walk(child)
+        elif isinstance(value, list):
+            for child in value:
+                yield from walk(child)
+
+    for record in walk(document):
+        try:
+            serialized = json.dumps(record, ensure_ascii=False, sort_keys=True)
+        except (TypeError, ValueError):
+            continue
+        if excerpt in serialized:
+            return True
+    return False
+
 def validate_graph_review_ledger(
     queue: Mapping[str, Any],
     ledger_rows: list[dict[str, Any]],
@@ -172,8 +196,13 @@ def validate_graph_review_ledger(
             except (OSError, UnicodeError) as exc:
                 error(index, "source_unreadable", f"{rel_path}: {exc}")
                 continue
-            if excerpt not in source_text:
-                error(index, "source_excerpt_not_found", rel_path)
+            try:
+                source_document = json.loads(source_text)
+            except json.JSONDecodeError:
+                error(index, "source_not_valid_json", rel_path)
+                continue
+            if not _record_contains_excerpt(source_document, record_id, excerpt):
+                error(index, "source_excerpt_not_in_cited_record", f"{record_id} @ {rel_path}")
 
     missing_ids = sorted(set(queue_by_id) - reviewed_ids)
     if require_complete and missing_ids:
