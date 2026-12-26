@@ -1533,7 +1533,7 @@ function resolveBuiltinSystemCapability(moduleId) {
         },
         'data-hub': {
             instance: DataHub,
-            methods: ['resolveIdFromQuery', 'getMetadata', 'getDetail', 'getWorkContent', 'getEntity', 'getGraph', 'getStructuredGraph', 'getWorksByAuthor', 'getWorksByMood', 'getWorksByTag', 'getAuthorsByNationality', 'getAuthorsByStyle', 'getWorksByGenre', 'getAllWorks', 'getExtractionDatasetSummary', 'extractRecords', 'extractRecordById', 'extractDetailById', 'validateExtractedRecords', 'search', 'clearCache']
+            methods: ['resolveIdFromPath', 'resolveIdFromQuery', 'getMetadata', 'getDetail', 'getWorkContent', 'getEntity', 'getGraph', 'getStructuredGraph', 'getWorksByAuthor', 'getWorksByMood', 'getWorksByTag', 'getAuthorsByNationality', 'getAuthorsByStyle', 'getWorksByGenre', 'getAllWorks', 'getExtractionDatasetSummary', 'extractRecords', 'extractRecordById', 'extractDetailById', 'validateExtractedRecords', 'search', 'clearCache']
         },
         search: {
             instance: VDSearchEngine,
@@ -1614,6 +1614,7 @@ function createMocServiceContext(requestContext) {
             target: target ?? (typeof args[0] === 'string' ? args[0] : 'global')
         });
     const dataHub = Object.freeze({
+        resolveIdFromPath: (...args) => invokeSync('data-hub', 'resolveIdFromPath', args),
         resolveIdFromQuery: (...args) => invokeSync('data-hub', 'resolveIdFromQuery', args),
         getMetadata: (...args) => invokeSync('data-hub', 'getMetadata', args),
         getDetail: (...args) => invoke('data-hub', 'getDetail', args),
