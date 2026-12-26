@@ -8343,8 +8343,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 3439,
-      "sha256": "91ade52a10fac5d30ed578e18b609aa85c96d3c78765b741a647a5c04851c7f9"
+      "bytes": 3741,
+      "sha256": "6ba1cdd8b8d13ab345726aeaf032ab1ecfc06a501eb986163a40ba25f0d14ce2"
     },
     {
       "id": "file:./js/runtime/moc-core.js",
@@ -10051,8 +10051,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 10038,
-      "sha256": "ea2f59d17c803e08eb82711be891c46157e9eb2914581f191c75d0a983daec12"
+      "bytes": 11158,
+      "sha256": "048f94493897bdbb1430e7b41ee6c81b2057ac87826d22226b832b7b72722acb"
     },
     {
       "id": "file:./tests/record-metadata-ui.test.mjs",
