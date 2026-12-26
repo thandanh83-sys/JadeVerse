@@ -30,7 +30,9 @@ export function buildEvidenceContract(records = [], status = 'available') {
   const identityStatus = row.identityStatus || data.identityStatus || data.identity_status || 'unverified';
   const contentReferenceStatus = row.contentReferenceStatus || data.contentReferenceStatus || data.content_reference_status || 'unknown';
   const contentSourcePath = row.contentSourcePath || null;
-  const contentVerified = contentAvailable && Boolean(contentSourcePath) && row.contentSourceType === 'original-text';
+  const contentVerified = contentAvailable && identityStatus === 'verified'
+   && String(contentReferenceStatus).toLowerCase() === 'verified'
+   && Boolean(contentSourcePath) && row.contentSourceType === 'original-text';
   const contentStatus = contentVerified ? 'original_text_verified'
    : (contentAvailable ? 'available_unverified' : (data.excerpt ? 'excerpt_only' : 'missing'));
   const provenance = {
