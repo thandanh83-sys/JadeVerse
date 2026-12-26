@@ -173,6 +173,21 @@ jobs:
           assert report["ok"], report
           assert report["orphan_targets"] == 0, report
           PY
+      - name: Audit source attribution conflicts across the full literary store
+        run: |
+          python -m moc.agent --db /tmp/moc-full-data.sqlite3 --source-conflict-audit > moc-source-conflicts-report.json
+          cat moc-source-conflicts-report.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("moc-source-conflicts-report.json").read_text(encoding="utf-8"))
+          assert report["version"] == "moc.source-conflicts.v1", report
+          assert report["scope"] == "full_literary_knowledge_store", report
+          assert report["policy"] == "read_only_detect_only_never_select_a_winner", report
+          assert report["checked_records"] > 0, report
+          for conflict in report["conflicts"]:
+              assert conflict["resolution"] == "unresolved_requires_review", conflict
+          PY
       # Trace the real Chinh Phụ Ngâm source record and each retrieval gate.
       - name: Diagnose Chinh Phụ Ngâm body and candidate gates
         run: |
@@ -311,6 +326,7 @@ jobs:
             moc-graph-integrity-report.json
             moc-graph-unverified-review.json
             moc-feedback-audit-report.json
+            moc-source-conflicts-report.json
             moc-chinh-phu-diagnostic.json
             moc-data-integrity-report.json
             moc-graph-integrity-report.json
