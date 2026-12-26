@@ -10009,8 +10009,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 27636,
-      "sha256": "9dd4e30cf552c8b7821652a09d4fe063133daf960c12ae12e512669a10e5cc41"
+      "bytes": 28010,
+      "sha256": "5bf620f30fc84e025704227869577054847c7c0401c47824fb1bbfac5769cd39"
     },
     {
       "id": "file:./tests/test_moc_retrieval.py",
@@ -10023,8 +10023,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 32637,
-      "sha256": "525a3b322a325c58e2ea42f55894ea8bf4d2dec83a7ddc015ed771c58694dffb"
+      "bytes": 32763,
+      "sha256": "c6de5e4700947f27f180ba15ef9bff91c04d661f4c6530d839f0ee2aebd26edd"
     },
     {
       "id": "file:./tests/test_moc_retrieval_evaluation.py",
