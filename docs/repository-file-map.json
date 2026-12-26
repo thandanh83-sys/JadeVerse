@@ -29,9 +29,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 648,
-    "directoryCount": 105,
-    "referenceEdgeCount": 2081,
+    "fileCount": 649,
+    "directoryCount": 106,
+    "referenceEdgeCount": 2082,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -45,7 +45,7 @@
       "native-model-runtime": 11,
       "root-or-configuration": 40,
       "styles": 6,
-      "tests": 83
+      "tests": 84
     },
     "filesByMocRole": {
       "application-organ": 6,
@@ -67,10 +67,10 @@
       "shared-capability-semantics": 1,
       "system-configuration": 38,
       "system-maintenance": 10,
-      "verification": 83,
+      "verification": 84,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 648
+    "filesWithMocFootprint": 649
   },
   "directories": [
     {
@@ -1094,6 +1094,16 @@
       }
     },
     {
+      "id": "dir:./tests/fixtures",
+      "path": "./tests/fixtures/",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      }
+    },
+    {
       "id": "dir:./tests/moc",
       "path": "./tests/moc/",
       "mocFootprint": {
@@ -1248,8 +1258,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 4468,
-      "sha256": "f8b4bbf84489715a8aced3ba4db383c3119892b516d6b06cf76ce84b7bdc8b29"
+      "bytes": 5402,
+      "sha256": "c09d7f6bddd1872dd03157533b2d3ac7f82ae53bb238a14e033dfde86ea3675f"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -9065,6 +9075,20 @@
       "sha256": "77573ef879d0451fb40eb3f0724af0ba9640e0bbc010e1a31b5fd35a57e8ad66"
     },
     {
+      "id": "file:./tests/fixtures/moc-retrieval-benchmark.jsonl",
+      "path": "./tests/fixtures/moc-retrieval-benchmark.jsonl",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "jsonl",
+      "bytes": 465,
+      "sha256": "79bb6d2cb89c79701fa241329e12916c7d02408293b9577aa792c890cc2eadc9"
+    },
+    {
       "id": "file:./tests/fortune-reflection-ui.test.mjs",
       "path": "./tests/fortune-reflection-ui.test.mjs",
       "category": "tests",
@@ -10607,6 +10631,12 @@
       "to": "file:./js/runtime/rag-engine.js",
       "relation": "workflow-path-literal",
       "specifier": "js/runtime/rag-engine.js"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "file:./tests/fixtures/moc-retrieval-benchmark.jsonl",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/fixtures/moc-retrieval-benchmark.jsonl"
     },
     {
       "from": "file:./.github/workflows/moc-local-agent.yml",
