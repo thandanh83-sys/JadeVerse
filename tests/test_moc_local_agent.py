@@ -171,6 +171,8 @@ class MocLocalAgentTests(unittest.TestCase):
         self.assertEqual(canonical["original_query"], "Phân tích Bài thơ A")
         self.assertEqual(canonical["analysis_query"], "phan tich bai tho a")
         self.assertEqual(canonical["retrieval_query"], "Bài thơ A")
+        self.assertEqual(canonical["request_query"], "Phân tích Bài thơ A")
+        self.assertEqual(canonical["subject_query"], "Bài thơ A")
         self.assertEqual(canonical["intent"], "analysis")
         self.assertEqual(canonical["ambiguity_status"], "not_evaluated")
         self.assertEqual(canonical["entities"], [])

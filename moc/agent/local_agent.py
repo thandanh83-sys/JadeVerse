@@ -1433,7 +1433,8 @@ class IntentEngine:
             "version": "moc.input.v2",
             "original_query": str(query or ""),
             "analysis_query": normalized,
-            "retrieval_query": raw,
+            "retrieval_query": retrieval_query,
+            "request_query": raw,
             "subject_query": retrieval_query,
             "intent": intent,
             # Python currently has no equivalent catalogue entity resolver or
@@ -1445,7 +1446,7 @@ class IntentEngine:
             "context_entities": [],
             "core_keyword": retrieval_query,
             "facet_query": retrieval_query,
-            "query_variants": list(dict.fromkeys(value for value in (raw, retrieval_query) if value))[:3],
+            "query_variants": list(dict.fromkeys(value for value in (retrieval_query,) if value))[:3],
         }
         return {
             "raw": raw, "normalized": normalized, "intent": intent,

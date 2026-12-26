@@ -385,7 +385,8 @@ test('SmartInputParser emits the canonical cross-runtime request contract withou
     assert.equal(parsed.requestContract.version, 'moc.input.v2');
     assert.equal(parsed.requestContract.original_query, original);
     assert.equal(parsed.requestContract.analysis_query, parsed.normalized);
-    assert.equal(parsed.requestContract.retrieval_query, original.trim());
+    assert.equal(parsed.requestContract.retrieval_query, 'Truyện Kiều');
+    assert.equal(parsed.requestContract.request_query, original.trim());
     assert.equal(parsed.requestContract.subject_query, 'Truyện Kiều');
     assert.equal(parsed.requestContract.intent, parsed.intent);
     assert.ok(Array.isArray(parsed.requestContract.entities));
@@ -393,7 +394,8 @@ test('SmartInputParser emits the canonical cross-runtime request contract withou
     assert.deepEqual(parsed.requestContract.exclude_ids, []);
     assert.deepEqual(parsed.requestContract.context_entities, []);
     assert.equal(parsed.requestContract.originalQuery, original);
-    assert.equal(parsed.requestContract.retrievalQuery, original.trim());
+    assert.equal(parsed.requestContract.retrievalQuery, 'Truyện Kiều');
+    assert.equal(parsed.requestContract.requestQuery, original.trim());
     assert.ok(parsed.requestContract.queryVariants.length <= 3);
     assert.throws(() => SmartInputParser.parse('x'.repeat(5001)), /MOC_INPUT_TOO_LONG/);
 });

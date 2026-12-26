@@ -271,7 +271,8 @@ export const SmartInputParser = {
         version: 'moc.input.v2',
         original_query: sourceText,
         analysis_query: normText,
-        retrieval_query: cleanText,
+        retrieval_query: subjectQuery,
+        request_query: cleanText,
         subject_query: subjectQuery,
         intent: detectedIntent,
         entities: contractEntities.map(entity => ({
@@ -285,15 +286,16 @@ export const SmartInputParser = {
         context_entities: Array.isArray(options.contextEntities) ? options.contextEntities : [],
         core_keyword: coreKeyword,
         facet_query: facetQuery,
-        query_variants: [...new Set([cleanText, coreKeyword, facetQuery].filter(Boolean))].slice(0, 3),
+        query_variants: [...new Set([subjectQuery, coreKeyword, facetQuery].filter(Boolean))].slice(0, 3),
         // Transitional aliases keep existing JS consumers operational while
         // both runtimes migrate to the canonical snake_case contract.
         originalQuery: sourceText,
         normalizedQuery: normText,
-        retrievalQuery: cleanText,
+        retrievalQuery: subjectQuery,
+        requestQuery: cleanText,
         coreKeyword,
         facetQuery,
-        queryVariants: [...new Set([cleanText, coreKeyword, facetQuery].filter(Boolean))].slice(0, 3)
+        queryVariants: [...new Set([subjectQuery, coreKeyword, facetQuery].filter(Boolean))].slice(0, 3)
       }
     };
   }
