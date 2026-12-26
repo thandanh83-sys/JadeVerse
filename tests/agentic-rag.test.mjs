@@ -150,3 +150,68 @@ test('MocAI dispatch uses the one-shot claim before local inference', () => {
     assert.ok(invoke > claim, 'local inference must happen only after the one-shot claim');
     assert.match(source.slice(claim, invoke), /single-generation-already-claimed/);
 });
+
+
+test('RagEngine resolves an exact file path before title search and hydrates verified original text', async () => {
+    const engine = new RagEngine();
+    const id = 'work-rag-exact-path';
+    const contentPath = `van/tac-pham/van-ban/thi-ca/${id}.json`;
+    const calls = [];
+    const invokeCapability = async (_capability, method, args) => {
+        calls.push(method);
+        if (method === 'resolveIdFromPath') {
+            assert.equal(args[0], `data/${contentPath}`);
+            return { id, group: 'tinh-hoa', matchedPath: contentPath, pathKind: 'content' };
+        }
+        if (method === 'getMetadata') {
+            return {
+                id,
+                group: 'tinh-hoa',
+                data: {
+                    id,
+                    title: 'Tác phẩm truy xuất theo đường dẫn',
+                    author: 'Tác giả thử nghiệm',
+                    file: `van/tac-pham/danh-gia/thi-ca/${id}.json`,
+                    contentFile: contentPath,
+                    referenceStatus: 'verified',
+                    contentReferenceStatus: 'verified'
+                }
+            };
+        }
+        if (method === 'getDetail') return { content: 'Nội dung đánh giá.' };
+        if (method === 'getWorkContent') {
+            return {
+                id,
+                title: 'Tác phẩm truy xuất theo đường dẫn',
+                content: 'Văn bản gốc đã xác minh.',
+                sourceFile: contentPath,
+                sourceType: 'original-text'
+            };
+        }
+        if (method === 'getGraph') return {};
+        throw new Error('Unexpected DataHub method: ' + method);
+    };
+    const result = await engine.retrieve(`data/${contentPath}`, {
+        invokeCapability,
+        requestContext: {},
+        plan: {
+            intent: 'lookup',
+            graphExpansion: false,
+            limits: { maxPrimaryRecords: 3, maxGraphSeeds: 1, maxRelatedRecords: 1 }
+        }
+    });
+
+    assert.equal(calls[0], 'resolveIdFromPath');
+    assert.equal(calls.includes('resolveIdFromQuery'), false);
+    assert.equal(calls.includes('search'), false);
+    assert.equal(result.records.length, 1);
+    assert.equal(result.records[0].id, id);
+    assert.equal(result.records[0].matchedPath, contentPath);
+    assert.equal(result.records[0].pathKind, 'content');
+    assert.equal(result.records[0].content, 'Văn bản gốc đã xác minh.');
+    assert.equal(result.records[0].contentSourcePath, contentPath);
+
+    const master = readFileSync(new URL('../js/ai/moc-master.js', import.meta.url), 'utf8');
+    assert.match(master, /methods: \['resolveIdFromPath', 'resolveIdFromQuery'/);
+    assert.match(master, /resolveIdFromPath: \(\.\.\.args\) => invokeSync\('data-hub', 'resolveIdFromPath', args\)/);
+});
