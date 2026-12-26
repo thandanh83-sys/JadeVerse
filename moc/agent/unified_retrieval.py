@@ -488,9 +488,15 @@ class UnifiedRetrieval:
             if author and not uncertain_author and author not in authors:
                 authors.append(author)
 
-        # Author is the most useful anchor for "other works by them" queries;
-        # title remains available as a separate, bounded subquery.
-        for value in authors[:1] + titles[:1]:
+        # "Other works by this author" needs an author anchor. Pronoun
+        # questions about the referenced work ("who wrote it?", "how many
+        # lines?") must stay anchored to that work and must not fan out to
+        # every other title by the same author.
+        is_other_work_followup = bool(re.search(
+            r"\b(khac|nua|them|another|other)\b", normalize_text(query)
+        ))
+        anchor_values = authors[:1] + titles[:1] if is_other_work_followup else titles[:1]
+        for value in anchor_values:
             if value and normalize_text(value) not in {
                 normalize_text(existing) for existing in variants
             }:
