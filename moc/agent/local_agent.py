@@ -1382,14 +1382,21 @@ class IntentEngine:
             retrieval_query = raw
         normalized = normalize(raw)
         request_contract = {
-            "version": "moc.input.v1",
-            "originalQuery": str(query or ""),
-            "normalizedQuery": normalized,
-            "retrievalQuery": raw,
+            "version": "moc.input.v2",
+            "original_query": str(query or ""),
+            "analysis_query": normalized,
+            "retrieval_query": raw,
             "intent": intent,
-            "coreKeyword": retrieval_query,
-            "facetQuery": retrieval_query,
-            "queryVariants": list(dict.fromkeys(value for value in (raw, retrieval_query) if value))[:3],
+            # Python currently has no equivalent catalogue entity resolver or
+            # dialogue ambiguity detector. Report that explicitly rather than
+            # manufacturing parity with the JS runtime.
+            "entities": [],
+            "ambiguity_status": "not_evaluated",
+            "exclude_ids": [],
+            "context_entities": [],
+            "core_keyword": retrieval_query,
+            "facet_query": retrieval_query,
+            "query_variants": list(dict.fromkeys(value for value in (raw, retrieval_query) if value))[:3],
         }
         return {
             "raw": raw, "normalized": normalized, "intent": intent,
