@@ -1593,8 +1593,11 @@ class IntentEngine:
                 entity for entity in clean_context_entities
                 if entity.get("id") or entity.get("name")
             ]
-            if ambiguity_status == "not_evaluated" and entities:
-                ambiguity_status = "clear"
+            distinct_context = {
+                (entity.get("type"), normalize(entity.get("name") or str(entity.get("id") or "")))
+                for entity in entities
+            }
+            ambiguity_status = "clear" if len(distinct_context) == 1 else "detected"
         elif has_reference and not entities and ambiguity_status == "clear":
             ambiguity_status = "detected"
 

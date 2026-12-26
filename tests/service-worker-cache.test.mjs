@@ -372,17 +372,22 @@ test('Service Worker reports the revision of the active controller to clients', 
         self: {
             location: { origin: 'https://example.test', href: 'https://example.test/app/sw.js' },
             registration: {},
-            addEventListener(name, handler) { listeners.set(name, handler); }
+            addEventListener(name, handler) {
+                const handlers = listeners.get(name) || [];
+                handlers.push(handler);
+                listeners.set(name, handlers);
+            }
         },
         URL, Response, AbortController, setTimeout, clearTimeout, console,
         Promise, Set, Array, Object, String, RegExp, Map
     };
     vm.runInNewContext(source, context, { filename: 'sw.js' });
     const replies = [];
-    listeners.get('message')({
+    const messageEvent = {
         data: { type: 'MOC_GET_CACHE_VERSION' },
         ports: [{ postMessage(value) { replies.push(value); } }]
-    });
+    };
+    for (const handler of listeners.get('message') || []) handler(messageEvent);
     assert.deepEqual(replies.map(value => value.type), ['MOC_CACHE_VERSION']);
     assert.equal(replies[0].version, cacheVersion);
 });

@@ -989,6 +989,29 @@ if __name__ == "__main__":
 
 
 class UnifiedInputContractTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        self.corpus = self.root / "sample.jsonl"
+        rows = [
+            {"id": "bai-tho-a", "title": "Bài thơ A", "author": "Nguyễn Trãi",
+             "number": "1", "text": ["Câu thứ nhất", "Câu thứ hai"],
+             "textStatus": "complete", "sourceUrl": "https://example.org/a"},
+            {"id": "bai-tho-b", "title": "Bài thơ B", "author": "Tác giả B",
+             "number": "2", "text": ["Một văn bản khác"],
+             "textStatus": "incomplete_transcription_source_gap",
+             "sourceUrl": "https://example.org/b"},
+        ]
+        self.corpus.write_text(
+            "\n".join(json.dumps(item, ensure_ascii=False) for item in rows) + "\n",
+            encoding="utf-8",
+        )
+        self.agent = MocLocalAgent(self.root / "memory.sqlite3")
+
+    def tearDown(self):
+        self.agent.close()
+        self.temp.cleanup()
+
     def test_python_input_contract_matches_canonical_shape_and_preserves_original(self):
         original = "  Phân tích Truyện Kiều  "
         prepared = IntentEngine.prepare(original)
