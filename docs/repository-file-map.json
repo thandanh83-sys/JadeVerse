@@ -29,9 +29,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 669,
+    "fileCount": 670,
     "directoryCount": 106,
-    "referenceEdgeCount": 2161,
+    "referenceEdgeCount": 2162,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -43,7 +43,7 @@
       "documentation": 18,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
-      "root-or-configuration": 44,
+      "root-or-configuration": 45,
       "styles": 6,
       "tests": 96
     },
@@ -65,12 +65,12 @@
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
-      "system-configuration": 42,
+      "system-configuration": 43,
       "system-maintenance": 12,
       "verification": 96,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 669
+    "filesWithMocFootprint": 670
   },
   "directories": [
     {
@@ -8429,6 +8429,20 @@
       "format": "md",
       "bytes": 13695,
       "sha256": "e19aaf78bf84faf68bc72abe867491ab1bdbfdc80fdd104e55fd8ae39d75dfc3"
+    },
+    {
+      "id": "file:./moc/agent/REVIEW_PROTOCOL.md",
+      "path": "./moc/agent/REVIEW_PROTOCOL.md",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "md",
+      "bytes": 9227,
+      "sha256": "0cb256a97d0b5d8d9ac3a94e0bb51ffec64313b43e1407fc953a8f1cd6a2a580"
     },
     {
       "id": "file:./moc/agent/SYSTEM_COMPLETION_PLAN.md",
@@ -21981,6 +21995,12 @@
       "to": "file:./tools/validate_data.py",
       "relation": "markdown-code-path",
       "specifier": "tools/validate_data.py"
+    },
+    {
+      "from": "file:./moc/agent/REVIEW_PROTOCOL.md",
+      "to": "file:./tools/validate_moc_benchmark.py",
+      "relation": "markdown-code-path",
+      "specifier": "tools/validate_moc_benchmark.py"
     },
     {
       "from": "file:./moc/agent/SYSTEM_COMPLETION_PLAN.md",

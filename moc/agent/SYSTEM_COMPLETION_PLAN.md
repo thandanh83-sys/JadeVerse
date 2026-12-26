@@ -41,6 +41,51 @@
 Do not award final system acceptance while any of these blockers remains open. Store v1.2-FINAL-MASTER and its ranking weights remain frozen.
 
 
+## Latest implementation and acceptance update — 2026-12-26
+
+### Main and verified source snapshot
+
+- Current main documentation HEAD at refresh: `4a97f7b2ac48161114b88699a43b06df94211176`.
+- Latest fully green implementation/CI source SHA: `96cc549fc655d4834668e0fc8013f883cb142c02`.
+- Mộc Local Agent [51969542772](https://github.com/thandanh83-sys/JadeVerse/actions/runs/51969542772): SUCCESS; JavaScript 88/88, Python Mộc 224, defensive skills 9, data-validator 9.
+- Same-source-SHA acceptance: Browser E2E [51969542746](https://github.com/thandanh83-sys/JadeVerse/actions/runs/51969542746), Live Browser [51969542749](https://github.com/thandanh83-sys/JadeVerse/actions/runs/51969542749), Focused RAG/DataHub [51969542793](https://github.com/thandanh83-sys/JadeVerse/actions/runs/51969542793), Pages deploy [51969542750](https://github.com/thandanh83-sys/JadeVerse/actions/runs/51969542750), and manifest update [51969542727](https://github.com/thandanh83-sys/JadeVerse/actions/runs/51969542727) all SUCCESS.
+- Graph/benchmark human-review procedure: `moc/agent/REVIEW_PROTOCOL.md`, commit `13a3305fc6d02c639b0ad8f7706e68458316d297`. Full Mộc/Browser/Live runs on this doc commit were still in progress at the time of refresh; Focused RAG/DataHub and Pages deploy had passed. The final same-SHA gate remains open until these finish.
+
+### Newly implemented and regression-tested
+
+1. **Input contract:** JavaScript accepts canonical snake_case and legacy camelCase options, normalizes exclusions/context entities before InputUnderstanding, and covers null/malformed options.
+2. **Unified CI:** the Mộc workflow runs Agentic RAG, Memory/Dialogue, semantic input matrix, language adaptation and ledger/cancellation JS suites alongside Python Mộc tests, defensive skills, catalogue validators, ingestion and audits. Path triggers fan changes into Browser E2E, Live Browser E2E, RAG/DataHub and Pages.
+3. **Transactional ingestion:** a directory ingest runs under SQLite savepoint and rolls back all writes from that invocation on malformed/unsupported input. Tests cover invalid JSON array members, corrupt later file and empty corpus abstention.
+4. **Graph queue:** read-only CLI export enumerates all unverified edges and their endpoints/source paths. CI verifies queue count equals Graph audit count and rejects any automatic promotion.
+5. **Evidence/claim validator:** Evidence Contract v2, Claim–Evidence pointers and source conflict markers are checked before attestation. Validation rejects identity/path mismatches, content-reference/availability/rights overclaims, malformed or out-of-range body spans, and unknown fields/unsupported source pointers.
+6. **Output attestation boundary:** the HMAC binds answer, evidence IDs, source references and claim-evidence contract. It proves integrity of the signed payload, not semantic entailment.
+7. **Browser memory:** old `vandao_ai_memory` array storage migrates to `vandao_memory_v2`; legacy data is removed only after successful persistence. Ambiguous multi-entity turns no longer default to the first entity.
+8. **Manual review protocol:** `moc/agent/REVIEW_PROTOCOL.md` documents Graph decisions and the 1,000-case reviewed benchmark contract, including source excerpt hashes and required category distribution.
+
+### Full audit from run 51969542772
+
+- 944 source records checked across 298 files; 943 have bodies and one collection metadata-only record is excluded from body comparison; zero ID/path/body errors.
+- Catalogue: 94 works, 82 authors, 24 genres, 18 theory volumes; 0 errors/warnings.
+- Repository internal index: 666/666 Git-tracked files, 0 read errors.
+- Graph: 1,167 nodes, 31,591 edges, all 944 knowledge records represented as record nodes, zero structural violations. 1,016 unverified edges exported; all remain unverified.
+- Feedback: 0 events, 0 targets and 0 orphan targets; no live learning-effect claim.
+- 40-case DataHub paired ablation: ON minus OFF Recall@1 +0.015625; Recall@3 +0.04166667; work Recall@1 +0.07142857; work Recall@3 +0.19047619; Precision@1 +0.03125; Precision@3 +0.09375; FPR −0.0703125; mean latency +344.460776 ms. Diagnostic fixture only.
+- Artifact: [run 51969542772](https://github.com/thandanh83-sys/JadeVerse/actions/runs/51969542772/artifacts/17920915335), SHA-256 `2e58417cb3b43243812b2f1c46780c6e6dd10b059476494c4d61b4c4e5a367b1`.
+
+### Remaining acceptance requirements — do not waive
+
+1. Human review and traceable per-edge decisions for all 1,016 Graph edges.
+2. Independently reviewed 1,000-case benchmark with exact category counts, source excerpts and excerpt SHA-256; no synthetic labels.
+3. Full semantic InputUnderstanding parity across both runtimes beyond the eight-case regression seed.
+4. Semantic entailment and cross-source contradiction/disputed attribution adjudication. Structural Claim–Evidence checks are not semantic proof.
+5. Memory contradiction resolution and full cross-session/browser recovery acceptance.
+6. Real feedback events with measured retrieval delta and rollback/rank-restoration evidence.
+7. Cross-runtime adversarial/recovery matrix, including timeout, cancellation, corruption, empty corpus, restart and recovery.
+8. Repeat the complete acceptance set on the final SHA after the current review-protocol documentation commit's workflows have completed.
+
+Store v1.2-FINAL-MASTER and all ranking weights/formulas remain frozen. DataHub remains enabled by default; no corpus records, human labels or Graph review decisions were fabricated.
+
+
 **Repository:** `thandanh83-sys/JadeVerse`  
 **Branch:** `main`  
 **Audit date:** 2026-12-26  
