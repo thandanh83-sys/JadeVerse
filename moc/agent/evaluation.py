@@ -260,7 +260,7 @@ def evaluate_retrieval(
                 "retrieved_work_ids": [], "reciprocal_rank": 0.0,
                 "covered": False, "metrics": {
                     **{f"{name}@{k}": 0.0 for k in ks for name in (
-                        "recall", "record_recall", "norm_recall", "hit", "precision", "precision_actual",
+                        "recall", "record_recall", "norm_recall", "hit", "hit_rate", "precision", "precision_actual",
                         "precision_strict_k", "work_recall", "work_precision",
                         "ndcg", "answer_evidence_accuracy",
                     )},
@@ -317,6 +317,9 @@ def evaluate_retrieval(
             metrics[f"record_recall@{k}"] = recall
             metrics[f"norm_recall@{k}"] = norm_recall
             metrics[f"hit@{k}"] = 1.0 if hit_count else 0.0
+            # Query-level success is distinct from record-level recall when a
+            # query has multiple relevant source records for one work.
+            metrics[f"hit_rate@{k}"] = metrics[f"hit@{k}"]
             metrics[f"precision@{k}"] = precision
             metrics[f"precision_actual@{k}"] = precision
             metrics[f"precision_strict_k@{k}"] = strict_precision
@@ -405,7 +408,7 @@ def evaluate_retrieval(
 
     for k in ks:
         for metric in (
-            "recall", "record_recall", "norm_recall", "hit", "precision", "precision_actual", "precision_strict_k",
+            "recall", "record_recall", "norm_recall", "hit", "hit_rate", "precision", "precision_actual", "precision_strict_k",
             "work_recall", "work_precision", "ndcg", "answer_evidence_accuracy",
         ):
             key = f"{metric}@{k}"
@@ -422,4 +425,10 @@ def evaluate_retrieval(
         "identity_policy": "same_literary_record_must_match_id_and_at_least_one_path",
         "path_policy": "exact_path_or_explicit_data_root_prefix_only",
         "ranking_modified": False,
+        "metric_definitions": {
+            "recall@k": "Relevant source-record pairs retrieved in top K divided by all relevant source-record pairs.",
+            "hit_rate@k": "Fraction of answerable queries with at least one relevant source-record pair in top K; alias of hit@k.",
+            "mrr": "Mean reciprocal rank of the first relevant source-record pair, over answerable queries only.",
+            "work_recall@k": "Relevant stable works retrieved in top K divided by all relevant stable works.",
+        },
     }
