@@ -163,7 +163,7 @@ def _evidence_source_ref(record: dict[str, Any]) -> dict[str, Any]:
     else:
         source_status = "unknown"
     content_status = (
-        "original_text_verified" if bool(body.strip()) and str(
+        "original_text_verified" if bool(body.strip()) and identity_status == "verified" and str(
             raw.get("contentReferenceStatus") or raw.get("content_reference_status") or ""
         ).strip().lower() == "verified"
         else ("available_unverified" if body.strip() else ("excerpt_only" if raw.get("excerpt") else "missing"))
