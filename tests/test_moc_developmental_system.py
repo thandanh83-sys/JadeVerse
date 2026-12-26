@@ -18,6 +18,13 @@ class DevelopmentalSystemTests(unittest.TestCase):
   p=self.s.propose_learning("Improve source checks","A gap was found in source checking.",["tests/test_moc_developmental_system.py"],"Revert the commit if regression tests fail.")
   r=self.s.review_learning(p["proposal_id"],"approve",reviewer="mentor",note="Reviewed the scope and rollback plan.")
   self.assertEqual(r["status"],"approved"); self.assertTrue(r["approval_executes_no_code"])
+ def test_cognitive_cycle_persists_only_bounded_features(self):
+  result=self.s.record_cognitive_cycle({"intent_pattern":"analysis","evidence_state":"empty","entity_types":["work"],"requested_facet_count":1,"prediction_error_codes":["analysis_requested_but_no_source_body"]},"seek_more_evidence",3)
+  row=self.db.execute("SELECT payload_json FROM moc_life_events WHERE event_type='cognitive_cycle'").fetchone()
+  self.assertNotIn("raw user phrase",row[0]); self.assertFalse(result["raw_dialogue_stored"])
+  report=self.s.audit()["cognitive_experience"]
+  self.assertEqual(report["recorded_cycles"],1)
+  self.assertEqual(report["prediction_error_counts"]["analysis_requested_but_no_source_body"],1)
  def test_proposal_cannot_be_reviewed_twice(self):
   p=self.s.propose_learning("Improve source checks","A gap was found in source checking.",["tests/test_moc_developmental_system.py"],"Revert the commit if regression tests fail.")
   self.s.review_learning(p["proposal_id"],"reject",reviewer="mentor",note="Insufficient regression coverage.")
