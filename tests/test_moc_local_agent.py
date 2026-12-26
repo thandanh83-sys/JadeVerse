@@ -77,6 +77,7 @@ class MocLocalAgentTests(unittest.TestCase):
         self.assertEqual(item["canonical_id"], "bai-tho-a")
         self.assertEqual(item["evidence_lane"], "literary_evidence")
         self.assertEqual(item["source_status"], "available")
+        self.assertEqual(item["content_status"], "available_unverified")
         self.assertEqual(item["rights_status"], "unknown")
         self.assertEqual(item["provenance"]["source_path"], "sample.jsonl")
         self.assertFalse(item["content_verified"])
