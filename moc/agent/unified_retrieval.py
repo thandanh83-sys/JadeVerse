@@ -804,6 +804,7 @@ class UnifiedRetrieval:
         query_tokens = set(tokenize_text(query))
         if not query_tokens:
             return []
+        specific_query_tokens = query_tokens - GENERIC_RETRIEVAL_TERMS
         turn_columns = {
             row["name"] for row in self.db.execute("PRAGMA table_info(turns)")
         }
@@ -812,17 +813,43 @@ class UnifiedRetrieval:
             SELECT id,query,answer,intent,{evidence_projection},created_at FROM turns
             ORDER BY id DESC LIMIT 100
         """).fetchall()
+
+        # Pronoun-only follow-ups ("còn tác phẩm nào khác của bà?") contain
+        # almost no discriminative lexical terms. In that case, anchor to the
+        # newest turn carrying structured evidence IDs instead of matching
+        # generic words against old assistant prose.
+        if not specific_query_tokens:
+            evidenced_rows = []
+            for row in rows:
+                try:
+                    evidence_ids = json.loads(row["evidence_ids"] or "[]")
+                except (TypeError, ValueError, json.JSONDecodeError):
+                    evidence_ids = []
+                if isinstance(evidence_ids, list) and evidence_ids:
+                    evidenced_rows.append((row, evidence_ids))
+            if evidenced_rows:
+                rows = [item[0] for item in evidenced_rows[:MAX_CONVERSATION]]
+
         candidates = []
         for row in rows:
-            # Cross-turn retrieval indexes the user query and Mộc's prior
-            # answer/intent, while retaining the turn as a separate evidence lane.
             turn_text = " ".join((
                 str(row["query"] or ""), str(row["answer"] or ""),
                 str(row["intent"] or ""),
             ))
             turn_tokens = set(tokenize_text(turn_text))
-            union = query_tokens | turn_tokens
-            similarity = len(query_tokens & turn_tokens) / len(union) if union else 0.0
+            if not specific_query_tokens:
+                try:
+                    evidence_ids = json.loads(row["evidence_ids"] or "[]")
+                except (TypeError, ValueError, json.JSONDecodeError):
+                    evidence_ids = []
+                similarity = 1.0 if isinstance(evidence_ids, list) and evidence_ids else 0.0
+            else:
+                turn_specific_tokens = turn_tokens - GENERIC_RETRIEVAL_TERMS
+                union = specific_query_tokens | turn_specific_tokens
+                similarity = (
+                    len(specific_query_tokens & turn_specific_tokens) / len(union)
+                    if union else 0.0
+                )
             if similarity <= 0:
                 continue
             candidates.append({
@@ -835,7 +862,10 @@ class UnifiedRetrieval:
                 "matched_branches": ["conversation_context"],
                 "provenance": ["turns", "conversation_context"],
             })
-        candidates.sort(key=lambda item: (-q10(item["score"], 6), item["canonical_id"]))
+        candidates.sort(key=lambda item: (
+            -q10(item["score"], 6), -int(item["canonical_id"])
+            if str(item["canonical_id"]).isdigit() else str(item["canonical_id"])
+        ))
         return candidates[:MAX_CONVERSATION]
 
     def _simhash_suggestions(self, query: str) -> list[dict[str, Any]]:
