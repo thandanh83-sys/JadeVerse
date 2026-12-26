@@ -8315,8 +8315,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 21462,
-      "sha256": "efbcd3e40ce6ac884c6b40122653e404cf9292145ca6e0a9cc90b684be878095"
+      "bytes": 21930,
+      "sha256": "3dcd285fc02b28d2dbaee7a76378a8a6656d2a8d361fc9e068065e17add46907"
     },
     {
       "id": "file:./js/search.js",
@@ -9015,8 +9015,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 17197,
-      "sha256": "a27f0ee1af49e0ff04a6d440ad9746b9d364b1766ab26d568a1976dc3cd1a3de"
+      "bytes": 17478,
+      "sha256": "11b8dd875afb5b4b761cb17ee991bd97b5901137ec1bc8bf4e6f6b7cc9b22ce5"
     },
     {
       "id": "file:./tests/answer-format.test.mjs",
