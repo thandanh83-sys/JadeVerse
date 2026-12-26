@@ -85,7 +85,7 @@ Bộ xác minh chạy trong Runtime, dùng khóa ngẫu nhiên trong bộ nhớ 
 
 ## Ranh giới an toàn dữ liệu
 
-Không phục dựng phần văn bản bị khuyết. Không bỏ metadata nguồn/quyền. Không dùng corpus cho huấn luyện trọng số. Câu trả lời phải giữ ID và URL bằng chứng để có thể kiểm tra.
+Không phục dựng phần văn bản bị khuyết. Không bỏ metadata nguồn/quyền. Không dùng corpus cho huấn luyện trọng số. Bản ghi kiểm toán nội bộ giữ ID và URL bằng chứng để có thể kiểm tra; public projection chỉ xuất câu trả lời và các URL HTTPS công khai, không xuất ID hoặc đường dẫn nội bộ.
 ## Unified Retrieval — một luồng kết quả duy nhất
 
 ~~~python
