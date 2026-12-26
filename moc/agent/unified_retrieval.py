@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import re
 import sqlite3
+from time import perf_counter
 from pathlib import PurePosixPath
 from typing import Any, Mapping
 
@@ -629,15 +630,28 @@ class UnifiedRetrieval:
         return ranked[:3]
 
     def retrieve(self, query: str) -> dict[str, Any]:
+        retrieval_started = perf_counter()
+        branch_latency = {
+            "literary_pipeline_ms": 0.0,
+            "datahub_metadata_ms": 0.0,
+            "internal_files_ms": 0.0,
+            "conversation_context_ms": 0.0,
+        }
         raw_query = str(query or "").strip()
         route = self.route_query(raw_query)
         literary_hits: list[dict[str, Any]] = []
         internal_hits: list[dict[str, Any]] = []
         for variant in route["query_variants"]:
+            branch_started = perf_counter()
             pipeline = self.index.run_pipeline(variant)
             variant_literary = self._literary_lane(variant, pipeline)
+            branch_latency["literary_pipeline_ms"] += (perf_counter() - branch_started) * 1000.0
+            branch_started = perf_counter()
             variant_literary.extend(self._datahub_metadata_lane(variant, pipeline))
+            branch_latency["datahub_metadata_ms"] += (perf_counter() - branch_started) * 1000.0
+            branch_started = perf_counter()
             variant_internal = self._internal_lane(variant)
+            branch_latency["internal_files_ms"] += (perf_counter() - branch_started) * 1000.0
             for hit in variant_literary + variant_internal:
                 marker = "query:" + variant
                 if marker not in hit["provenance"]:
@@ -650,7 +664,9 @@ class UnifiedRetrieval:
         internal.sort(key=lambda item: (item["tier"], -q10(item["score"], 6), item["canonical_id"]))
         literary = literary[:MAX_LITERARY]
         internal = internal[:MAX_INTERNAL]
+        branch_started = perf_counter()
         conversation = self._conversation_lane(raw_query)
+        branch_latency["conversation_context_ms"] += (perf_counter() - branch_started) * 1000.0
 
         # One canonical result stream. The legacy evidence lanes remain as
         # typed projections for callers that still enforce source-specific policy.
@@ -714,6 +730,9 @@ class UnifiedRetrieval:
                     if branches else 0.0
                 ),
                 "branch_hits": branches,
+                "branch_hit_rate_by_branch": {
+                    name: 1.0 if hit else 0.0 for name, hit in branches.items()
+                },
                 "multi_query_count": len(route["query_variants"]),
                 "dedup_ratio": duplicates / branch_observations if branch_observations else 0.0,
                 # DataHub is a metadata/content hydrator, not a second candidate ranker.
@@ -733,6 +752,11 @@ class UnifiedRetrieval:
                 "internal_candidates": len(internal),
                 "conversation_candidates": len(conversation),
                 "unified_candidates": len(unified_results),
+                # Timings are observational only; they never enter Store scores.
+                "branch_latency_ms": {
+                    name: round(value, 3) for name, value in branch_latency.items()
+                },
+                "latency_ms": round((perf_counter() - retrieval_started) * 1000.0, 3),
                 "simhash_suggestions": self._simhash_suggestions(raw_query),
             },
         }
