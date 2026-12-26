@@ -290,10 +290,14 @@ class UnifiedRetrieval:
                 }
                 candidates[path] = entry
             else:
-                entry["tier"] = min(entry["tier"], tier)
-                entry["score"] = max(entry["score"], float(score))
-                if tier == entry["tier"] and float(score) > entry["score"]:
+                previous_tier = entry["tier"]
+                previous_score = entry["score"]
+                if tier < previous_tier or (
+                    tier == previous_tier and float(score) > previous_score
+                ):
                     entry["match_type"] = match_type
+                entry["tier"] = min(previous_tier, tier)
+                entry["score"] = max(previous_score, float(score))
             if branch not in entry["matched_branches"]:
                 entry["matched_branches"].append(branch)
             if branch not in entry["provenance"]:
@@ -308,11 +312,19 @@ class UnifiedRetrieval:
             if q and q == normalize_text(filename):
                 add(row, "exact_filename", 2, 4.0, "filename")
                 continue
+            content_text = str(row["content"] or "")
+            symbol_hits = [
+                token for token in IDENTIFIER.findall(query)
+                if re.search(rf"(?<![A-Za-z0-9_]){re.escape(token)}(?![A-Za-z0-9_])", content_text)
+            ]
+            if symbol_hits:
+                add(row, "symbol", 3, 1.0 + 0.1 * len(symbol_hits), "symbol")
+                continue
             score = float(bm25.get(path, 0.0))
             if score > EPS:
-                add(row, "bm25_mml_or_symbol", 3, score, "bm25_mml")
+                add(row, "bm25_mml", 3, score, "bm25_mml")
                 continue
-            content_norm = normalize_text(str(row["content"]))
+            content_norm = normalize_text(content_text)
             if q and q in normalize_text(filename + " " + row["extension"]):
                 add(row, "partial_filename_or_extension", 4, 1.0, "partial")
                 continue
@@ -396,6 +408,11 @@ class UnifiedRetrieval:
                 "dedup_ratio": duplicates / total_before if total_before else 0.0,
                 # DataHub is a metadata/content hydrator, not a second candidate ranker.
                 "recall_gain_from_datahub": 0.0,
+                "datahub_enriched_candidates": sum(
+                    1 for hit in literary
+                    if hit.get("source_path") or hit.get("content_path") or hit.get("metadata_path")
+                    or hit["record"].get("source_url")
+                ),
                 "zero_evidence_rate": 1.0 if evidence_count == 0 else 0.0,
                 "literary_candidates": len(literary),
                 "internal_candidates": len(internal),
