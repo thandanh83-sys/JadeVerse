@@ -483,3 +483,13 @@ The 254-record Quốc Âm Thi Tập corpus is prepared in the repository, but th
 5. DataHub chỉ enrich metadata; không tạo ranker hoặc BM25 riêng.
 6. Feedback không sửa văn bản nguồn và không thay đổi E_rel/R².
 7. Không tự suy đoán đường dẫn, nguồn, quan hệ hoặc nội dung văn học còn khuyết.
+## Bổ sung sau vòng kiểm thử 2026-12-26
+
+- UnifiedCandidateMerger hợp nhất kết quả nhiều nhánh theo đúng cặp (source_store, canonical_id); giữ matched_branches/provenance, không gộp nhầm cùng ID ở hai kho khác nhau.
+- Query router hỗ trợ tối đa 3 biến thể xác định cho truy vấn so sánh hoặc truy vấn phân tách; route quan hệ đánh dấu H=3, còn việc BFS vẫn do retrieval.py v1.2 thực thi.
+- Metadata Jaccard và alias được ghi nhận ở tier/provenance mà không tự thêm bonus điểm vào công thức v1.2. SimHash64 chỉ tạo tối đa 3 gợi ý lexical, không tự xác nhận quan hệ variant_of.
+- Path index có SQLite triggers cho insert/update knowledge.raw_json và internal_files.path; nhận diện thêm trường DataHub file như đường dẫn chính thức.
+- GitHub Actions Mộc Local Agent run 51883660331 trên commit kiểm thử 51c18ffb1203004077b352ff7cbfea7c91e2b7d5: 86/86 tests SUCCESS; full data ingest 363 files found, 314 read, 49 empty placeholders, 618 records; repository indexing 646/646 tracked files, 10 binary, 0 read errors, 0 skipped, 2 secret values redacted.
+- Focused RAG and DataHub validation run 51883633945: SUCCESS trên commit 459502d5934df4d4259125a0ae47b9cfcb8f8039; Data validation run 51883574269: SUCCESS trên cùng commit.
+- Browser E2E — Mộc and public UI run 51883336340: SUCCESS. Live Browser E2E run 51883336345: FAILED ở bước user journey do timeout tại tests/browser-smoke.mjs:66; Pages đã được xác minh đang phục vụ đúng commit. Đây là kiểm thử trình duyệt công khai riêng, không phải lỗi unit test Mộc retrieval.
+- CI Mộc xác nhận trên commit mới nhất đã kiểm tra. Sau thay đổi tài liệu, workflow sẽ chạy lại vì README nằm trong moc/agent/; cần đối chiếu kết quả workflow sau cùng trước khi đóng checkpoint.
