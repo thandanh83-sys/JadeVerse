@@ -785,15 +785,20 @@ class UnifiedRetrieval:
                 str(raw.get(key) or "")
                 for key in ("authorshipStatus", "attributionStatus", "_moc_authorship_status")
             )
-            if _author_attribution_uncertain(" ".join(map(str, author_values)), author_status):
+            author_uncertain = _author_attribution_uncertain(
+                " ".join(map(str, author_values)), author_status
+            )
+            disputed_author_ids = collect(
+                raw.get("traditionalAttributionId"), raw.get("traditional_attribution_id")
+            )
+            if author_uncertain:
                 author_values = []
+                disputed_author_ids.extend(collect(raw.get("authorId"), raw.get("author_id")))
 
             return [
                 ("title", collect(row["title"], raw.get("title"))),
                 ("author", author_values),
-                ("disputed_author_ids", collect(
-                    raw.get("traditionalAttributionId"), raw.get("traditional_attribution_id")
-                )),
+                ("disputed_author_ids", disputed_author_ids),
                 ("genre", collect(
                     row["genre"] if "genre" in columns else None,
                     raw.get("genreIds"), raw.get("genre_ids"), raw.get("genre"),
@@ -857,9 +862,15 @@ class UnifiedRetrieval:
                 work_author_uncertain.add(work_id)
             for field_name, values in values_for_row(row, raw):
                 field_map.setdefault(field_name, []).extend(values)
+            if work_id in work_author_uncertain:
+                author_id = raw.get("authorId") or raw.get("author_id")
+                if author_id:
+                    field_map.setdefault("disputed_author_ids", []).append(author_id)
 
         # One qualified source copy is enough to prevent another copy of the
         # same work from turning an uncertain attribution into a confirmed one.
+        # Keep the author ID in a separate disputed channel so the work remains
+        # discoverable with an explicit qualification.
         for work_id in work_author_uncertain:
             work_metadata.setdefault(work_id, {})["author"] = []
 
@@ -875,14 +886,18 @@ class UnifiedRetrieval:
                 str(raw.get(key) or "")
                 for key in ("authorshipStatus", "attributionStatus", "_moc_authorship_status")
             )
-            if (
-                author_id and author_value
-                and row_work_ids.get(str(row["id"])) not in work_author_uncertain
-                and not _author_attribution_uncertain(author_value, attribution_status)
-            ):
-                author_ids_by_name.setdefault(normalize_text(author_value), set()).add(
-                    normalize_text(author_id)
-                )
+            if author_id and author_value:
+                uncertain_work = row_work_ids.get(str(row["id"])) in work_author_uncertain
+                uncertain_row = _author_attribution_uncertain(author_value, attribution_status)
+                base_author = author_value
+                if uncertain_work or uncertain_row:
+                    base_author = re.sub(r"\s*\([^()]*\)\s*$", "", author_value).strip()
+                if base_author:
+                    # This lookup map is used to resolve a disputed author ID;
+                    # confirmed author fields remain cleared for uncertain works.
+                    author_ids_by_name.setdefault(normalize_text(base_author), set()).add(
+                        normalize_text(author_id)
+                    )
         query_author_names = [
             name for name in author_ids_by_name if phrase_in_query(name)
         ]
