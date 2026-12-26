@@ -1,0 +1,97 @@
+# MỘC UNIFIED RETRIEVAL — IMPLEMENTATION STATUS
+
+Updated: 2026-12-26  
+Repository: `thandanh83-sys/JadeVerse`  
+Target branch: `main`
+
+## Architecture
+
+The Python Local Agent now exposes one canonical `results` stream. Existing
+`literary_evidence`, `internal_references`, and `conversation_context`
+fields remain typed compatibility projections, not independent ranking engines.
+
+Candidate identity is `(source_store, canonical_id)`. Duplicate hits merge
+`matched_branches` and `provenance`; score comparisons never cross evidence
+lanes. Literary evidence remains separate from repository files and turns.
+
+## P0 — Implemented and CI-verified
+
+- Exact and normalized ID/title candidate retrieval.
+- Exact official literary source/content/metadata path retrieval.
+- Internal repository path and filename retrieval in an isolated lane.
+- DataHub-backed metadata candidate lookup over the canonical local
+  `knowledge` records: author, genre, edition, verification status and
+  record kind. This adapter enriches candidates; it does not create a second
+  corpus or ranker.
+- Unified candidate merge and deterministic deduplication.
+- Provenance and matched-branch preservation.
+- Evidence lane isolation.
+- Regression tests retain the frozen Store v1.2 scorer.
+
+Metadata-only candidates do not receive an invented relevance bonus. Exact
+ID/title keep the existing exact anchor; all other literary relevance scores
+remain owned by Store v1.2.
+
+## P1 — Implemented and CI-verified
+
+- Query normalization and deterministic routing.
+- At most three query variants.
+- Vietnamese and English relationship/path intent vocabulary.
+- Graph path mode uses up to three hops when requested by supported intent
+  terms or multiple seeds.
+- Graph traversal uses only `verified=1` edges and deterministic BFS visited
+  handling.
+- Cross-branch candidate deduplication and provenance.
+- Per-branch latency and hit diagnostics.
+
+## P2 — Evaluation and observability foundation implemented
+
+- Added `moc/agent/evaluation.py` for labelled offline Recall@K,
+  Precision@K, MRR, NDCG@K, coverage, zero-evidence rate and latency.
+- Added tests for the metric calculations and literary-lane filtering.
+- Added per-branch and total retrieval latency diagnostics.
+
+**Not yet measured:** corpus-level Recall@K, Precision@K, MRR, NDCG@K and
+DataHub recall gain. These require a reviewed query-to-relevant-record
+ground-truth dataset. The runtime reports DataHub recall gain as
+`null / not_measured_without_ground_truth`; it must not fabricate a zero or
+a positive gain.
+
+## Store v1.2 freeze
+
+`moc/agent/store.py` remains the sole literary scoring implementation.
+FTS5 generates candidates; Python Store v1.2 computes BM25-MML scores.
+Exact anchors, verification/completeness multipliers, feedback, Q10 and
+deterministic tie-breaks remain in the frozen scorer. Internal files and
+conversation turns are not scored as literary records.
+
+## Latest verified CI
+
+Implementation commit: `2642d2d7777d35f5a3ca105f30f30b9d21dcd5fa`  
+Workflow run: https://github.com/thandanh83-sys/JadeVerse/actions/runs/51891722801
+
+- Unit/regression tests: 94 passed.
+- Literary ingestion: 618 records.
+- Data files: 314 read; 49 empty placeholders correctly reported; 363 files found.
+- Repository index: 648/648 tracked files indexed; 0 read errors.
+- Focused unified query for Nguyễn Trãi: SUCCESS.
+
+Subsequent automated manifest commits may advance `main` without rerunning the
+Python workflow. The code commit above is the latest implementation commit
+with a fully successful Mộc Local Agent workflow at the time of this report.
+
+## Remaining acceptance work
+
+1. Build and review a representative labelled benchmark covering exact,
+   metadata, typo, full-text, graph and cross-turn queries.
+2. Run the evaluation harness against the complete corpus and publish
+   Recall@K, Precision@K, MRR, NDCG@K, coverage and latency distributions.
+3. Measure DataHub recall gain against a clearly defined no-DataHub baseline.
+4. Profile larger corpora and optimize metadata scans only when measurements
+   show a bottleneck.
+5. Validate the separate JavaScript website DataHub and Python Local Agent
+   data adapters against the same source records; they are separate runtimes,
+   not one shared in-memory engine.
+
+No corpus text is automatically repaired, no missing literary text is
+fabricated, and no retrieval score is a literary-quality judgment.
