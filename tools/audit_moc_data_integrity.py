@@ -80,6 +80,42 @@ def walk_source_records(value: Any, source_path: str) -> Iterator[dict[str, Any]
             yield from walk_source_records(child, source_path)
 
 
+def _source_items_as_ingested(document: Any, source_path: str) -> list[Any]:
+    """Replay ingest_directory's top-level record selection without inventing IDs."""
+    if isinstance(document, list):
+        return document
+    if not isinstance(document, dict):
+        return []
+
+    if isinstance(document.get("selectedPoems"), list):
+        collection = dict(document)
+        collection.pop("selectedPoems", None)
+        items: list[Any] = [collection]
+        collection_id = _pick(document, "id", "slug", "key")
+        collection_title = _pick(document, "title", "name", "label")
+        for poem in document["selectedPoems"]:
+            if not isinstance(poem, dict):
+                items.append(poem)
+                continue
+            enriched = dict(poem)
+            if collection_id and collection_title:
+                enriched.setdefault("collectionId", f"{source_path}#{collection_id}")
+                enriched.setdefault("collectionTitle", collection_title)
+            items.append(enriched)
+        return items
+
+    if (
+        isinstance(document.get("groups"), (list, dict))
+        and not _pick(document, "id", "slug", "key", "title", "name", "label", "term")
+    ):
+        return []
+
+    if isinstance(document.get("records"), list):
+        return document["records"]
+
+    return [document]
+
+
 def find_source_record(
     document: Any,
     source_id: str,
@@ -87,6 +123,20 @@ def find_source_record(
     source_path: str = "",
 ) -> dict[str, Any] | None:
     target = stable_source_id(source_id)
+
+    # ingest_directory assigns record-N only when that source item has no
+    # explicit id/slug/key. Resolve that ordinal against the exact same ordered
+    # top-level items used by ingestion. This covers legacy dictionaries and
+    # arrays such as quotes/terms without treating nested prose as records.
+    synthetic = __import__("re").fullmatch(r"record-(\d+)", target)
+    if synthetic:
+        index = int(synthetic.group(1))
+        items = _source_items_as_ingested(document, source_path)
+        if 1 <= index <= len(items):
+            candidate = items[index - 1]
+            if isinstance(candidate, dict) and not _pick(candidate, "id", "slug", "key"):
+                return candidate
+
     candidates: list[dict[str, Any]] = []
     for item in walk_source_records(document, source_path):
         direct_id = stable_source_id(_pick(item, "id", "slug", "key", "code"))
