@@ -8315,8 +8315,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 24438,
-      "sha256": "899a1c8de553499dde4d3e203fc5f27f4c24365bd02a20298197873862e9123a"
+      "bytes": 26764,
+      "sha256": "b4611c59897f3e7936a8cfaa3482114e6a79446b96156bbe86db279fd2902103"
     },
     {
       "id": "file:./js/search.js",
@@ -8525,8 +8525,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 88217,
-      "sha256": "18febad801a17f73c26ff5f2b2dc4ae3b7c229b181cab95d887e5c295ee4545b"
+      "bytes": 91826,
+      "sha256": "de52201b56660df9400294aae5ae088fcf177a1ba15885e02ea26ea08f6550d6"
     },
     {
       "id": "file:./moc/agent/ranking.py",
