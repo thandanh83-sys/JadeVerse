@@ -1,0 +1,65 @@
+# Mộc Master Implementation Status
+
+**Working branch:** main  
+**Policy:** direct commits to main only; do not create pull requests.  
+**Store policy:** Store v1.2-FINAL-MASTER is frozen; DataHub remains mandatory ON.
+
+This is an implementation ledger, not a certification statement. Each item distinguishes code that exists from work that still requires integration or independent evidence.
+
+## Pillar 1 — Mộc architecture and Protected Literary Vault
+
+| Area | Current state | Remaining work |
+|---|---|---|
+| Dual runtime | Browser/PWA runtime and Python local agent exist as separate modules | Add an explicit lifecycle supervisor and operational health-state model |
+| Master orchestration | Native Mộc core, RAG planner and task/capability registries exist | Keep one canonical dispatch owner; continue contract-parity tests |
+| Input contract | Versioned moc.input.v2 validation exists on the Python bridge | Expand shared golden fixtures and schema compatibility tests |
+| Evidence contract | Versioned moc.evidence.v2 and claim/evidence validation exist | Keep semantic entailment marked unproven unless independently established |
+| Attestation | HMAC-SHA256 contract exists | Durable key management, rotation and cross-runtime verification are not yet established |
+| Store v1.2 | Frozen BM25-MML, graph and ranking implementation exists | Do not alter scoring constants without a new version and acceptance baseline |
+| DataHub | Mandatory-on retrieval and paired CI ablation exist | Continue measuring on the same corpus snapshot and preserve reports |
+| Three data lanes | Literary and internal data paths are separated in the local agent | Keep internal references out of public answer/evidence projections |
+| Protected vault | Python rights classification and public projection exist; browser fallback now has a normalized verbatim-source guard | Semantic paraphrase detection is not guaranteed; unknown rights must remain non-exportable; review every new output surface |
+
+## Pillar 2 — Deterministic algorithms and exact arithmetic
+
+| Utility | State |
+|---|---|
+| Binary, interpolation and jump search | Implemented as isolated utilities |
+| Sparse Table RMQ min/max | Implemented for static inclusive ranges |
+| De Bruijn lowest-set-bit and SWAR popcount | Implemented for unsigned 32-bit values only |
+| Fenwick tree | Implemented with zero-based updates and half-open sums |
+| Z algorithm and KMP prefix function | Implemented |
+| Row-major offset | Implemented with bounds validation |
+| Exact binomial probability | Implemented with rational arithmetic in Python; JavaScript capability already exposes exact numerator/denominator |
+| Minimal Perfect Hashing | Not implemented |
+| Van Emde Boas tree | Not implemented |
+| NTT | Not implemented |
+| Bloom Filter / HyperLogLog / Count-Min Sketch / MinHash | Not part of the exact retrieval path; approximate semantics must remain explicitly labelled |
+
+The deterministic helpers are not inserted into Store v1.2's hot path until a benchmark proves a benefit without changing retrieval behavior.
+
+## Pillar 3 — Spaceflight-inspired architecture patterns
+
+A separate adaptation note maps component boundaries, typed interfaces, command allowlists, event/audit separation, fault containment and model-driven contracts from F Prime, cFS and TASTE to Mộc. Flight-specific protocols, processors and certification claims are out of scope for the current web/Python product.
+
+## Pillar 4 — Architecture governance and audit
+
+| Control | State |
+|---|---|
+| Architecture inventory, complexity/coupling and static-risk audit | Existing audit tool and CI step |
+| Defensive skills and deny-by-default tool gateway | Existing tests and CI coverage |
+| Data integrity, graph, feedback and attribution audits | Existing audit scripts and CI steps |
+| ISO/NASA/OWASP mapping | Reference guidance only; no blanket conformity claim |
+| Independent security assessment and formal assurance case | Not completed |
+
+## Current implementation batch
+
+- Browser-side rights metadata normalization now handles nested and snake_case declarations.
+- Restricted/unknown source text is checked against the Native Mộc Core draft before verification and return.
+- A regression suite covers the five rights states, nested metadata and normalized source echoes.
+- Deterministic algorithm helpers were added as a separate module with boundary-focused tests.
+- Spaceflight architecture patterns were documented as adaptations, not as adopted runtime frameworks.
+
+## Acceptance rule
+
+A capability is not considered complete merely because a module exists. Completion requires: implementation, tests, CI success on the current main commit, contract and threat-boundary review, and a clear statement of any remaining limitation.
