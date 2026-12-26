@@ -59,6 +59,18 @@ class EvidenceValidationTests(unittest.TestCase):
   result=detect_source_conflicts([x]); conflict=result["conflicts"][0]
   self.assertIsNone(conflict["work_id"]); self.assertEqual(conflict["record_id"],x["id"])
   self.assertEqual(conflict["grouping_basis"],"source_record_only")
+ def test_verified_reference_status_does_not_contradict_disputed_authorship(self):
+  x=record(); raw=json.loads(x["raw_json"]); raw["authorshipStatus"]="disputed"; raw["referenceStatus"]="verified"; x["raw_json"]=json.dumps(raw)
+  result=detect_source_conflicts([x]); conflict=result["conflicts"][0]; source=conflict["sources"][0]
+  self.assertEqual(conflict["kind"],"disputed_attribution_marker")
+  self.assertEqual(source["authorship_status"],"disputed")
+  self.assertEqual(source["reference_status"],"verified")
+  self.assertNotIn("status",source)
+ def test_disputed_reference_status_is_separate_from_authorship(self):
+  x=record(); raw=json.loads(x["raw_json"]); raw["referenceStatus"]="disputed"; raw["authorshipStatus"]="verified"; x["raw_json"]=json.dumps(raw)
+  result=detect_source_conflicts([x]); conflict=result["conflicts"][0]
+  self.assertEqual(conflict["kind"],"disputed_reference_marker")
+  self.assertEqual(conflict["sources"][0]["reference_status"],"disputed")
  def test_attributed_status_is_not_automatically_a_dispute(self):
   x=record(); raw=json.loads(x["raw_json"]); raw["attributionStatus"]="attributed_to"; x["raw_json"]=json.dumps(raw)
   r=detect_source_conflicts([x]); self.assertEqual(r["status"],"no_conflict_detected")
