@@ -36,7 +36,8 @@
 // =====================================================================
 // I. KHAI BÁO PHIÊN BẢN (BẮT BUỘC ĐỔI MỖI KHI SỬA CODE)
 // =====================================================================
-const CACHE_VERSION = 'v0.0.10';
+const CACHE_VERSION = 'v0.0.11';
+const PRECACHE_CONCURRENCY = 8;
 
 const STATIC_CACHE  = `jadeverse-static-${CACHE_VERSION}`;
 const HTML_CACHE    = `jadeverse-html-${CACHE_VERSION}`;
@@ -333,7 +334,9 @@ async function getDynamicPrecacheAssets() {
             console.warn('[SW] Bỏ qua đường dẫn precache không an toàn:', rejectedAssets);
         }
 
-        const result = Array.from(allAssets).sort();
+        // Preserve manifest group order: app shell and executable modules are
+        // fetched before bulk literary JSON/data assets.
+        const result = Array.from(allAssets);
         console.log(`[SW ${CACHE_VERSION}] Manifest tối ưu: ${result.length} file lõi.`);
         return result;
     } catch (err) {
@@ -356,31 +359,39 @@ self.addEventListener('install', (event) => {
             const assets = await getDynamicPrecacheAssets();
             const cache = await caches.open(STATIC_CACHE);
 
-            // Dùng Promise.allSettled để 1 file lỗi (404) không làm sập toàn bộ
-            const results = await Promise.allSettled(
-                assets.map(async (url) => {
+            // Bounded workers prevent hundreds of simultaneous requests from
+            // starving the executable app shell. Manifest order is intentional:
+            // root/CSS/JS modules are queued before bulk literary data.
+            const results = new Array(assets.length);
+            let nextIndex = 0;
+            const worker = async () => {
+                while (nextIndex < assets.length) {
+                    const index = nextIndex++;
+                    const url = assets[index];
                     try {
                         const response = await fetchWithTimeout(url, NETWORK_TIMEOUT, { cache: 'no-store' });
-                        // Chỉ cache nếu hợp lệ (200 OK và cùng origin)
                         if (response.ok && response.type === 'basic') {
                             await cache.put(url, response);
-                            return { url, status: 'success' };
+                            results[index] = { url, status: 'success' };
+                        } else {
+                            results[index] = { url, status: 'failed', reason: `HTTP ${response.status}` };
                         }
-                        return { url, status: 'failed', reason: `HTTP ${response.status}` };
                     } catch (err) {
-                        return { url, status: 'failed', reason: err.message };
+                        results[index] = { url, status: 'failed', reason: err.message };
                     }
-                })
-            );
+                }
+            };
+            const workerCount = Math.min(PRECACHE_CONCURRENCY, assets.length);
+            await Promise.all(Array.from({ length: workerCount }, () => worker()));
 
-            const success = results.filter(r => r.value?.status === 'success').length;
-            const failed = results.filter(r => r.value?.status === 'failed').length;
+            const success = results.filter(r => r?.status === 'success').length;
+            const failed = results.filter(r => r?.status === 'failed').length;
 
             console.log(`[SW ${CACHE_VERSION}] Precache hoàn tất: ${success} thành công, ${failed} thất bại.`);
             if (failed > 0) {
                 console.warn(
                     `[SW ${CACHE_VERSION}] Các file lỗi:`,
-                    results.filter(r => r.value?.status === 'failed').map(r => r.value.url)
+                    results.filter(r => r?.status === 'failed').map(r => ({ url: r.url, reason: r.reason }))
                 );
             }
         })()

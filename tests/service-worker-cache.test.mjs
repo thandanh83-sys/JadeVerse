@@ -291,3 +291,59 @@ test('Current Mộc runtime assets are included in the static manifest and recei
     assert.ok(manifest.js_core?.includes('./js/runtime/rag-engine.js'), 'static manifest must precache the unified RAG runtime');
     assert.ok(manifest.js_network?.includes('./js/network/data-hub.js'), 'static manifest must precache DataHub');
 });
+
+test('Service Worker precaches app-shell modules before bulk data with bounded concurrency', async () => {
+    const listeners = new Map();
+    const manifest = {
+        root: ['./'],
+        css: ['./css/base.css'],
+        js_core: ['./js/ai.js', './js/main.js'],
+        js_ai: ['./js/ai/moc-master.js'],
+        js_network: [],
+        json_data: Array.from({ length: 24 }, (_, index) => `./data/work-${index}.json`)
+    };
+    let active = 0;
+    let maximumActive = 0;
+    const requested = [];
+    const cache = { async put() {} };
+    const context = {
+        self: {
+            location: { origin: 'https://example.test', href: 'https://example.test/app/sw.js' },
+            registration: {},
+            addEventListener(name, handler) { listeners.set(name, handler); }
+        },
+        caches: {
+            async open() { return cache; },
+            async keys() { return []; },
+            async delete() { return true; }
+        },
+        fetch: async url => {
+            if (String(url).endsWith('/data/manifests/static-assets.json')) {
+                return { ok: true, type: 'basic', status: 200, async json() { return manifest; } };
+            }
+            active += 1;
+            maximumActive = Math.max(maximumActive, active);
+            requested.push(String(url));
+            await new Promise(resolve => setTimeout(resolve, 2));
+            active -= 1;
+            return { ok: true, type: 'basic', status: 200 };
+        },
+        URL, Response, AbortController, setTimeout, clearTimeout, console,
+        Promise, Set, Array, Object, String, RegExp, Map
+    };
+    vm.runInNewContext(source, context, { filename: 'sw.js' });
+    let installPromise;
+    listeners.get('install')({
+        waitUntil(promise) { installPromise = promise; }
+    });
+    await installPromise;
+
+    const appIndex = requested.findIndex(url => url.endsWith('/js/ai.js'));
+    const masterIndex = requested.findIndex(url => url.endsWith('/js/ai/moc-master.js'));
+    const dataIndex = requested.findIndex(url => url.endsWith('/data/work-0.json'));
+    assert.ok(appIndex >= 0 && masterIndex >= 0 && dataIndex >= 0);
+    assert.ok(appIndex < dataIndex, 'Mộc public facade must be fetched before bulk data');
+    assert.ok(masterIndex < dataIndex, 'Mộc orchestrator must be fetched before bulk data');
+    assert.ok(maximumActive <= 8, `Precache concurrency exceeded 8: ${maximumActive}`);
+    assert.equal(requested.length, 28, 'Every manifest asset should be attempted');
+});
