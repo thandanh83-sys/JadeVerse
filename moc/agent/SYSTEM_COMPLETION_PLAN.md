@@ -206,3 +206,36 @@ The same-commit Chinh Phụ Ngâm diagnostic found three distinct records for th
 7. Keep Store v1.2 frozen. All changes must be justified by a reproduced defect and pass the existing frozen-formula regression suite.
 
 No final acceptance is granted by this addendum. The 40-case fixture remains a reviewed regression seed, not proof of universal 100% retrieval.
+
+---
+
+## Independent source cross-check — 2026-12-26
+
+Audit snapshot: `main` at `2c9325daf1454f23f438b6afbe318f4b6df3e2f0` (before the regression-test commit below).
+
+The supplied external technical report was checked against the current source files and the frozen mathematical specification. Three reported P0 defects are **not reproduced** in this snapshot:
+
+1. **Duplicate top-level functions in `moc/agent/store.py`:** AST inspection found one top-level definition per function name. The functions specifically named in the report (`bm25_mml_scores`, `metadata_jaccard`, `exact_match_score`, `levenshtein_score`, `source_quality`, `verification_status`) are not duplicated. A regression test now guards this invariant.
+2. **Double application of verification/completeness in Energy:** `rank_candidates()` computes `M = source_quality × D_time` at lines 684–692, then applies `verification_quality × completeness` once in `raw_final` at lines 722–727. This matches `MATHEMATICAL_SPEC.md` and the v1.2 checkpoint. The report's claimed double multiplication is contradicted by the executable code.
+3. **Levenshtein fallback condition:** `MocKnowledgeIndex.score_query()` only scores candidates with no exact hit and BM25 below `EPS`; `rank_breakdowns()` applies the same fallback condition when it must derive Levenshtein scores. The report's claim that retrieval computes it for every candidate with query tokens is incomplete.
+
+The current tests already include dedicated checks for B3 (verification not double-counted), fallback-only Levenshtein, metadata Jaccard, and the frozen v1.2 scoring behavior. No Store formula or ranking behavior was changed in this audit batch.
+
+### Changes in this audit batch
+
+- Added `test_store_has_one_canonical_definition_per_top_level_function` to `tests/test_moc_retrieval.py`.
+- The test parses `store.py` with Python AST and fails if a top-level function name is defined more than once.
+- Store v1.2 remains unchanged. DataHub remains mandatory ON for normal ingestion and benchmark workflows.
+
+### Remaining work — implementation and acceptance
+
+- Inspect the current GitHub Actions result for the test commit and retain its exact SHA/run ID.
+- Review the full retrieval benchmark artifact case-by-case; classify false positives and missed records before changing candidate or ranking logic.
+- Audit all data files and record identity/path/provenance, including aggregate files and multiple records per work.
+- Review unverified Graph edges without promoting them to verified.
+- Add claim-to-source-span validation and contradiction-aware evidence handling.
+- Complete persistent-memory restart/migration/contradiction and feedback ranking/rollback acceptance.
+- Run Browser E2E and Python Local Agent regression/security checks against the same reviewed scenarios.
+- Keep the 40-case suite as a regression seed; do not represent it as a 1,000-case benchmark or universal accuracy proof.
+
+No final acceptance is granted by this audit. Any subsequent formula change requires a reproduced defect, an approved specification change, and same-commit regression evidence.
