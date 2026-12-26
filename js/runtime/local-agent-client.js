@@ -52,9 +52,11 @@ function localAgentOptedIn() {
 }
 
 export const LocalAgentClient = Object.freeze({
-    async ask(query, { signal } = {}) {
+    async ask(query, { signal, inputContract } = {}) {
         if (!localAgentOptedIn()) return null;
         if (typeof query !== 'string' || !query.trim() || Array.from(query).length > 5000) return null;
+        if (!inputContract || inputContract.version !== 'moc.input.v2' ||
+            inputContract.original_query !== query) return null;
         const session = await getSession(signal);
         if (!session || signal?.aborted) return null;
         try {
@@ -65,7 +67,7 @@ export const LocalAgentClient = Object.freeze({
                     'Content-Type': 'application/json',
                     Authorization: 'Bearer ' + session
                 },
-                body: JSON.stringify({ query }), signal
+                body: JSON.stringify({ input_contract: inputContract }), signal
             });
             if (!response.ok) {
                 token = null;
