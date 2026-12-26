@@ -42,37 +42,67 @@ function uniqueQueries(values) {
 
 function classifyIntent(question) {
     const normalized = normalizeRouteText(question);
-    if (/\b(so sanh|doi chieu|khac nhau|giong nhau|tuong dong|khac biet)\b/.test(normalized)) return 'comparison';
-    if (/\b(nguon nao|nguon goc|xuat xu|kiem chung|kiem tra|quy thuoc|bang chung)\b/.test(normalized)) return 'source';
-    if (/\b(phan tich|cam nhan|binh giang|y nghia|nghe thuat|dac sac|gia tri|thi phap)\b/.test(normalized)) return 'analysis';
-    if (/\b(tom tat|noi dung|dai y|thong diep|ke lai)\b/.test(normalized)) return 'summary';
-    if (/\b(thoi ky|thoi dai|hoan canh|nam sang tac|lich su|xuat than)\b/.test(normalized)) return 'history_context';
+    if (/\\b(so sanh|doi chieu|khac nhau|giong nhau|tuong dong|khac biet)\\b/.test(normalized)) return 'comparison';
+    if (/\\b(nguon nao|nguon goc|xuat xu|kiem chung|kiem tra|quy thuoc|bang chung)\\b/.test(normalized)) return 'source';
+    if (/\\b(phan tich|cam nhan|binh giang|y nghia|nghe thuat|dac sac|gia tri|thi phap)\\b/.test(normalized)) return 'analysis';
+    if (/\\b(tom tat|noi dung|dai y|thong diep|ke lai)\\b/.test(normalized)) return 'summary';
+    if (/\\b(thoi ky|thoi dai|hoan canh|nam sang tac|lich su|xuat than)\\b/.test(normalized)) return 'history_context';
     return 'lookup';
+}
+
+function intentFromInput(value, fallback) {
+    const intent = String(value || '').trim().toLocaleLowerCase('vi');
+    const mapped = {
+        compare: 'comparison',
+        comparison: 'comparison',
+        analyze: 'analysis',
+        analysis: 'analysis',
+        summarize: 'summary',
+        summary: 'summary',
+        source_verification: 'source',
+        source: 'source',
+        'get-historical-context': 'history_context',
+        'find-works-by-era': 'history_context',
+        'find-authors-by-era': 'history_context',
+        'translate-work': 'lookup',
+        'get-character-info': 'lookup',
+        'list-author-works': 'lookup',
+        factoid: 'lookup',
+        search: 'lookup'
+    };
+    return mapped[intent] || fallback;
 }
 
 export class AgenticRagPlanner {
     static plan(question, context = {}) {
         const input = typeof question === 'string' ? question.trim().slice(0, 5000) : '';
-        const intent = classifyIntent(input);
+        const intent = intentFromInput(context?.inputIntent, classifyIntent(input));
         const targetEntity = safeEntity(context?.targetEntity)
             || safeEntity(context?.activeEntity);
         const retrievalQuery = typeof context?.retrievalQuery === 'string' && context.retrievalQuery.trim()
             ? context.retrievalQuery.trim().slice(0, 5000)
             : input;
+        const inputEntities = Array.isArray(context?.inputEntities) ? context.inputEntities : [];
+        const contextEntities = Array.isArray(context?.entities) ? context.entities : [];
         const entityNames = [
             targetEntity?.name,
-            ...(Array.isArray(context?.entities) ? context.entities.map(safeEntity).filter(Boolean).map(entity => entity.name) : [])
-        ].filter(Boolean);
+            ...inputEntities.map(safeEntity).filter(Boolean).map(entity => entity.name),
+            ...contextEntities.map(safeEntity).filter(Boolean).map(entity => entity.name)
+        ].filter((name, index, list) => name && list.indexOf(name) === index);
+        const coreKeyword = typeof context?.coreKeyword === 'string' ? context.coreKeyword.trim() : '';
+        const facetQuery = typeof context?.facetQuery === 'string' ? context.facetQuery.trim() : '';
+        const normalizedQuery = typeof context?.normalizedQuery === 'string' ? context.normalizedQuery.trim() : '';
         const focus = FOCUS_TERMS[intent] || [];
         const entityFocus = entityNames[0] && focus.length
             ? entityNames[0] + ' ' + focus.join(' ')
             : null;
         const queries = uniqueQueries([
             retrievalQuery,
+            facetQuery,
+            coreKeyword,
             entityFocus,
-            input,
-            entityNames[1],
-            entityNames[0]
+            ...entityNames,
+            input
         ]);
 
         const graphExpansion = Boolean(
@@ -87,6 +117,16 @@ export class AgenticRagPlanner {
             intent,
             retrievalQuery,
             queryVariants: Object.freeze(queries.filter(query => normalizeRouteText(query) !== normalizeRouteText(retrievalQuery)).slice(0, MAX_SEARCH_QUERIES - 1)),
+            input: Object.freeze({
+                intent: typeof context?.inputIntent === 'string' ? context.inputIntent : '',
+                focus: typeof context?.inputFocus === 'string' ? context.inputFocus : '',
+                normalizedQuery: normalizedQuery.slice(0, 1000),
+                coreKeyword: coreKeyword.slice(0, 500),
+                facetQuery: facetQuery.slice(0, 500),
+                entityCount: entityNames.length,
+                referenceResolved: context?.inputReference?.resolved === true,
+                ambiguous: context?.inputAmbiguity?.detected === true
+            }),
             targetEntity,
             graphExpansion,
             limits: Object.freeze({
