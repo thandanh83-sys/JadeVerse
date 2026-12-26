@@ -11,6 +11,7 @@ on:
       - "assets/**"
       - "sw.js"
       - "tests/browser-smoke.mjs"
+      - "tests/service-worker-cache.test.mjs"
       - ".github/workflows/browser-e2e.yml"
   workflow_dispatch:
 
@@ -33,6 +34,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+
+      - name: Run Service Worker cache contract tests
+        run: node --test tests/service-worker-cache.test.mjs
 
       - name: Cache Playwright Chromium
         uses: actions/cache@v4
