@@ -818,7 +818,7 @@ class LocalStore:
         return [by_id[record_id] for record_id in ids if record_id in by_id]
 
     def unified_search(self, query: str) -> dict[str, Any]:
-        """Return isolated literary, internal-file, and conversation evidence lanes."""
+        """Return one ranked result stream with typed, backward-compatible projections."""
         return self.unified_retrieval.retrieve(query)
 
     def remember_turn(self, query: str, result: AgentResult) -> int:
