@@ -27,6 +27,7 @@ from .store import (
     sha256_record, simhash64, source_quality, verification_status,
 )
 from .reasoning import ReasoningTrace
+from .tool_gateway import ToolGateway
 
 
 def normalize(text: str) -> str:
@@ -1296,6 +1297,13 @@ class MocLocalAgent:
         self.security_skills = self.security_skill_registry.load_all()
         self.untrusted_content_scanner = UntrustedContentScanner()
         self.tool_invocation_policy = ToolInvocationPolicy()
+        self.tool_gateway = ToolGateway(self, self.tool_invocation_policy)
+
+    def invoke_tool(
+        self, tool_name: str, arguments: dict[str, Any], impact: str = "read"
+    ) -> dict[str, Any]:
+        """Invoke one allowlisted local tool through the deny-by-default gateway."""
+        return self.tool_gateway.invoke(tool_name, arguments, impact)
 
     def unified_search(self, query: str) -> dict[str, Any]:
         """Federated retrieval with strict evidence-lane separation."""
