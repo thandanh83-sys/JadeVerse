@@ -29,9 +29,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 717,
+    "fileCount": 718,
     "directoryCount": 107,
-    "referenceEdgeCount": 2225,
+    "referenceEdgeCount": 2227,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -40,7 +40,7 @@
       "automation": 13,
       "build-and-validation-tools": 14,
       "data": 363,
-      "documentation": 24,
+      "documentation": 25,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
       "root-or-configuration": 55,
@@ -49,7 +49,7 @@
     },
     "filesByMocRole": {
       "application-organ": 6,
-      "architectural-memory": 25,
+      "architectural-memory": 26,
       "capability-registry": 1,
       "central-intelligence": 1,
       "cognitive-engine": 28,
@@ -70,7 +70,7 @@
       "verification": 109,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 717
+    "filesWithMocFootprint": 718
   },
   "directories": [
     {
@@ -6886,6 +6886,20 @@
       "sha256": "0e394d660d528542f37cd088166519e2a7f69c1932b1a35b93bad602acb5073f"
     },
     {
+      "id": "file:./docs/MOC_PERSONALITY_CHARTER.md",
+      "path": "./docs/MOC_PERSONALITY_CHARTER.md",
+      "category": "documentation",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "architectural-memory",
+        "relation": "system-contracts-and-maintainer-guidance",
+        "runtime": "documentation"
+      },
+      "format": "md",
+      "bytes": 3167,
+      "sha256": "645f03d715c073906c64cd434bf820af2a2e624a88e38f5b92512da628bc5cd3"
+    },
+    {
       "id": "file:./docs/MOC_SKILL_OWNERSHIP_AND_DEDUP_AUDIT.md",
       "path": "./docs/MOC_SKILL_OWNERSHIP_AND_DEDUP_AUDIT.md",
       "category": "documentation",
@@ -8059,8 +8073,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 3370,
-      "sha256": "7f9693009dd9dcd675be6fdbf17c78c576e6ab719b4a9f4d527a592ef76fe751"
+      "bytes": 4873,
+      "sha256": "8ed9631110a01036851a4539842cb0f4b70779dc78e397af018cae3ca483ac58"
     },
     {
       "id": "file:./js/ai/input-ai.js",
@@ -8185,8 +8199,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 9677,
-      "sha256": "c2e548cb70a135bb907c8b11e0649d8e679b78c0a89ee593984dc80f66d27404"
+      "bytes": 6277,
+      "sha256": "d2f617cae32dc7f6359bf160cfa7ac3dfafc13fdf76efeb0683186a2eaec66b0"
     },
     {
       "id": "file:./js/ai/native-skills/a11y-audit.js",
@@ -10033,8 +10047,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 2199,
-      "sha256": "77e6aa26f354de4296a24c3548118c4026da8d739db9dd32bb6aec06d295e928"
+      "bytes": 3510,
+      "sha256": "164ecaf21cec54149140609f6b119d6a9fdb8cd80bbcf74828c2a5c8e2162f6c"
     },
     {
       "id": "file:./tests/moc/_helpers.mjs",
@@ -22311,6 +22325,12 @@
       "specifier": "../utils.js"
     },
     {
+      "from": "file:./js/ai/moc-style.js",
+      "to": "file:./js/ai/identity.js",
+      "relation": "module-import",
+      "specifier": "./identity.js"
+    },
+    {
       "from": "file:./js/ai/nlp-tools.js",
       "to": "file:./js/ai/math-utils.js",
       "relation": "module-import",
@@ -23869,6 +23889,12 @@
       "to": "file:./js/runtime/rights-policy.js",
       "relation": "module-import",
       "specifier": "../js/runtime/rights-policy.js"
+    },
+    {
+      "from": "file:./tests/moc-style-prompt.test.mjs",
+      "to": "file:./js/ai/identity.js",
+      "relation": "module-import",
+      "specifier": "../js/ai/identity.js"
     },
     {
       "from": "file:./tests/moc-style-prompt.test.mjs",

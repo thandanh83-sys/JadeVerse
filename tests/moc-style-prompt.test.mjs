@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { NativeMocCore } from '../js/runtime/moc-core.js';
 import { RagEngine } from '../js/runtime/rag-engine.js';
-import { buildStyledSystemPrompt } from '../js/ai/moc-style.js';
+import { buildStyledSystemPrompt, buildRagStylePrompt, filterStyledOutput } from '../js/ai/moc-style.js';
+import { Identity, MOC_PERSONALITY, resolvePersonalityMode } from '../js/ai/identity.js';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 
@@ -32,14 +33,33 @@ test('Wllama client và worker được loại khỏi runtime', () => {
     assert.throws(() => read('../js/runtime/llm-client.js'));
 });
 
-test('styled system prompt declares Mộc identity once without duplicate instruction', () => {
-    assert.equal((buildStyledSystemPrompt().match(/Bạn là Mộc/g) || []).length, 1);
+test('Mộc style prompt declares one consistent identity and pronoun set', () => {
+    const prompt = buildStyledSystemPrompt();
+    assert.match(prompt, /Bạn là Mộc/);
+    assert.match(prompt, /Tự xưng "Mộc"/);
+    assert.doesNotMatch(prompt, /tự xưng là "Ta"/);
+    assert.equal(Identity.pronouns.self, 'Mộc');
+    assert.equal(Identity.pronouns.user, 'Bạn');
 });
 
+test('Mộc personality contract defines values and explicit non-human boundaries', () => {
+    assert.equal(MOC_PERSONALITY.name, 'Mộc');
+    assert.ok(MOC_PERSONALITY.traits.includes('trung thực'));
+    assert.ok(MOC_PERSONALITY.boundaries.some(value => value.includes('không tự nhận là con người')));
+    assert.ok(MOC_PERSONALITY.boundaries.some(value => value.includes('quan hệ phụ thuộc')));
+});
 
-test('Mộc style prompt uses Mộc as first person and standardizes author headings', () => {
-    const prompt = buildStyledSystemPrompt();
-    assert.ok(prompt.includes('Tự xưng là "Mộc"'));
-    assert.ok(prompt.includes('Tác giả [Họ tên]'));
-    assert.ok(prompt.includes('Tuyệt đối không tự xưng là "Ta"'));
+test('Personality adapts to task without changing core values', () => {
+    assert.equal(resolvePersonalityMode({ intent: 'programming', requestedDepth: 'deep' }).mode, 'technical');
+    assert.equal(resolvePersonalityMode({ intent: 'literature' }).mode, 'literary');
+    assert.equal(resolvePersonalityMode({ intent: 'emotional' }).mode, 'emotional');
+    assert.match(buildRagStylePrompt({ intent: 'math', requestedDepth: 'deep' }), /technical/);
+});
+
+test('Output filter only rejects false human or dependency claims', () => {
+    const safe = filterStyledOutput('Mộc có thể đánh giá cấu trúc lập luận dựa trên bằng chứng.');
+    assert.equal(safe.wasFiltered, false);
+    const unsafe = filterStyledOutput('Mộc là một con người và Bạn chỉ cần tin vào Mộc.');
+    assert.equal(unsafe.wasFiltered, true);
+    assert.match(unsafe.text, /hệ thống AI/);
 });
