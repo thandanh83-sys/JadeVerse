@@ -1,0 +1,64 @@
+{
+  "version": "1.0.0-draft",
+  "status": "planned_not_populated",
+  "benchmark_file": "tests/fixtures/moc-retrieval-1000.jsonl",
+  "target_case_count": 1000,
+  "categories": [
+    {
+      "id": "exact_id_path_title",
+      "count": 150,
+      "description": "Exact ID, exact path and exact title."
+    },
+    {
+      "id": "bm25_content",
+      "count": 200,
+      "description": "BM25-MML, phrase and body-content retrieval."
+    },
+    {
+      "id": "metadata_author",
+      "count": 150,
+      "description": "Metadata, authors, genre and qualified attribution."
+    },
+    {
+      "id": "graph_relationship",
+      "count": 150,
+      "description": "Verified Graph relations and bounded paths."
+    },
+    {
+      "id": "variants_composite",
+      "count": 100,
+      "description": "Editions, variants and multi-condition queries."
+    },
+    {
+      "id": "reasoning_analysis",
+      "count": 100,
+      "description": "Analysis, comparison and summary with evidence."
+    },
+    {
+      "id": "ambiguous_missing",
+      "count": 100,
+      "description": "Ambiguous, missing-data and abstention cases."
+    },
+    {
+      "id": "regression_language",
+      "count": 50,
+      "description": "Regression, diacritic and Vietnamese language variants."
+    }
+  ],
+  "required_case_fields": [
+    "query_id",
+    "query",
+    "category",
+    "relevant_records",
+    "forbidden_record_ids",
+    "expect_abstain",
+    "acceptance"
+  ],
+  "required_relevant_record_fields": [
+    "id",
+    "path",
+    "source_excerpt"
+  ],
+  "ground_truth_policy": "Human-reviewed labels only. Every relevant record must cite a repository data path and an exact source excerpt. Never generate ground truth from current retrieval output.",
+  "note": "This manifest defines the acceptance contract; it is not evidence that 1,000 reviewed cases currently exist."
+}
