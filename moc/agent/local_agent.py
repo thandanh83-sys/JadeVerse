@@ -69,6 +69,12 @@ def _pick(item: dict[str, Any], *keys: str) -> str:
     return ""
 
 
+def _primary_author(value: Any) -> str:
+    """Keep editorial qualification text out of the canonical author field."""
+    text = str(value or "").split(";", 1)[0].strip()
+    return re.sub(r"\\s*\\([^()]*\\)\\s*$", "", text).strip()
+
+
 def _record_kind(item: dict[str, Any]) -> str:
     explicit = _pick(item, "recordKind", "record_kind", "entityType", "entity_type").lower()
     if explicit in {"poetry_collection", "poem_collection", "collection", "tap_tho"}:
@@ -216,11 +222,45 @@ class LocalStore:
             return value if isinstance(value, dict) else {}
 
         def sql_status(raw_json: Any) -> str:
-            return verification_status({"raw_json": json.dumps(raw_object(raw_json), ensure_ascii=False)})
+            raw = raw_object(raw_json)
+            values = [
+                str(raw.get(key) or "").strip().lower()
+                for key in ("verificationStatus", "referenceStatus", "recordStatus",
+                            "authorshipStatus", "attributionStatus")
+            ]
+            if any("disputed" in value or "conflict" in value for value in values):
+                return "disputed"
+            if any(marker in value for value in values for marker in (
+                "full_text_copied", "cross_checked", "transcribed_from_public_domain",
+                "source_transcribed_wikisource",
+            )):
+                return "verified"
+            return verification_status({
+                "raw_json": json.dumps(raw, ensure_ascii=False)
+            })
 
         def sql_completeness(raw_json: Any, text_status: Any) -> str:
+            raw = raw_object(raw_json)
+            content = raw.get("content")
+            if (
+                isinstance(content, list) and any(item is not None for item in content)
+                or isinstance(content, str) and content.strip()
+                or isinstance(content, dict) and _plain_text(content).strip()
+            ):
+                return "complete"
+            excerpt = raw.get("excerpt")
+            if isinstance(excerpt, dict) and isinstance(excerpt.get("lines"), list) and excerpt["lines"]:
+                return "incomplete"
+            external_status = " ".join(str(raw.get(key) or "") for key in (
+                "externalTextStatus", "contentReferenceStatus", "textStatus"
+            )).lower()
+            if any(marker in external_status for marker in (
+                "catalog_reference_only", "catalog-reference-only",
+                "copyright_restricted", "copyright-restricted",
+            )):
+                return "unknown"
             return completeness_status({
-                "raw_json": json.dumps(raw_object(raw_json), ensure_ascii=False),
+                "raw_json": json.dumps(raw, ensure_ascii=False),
                 "text_status": text_status or "",
             })
 
@@ -480,7 +520,7 @@ class LocalStore:
                     title = _pick(item, "title", "name", "label", "term") or f"{path.stem} · {index}"
                     stable_id = f"{relative}#{source_id}"
                     body = _record_body(item)
-                    author = _pick(item, "author", "authorName", "creator")
+                    author = _primary_author(_pick(item, "author", "authorName", "creator"))
                     source_refs = item.get("sourceReferences", [])
                     source_url = _pick(item, "sourceUrl", "url")
                     if not source_url and isinstance(source_refs, list):
