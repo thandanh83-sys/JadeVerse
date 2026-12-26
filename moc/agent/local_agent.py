@@ -1430,8 +1430,10 @@ class MocLocalAgent:
             result.confidence = 0.0
 
         attestation = self.output_attestor.issue_and_verify(
-            result.answer, request_id=secrets.token_urlsafe(12),
+            result.answer,
+            request_id=secrets.token_urlsafe(12),
             evidence_ids=result.evidence_ids,
+            evidence_sources=result.evidence_sources,
         )
         result.verification_code = attestation.code
         result.verified = True
