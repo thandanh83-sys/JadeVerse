@@ -859,6 +859,38 @@ class LocalStore:
         relation_edges = self.index.rebuild_relations_from_corpus()
         return {"fts_records": fts_records, "relation_edges": relation_edges}
 
+    def _ensure_feedback_provenance_schema(self) -> None:
+        additions = {
+            "turns": {
+                "system_version": "TEXT",
+                "result_snapshot_json": "TEXT NOT NULL DEFAULT '{}'",
+            },
+            "feedback": {
+                "query_id": "TEXT",
+                "system_version": "TEXT",
+                "result_snapshot_sha256": "TEXT",
+            },
+            "feedback_targets": {
+                "query_id": "TEXT",
+                "system_version": "TEXT",
+                "result_snapshot_sha256": "TEXT",
+            },
+        }
+        for table, columns in additions.items():
+            existing = {
+                row["name"] for row in self.db.execute(f"PRAGMA table_info({table})")
+            }
+            for name, definition in columns.items():
+                if name not in existing:
+                    self.db.execute(f"ALTER TABLE {table} ADD COLUMN {name} {definition}")
+        self.db.execute(
+            "CREATE INDEX IF NOT EXISTS idx_feedback_query ON feedback(query_id,system_version)"
+        )
+        self.db.execute(
+            "CREATE INDEX IF NOT EXISTS idx_feedback_targets_query ON feedback_targets(query_id,record_id)"
+        )
+        self.db.commit()
+
     def _migrate_feedback_targets(self) -> None:
         """Backfill per-record targets from the legacy turn-level feedback audit."""
         rows = self.db.execute(
