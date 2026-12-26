@@ -32,6 +32,19 @@ class MocLocalAgentTests(unittest.TestCase):
         self.agent.close()
         self.temp.cleanup()
 
+    def test_speech_development_is_exposed_by_local_agent(self):
+        profile = self.agent.speech_profile()
+        lesson = self.agent.speech_lesson()
+        self.assertEqual(profile["stage"], "babble")
+        self.assertEqual(profile["identity"], "Mộc")
+        self.assertIn("ba mẹ", lesson["practice"])
+        self.assertFalse(self.agent.check_speech_practice("ba mẹ", "ba ba")["correct"])
+        result = self.agent.advance_speech_stage(
+            "first_words", reviewer="mentor", note="Đã xem bài luyện."
+        )
+        self.assertEqual(result["status"], "review_required")
+        self.assertEqual(self.agent.speech_profile()["stage"], "babble")
+
     def test_poem_and_collection_are_distinct_records(self):
         self.agent.ingest(self.corpus, source_root=self.root)
         collection_corpus = self.root / "collection.jsonl"
