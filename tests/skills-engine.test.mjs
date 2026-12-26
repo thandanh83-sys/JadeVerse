@@ -6,14 +6,14 @@ import {
     synthesizeEvidence, validateLiteraryInsight, reviewEditorialText, validateNativeSkillRegistry
 } from "../js/ai/skills-engine.js";
 
-test("OpenMind skills map exactly to the eleven Mộc capabilities", () => {
-    const currentCapabilities = ["analysis","character","comparison","fortune","goi-mo","history","khuc-tan-thuong","knowledge","literature","poetics","translation"];
+test("Capability skill profiles cover all 14 public Mộc capabilities", () => {
+    const currentCapabilities = ["analysis","character","comparison","fortune","goi-mo","history","khuc-tan-thuong","knowledge","literature","math-simulator","poetics","programming","translation","visualization"];
     const result = SkillEngine.validateCapabilitySkillRegistry(currentCapabilities);
     assert.equal(result.ok, true);
-    assert.equal(result.expectedCapabilityCount, 11);
+    assert.equal(result.expectedCapabilityCount, 14);
     assert.equal(result.missingProfiles.length, 0);
     assert.equal(result.staleProfiles.length, 0);
-    assert.equal(Object.keys(CAPABILITY_SKILL_PROFILES).length, 11);
+    assert.equal(Object.keys(CAPABILITY_SKILL_PROFILES).length, 14);
 });
 
 test("all twelve shared skill contracts match the twelve foundational capability IDs", () => {
