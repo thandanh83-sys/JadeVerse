@@ -361,11 +361,11 @@ class UnifiedRetrieval:
             if bm25_score > EPS:
                 add(record_id, "bm25_mml", 2, final_score, "bm25_mml", row)
             if record_id in graph_ids:
-                add(record_id, "verified_graph", 2, final_score, "verified_graph", row)
+                add(record_id, "verified_graph", 3, final_score, "verified_graph", row)
             if record_id in candidates and float(jaccard.get(record_id, 0.0)) > 0.0:
                 add(record_id, "metadata_jaccard", 2, final_score, "metadata_jaccard", row)
             if lev_score > 0:
-                add(record_id, "lev_fallback", 3, final_score, "levenshtein", row)
+                add(record_id, "lev_fallback", 4, final_score, "levenshtein", row)
 
             raw = _json_object(row["raw_json"])
             aliases = _aliases(raw, row["aliases"] if "aliases" in row.keys() else "")
