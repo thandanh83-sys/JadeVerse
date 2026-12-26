@@ -8049,8 +8049,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 16260,
-      "sha256": "5efda93d696aa3d84a790cb675137e32968852452116ee4e5b38a41a997fbf9c"
+      "bytes": 17934,
+      "sha256": "fb24bd683e38027a93d8cffc3f8efb876c5c363e061ba6a9cd4935dbea58555e"
     },
     {
       "id": "file:./js/ai/validators/insight-validator.js",
@@ -9015,8 +9015,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 21780,
-      "sha256": "1255a4ee3654f8fb1bf9dcdd7e99ecc0589c91c104b741fb4f55760f8eecac4b"
+      "bytes": 22921,
+      "sha256": "88966a38a2d36b74bc661094c76f518e41749f8576bcaf6d23bff6466c65d9c0"
     },
     {
       "id": "file:./tests/answer-format.test.mjs",
@@ -10107,8 +10107,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 56722,
-      "sha256": "61ae0266aad3ac07d5d25c7a5b2f671b6f1d630ac0d6d4827a8ad9dca7b95e9d"
+      "bytes": 57673,
+      "sha256": "48d4f2ad7d14e75f69d48336488fb35e74df13a9edfcec7179732d331fc79b38"
     },
     {
       "id": "file:./tests/test_moc_retrieval.py",

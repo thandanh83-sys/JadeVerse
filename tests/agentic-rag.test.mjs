@@ -379,6 +379,29 @@ test('Evidence Contract v2 does not infer public-domain rights from missing meta
     assert.equal(contract.items[0].content_verified, false);
 });
 
+test('SmartInputParser keeps empty input on the canonical moc.input.v2 contract', () => {
+    const original = '   ';
+    const parsed = SmartInputParser.parse(original, {
+        excludeIds: ['work-a', 'work-a', 7],
+        contextEntities: [{ id: 'work-b', name: 'Bài thơ B', type: 'work' }]
+    });
+    const contract = parsed.requestContract;
+    assert.equal(contract.version, 'moc.input.v2');
+    assert.equal(contract.original_query, original);
+    assert.equal(contract.analysis_query, '');
+    assert.equal(contract.retrieval_query, '');
+    assert.equal(contract.request_query, '');
+    assert.equal(contract.subject_query, '');
+    assert.equal(contract.intent, 'search');
+    assert.ok(Array.isArray(contract.entities));
+    assert.ok(['detected', 'clear', 'not_evaluated'].includes(contract.ambiguity_status));
+    assert.deepEqual(contract.exclude_ids, ['work-a']);
+    assert.deepEqual(contract.context_entities, [{ id: 'work-b', name: 'Bài thơ B', type: 'work' }]);
+    assert.deepEqual(contract.query_variants, []);
+    assert.equal(contract.originalQuery, original);
+    assert.equal(contract.retrievalQuery, '');
+});
+
 test('SmartInputParser emits the canonical cross-runtime request contract without truncation', () => {
     const original = '  Phân tích Truyện Kiều  ';
     const parsed = SmartInputParser.parse(original);
