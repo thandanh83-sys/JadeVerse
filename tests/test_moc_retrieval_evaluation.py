@@ -71,6 +71,7 @@ class RetrievalEvaluationTests(unittest.TestCase):
         self.assertAlmostEqual(report["metrics"]["mean_latency_ms"], 3.0)
         self.assertTrue(report["ground_truth_required"])
         self.assertFalse(report["ranking_modified"])
+        self.assertEqual(report["datahub_policy"], "mandatory_on")
 
     def test_uses_only_literary_items_from_unified_stream(self):
         report = evaluate_retrieval(
