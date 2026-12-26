@@ -686,6 +686,34 @@ class MocLocalAgentTests(unittest.TestCase):
 
 
 class OutputAttestorTests(unittest.TestCase):
+
+    def test_attestation_binds_source_path_and_extracted_content_hash(self):
+        attestor = OutputAttestor(key=b"k" * 32)
+        answer = "Tôi là Mộc. Kết quả có bằng chứng [work-a]."
+        evidence_ids = ["work-a"]
+        sources = [{
+            "record_id": "work-a",
+            "source_id": "work-a",
+            "source_path": "van-ban/work-a.json",
+            "repository_path": "data/van-ban/work-a.json",
+            "identity_status": "verified",
+            "extracted_body_sha256": "a" * 64,
+            "extracted_body_chars": 24,
+        }]
+        attestation = attestor.issue(
+            answer, "request-1", evidence_ids, evidence_sources=sources
+        )
+        tampered_sources = [{**sources[0], "repository_path": "data/other/work-a.json"}]
+        self.assertFalse(attestor.verify(
+            answer, "request-1", attestation, evidence_ids,
+            evidence_sources=tampered_sources,
+        ))
+        self.assertTrue(attestor.verify(
+            answer, "request-1", attestation, evidence_ids,
+            evidence_sources=sources,
+        ))
+
+
     def test_tampered_payload_fails_integrity_check(self):
         attestor = OutputAttestor(key=b"k" * 32)
         attestation = attestor.issue("nội dung văn học", "request-1")
