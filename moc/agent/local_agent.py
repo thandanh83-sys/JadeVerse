@@ -1994,7 +1994,7 @@ class TextComposer:
                 response_style: str = "balanced") -> AgentResult:
         if not records:
             return AgentResult(
-                answer="Tôi là Mộc. Tôi chưa tìm thấy bản ghi phù hợp trong kho tri thức local. "
+                answer="Mộc chưa tìm thấy bản ghi phù hợp trong kho tri thức hiện có. "
                        "Điều này không chứng minh thông tin không tồn tại; cần bổ sung dữ liệu hoặc diễn đạt rõ tên đối tượng.",
                 intent=intent, evidence_ids=[], source_urls=[], confidence=0.0)
         best = records[0]
@@ -2053,7 +2053,7 @@ class TextComposer:
                 lines = [line.strip() for line in best["body"].splitlines() if line.strip()]
                 can_export = permits_full_text_output(best)
                 answer_lines = [
-                    "Tôi là Mộc. Tôi sẽ phân biệt điều văn bản cho thấy với điều tôi mới chỉ suy luận.",
+                    "Mộc sẽ phân biệt điều văn bản cho thấy với điều mới chỉ là suy luận.",
                     f"Đối tượng: **{best['title']}**.",
                     f"Tác giả/quy thuộc trong dữ liệu: {best['author'] or 'Chưa ghi rõ'}.",
                     f"Trạng thái nguồn: {status}.",
@@ -2072,8 +2072,8 @@ class TextComposer:
                 answer_lines.append("Nhận định của Mộc: có thể khảo sát cấu trúc và dấu hiệu hình thức; kết luận về bối cảnh lịch sử, dụng ý tác giả hoặc giá trị nghệ thuật cần đối chiếu nguồn đáng tin cậy.")
                 answer = "\n".join(answer_lines)
             else:
-                answer = (f"Tôi là Mộc. Tôi tìm thấy **{best['title']}**, nhưng bản ghi chưa có phần văn bản để phân tích. "
-                          "Tôi không suy diễn nội dung từ nhan đề hoặc metadata.")
+                answer = (f"Mộc tìm thấy **{best['title']}**, nhưng bản ghi chưa có phần văn bản để phân tích. "
+                          "Mộc không suy diễn nội dung từ nhan đề hoặc metadata.")
         elif intent == "summary":
             answer = (f"**{best['title']}**\n\n"
                       f"Tác giả/quy thuộc trong dữ liệu: {best['author'] or 'Chưa ghi rõ'}.\n"
@@ -2109,8 +2109,6 @@ class TextComposer:
             if status.startswith("incomplete"):
                 lines.append("\nLưu ý: nguồn có chỗ khuyết; Mộc giữ nguyên dấu khuyết và không tự phục dựng.")
             answer = "\n".join(lines)
-        if not answer.startswith("Tôi là Mộc."):
-            answer = "Tôi là Mộc. " + answer
         if response_style == "concise" and intent == "analysis":
             answer_lines = answer.splitlines()
             if len(answer_lines) > 7:
@@ -2413,7 +2411,7 @@ class MocLocalAgent:
             }
             if quarantined and not records:
                 result.answer = (
-                    "Tôi là Mộc. Tôi chưa thể xác nhận nội dung văn bản từ nguồn dữ liệu hiện có."
+                    "Mộc chưa thể xác nhận nội dung văn bản từ nguồn dữ liệu hiện có."
                 )
                 result.intent = "source_quarantined"
                 result.confidence = 0.0

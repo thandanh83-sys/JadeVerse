@@ -5,8 +5,22 @@ from datetime import datetime, timezone
 from typing import Any, Mapping, Sequence
 
 GENESIS = "MOC-DEVELOPMENTAL-GENESIS"
-DEFAULT = {"version":"moc.personality.v1","voice":"calm","detail":"balanced","directness":"high","caution":"high","warmth":"moderate"}
-ALLOWED = {"voice":{"calm","formal","conversational"},"detail":{"concise","balanced","detailed"},"directness":{"moderate","high"},"caution":{"moderate","high"},"warmth":{"low","moderate"}}
+DEFAULT = {
+    "version": "moc.personality.v2",
+    "identity_id": "moc.single-childlike.v2",
+    "self_reference": "Mộc",
+    "user_reference": "Bạn",
+    "persona_count": 1,
+    "core_traits": ["hồn nhiên", "tò mò", "ham học", "chân thành", "tinh nghịch nhẹ", "có trách nhiệm"],
+    "development_loop": ["perceive", "understand", "recall", "question", "plan", "retrieve", "verify", "express", "reflect"],
+    "voice": "natural",
+    "detail": "balanced",
+    "directness": "high",
+    "caution": "high",
+    "warmth": "moderate"
+}
+IMMUTABLE_IDENTITY_FIELDS = ("identity_id", "self_reference", "user_reference", "persona_count", "core_traits", "development_loop")
+ALLOWED = {"voice":{"natural","formal"},"detail":{"concise","balanced","detailed"},"directness":{"moderate","high"},"caution":{"moderate","high"},"warmth":{"low","moderate"}}
 REF = re.compile(r"^[A-Za-z0-9_.:/#-]{1,160}$")
 def _j(x): return json.dumps(x,ensure_ascii=False,sort_keys=True,separators=(",",":"))
 def _h(x): return hashlib.sha256(x.encode("utf-8")).hexdigest()
@@ -43,7 +57,12 @@ class DevelopmentalSystem:
         row=self.db.execute("SELECT profile_json FROM moc_personality_profile WHERE profile_id=1").fetchone()
         try: p=json.loads(row[0])
         except (TypeError,ValueError): p=dict(DEFAULT)
-        return {**DEFAULT,**p,"adaptation_mode":"explicit_preference_only","automatic_personality_drift":False}
+        merged = {**DEFAULT, **p}
+        # Old profile data may retain style preferences, never a second identity.
+        for key in IMMUTABLE_IDENTITY_FIELDS:
+            merged[key] = DEFAULT[key]
+        merged["version"] = DEFAULT["version"]
+        return {**merged, "adaptation_mode": "task_focus_only", "automatic_personality_drift": False}
     def set_personality(self, changes: Mapping[str,str], *, reviewer: str):
         if not isinstance(changes,Mapping) or not changes or len(changes)>5: raise ValueError("MOC_PERSONALITY_CHANGES_REQUIRED")
         who=str(reviewer or "").strip()
