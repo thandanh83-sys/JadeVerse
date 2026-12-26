@@ -64,7 +64,7 @@ jobs:
               print({
                   **result,
                   "records_with_verified_id_path": len(source_rows),
-                  "identity_policy": "source_path#source_id plus repository-root data/... path",
+                  "identity_policy": "source_path#source_id plus repository-root path under the data directory",
               })
           finally:
               agent.close()
