@@ -392,6 +392,83 @@ class UnifiedRetrieval:
             item["metadata_path"] = _first_string(raw, ("metadata_path", "metadataPath", "metadataFile", "metadata_file", "file"))
         return output[:MAX_LITERARY]
 
+    def _datahub_metadata_lane(
+        self, query: str, pipeline: dict[str, Any]
+    ) -> list[dict[str, Any]]:
+        """Retrieve exact metadata matches from the canonical knowledge/DataHub index.
+
+        DataHub enriches candidate generation only. Literary relevance scores still
+        come exclusively from the frozen Store v1.2 pipeline; metadata-only hits
+        receive no invented BM25 or relevance bonus.
+        """
+        q_norm = normalize_text(query)
+        if not q_norm:
+            return []
+        columns = {
+            row["name"] for row in self.db.execute("PRAGMA table_info(knowledge)")
+        }
+        rows = self.db.execute("SELECT * FROM knowledge ORDER BY id").fetchall()
+        breakdowns = pipeline.get("breakdowns", {})
+        score_data = pipeline.get("score_data", {})
+        exact_scores = score_data.get("exact_scores", {})
+        output: list[dict[str, Any]] = []
+
+        for row in rows:
+            record_id = str(row["id"])
+            raw = _json_object(row["raw_json"] if "raw_json" in columns else "{}")
+            matches: list[tuple[str, int, float]] = []
+
+            id_norm = str(row["id_norm"] or "") if "id_norm" in columns else normalize_text(record_id)
+            title_norm = str(row["title_norm"] or "") if "title_norm" in columns else normalize_text(row["title"])
+            if id_norm == q_norm:
+                matches.append(("datahub_exact_id", 1, 5.0))
+            if title_norm == q_norm:
+                matches.append(("datahub_exact_title", 1, 5.0))
+
+            metadata_values: list[tuple[str, Any]] = [
+                ("author", row["author"] if "author" in columns else raw.get("author")),
+                ("genre", row["genre"] if "genre" in columns else raw.get("genre", raw.get("genreId", raw.get("categoryId")))),
+                ("edition", row["edition"] if "edition" in columns else raw.get("edition", raw.get("sourceEdition"))),
+                ("status", row["status"] if "status" in columns else raw.get("referenceStatus", raw.get("verificationStatus"))),
+                ("record_kind", row["record_kind"] if "record_kind" in columns else raw.get("recordKind", raw.get("record_kind"))),
+            ]
+            for field_name, value in metadata_values:
+                if isinstance(value, (list, tuple, set)):
+                    values = list(value)
+                elif isinstance(value, str) and "|" in value:
+                    values = value.split("|")
+                else:
+                    values = [value]
+                if any(normalize_text(item) == q_norm for item in values if item not in (None, "")):
+                    matches.append(("datahub_" + field_name, 2, 0.0))
+
+            if not matches:
+                continue
+            breakdown = breakdowns.get(record_id, {})
+            store_score = float(breakdown.get("total", exact_scores.get(record_id, 0.0)))
+            # Exact ID/title retain the frozen exact anchor. Metadata-only
+            # retrieval uses the existing Store score, if any, and adds none.
+            tier = min(item[1] for item in matches)
+            score = max((item[2] for item in matches), default=0.0)
+            if tier > 1:
+                score = store_score
+            branches = list(dict.fromkeys(item[0] for item in matches))
+            output.append({
+                "source_store": "literary",
+                "canonical_id": record_id,
+                "tier": tier,
+                "match_type": branches[0],
+                "score": score,
+                "record": dict(row),
+                "matched_branches": branches,
+                "provenance": ["datahub_metadata:" + branch.removeprefix("datahub_") for branch in branches],
+            })
+
+        output.sort(key=lambda item: (
+            item["tier"], -q10(item["score"], 6), item["canonical_id"]
+        ))
+        return output[:MAX_LITERARY]
+
     def _internal_lane(self, query: str) -> list[dict[str, Any]]:
         rows = self.db.execute("""
             SELECT path,extension,content,content_sha256,byte_size,redactions,
@@ -559,6 +636,7 @@ class UnifiedRetrieval:
         for variant in route["query_variants"]:
             pipeline = self.index.run_pipeline(variant)
             variant_literary = self._literary_lane(variant, pipeline)
+            variant_literary.extend(self._datahub_metadata_lane(variant, pipeline))
             variant_internal = self._internal_lane(variant)
             for hit in variant_literary + variant_internal:
                 marker = "query:" + variant
