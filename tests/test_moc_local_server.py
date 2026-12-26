@@ -60,6 +60,7 @@ class LocalMocServerTests(unittest.TestCase):
         self.server.shutdown()
         self.server.server_close()
         self.thread.join(timeout=2)
+        self.assertEqual(self.server.lifecycle.state.value, "STOPPED")
 
     def request(self, path, *, method="GET", payload=None, token=None, origin=None):
         body = None if payload is None else json.dumps(payload).encode("utf-8")
@@ -79,6 +80,15 @@ class LocalMocServerTests(unittest.TestCase):
             payload = json.loads(response.read().decode("utf-8"))
         self.assertEqual(payload["version"], "moc.local-session.v1")
         return payload["token"]
+
+    def test_health_endpoint_reports_minimal_runtime_state(self):
+        with self.request("/v1/health", origin=self.ORIGIN) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+        self.assertEqual(payload, {
+            "version": "moc.local-health.v1", "status": "ready", "state": "READY"
+        })
+        self.assertNotIn("events", payload)
+        self.assertNotIn("uptime_seconds", payload)
 
     def test_session_token_is_available_only_to_exact_allowed_origin(self):
         self.assertTrue(self.session_token())
