@@ -51,12 +51,17 @@ Record Recall@1 below 100% is not automatically a bug: some labels require multi
 ## Execution phases
 
 ### P0 — Input and retrieval integration
-**Status: Implemented; browser CI verified.**
+**Status: Shared contract implemented in both runtimes; full semantic parity remains open.**
 
 - [x] Structured InputUnderstanding context reaches the browser RAG planner.
 - [x] Preserve the original query for exact ID/path resolution.
-- [x] Entity/focus/facet-aware variants remain bounded.
-- [x] Browser integration and smoke tests pass.
+- [x] Entity/focus/facet-aware variants remain bounded in the browser runtime.
+- [x] Python resolves work/author/character names from ingested catalogue/profile records without inferring names from biography prose.
+- [x] Python maps common intents to the shared contract labels and preserves both accent-bearing and normalized retrieval variants.
+- [x] Python follow-up references use only evidence IDs persisted by the preceding turn; answer prose is not mined for literary facts.
+- [x] Add tests for single/multiple entities, ambiguity, exclusions and evidence-backed follow-up references.
+- [ ] Complete semantic InputUnderstanding parity for dialect, abbreviation, correction and ambiguous-reference handling.
+- [ ] Compare browser/Python contract outputs on a reviewed, shared scenario matrix.
 
 ### P1 — Unified retrieval acceptance
 **Status: Implemented baseline; broader acceptance remains open.**
@@ -67,18 +72,23 @@ Record Recall@1 below 100% is not automatically a bug: some labels require multi
 - [x] Store v1.2 remains frozen and authoritative for Python literary scores.
 - [ ] Expand independently reviewed labels beyond the current 40-case seed set.
 - [ ] Add reviewed paraphrase, typo, ambiguous entity, incomplete source, multi-hop graph and adversarial query cases.
-- [ ] Run paired DataHub-on/DataHub-off evaluation on identical labels and corpus snapshots; report per-group recall, precision, false positives and latency.
+- [x] Implement and run paired DataHub-on/DataHub-off evaluation on an identical SQLite snapshot and the same 40-case diagnostic fixture; report per-group metrics, paired deltas and latency.
+- [ ] Repeat the paired evaluation using independently reviewed labels before making retrieval-quality claims.
 - [ ] Publish record-level and work-level metrics separately, with confidence intervals only when sample size and sampling design justify them.
 - [ ] Profile retrieval latency before optimizing.
 
 ### P2 — Data and Knowledge integrity
-**Status: Existing ingestion and ID/path checks; full corpus audit remains open.**
+**Status: Ingestion ID/path/body audit is strict and green; catalogue/reference validation is being added to the same Mộc acceptance workflow.**
 
-- [ ] Audit every tracked data file and every ingested record.
-- [ ] Verify stable IDs, primary paths, repository paths, content paths and metadata paths.
-- [ ] Detect duplicate IDs, broken references, orphan works/authors, missing text and invalid genre placement.
-- [ ] Produce a non-destructive machine-readable audit report.
-- [ ] Never auto-fill missing literary text or infer disputed authorship.
+- [x] Ingest every supported non-placeholder data source into the isolated SQLite literary Knowledge Store; retain source provenance.
+- [x] Strictly compare ingested ID/path provenance and extracted body against source records; latest passing audit: 944 records, 298 source files, 943 body-bearing records, zero audit errors.
+- [x] Index every Git-tracked repository file in a separate internal store; latest verified run indexed 666/666 tracked files with zero read errors.
+- [x] Existing read-only catalogue validator checks duplicate IDs/titles, author references, category/genre references, detail paths, text-record/content-file IDs and author/work reverse links.
+- [x] Add catalogue validator unit tests and syntax checks to the Mộc Local Agent workflow.
+- [ ] Verify the integrated catalogue validator succeeds on the same commit as strict ingestion and graph audits.
+- [ ] Add an explicit cross-store duplicate canonical-ID report and a dedicated count of orphan author/work/genre relations across all source records.
+- [ ] Keep content and metadata path checks separate; do not treat a text metadata file as full text.
+- [x] Never auto-fill missing literary text or infer disputed authorship.
 
 ### P3 — Graph acceptance
 **Status: Typed graph integrity audit and additional traversal regression tests implemented; corpus-wide relationship acceptance remains open.**
@@ -118,7 +128,8 @@ Record Recall@1 below 100% is not automatically a bug: some labels require multi
 - [ ] Keep ranking differences explicit; do not claim score parity without a dedicated parity suite.
 - [ ] Test prompt-injection quarantine, secret redaction, tool deny-by-default and evidence-lane isolation.
 - [ ] Test timeout, cancellation, corrupted files, empty corpus and recovery.
-- [ ] Run browser E2E and local-agent integration against the same reviewed test scenarios.
+- [x] Run Browser E2E and Live Browser E2E; Live Pages checks the deployed `index.html`, `js/main.js` and `sw.js` Git blob hashes before Chromium journeys.
+- [ ] Run browser E2E and local-agent integration against the same independently reviewed cross-runtime scenario set.
 
 ### P7 — Final acceptance
 **Status: Not accepted.**

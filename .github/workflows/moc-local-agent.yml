@@ -91,6 +91,11 @@ jobs:
         run: |
           python tools/audit_moc_data_integrity.py --db /tmp/moc-full-data.sqlite3 --repo-root . --strict > moc-data-integrity-report.json
           cat moc-data-integrity-report.json
+      - name: Validate full catalogue, authors, genres and content references
+        run: |
+          python -m unittest discover -s tests -p "test_validate_data.py" -v
+          python -m py_compile tools/validate_data.py
+          python tools/validate_data.py
       - name: Audit typed graph after full data ingestion
         run: |
           python -m moc.agent --db /tmp/moc-full-data.sqlite3 --graph-audit > moc-graph-integrity-report.json
@@ -247,6 +252,9 @@ jobs:
           path: |
             moc-retrieval-*-report.json
             moc-datahub-ablation-report.json
+            moc-data-integrity-report.json
+            moc-graph-integrity-report.json
+            moc-feedback-audit-report.json
             moc-chinh-phu-diagnostic.json
             moc-data-integrity-report.json
             moc-graph-integrity-report.json
