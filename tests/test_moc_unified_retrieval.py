@@ -148,6 +148,11 @@ class UnifiedRetrievalTests(unittest.TestCase):
             def run_pipeline(self, query):
                 return {"score_data": {"exact_scores": {"work-a": 5.0}, "bm25_scores": {}, "lev_scores": {}},
                         "breakdowns": {"work-a": {"total": 5.0}}, "graph_hits": []}
+        self.db.execute(
+            "UPDATE internal_files SET content=? WHERE path=?",
+            ("Bài thơ A được nhắc trong mã nguồn nội bộ", "moc/agent/local_agent.py"),
+        )
+        self.db.commit()
         result = UnifiedRetrieval(self.db, FakeIndex()).retrieve("Bài thơ A")
         unified = result["results"]
         self.assertTrue(unified)
@@ -156,6 +161,7 @@ class UnifiedRetrievalTests(unittest.TestCase):
             len(unified),
         )
         self.assertTrue(any(item["evidence_type"] == "literary" for item in unified))
+        self.assertTrue(any(item["evidence_type"] == "internal_file" for item in unified))
         self.assertTrue(any(item["evidence_type"] == "conversation" for item in unified))
         self.assertEqual(
             result["ranking_policy"],
