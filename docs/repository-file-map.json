@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 672,
     "directoryCount": 106,
-    "referenceEdgeCount": 2171,
+    "referenceEdgeCount": 2172,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -1300,8 +1300,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 3155,
-      "sha256": "a13ea90b5aae6d97dff7804bda97b698a30c8fbf80e3219a89178c4b45996029"
+      "bytes": 3203,
+      "sha256": "f440b76e7f2971b03f1d69e1dbb95eeaa0a14c612516a7de5272ab866069f8ae"
     },
     {
       "id": "file:./.github/workflows/validate-runtime.yml",
@@ -11247,6 +11247,12 @@
       "to": "dir:./tools",
       "relation": "workflow-path-literal",
       "specifier": "tools/*.py"
+    },
+    {
+      "from": "file:./.github/workflows/validate-data.yml",
+      "to": "file:./.github/workflows/moc-local-agent.yml",
+      "relation": "workflow-path-literal",
+      "specifier": ".github/workflows/moc-local-agent.yml"
     },
     {
       "from": "file:./.github/workflows/validate-data.yml",
