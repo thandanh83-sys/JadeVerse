@@ -56,6 +56,34 @@ class UnifiedRetrievalTests(unittest.TestCase):
     def tearDown(self):
         self.db.close()
 
+    def test_attributed_author_qualifier_is_not_a_confirmed_author_match(self):
+        raw = {
+            "id": "quoc-am-thi-tap",
+            "authorId": "tac-gia-nguyen-trai",
+            "_moc_source_id": "quoc-am-thi-tap",
+            "_moc_source_path": "van/tac-pham/van-ban/thi-ca/quoc-am-thi-tap.json",
+            "_moc_repo_path": "data/van/tac-pham/van-ban/thi-ca/quoc-am-thi-tap.json",
+        }
+        self.db.execute(
+            "INSERT INTO knowledge(id,title,author,body,text_status,raw_json) "
+            "VALUES(?,?,?,?,?,?)",
+            (
+                "quoc-am-thi-tap", "Quốc Âm Thi Tập",
+                "Nguyễn Trãi (tác phẩm được gán)", "Tập thơ", "incomplete",
+                json.dumps(raw, ensure_ascii=False),
+            ),
+        )
+        self.db.commit()
+        engine = UnifiedRetrieval(self.db, object())
+        hits = engine._datahub_metadata_lane(
+            "Nguyễn Trãi", {"breakdowns": {}, "score_data": {"exact_scores": {}}}
+        )
+        self.assertFalse(any(
+            hit["canonical_id"] == "quoc-am-thi-tap"
+            and "datahub_author" in hit["matched_branches"]
+            for hit in hits
+        ))
+
     def test_path_normalization_and_parts(self):
         self.assertEqual(normalize_path(r".\\DATA\\Van///File.JSON"), "DATA/Van/File.JSON")
         self.assertEqual(path_parts("src/main.py")[1:], ("main.py", ".py", "src"))
