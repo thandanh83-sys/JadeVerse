@@ -180,10 +180,23 @@ class MocLocalAgentTests(unittest.TestCase):
         self.assertIn("incomplete_transcription_source_gap", result.answer)
         self.assertIn("không tự phục dựng", result.answer)
 
-    def test_memory_persists(self):
+    def test_memory_persists_across_agent_restart(self):
+        database_path = self.root / "memory.sqlite3"
         self.agent.ingest(self.corpus)
-        self.agent.ask("Bài thơ A")
+        first = self.agent.ask("Bài thơ A")
+        self.agent.feedback(first.turn_id, "good", "đúng bản ghi")
         self.assertEqual(self.agent.stats()["conversation_turns"], 1)
+        self.agent.close()
+
+        restarted = MocLocalAgent(database_path)
+        self.agent = restarted
+        self.assertEqual(self.agent.stats()["conversation_turns"], 1)
+        stored_feedback = self.agent.store.db.execute(
+            "SELECT rating FROM feedback_targets WHERE turn_id=? AND record_id='bai-tho-a'",
+            (first.turn_id,),
+        ).fetchone()
+        self.assertIsNotNone(stored_feedback)
+        self.assertEqual(stored_feedback["rating"], "good")
 
     def test_repository_quoc_am_thi_tap_corpus_ingests_254_records(self):
         repo_root = Path(__file__).resolve().parents[1]
