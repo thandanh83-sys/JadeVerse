@@ -8459,8 +8459,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 59231,
-      "sha256": "b6b34e41c94ac9bc115c13a740669f1a5203935b4bf6bacac343ffd0802fbd14"
+      "bytes": 60041,
+      "sha256": "43ce1635f67b26d71ca2068746f74d31d6945596d4a25ac81a2e014253c0cad4"
     },
     {
       "id": "file:./moc/agent/ranking.py",
@@ -8669,8 +8669,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 37236,
-      "sha256": "ecde4bff353e0eafaba5b8e6057f158596961f1de90f0c2a1ebd11dd1a57b74f"
+      "bytes": 38569,
+      "sha256": "869dfbaa4cb79f3fb0d362104e61440b63572cbc1a9de31d13a746686e0d94d0"
     },
     {
       "id": "file:./moc/knowledge/README.md",
@@ -9971,8 +9971,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 19188,
-      "sha256": "dc2340c7c9144c7d21729e97e4575bdf689e7030c5b21fdeb4175a0bc98d3402"
+      "bytes": 20240,
+      "sha256": "a27ece20e294c1f56061c0d236a458141363b5b8fc6acc60485bd2cdc2d47a3b"
     },
     {
       "id": "file:./tests/test_normalize_all.py",
