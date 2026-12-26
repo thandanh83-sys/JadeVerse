@@ -8045,8 +8045,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 2899,
-      "sha256": "788ef70715ea484677f438fcd532ab204f147ee99b6beb6d52a0adf52f29e835"
+      "bytes": 2412,
+      "sha256": "0955d71f6847aac721bceff07cc9fae51c5125ca0ecaae1aae6aab7645a40a7f"
     },
     {
       "id": "file:./js/ai/html-sanitizer.js",
@@ -8073,8 +8073,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 4873,
-      "sha256": "8ed9631110a01036851a4539842cb0f4b70779dc78e397af018cae3ca483ac58"
+      "bytes": 5581,
+      "sha256": "df29d23830596cafe9e1e83afa5f37519201c6f230560d4ca0bbd9d2145cbdbe"
     },
     {
       "id": "file:./js/ai/input-ai.js",
@@ -8199,8 +8199,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 6277,
-      "sha256": "d2f617cae32dc7f6359bf160cfa7ac3dfafc13fdf76efeb0683186a2eaec66b0"
+      "bytes": 6660,
+      "sha256": "35f4555f5d346c41544ade6c4bfb3a4f1463302885de9b6c33a1f7923c3ea10e"
     },
     {
       "id": "file:./js/ai/native-skills/a11y-audit.js",
@@ -8311,8 +8311,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 35845,
-      "sha256": "876b98de3d4d503415969ffcd996a157d20199fdc382d39665775979487323a2"
+      "bytes": 35490,
+      "sha256": "93a15adc9ede7438540b4069a99551b47d1db1ea24038f3008e2bdf251443549"
     },
     {
       "id": "file:./js/ai/skills-engine.js",
@@ -8843,8 +8843,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 5418,
-      "sha256": "35741c6b16c745d0aef48f635b60e572d8b7489a817139112bca6b3b10752b1e"
+      "bytes": 6110,
+      "sha256": "f5f9b7da675a68ff716408b2f81dc619195a53f935af06a245c263de1afface7"
     },
     {
       "id": "file:./moc/agent/cognitive_core.py",
