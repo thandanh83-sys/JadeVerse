@@ -42,6 +42,9 @@ class BrainEngineTests(unittest.TestCase):
         result = self.call()
         self.assertFalse(result["private_chain_of_thought_exposed"])
         self.assertTrue(result["safety_invariants"]["conversation_is_not_literary_evidence"])
+        self.assertEqual(result["identity"]["persona_count"], 1)
+        self.assertEqual(result["identity"]["self_reference"], "Mộc")
+        self.assertTrue(result["safety_invariants"]["one_stable_personality"])
 
 
 if __name__ == "__main__":
