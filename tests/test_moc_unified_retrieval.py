@@ -78,11 +78,19 @@ class UnifiedRetrievalTests(unittest.TestCase):
         hits = engine._datahub_metadata_lane(
             "Nguyễn Trãi", {"breakdowns": {}, "score_data": {"exact_scores": {}}}
         )
-        self.assertFalse(any(
-            hit["canonical_id"] == "quoc-am-thi-tap"
-            and "datahub_author" in hit["matched_branches"]
-            for hit in hits
-        ))
+        attributed = [
+            hit for hit in hits if hit["canonical_id"] == "quoc-am-thi-tap"
+        ]
+        self.assertTrue(attributed)
+        for hit in attributed:
+            self.assertIn("datahub_disputed_author", hit["matched_branches"])
+            self.assertGreaterEqual(hit["tier"], 3)
+            self.assertEqual(hit["attribution_status"], "disputed")
+            self.assertEqual(
+                hit["answer_qualification"],
+                "traditional_attribution_disputed",
+            )
+            self.assertNotIn("datahub_author", hit["matched_branches"])
 
     def test_uncertainty_on_one_work_copy_blocks_confirmed_author_scope(self):
         raw = {
