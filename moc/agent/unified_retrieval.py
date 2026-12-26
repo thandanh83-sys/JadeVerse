@@ -15,6 +15,7 @@ from typing import Any, Mapping
 from .language import normalize_text, tokenize_text
 from .store import (
     EPS, bm25_mml_scores, levenshtein_similarity, q10,
+    simhash64, simhash_similarity,
 )
 
 MAX_LITERARY = 8
@@ -91,6 +92,48 @@ def _aliases(raw: Mapping[str, Any], stored: Any = "") -> list[str]:
         str(item).strip() for item in values
         if isinstance(item, str) and item.strip()
     ))
+
+
+class UnifiedCandidateMerger:
+    """Merge branch hits by (source_store, canonical_id), retaining provenance."""
+
+    @staticmethod
+    def merge(*lanes: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        merged: dict[tuple[str, str], dict[str, Any]] = {}
+        for lane in lanes:
+            for candidate in lane:
+                key = (
+                    str(candidate.get("source_store") or ""),
+                    str(candidate.get("canonical_id") or ""),
+                )
+                if not all(key):
+                    continue
+                current = merged.get(key)
+                if current is None:
+                    current = dict(candidate)
+                    current["matched_branches"] = list(dict.fromkeys(candidate.get("matched_branches", [])))
+                    current["provenance"] = list(dict.fromkeys(candidate.get("provenance", [])))
+                    merged[key] = current
+                    continue
+                old_tier = int(current.get("tier", 99))
+                new_tier = int(candidate.get("tier", 99))
+                old_score = float(current.get("score", 0.0))
+                new_score = float(candidate.get("score", 0.0))
+                if new_tier < old_tier or (new_tier == old_tier and new_score > old_score):
+                    current["match_type"] = candidate.get("match_type", current.get("match_type"))
+                    current["record"] = candidate.get("record", current.get("record"))
+                current["tier"] = min(old_tier, new_tier)
+                current["score"] = max(old_score, new_score)
+                current["matched_branches"] = list(dict.fromkeys(
+                    current.get("matched_branches", []) + candidate.get("matched_branches", [])
+                ))
+                current["provenance"] = list(dict.fromkeys(
+                    current.get("provenance", []) + candidate.get("provenance", [])
+                ))
+                for field in ("source_path", "content_path", "metadata_path"):
+                    if not current.get(field) and candidate.get(field):
+                        current[field] = candidate[field]
+        return list(merged.values())
 
 
 class UnifiedRetrieval:
@@ -221,11 +264,27 @@ class UnifiedRetrieval:
         raw = str(query or "").strip()
         internal_requested = "/" in raw or "\\" in raw
         relationship = bool(RELATIONSHIP_QUERY.search(normalize_text(raw)))
+        variants = [raw] if raw else []
+        if raw and not internal_requested:
+            comparison_parts = re.split(r"\s+(?:and|và)\s+", raw, flags=re.IGNORECASE)
+            if len(comparison_parts) > 1 and re.search(r"so sanh|doi chieu|compare", normalize_text(raw)):
+                variants.extend(part.strip() for part in comparison_parts if part.strip())
+            else:
+                variants.extend(part.strip() for part in re.split(r"[;,，]", raw) if part.strip())
+        unique: list[str] = []
+        seen: set[str] = set()
+        for variant in variants:
+            key = normalize_text(variant)
+            if key and key not in seen:
+                unique.append(variant)
+                seen.add(key)
+            if len(unique) >= MAX_QUERY_VARIANTS:
+                break
         return {
             "internal_file_branch": internal_requested,
             "relationship_mode": relationship,
             "graph_hops": 3 if relationship else 2,
-            "query_variants": [raw] if raw else [],
+            "query_variants": unique,
             "max_query_variants": MAX_QUERY_VARIANTS,
         }
 
@@ -234,6 +293,7 @@ class UnifiedRetrieval:
         exact = data.get("exact_scores", {})
         bm25 = data.get("bm25_scores", {})
         lev = data.get("lev_scores", {})
+        jaccard = data.get("jaccard_scores", {})
         breakdowns = pipeline.get("breakdowns", {})
         graph_ids = {hit.record_id for hit in pipeline.get("graph_hits", [])}
         corpus_rows = data.get("corpus_rows") or self.db.execute(
@@ -288,6 +348,8 @@ class UnifiedRetrieval:
                 add(record_id, "bm25_mml", 2, final_score, "bm25_mml", row)
             if record_id in graph_ids:
                 add(record_id, "verified_graph", 2, final_score, "verified_graph", row)
+            if float(jaccard.get(record_id, 0.0)) > 0.0:
+                add(record_id, "metadata_jaccard", 2, final_score, "metadata_jaccard", row)
             if lev_score > 0:
                 add(record_id, "lev_fallback", 3, final_score, "levenshtein", row)
 
@@ -460,12 +522,46 @@ class UnifiedRetrieval:
         candidates.sort(key=lambda item: (-q10(item["score"], 6), item["canonical_id"]))
         return candidates[:MAX_CONVERSATION]
 
+    def _simhash_suggestions(self, query: str) -> list[dict[str, Any]]:
+        """Return lexical-neighbour suggestions only; never assert variant_of."""
+        if not tokenize_text(query):
+            return []
+        query_hash = simhash64(query)
+        rows = self.db.execute("""
+            SELECT id,title,simhash64 FROM knowledge
+            WHERE COALESCE(simhash64,0) != 0
+            ORDER BY id
+        """).fetchall()
+        ranked = [{
+            "canonical_id": str(row["id"]),
+            "title": str(row["title"]),
+            "similarity": simhash_similarity(query_hash, int(row["simhash64"])),
+            "relationship_claimed": False,
+        } for row in rows]
+        ranked.sort(key=lambda item: (-q10(item["similarity"], 6), item["canonical_id"]))
+        return ranked[:3]
+
     def retrieve(self, query: str) -> dict[str, Any]:
         raw_query = str(query or "").strip()
         route = self.route_query(raw_query)
-        pipeline = self.index.run_pipeline(raw_query)
-        literary = self._literary_lane(raw_query, pipeline)
-        internal = self._internal_lane(raw_query)
+        literary_hits: list[dict[str, Any]] = []
+        internal_hits: list[dict[str, Any]] = []
+        for variant in route["query_variants"]:
+            pipeline = self.index.run_pipeline(variant)
+            variant_literary = self._literary_lane(variant, pipeline)
+            variant_internal = self._internal_lane(variant)
+            for hit in variant_literary + variant_internal:
+                marker = "query:" + variant
+                if marker not in hit["provenance"]:
+                    hit["provenance"].append(marker)
+            literary_hits.extend(variant_literary)
+            internal_hits.extend(variant_internal)
+        literary = UnifiedCandidateMerger.merge(literary_hits)
+        internal = UnifiedCandidateMerger.merge(internal_hits)
+        literary.sort(key=lambda item: (item["tier"], -q10(item["score"], 6), item["canonical_id"]))
+        internal.sort(key=lambda item: (item["tier"], -q10(item["score"], 6), item["canonical_id"]))
+        literary = literary[:MAX_LITERARY]
+        internal = internal[:MAX_INTERNAL]
         conversation = self._conversation_lane(raw_query)
         branches = {
             "exact": any("exact" in hit["matched_branches"] for hit in literary),
@@ -473,6 +569,7 @@ class UnifiedRetrieval:
             "bm25_mml": any("bm25_mml" in hit["matched_branches"] for hit in literary + internal),
             "alias": any("alias" in hit["matched_branches"] for hit in literary),
             "verified_graph": any("verified_graph" in hit["matched_branches"] for hit in literary),
+            "metadata_jaccard": any("metadata_jaccard" in hit["matched_branches"] for hit in literary),
             "internal_files": bool(internal),
             "conversation_context": bool(conversation),
         }
@@ -498,6 +595,7 @@ class UnifiedRetrieval:
                     if branches else 0.0
                 ),
                 "branch_hits": branches,
+                "multi_query_count": len(route["query_variants"]),
                 "dedup_ratio": duplicates / branch_observations if branch_observations else 0.0,
                 # DataHub is a metadata/content hydrator, not a second candidate ranker.
                 "recall_gain_from_datahub": 0.0,
@@ -510,5 +608,6 @@ class UnifiedRetrieval:
                 "literary_candidates": len(literary),
                 "internal_candidates": len(internal),
                 "conversation_candidates": len(conversation),
+                "simhash_suggestions": self._simhash_suggestions(raw_query),
             },
         }
