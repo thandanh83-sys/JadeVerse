@@ -8511,8 +8511,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 67397,
-      "sha256": "7f15814e91f28924eb133288e991f27f89d559b9334308aa3203ea7795176913"
+      "bytes": 67928,
+      "sha256": "1a56149a047c9d561713e8df04e744acf37f2a7427e4ef591dd67cfbc24851bc"
     },
     {
       "id": "file:./moc/agent/ranking.py",
@@ -9141,8 +9141,8 @@
         "runtime": "development"
       },
       "format": "jsonl",
-      "bytes": 9853,
-      "sha256": "4c9b227317df62bf1b3ca2b89e564092e39e17062b6983dc4e1f94bf44b4f015"
+      "bytes": 9960,
+      "sha256": "03a29261a4a8cb076afd7068f24d8f9d2e7306cce81242aeb23c2c42bc98fcd5"
     },
     {
       "id": "file:./tests/fixtures/moc-retrieval-realworld.jsonl",
@@ -10037,8 +10037,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 28010,
-      "sha256": "5bf620f30fc84e025704227869577054847c7c0401c47824fb1bbfac5769cd39"
+      "bytes": 29342,
+      "sha256": "42bc6961a570b697be3de158c6d97ac2ec16a939451cb54ccc5cad5dca577863"
     },
     {
       "id": "file:./tests/test_moc_retrieval.py",
