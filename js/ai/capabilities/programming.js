@@ -1,0 +1,9 @@
+import { designAgentSystem, mapDependencies, reviewCodeDiff, auditAISecurityText } from '../native-skills/workflow-toolkit.js';
+const obj=x=>x&&typeof x==='object'&&!Array.isArray(x);
+export const ProgrammingCapability=Object.freeze({
+ capabilityInfo:Object.freeze({name:'Agent lập trình',description:'Thiết kế kiến trúc, dependency, review diff và audit bảo mật mã nguồn do người gọi cung cấp.',canRead:['user_supplied_code','architecture_specification'],canDelegate:[],intentPatterns:{programming:['thiết kế kiến trúc','review code','rà soát mã nguồn','debug','lập trình']},capabilities:{'design-architecture':'designArchitecture','review-code-diff':'reviewDiff','map-code-dependencies':'mapDependencies','audit-code-security':'auditSecurity'}}),
+ designArchitecture(i={}){if(!obj(i)||typeof i.goal!=='string'||!i.goal.trim())throw new TypeError('goal required');return designAgentSystem({goal:i.goal,requirements:Array.isArray(i.requirements)?i.requirements.slice(0,100):[],tools:Array.isArray(i.tools)?i.tools.slice(0,100):[]});},
+ reviewDiff(i={}){if(!obj(i)||typeof i.diff!=='string'||i.diff.length>500000)throw new TypeError('diff must be a string up to 500000 characters');return reviewCodeDiff({diff:i.diff});},
+ mapDependencies(i={}){if(!obj(i))throw new TypeError('object required');return mapDependencies({tasks:Array.isArray(i.tasks)?i.tasks.slice(0,500):[],workflowPattern:i.workflowPattern||'auto',maxTasks:500});},
+ auditSecurity(i={}){if(!obj(i))throw new TypeError('object required');return auditAISecurityText({files:Array.isArray(i.files)?i.files.slice(0,100):[],prompts:Array.isArray(i.prompts)?i.prompts.slice(0,100):[],tools:Array.isArray(i.tools)?i.tools.slice(0,100):[]});}
+});
