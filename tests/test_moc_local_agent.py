@@ -792,6 +792,37 @@ class MocLocalAgentTests(unittest.TestCase):
         (data_root / "invalid.json").write_text('[{"id":"valid","title":"Valid"}, 7]', encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "phải là object JSON"):
             self.agent.ingest_all(data_root)
+        self.assertEqual(
+            self.agent.store.db.execute("SELECT COUNT(*) FROM knowledge").fetchone()[0],
+            0,
+            "a partially read file must not leave a prefix of its records in the store",
+        )
+
+    def test_ingest_directory_rolls_back_prior_files_when_later_json_is_corrupt(self):
+        data_root = self.root / "atomic-data"
+        data_root.mkdir()
+        (data_root / "a-valid.json").write_text(
+            json.dumps({"id": "valid", "title": "Bản ghi hợp lệ"}, ensure_ascii=False),
+            encoding="utf-8",
+        )
+        (data_root / "z-corrupt.json").write_text('{"id": "broken", "title": ', encoding="utf-8")
+
+        with self.assertRaisesRegex(ValueError, "Lỗi đọc dữ liệu z-corrupt.json"):
+            self.agent.ingest_all(data_root)
+
+        count = self.agent.store.db.execute("SELECT COUNT(*) FROM knowledge").fetchone()[0]
+        self.assertEqual(count, 0, "directory ingestion must be all-or-nothing on malformed source data")
+
+    def test_empty_literary_corpus_returns_explicit_abstention(self):
+        result = self.agent.ask("Bài thơ A")
+
+        self.assertEqual(result.evidence_ids, [])
+        self.assertEqual(result.evidence_sources, [])
+        self.assertEqual(result.evidence_contract["version"], "moc.evidence.v2")
+        self.assertEqual(result.evidence_contract["status"], "empty")
+        self.assertEqual(result.evidence_contract["selected_ids"], [])
+        self.assertEqual(result.confidence, 0.0)
+        self.assertIn("chưa tìm thấy bản ghi phù hợp", result.answer.casefold())
 
     def test_ask_emits_versioned_evidence_contract_and_preserves_source_identity(self):
         self.agent.ingest(self.corpus, source_root=self.root)
