@@ -274,3 +274,78 @@ The legacy 8-query exact-title smoke baseline remains unchanged: Record
 Recall@1 = 37.50%, Normalized Recall@1 = 100%, Work Recall@1 = 100%,
 Precision@3 = 100%, and MRR = 1.000. These are still seed benchmarks, not
 statistically representative corpus-wide acceptance evidence.
+
+
+## Real-corpus correction: source identity and Chinh Phụ Ngâm — 2026-12-26
+
+Commit: `d7b10d46eee1fd2180d6b322e0f80fa056f2b662`  
+CI: https://github.com/thandanh83-sys/JadeVerse/actions/runs/51910856409  
+Artifact: `moc-retrieval-benchmark-reports` (ID `17897537664`).
+
+Changes made without modifying `moc/agent/store.py`:
+
+- Strengthened work grouping using the stable source ID suffix when repository
+  metadata is incomplete, while preserving exact-path authority.
+- Kept deterministic source-kind priority: `van-ban` before `danh-gia`
+  before `danh-muc`. The preferred text record is selected once per work.
+- Added an exact contiguous body-phrase candidate branch. It only admits a
+  candidate; its score remains the unchanged Store v1.2 output and no relevance
+  bonus is fabricated.
+- Relaxed the phrase-admission bigram threshold from half of all query bigrams
+  to one third (minimum two), while retaining the lexical-overlap requirement
+  and diacritic collision checks. This admits the paraphrase
+  `thuở trời đất nổi cơn gió bụi` against the stored opening line without
+  treating tone-collision negatives as matches.
+- Added CI diagnostics for Chinh Phụ Ngâm: source record body length, C0
+  membership, final candidate membership, BM25 score, body-phrase membership,
+  final tier and matched branches.
+
+### Verified Chinh Phụ Ngâm diagnosis
+
+The repository text record is present and was not overwritten by catalogue or
+evaluation data:
+
+- Text source path: `data/van/tac-pham/van-ban/thi-ca/chinh-phu-ngam-khuc.json`.
+- Indexed body: 14,726 characters and 423 stored body lines (the JSON content
+  itself is 412 poem entries; the larger body also includes indexed field
+  labels/metadata).
+- The exact phrase `Khách má hồng nhiều nỗi truân chuyên` is present in the
+  text record.
+- For `thuở trời đất nổi cơn gió bụi`: target is in C0 and the final candidate
+  set; BM25 score is 25.5755; the unified result is the text record at Tier 2.
+  The stored opening line is actually `Nhẽ trời đất thường khi gió bụi`,
+  so the query is a paraphrase, not a verbatim quote.
+- For `khách má hồng nhiều nỗi truân chuyên`: target is in C0 and the final
+  candidate set; BM25 score is 9.4928; exact body-phrase evidence is present;
+  the unified result is the text record at Tier 2.
+
+### 40-query real-world benchmark after correction
+
+| Metric | Result |
+|---|---:|
+| Cases | 40 |
+| Answerable cases | 32 |
+| Expected abstentions | 8 |
+| Coverage | 100% |
+| MRR | 1.000 |
+| Exact ID accuracy@1 | 100% |
+| Source-path accuracy@1 | 100% |
+| Intent-aware false-positive rate | 0% |
+| Record-level false-positive rate | 0% |
+| Work-level false-positive rate | 0% |
+| Abstention accuracy | 100% |
+| Multi-turn context retrieval accuracy | 100% |
+| Mean latency | 869.05 ms |
+| Median latency | 756.15 ms |
+| Maximum latency | 2,593.88 ms |
+
+Both Chinh Phụ Ngâm queries now return the correct text source at rank 1.
+The 40-case fixture is still a reviewed seed set, not statistically
+representative of all JadeVerse data or unseen queries. Mean latency is higher
+than the previous 691 ms run; do not claim a latency improvement from this
+patch. Profile before further optimization.
+
+All workflow steps passed: unit tests, full data ingestion, Chinh Phụ Ngâm
+diagnostic, repository-file indexing, all three benchmark reports, artifact
+upload, and the Nguyễn Trãi unified-search smoke test. The frozen Store v1.2
+scoring implementation remains unchanged.
