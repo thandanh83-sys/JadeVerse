@@ -582,8 +582,8 @@ class LocalStore:
                             items.append(poem_item)
                     elif (
                         isinstance(parsed, dict)
-                        and isinstance(parsed.get("groups"), list)
-                        and not _pick(parsed, "id", "slug", "key", "title", "name", "label")
+                        and isinstance(parsed.get("groups"), (list, dict))
+                        and not _pick(parsed, "id", "slug", "key", "title", "name", "label", "term")
                     ):
                         # Generated catalogue indexes are already represented
                         # by canonical data records. Keep the source file in the
