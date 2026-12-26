@@ -189,7 +189,8 @@ class UnifiedRetrieval:
         self.db.create_function(
             "moc_content_path_norm", 1,
             lambda value: _path_field(value, (
-                "content_path", "contentPath", "contentFile", "textFile", "text_path", "textPath"
+                "content_path", "contentPath", "contentFile", "textFile", "text_path", "textPath",
+                "textRecordFile", "text_record_file"
             )), deterministic=True,
         )
         self.db.create_function(
@@ -616,9 +617,12 @@ class UnifiedRetrieval:
                 raw, ("_moc_repo_path", "_moc_source_path", "source_path", "sourcePath", "sourceFile", "filePath", "file", "path"),
             )
             item["repository_path"] = _first_string(raw, ("_moc_repo_path",))
-            item["content_path"] = _first_string(raw, ("content_path", "contentPath", "contentFile", "textFile", "text_path", "textPath"))
+            item["content_path"] = _first_string(raw, (
+                "content_path", "contentPath", "contentFile", "textFile",
+                "text_path", "textPath", "textRecordFile", "text_record_file",
+            ))
             item["metadata_path"] = _first_string(raw, ("metadata_path", "metadataPath", "metadataFile", "metadata_file", "file"))
-        return output[:MAX_LITERARY]
+        return output
 
     def _datahub_metadata_lane(
         self, query: str, pipeline: dict[str, Any]
@@ -730,7 +734,12 @@ class UnifiedRetrieval:
 
             id_norm = str(row["id_norm"] or "") if "id_norm" in columns else normalize_text(record_id)
             title_norm = str(row["title_norm"] or "") if "title_norm" in columns else normalize_text(row["title"])
-            if id_norm == q_norm:
+            source_ids = {
+                normalize_text(str(raw.get(key) or ""))
+                for key in ("_moc_source_id", "id", "workId", "work_id")
+                if raw.get(key) not in (None, "")
+            }
+            if id_norm == q_norm or q_norm in source_ids:
                 matches.append(("datahub_exact_id", 1, 5.0))
             if title_norm == q_norm and q_norm not in author_phrases:
                 matches.append(("datahub_exact_title", 1, 5.0))
@@ -1125,9 +1134,63 @@ class UnifiedRetrieval:
             )
             and not (work_lookup_query and is_author_profile(item))
         ]
+        def work_identity(item: dict[str, Any]) -> str:
+            record = item.get("record", {})
+            raw = _json_object(record.get("raw_json")) if isinstance(record, Mapping) else {}
+            return str(
+                raw.get("_moc_source_id") or raw.get("workId") or raw.get("work_id")
+                or raw.get("id") or str(item.get("canonical_id") or "").rsplit("#", 1)[-1]
+            ).strip()
+
+        def source_record_priority(item: dict[str, Any]) -> int:
+            path = str(
+                item.get("source_path") or item.get("repository_path")
+                or item.get("canonical_id") or ""
+            ).replace("\\\\", "/").casefold()
+            if "/van-ban/" in ("/" + path.lstrip("/")):
+                return 0
+            if "/danh-gia/" in ("/" + path.lstrip("/")):
+                return 1
+            if "/danh-muc" in ("/" + path.lstrip("/")):
+                return 2
+            return 3
+
+        # Direct T1 queries should expose one canonical source record per work,
+        # not catalogue/evaluation/text duplicates for the same work. For a
+        # comparison, retain one exact T1 record for each named work.
+        exact_t1 = [
+            item for item in literary
+            if int(item.get("tier", 99)) == 1
+            and set(item.get("matched_branches", [])) & {
+                "exact", "exact_path", "datahub_exact_id", "datahub_exact_title"
+            }
+        ]
+        if exact_t1:
+            best_by_work: dict[str, dict[str, Any]] = {}
+            for item in exact_t1:
+                key = work_identity(item)
+                current = best_by_work.get(key)
+                candidate_key = (
+                    source_record_priority(item),
+                    0 if "exact_path" in item.get("matched_branches", []) else 1,
+                    -q10(float(item.get("score", 0.0)), 6),
+                    str(item.get("canonical_id") or ""),
+                )
+                if current is None or candidate_key < (
+                    source_record_priority(current),
+                    0 if "exact_path" in current.get("matched_branches", []) else 1,
+                    -q10(float(current.get("score", 0.0)), 6),
+                    str(current.get("canonical_id") or ""),
+                ):
+                    best_by_work[key] = item
+            # An exact path is already unambiguous; exact ID/title/comparison
+            # queries are narrowed to their direct anchors only.
+            literary = list(best_by_work.values())
+
         literary.sort(key=lambda item: (
             item["tier"],
             0 if "exact_path" in item.get("matched_branches", []) else 1,
+            source_record_priority(item),
             -q10(item["score"], 6),
             item["canonical_id"],
         ))
