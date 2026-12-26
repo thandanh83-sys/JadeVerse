@@ -355,6 +355,33 @@ class RetrievalEvaluationTests(unittest.TestCase):
         self.assertEqual(report["metrics"]["record_recall@1"], 0.0)
         self.assertEqual(report["metrics"]["mrr"], 0.0)
 
+    def test_answer_evidence_accuracy_respects_work_level_query_intent(self):
+        report = evaluate_retrieval(
+            lambda _query: {
+                "literary_evidence": [{
+                    "canonical_id": "work-a",
+                    "record": {
+                        "id": "work-a",
+                        "raw_json": '{"workId":"work-a","_moc_source_path":"works/other-file.json"}',
+                    },
+                }],
+            },
+            [{
+                "query": "identify the work",
+                "evidence_mode": "work",
+                "relevant_records": [{
+                    "id": "text-file",
+                    "work_id": "work-a",
+                    "path": "data/works/text-file.json",
+                }],
+            }],
+            k_values=(1,),
+        )
+        metrics = report["metrics"]
+        self.assertEqual(metrics["record_recall@1"], 0.0)
+        self.assertEqual(metrics["work_recall@1"], 1.0)
+        self.assertEqual(metrics["answer_evidence_accuracy@1"], 1.0)
+
 
 if __name__ == "__main__":
     unittest.main()
