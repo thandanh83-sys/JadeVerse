@@ -6896,8 +6896,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 3167,
-      "sha256": "645f03d715c073906c64cd434bf820af2a2e624a88e38f5b92512da628bc5cd3"
+      "bytes": 5120,
+      "sha256": "b082194cb0e39149d555839503d34d06aee34402aa7e631e3e234d887af9fd66"
     },
     {
       "id": "file:./docs/MOC_SKILL_OWNERSHIP_AND_DEDUP_AUDIT.md",
@@ -9851,8 +9851,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 12155,
-      "sha256": "0da375bbe1e168e8ded9465e4de8f714adb9931bff7ab87a44ec34e8fdbf4d18"
+      "bytes": 12096,
+      "sha256": "5c403b1ac0a1f4ebd91b5e1332c9df9d4a8977cb3957c419397fff089ff8d345"
     },
     {
       "id": "file:./tests/moc-ai-ecosystem.test.mjs",
@@ -10061,8 +10061,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 4078,
-      "sha256": "ecb8bd095c8d4c364455feb78548618d6b71239b88e7a063f47db2b279450942"
+      "bytes": 4562,
+      "sha256": "02cbe7e2bfa1d57f106f09763117c8bfe6954210f89e3942e06bd0e006da96a9"
     },
     {
       "id": "file:./tests/moc/_helpers.mjs",
@@ -10649,8 +10649,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 2073,
-      "sha256": "503035396b82efef23a046c9ad76945b3001dbfe91235a6c8163faeb38abe59f"
+      "bytes": 2289,
+      "sha256": "cc575512f67ea6b3fea2cdd2df3210ca00bb121757be5ba69e0f4cbd5d1b97c8"
     },
     {
       "id": "file:./tests/test_moc_cli.py",
@@ -10747,8 +10747,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 2972,
-      "sha256": "734ab3476b3186800a7e898fbbe1c8092dd73194977664bfa281b5cba5f685d6"
+      "bytes": 3160,
+      "sha256": "83772a454b28a2f5ae2057ab840421f19dd739f08b0903a3d318808215d2a610"
     },
     {
       "id": "file:./tests/test_moc_evidence_validation.py",
@@ -10817,8 +10817,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 62219,
-      "sha256": "ce925d9db56a6bc216841a7f0cc62b2d9ed9a4e3faeece1d1562d54542b00507"
+      "bytes": 62201,
+      "sha256": "c7cf9621eaa0680e99d5aabd9ff8d627eb1a1c88aef3cec323ac718985281c5c"
     },
     {
       "id": "file:./tests/test_moc_local_server.py",
