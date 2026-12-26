@@ -236,6 +236,11 @@ export const SmartInputParser = {
     // 5. XÁC ĐỊNH LOẠI TRUY VẤN VÀ TRẢ VỀ
     // -----------------------------------------------------------------
     const focus = detectAnalysisFocus(cleanText, { understanding, parsed: { normalized: normText } });
+    const contractEntities = Array.isArray(understanding?.entities)
+      ? understanding.entities
+      : (Array.isArray(understanding?.semanticAxis?.entities)
+        ? understanding.semanticAxis.entities
+        : (Array.isArray(understanding?.entities?.all) ? understanding.entities.all : []));
 
     return {
       raw: cleanText,                     // Chuỗi gốc (VD: "Phân tích Tây Tiến")
@@ -258,7 +263,7 @@ export const SmartInputParser = {
         analysis_query: normText,
         retrieval_query: cleanText,
         intent: detectedIntent,
-        entities: (understanding?.entities || understanding?.semanticAxis?.entities || []).map(entity => ({
+        entities: contractEntities.map(entity => ({
           id: entity.id || null, name: entity.name || null, type: entity.type || null
         })),
         ambiguity_status: understanding?.ambiguity?.detected === true
