@@ -9491,8 +9491,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 9462,
-      "sha256": "07033b64c640ea87f67ace8493ee06d3f958c566c4ad3cdc4bf723179483e600"
+      "bytes": 9577,
+      "sha256": "b241049960b9c141f75ea4219b654bc75cc5478879a5e6bbc9c398dd36468fbe"
     },
     {
       "id": "file:./tests/moc-claude-skills-import.test.mjs",
