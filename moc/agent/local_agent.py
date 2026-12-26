@@ -539,6 +539,12 @@ class LocalStore:
         for path in files:
             relative = path.relative_to(base).as_posix()
             try:
+                if relative.startswith(("ai/", "manifests/")) or path.name.casefold() == "readme.md":
+                    # AI prompts and generated manifests are repository/internal
+                    # knowledge, not literary records. They remain indexed by
+                    # ingest_repository() in the isolated internal-file store.
+                    files_read += 1
+                    continue
                 if path.name == ".gitkeep" and path.stat().st_size == 0:
                     empty_placeholders += 1
                     continue
@@ -663,11 +669,17 @@ class LocalStore:
                     collection_id = _pick(item, "collectionId", "collection_id")
                     collection_title = _pick(item, "collectionTitle", "collection_title")
                     if collection_id and collection_title:
+                        collection_source_id = str(collection_id).rsplit("#", 1)[-1]
                         collection_raw = {
-                            "id": collection_id, "title": collection_title,
-                            "recordKind": "poetry_collection", "author": author,
+                            "id": collection_source_id,
+                            "title": collection_title,
+                            "recordKind": "poetry_collection",
+                            "author": author,
                             "metadataOnly": True,
                             "relationshipSource": "explicit collectionId/collectionTitle in data record",
+                            "_moc_source_path": relative,
+                            "_moc_repo_path": f"data/{relative}",
+                            "_moc_source_id": collection_source_id,
                         }
                         self.db.execute("""
                             INSERT OR IGNORE INTO knowledge
