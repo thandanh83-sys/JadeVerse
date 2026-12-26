@@ -543,6 +543,43 @@ class UnifiedRetrievalTests(unittest.TestCase):
         self.assertFalse(UnifiedRetrieval._passes_query_evidence_gate(wrong_work, [query]))
         self.assertTrue(UnifiedRetrieval._passes_query_evidence_gate(right_work, [query]))
 
+    def test_exact_author_and_genre_constraints_intersect(self):
+        self.db.execute("""
+            INSERT INTO knowledge(id,title,author,body,text_status,raw_json)
+            VALUES(?,?,?,?,?,?)
+        """, ("work-nom", "Quốc Âm Thi Tập", "Nguyễn Trãi", "Thơ Nôm",
+              "complete", '{"genreIds":["tho-nom"]}'))
+        self.db.execute("""
+            INSERT INTO knowledge(id,title,author,body,text_status,raw_json)
+            VALUES(?,?,?,?,?,?)
+        """, ("work-prose", "Bình Ngô Đại Cáo", "Nguyễn Trãi", "Văn chính luận",
+              "complete", '{"genreIds":["van-chinh-luan"]}'))
+        self.db.commit()
+
+        class FakeIndex:
+            def run_pipeline(self, query):
+                return {
+                    "score_data": {
+                        "corpus_rows": [], "exact_scores": {},
+                        "bm25_scores": {}, "lev_scores": {},
+                    },
+                    "breakdowns": {}, "graph_hits": [],
+                }
+
+        result = UnifiedRetrieval(self.db, FakeIndex()).retrieve(
+            "tác phẩm thơ Nôm của Nguyễn Trãi"
+        )
+        ids = {item["canonical_id"] for item in result["literary_evidence"]}
+        self.assertIn("work-nom", ids)
+        self.assertNotIn("work-prose", ids)
+
+    def test_comparison_router_removes_intent_prefix_from_each_title(self):
+        route = UnifiedRetrieval.route_query(
+            "so sánh Quốc Âm Thi Tập và Lưu Hương Ký"
+        )
+        self.assertEqual(route["query_variants"][1], "Quốc Âm Thi Tập")
+        self.assertEqual(route["query_variants"][2], "Lưu Hương Ký")
+
 
 if __name__ == "__main__":
     unittest.main()
