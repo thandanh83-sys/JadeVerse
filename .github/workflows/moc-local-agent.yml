@@ -7,6 +7,7 @@ on:
       - "tests/test_moc_*.py"
       - "tests/fixtures/moc-retrieval-benchmark.jsonl"
       - "tests/fixtures/moc-retrieval-realworld.jsonl"
+      - "tests/fixtures/moc-retrieval-realworld-40.jsonl"
       - ".github/workflows/moc-local-agent.yml"
   pull_request:
     paths:
@@ -96,6 +97,8 @@ jobs:
           cat moc-retrieval-benchmark-report.json
           python -m moc.agent --db /tmp/moc-retrieval-benchmark.sqlite3 --evaluate-retrieval --benchmark tests/fixtures/moc-retrieval-realworld.jsonl > moc-retrieval-realworld-report.json
           cat moc-retrieval-realworld-report.json
+          python -m moc.agent --db /tmp/moc-retrieval-benchmark.sqlite3 --evaluate-retrieval --benchmark tests/fixtures/moc-retrieval-realworld-40.jsonl > moc-retrieval-realworld-40-report.json
+          cat moc-retrieval-realworld-40-report.json
       - name: Upload retrieval benchmark report
         if: always()
         uses: actions/upload-artifact@v4
