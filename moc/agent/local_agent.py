@@ -1014,10 +1014,10 @@ class IntentEngine:
         raw = str(query or "").strip()
         intent = cls.classify(raw)
         prefixes = {
-            "analysis": r"^(?:hay\s+)?(?:phan\s+tich|cam\s+nhan|binh\s+giang|y\s+nghia)\s*",
-            "summary": r"^(?:hay\s+)?(?:tom\s+tat|noi\s+dung\s+chinh|dai\s+y)\s*",
-            "comparison": r"^(?:hay\s+)?(?:so\s+sanh|doi\s+chieu)\s*",
-            "list": r"^(?:hay\s+)?(?:liet\s+ke|danh\s+sach|ke\s+ten)\s*",
+            "analysis": r"^(?:hãy\s+|hay\s+)?(?:phân\s+tích|phan\s+tich|cảm\s+nhận|cam\s+nhan|bình\s+giảng|binh\s+giang|ý\s+nghĩa|y\s+nghia)\s*",
+            "summary": r"^(?:hãy\s+|hay\s+)?(?:tóm\s+tắt|tom\s+tat|nội\s+dung\s+chính|noi\s+dung\s+chinh|đại\s+ý|dai\s+y)\s*",
+            "comparison": r"^(?:hãy\s+|hay\s+)?(?:so\s+sánh|so\s+sanh|đối\s+chiếu|doi\s+chieu)\s*",
+            "list": r"^(?:hãy\s+|hay\s+)?(?:liệt\s+kê|liet\s+ke|danh\s+sách|danh\s+sach|kể\s+tên|ke\s+ten)\s*",
         }
         pattern = prefixes.get(intent)
         retrieval_query = re.sub(pattern, "", raw, count=1, flags=re.IGNORECASE).strip(" \t,;:-") if pattern else raw
