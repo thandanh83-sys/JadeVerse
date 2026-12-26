@@ -381,28 +381,28 @@ const GraphEngine = {
             const linkedAuthor = authors.find(record => record.id === linkedAuthorId);
             if (linkedAuthorId && linkedAuthor && isAuthorLinkEligibleWork(item)
                 && hasExactAuthorReverseLink(linkedAuthor, item, 'authorId')) {
-                edges.push({ from: 'work:' + id, relation: 'written_by', to: 'author:' + linkedAuthorId, source: 'local-data', confidence: 1.0 });
+                edges.push({ from: 'work:' + id, relation: 'written_by', to: 'author:' + linkedAuthorId, source: 'local-data', confidence: 1.0, verified: true, verificationBasis: 'explicit_source_metadata' });
             }
             const genreIds = Array.isArray(item.genreIds) ? item.genreIds.filter(value => typeof value === 'string' && value.trim()) : [];
             genreIds.forEach(genreId => {
                 if (APP_DATA.THE_LOAI_DATA.some(genre => genre && genre.id === genreId)) {
-                    edges.push({ from: 'work:' + id, relation: 'has_genre', to: 'genre:' + genreId, source: 'local-data', confidence: 1.0 });
+                    edges.push({ from: 'work:' + id, relation: 'has_genre', to: 'genre:' + genreId, source: 'local-data', confidence: 1.0, verified: true, verificationBasis: 'explicit_source_metadata' });
                 }
             });
             const categoryId = typeof item.categoryId === 'string' ? item.categoryId.trim() : '';
             if (categoryId && APP_DATA.GENRE_CATEGORIES.some(category => category && category.id === categoryId)) {
-                edges.push({ from: 'work:' + id, relation: 'has_category', to: 'genre-category:' + categoryId, source: 'local-data', confidence: 1.0 });
+                edges.push({ from: 'work:' + id, relation: 'has_category', to: 'genre-category:' + categoryId, source: 'local-data', confidence: 1.0, verified: true, verificationBasis: 'explicit_source_metadata' });
             }
 
             const moods = Array.isArray(item.cam_xuc) ? item.cam_xuc : [];
             moods.filter(value => typeof value === 'string' && value.trim()).forEach(mood => {
                 const normalized = normalizeRouteText(mood);
-                if (normalized) edges.push({ from: `work:${id}`, relation: 'has_mood', to: `mood:${normalized}`, source: 'local-data', confidence: 1.0 });
+                if (normalized) edges.push({ from: `work:${id}`, relation: 'has_mood', to: `mood:${normalized}`, source: 'local-data', confidence: 1.0, verified: true, verificationBasis: 'explicit_source_metadata' });
             });
             const tags = Array.isArray(item.tags) ? item.tags : [];
             tags.filter(value => typeof value === 'string' && value.trim()).forEach(tag => {
                 const normalized = normalizeRouteText(tag);
-                if (normalized) edges.push({ from: `work:${id}`, relation: 'has_tag', to: `tag:${normalized}`, source: 'local-data', confidence: 1.0 });
+                if (normalized) edges.push({ from: `work:${id}`, relation: 'has_tag', to: `tag:${normalized}`, source: 'local-data', confidence: 1.0, verified: true, verificationBasis: 'explicit_source_metadata' });
             });
         } else if (meta.group === 'ky-tai') {
             const relationEdges = [
@@ -419,7 +419,7 @@ const GraphEngine = {
                     && hasExactAuthorReverseLink(authorProfile, work, field)
                     && (field !== 'authorId' || isAuthorLinkEligibleWork(work)))
                     .forEach(work => {
-                        edges.push({ from: `author:${id}`, relation, to: `work:${work.id}`, source: 'local-data', confidence: 1.0 });
+                        edges.push({ from: `author:${id}`, relation, to: `work:${work.id}`, source: 'local-data', confidence: 1.0, verified: true, verificationBasis: 'explicit_source_metadata' });
                     });
             });
         }
