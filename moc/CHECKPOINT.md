@@ -493,3 +493,7 @@ The 254-record Quốc Âm Thi Tập corpus is prepared in the repository, but th
 - Focused RAG and DataHub validation run 51883633945: SUCCESS trên commit 459502d5934df4d4259125a0ae47b9cfcb8f8039; Data validation run 51883574269: SUCCESS trên cùng commit.
 - Browser E2E — Mộc and public UI run 51883336340: SUCCESS. Live Browser E2E run 51883336345: FAILED ở bước user journey do timeout tại tests/browser-smoke.mjs:66; Pages đã được xác minh đang phục vụ đúng commit. Đây là kiểm thử trình duyệt công khai riêng, không phải lỗi unit test Mộc retrieval.
 - CI Mộc xác nhận trên commit mới nhất đã kiểm tra. Sau thay đổi tài liệu, workflow sẽ chạy lại vì README nằm trong moc/agent/; cần đối chiếu kết quả workflow sau cùng trước khi đóng checkpoint.
+## CLI và kiểm thử API
+
+- Thêm --unified-search và lệnh tương tác /unified-search (alias /search-all) để gọi EvidencePack trực tiếp. --once vẫn là luồng hỏi đáp văn học và không dùng chung với --unified-search.
+- Kiểm thử 86/86 trên commit 51c18ffb1203004077b352ff7cbfea7c91e2b7d5 đã thành công; sau đó bổ sung CLI entrypoint và kiểm thử riêng. Kết quả CI cho commit mới phải được xác nhận trước khi đóng checkpoint.
