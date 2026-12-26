@@ -28,7 +28,7 @@ def main() -> int:
     parser.add_argument("--evaluate-retrieval", action="store_true",
                         help="Chạy benchmark truy xuất offline từ bộ nhãn JSONL")
     parser.add_argument("--benchmark", type=Path,
-                        help="JSONL gồm mỗi dòng {query, relevant_ids}; dùng với --evaluate-retrieval")
+                        help="JSONL gồm query, nhãn relevant_records/relevant_ids hoặc expect_abstain; dùng với --evaluate-retrieval")
     args = parser.parse_args()
     if args.once is not None and args.unified_search is not None:
         parser.error("--once và --unified-search không dùng đồng thời")
@@ -72,7 +72,29 @@ def main() -> int:
                     if not isinstance(case, dict):
                         raise ValueError(f"Benchmark line {line_no} must be a JSON object")
                     cases.append(case)
-            report = evaluate_retrieval(agent.unified_search, cases)
+            def benchmark_search(query: str):
+                return agent.unified_search(query)
+
+            def prepare_benchmark_case(case):
+                # Explicit context seeds make multi-turn cases deterministic and
+                # prevent accidental dependence on a user's persisted chat history.
+                for seed in case.get("context_seed", []):
+                    if not isinstance(seed, dict):
+                        raise ValueError("context_seed entries must be JSON objects")
+                    agent.db.execute(
+                        "INSERT INTO turns(query,answer,intent,evidence_ids) VALUES(?,?,?,?)",
+                        (
+                            str(seed.get("query") or ""),
+                            str(seed.get("answer") or ""),
+                            str(seed.get("intent") or ""),
+                            json.dumps(seed.get("evidence_ids", []), ensure_ascii=False),
+                        ),
+                    )
+                if case.get("context_seed"):
+                    agent.db.commit()
+
+            benchmark_search.prepare_case = prepare_benchmark_case
+            report = evaluate_retrieval(benchmark_search, cases)
             print(json.dumps(report, ensure_ascii=False, indent=2))
             return 0
         if args.unified_search is not None:
