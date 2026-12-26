@@ -17,6 +17,7 @@ on:
       - ".github/workflows/validate-runtime.yml"
       - ".github/workflows/browser-e2e.yml"
       - ".github/workflows/live-browser-e2e.yml"
+      - ".github/workflows/validate-data.yml"
   workflow_dispatch:
 
 permissions:

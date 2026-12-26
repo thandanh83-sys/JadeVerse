@@ -36,6 +36,7 @@ on:
       - "tests/test_moc_*.py"
       - ".github/workflows/moc-local-agent.yml"
       - ".github/workflows/deploy.yml"
+      - ".github/workflows/validate-data.yml"
   workflow_dispatch:
 
 permissions:
