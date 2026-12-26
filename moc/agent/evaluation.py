@@ -190,6 +190,7 @@ def evaluate_retrieval(
 
     for index, case in enumerate(prepared):
         query = str(case.get("query") or "").strip()
+        group = str(case.get("group") or "unspecified").strip() or "unspecified"
         expect_abstain = bool(case.get("expect_abstain", False))
         labels = _normalise_labels(case, index)
         if not query:
@@ -227,7 +228,7 @@ def evaluate_retrieval(
         if expect_abstain:
             abstain_correct.append(1.0 if abstained else 0.0)
             per_case.append({
-                "query": query, "expect_abstain": True, "abstained": abstained, "context_hit": context_hit if context_required else None,
+                "query": query, "group": group, "expect_abstain": True, "abstained": abstained, "context_hit": context_hit if context_required else None,
                 "relevant_count": 0, "retrieved_literary_ids": _legacy_ids(result),
                 "matched_relevant_count": 0, "matched_work_count": 0,
                 "retrieved_work_ids": [], "reciprocal_rank": 0.0,
@@ -294,7 +295,7 @@ def evaluate_retrieval(
         retrieved_work_ids = set().union(*ranked_work_ids) if ranked_work_ids else set()
         matched_work_ids = retrieved_work_ids & relevant_work_ids
         per_case.append({
-            "query": query, "expect_abstain": False, "abstained": abstained, "context_hit": context_hit if context_required else None,
+            "query": query, "group": group, "expect_abstain": False, "abstained": abstained, "context_hit": context_hit if context_required else None,
             "relevant_count": len(labels), "retrieved_literary_ids": _legacy_ids(result),
             "matched_relevant_count": sum(ranked_relevance),
             "matched_work_count": len(matched_work_ids),
@@ -323,6 +324,38 @@ def evaluate_retrieval(
         "context_required_case_count": sum(bool(case.get("requires_context") or case.get("relevant_context_ids")) for case in prepared),
         "context_retrieval_accuracy": avg(case["context_hit"] for case in per_case if case.get("context_hit") is not None) if any(bool(case.get("requires_context") or case.get("relevant_context_ids")) for case in prepared) else None,
     }
+    aggregate["by_group"] = {}
+    for group in sorted({case["group"] for case in per_case}):
+        group_cases = [case for case in per_case if case["group"] == group]
+        group_answerable = [case for case in group_cases if not case["expect_abstain"]]
+        group_abstain = [case for case in group_cases if case["expect_abstain"]]
+        group_metrics: dict[str, Any] = {
+            "query_count": len(group_cases),
+            "answerable_count": len(group_answerable),
+            "abstain_count": len(group_abstain),
+            "mrr": avg(case["reciprocal_rank"] for case in group_answerable),
+            "coverage": avg(1.0 if case["covered"] else 0.0 for case in group_answerable),
+            "exact_id_accuracy_at_1": avg(case["metrics"]["exact_id_accuracy_at_1"] for case in group_answerable),
+            "source_path_accuracy_at_1": avg(case["metrics"]["source_path_accuracy_at_1"] for case in group_answerable),
+            "false_positive_rate": avg(case["metrics"]["false_positive_rate"] for case in group_answerable),
+            "abstention_accuracy": avg(1.0 if case["abstained"] else 0.0 for case in group_abstain) if group_abstain else None,
+            "mean_latency_ms": avg(case["latency_ms"] for case in group_cases),
+            "context_retrieval_accuracy": avg(
+                case["context_hit"] for case in group_cases if case["context_hit"] is not None
+            ) if any(case["context_hit"] is not None for case in group_cases) else None,
+        }
+        for k in ks:
+            for metric in (
+                "recall", "record_recall", "norm_recall", "hit", "precision",
+                "precision_actual", "precision_strict_k", "work_recall",
+                "work_precision", "ndcg", "answer_evidence_accuracy",
+            ):
+                key = f"{metric}@{k}"
+                group_metrics[key] = avg(
+                    case["metrics"][key] for case in group_answerable
+                )
+        aggregate["by_group"][group] = group_metrics
+
     for k in ks:
         for metric in (
             "recall", "record_recall", "norm_recall", "hit", "precision", "precision_actual", "precision_strict_k",
