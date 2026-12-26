@@ -101,6 +101,41 @@ class RetrievalTests(unittest.TestCase):
             [(hit.record_id, hit.score) for hit in fallback_hits],
         )
 
+
+    def test_relevant_bm25_rank_survives_expansion_by_one_thousand_unrelated_records(self):
+        query = "trăng sáng bên sông"
+        baseline = self.index.search_bm25(query)
+        self.assertTrue(baseline)
+        expected_top_id = baseline[0].record_id
+
+        unrelated = [
+            (
+                f"expansion-{index:04d}",
+                f"Tài liệu bổ sung không liên quan {index}",
+                "Tác giả kiểm thử",
+                "",
+                f"ngữ liệu độc lập mã số {index} không chứa từ khóa truy vấn",
+                "complete", "", "", "",
+                json.dumps({"referenceStatus": "verified"}),
+            )
+            for index in range(1000)
+        ]
+        self.db.executemany(
+            "INSERT INTO knowledge VALUES(?,?,?,?,?,?,?,?,?,?)", unrelated
+        )
+        self.db.commit()
+        self.index.rebuild_fts_index()
+        self.index.rebuild_relations_from_corpus()
+
+        expanded = self.index.search_bm25(query)
+        self.assertTrue(expanded)
+        self.assertEqual(expanded[0].record_id, expected_top_id)
+        exact = self.index.search_bm25("bai-tho-a")
+        self.assertTrue(exact)
+        self.assertEqual(exact[0].record_id, "bai-tho-a")
+        self.assertEqual(exact[0].method, "exact-match")
+
+
     def test_python_fallback_returns_bm25_mml_hits(self):
         self.index.fts5_enabled = False
         hits = self.index.search_bm25("trăng sáng")
