@@ -37,7 +37,8 @@ class UnifiedRetrievalTests(unittest.TestCase):
         """, (
             "work-a", "Bài thơ A", "Nguyễn Trãi", "Trăng sáng bên sông",
             "complete", json.dumps({
-                "_moc_source_path": "data/van/tac-pham/danh-gia/thi-ca/work-a.json",
+                "_moc_source_path": "van/tac-pham/danh-gia/thi-ca/work-a.json",
+                "_moc_repo_path": "data/van/tac-pham/danh-gia/thi-ca/work-a.json",
                 "contentFile": "van/tac-pham/van-ban/thi-ca/work-a.json",
                 "metadataFile": "van/tac-pham/danh-gia/thi-ca/work-a.json",
                 "aliases": ["Ức Trai thi tập"]
@@ -331,6 +332,10 @@ class UnifiedRetrievalTests(unittest.TestCase):
                 ))
                 self.assertTrue(result["diagnostics"]["branch_hits"]["datahub_metadata"])
                 self.assertEqual(result["diagnostics"]["datahub_enriched_candidates"], 1)
+                self.assertEqual(
+                    hit["repository_path"],
+                    "data/van/tac-pham/danh-gia/thi-ca/work-a.json",
+                )
                 self.assertGreaterEqual(result["diagnostics"]["latency_ms"], 0.0)
                 self.assertGreaterEqual(
                     result["diagnostics"]["branch_latency_ms"]["datahub_metadata_ms"], 0.0
