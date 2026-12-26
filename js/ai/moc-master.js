@@ -1313,16 +1313,21 @@ async function internalHandle(rawQuery, options = {}) {
             const previousEntity = context?.targetEntity
                 ? EntityExtractor.resolveEntity(context.targetEntity, { mocServices: createMocServiceContext(requestContext) })
                 : null;
-            const understoodEntity = parsed.resolvedEntity
+            const inputAmbiguous = understanding.ambiguity?.detected === true;
+            const understoodEntity = inputAmbiguous ? null : (
+                parsed.resolvedEntity
                 || understanding.reference?.primaryEntity
                 || (understanding.reference?.primaryId
                     ? EntityExtractor.resolveEntity(understanding.reference.primaryId, {
                         mocServices: createMocServiceContext(requestContext)
                     })
-                    : null);
-            const activeEntity = understoodEntity || previousEntity || requestContext.activeEntity || null;
+                    : null)
+            );
+            const activeEntity = inputAmbiguous
+                ? null
+                : (understoodEntity || previousEntity || requestContext.activeEntity || null);
             const inputEntityGroups = understanding.entities && typeof understanding.entities === 'object'
-                ? ['works', 'authors', 'characters', 'all'].flatMap(key =>
+                ? ['works', 'authors', 'characters', 'genres', 'eras', 'all'].flatMap(key =>
                     Array.isArray(understanding.entities[key]) ? understanding.entities[key] : [])
                 : [];
             const semanticEntities = Array.isArray(understanding.semanticAxis?.entities)
