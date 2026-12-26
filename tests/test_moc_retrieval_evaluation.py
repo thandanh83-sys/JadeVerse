@@ -299,8 +299,10 @@ class RetrievalEvaluationTests(unittest.TestCase):
         )
         self.assertEqual(report["metrics"]["precision@3"], 1.0)
         self.assertEqual(report["metrics"]["recall@1"], 0.5)
-        self.assertEqual(report["metrics"]["work_recall@1"], 1.0)
-        self.assertEqual(report["metrics"]["work_precision@1"], 1.0)
+        self.assertIsNone(report["metrics"]["work_recall@1"])
+        self.assertIsNone(report["metrics"]["work_precision@1"])
+        self.assertEqual(report["metrics"]["record_recall@1"], 0.5)
+        self.assertEqual(report["metrics"]["record_precision@1"], 1.0)
 
     def test_cli_loads_jsonl_ground_truth_and_runs_benchmark(self):
         import contextlib
