@@ -1,0 +1,396 @@
+"""Federated retrieval adapter for Mộc.
+
+Keeps the frozen Store v1.2 literary scorer as the only literary ranker.
+Internal repository files and conversation turns are returned in isolated
+EvidencePack lanes and can never be promoted into literary evidence.
+"""
+from __future__ import annotations
+
+import json
+import re
+import sqlite3
+from pathlib import PurePosixPath
+from typing import Any, Mapping
+
+from .language import normalize_text, tokenize_text
+from .store import (
+    EPS, bm25_mml_scores, levenshtein_similarity, q10,
+)
+
+MAX_LITERARY = 8
+MAX_INTERNAL = 8
+MAX_CONVERSATION = 5
+MAX_QUERY_VARIANTS = 3
+RELATIONSHIP_QUERY = re.compile(
+    r"\b(lien he|quan he|relationship|path|duong di|ket noi|"
+    r"tac gia|tac pham|the loai|phien ban)\b"
+)
+IDENTIFIER = re.compile(r"\b[A-Za-z_][A-Za-z0-9_]{2,}\b")
+
+
+def normalize_path(value: Any) -> str:
+    """Portable lookup key; original path is always retained separately."""
+    raw = str(value or "").strip().replace("\\", "/")
+    if not raw:
+        return ""
+    raw = re.sub(r"/+", "/", raw)
+    while raw.startswith("./"):
+        raw = raw[2:]
+    raw = re.sub(r"/\./", "/", raw)
+    raw = raw.rstrip("/") if raw not in {"/"} else raw
+    return raw.casefold()
+
+
+def path_parts(value: Any) -> tuple[str, str, str]:
+    normalized = normalize_path(value)
+    if not normalized:
+        return "", "", ""
+    path = PurePosixPath(normalized)
+    filename = path.name
+    extension = path.suffix.casefold()
+    directory = "" if str(path.parent) == "." else str(path.parent)
+    return normalized, filename, extension or "[no-extension]", directory
+
+
+def _json_object(value: Any) -> dict[str, Any]:
+    if isinstance(value, dict):
+        return value
+    try:
+        parsed = json.loads(value or "{}") if isinstance(value, str) else {}
+    except (TypeError, ValueError, json.JSONDecodeError):
+        return {}
+    return parsed if isinstance(parsed, dict) else {}
+
+
+def _first_string(raw: Mapping[str, Any], keys: tuple[str, ...]) -> str:
+    for key in keys:
+        value = raw.get(key)
+        if isinstance(value, str) and value.strip():
+            return value.strip()
+    return ""
+
+
+def _aliases(raw: Mapping[str, Any], stored: Any = "") -> list[str]:
+    value = raw.get("aliases", raw.get("alias", stored or []))
+    if isinstance(value, str):
+        values = value.split("|")
+    elif isinstance(value, list):
+        values = value
+    else:
+        values = []
+    return list(dict.fromkeys(
+        str(item).strip() for item in values
+        if isinstance(item, str) and item.strip()
+    ))
+
+
+class UnifiedRetrieval:
+    """Combines Mộc's existing literary pipeline with isolated local-file/context lanes."""
+
+    def __init__(self, connection: sqlite3.Connection, literary_index: Any):
+        self.db = connection
+        self.index = literary_index
+        self._ensure_schema()
+
+    def _ensure_schema(self) -> None:
+        knowledge_columns = {
+            row["name"] for row in self.db.execute("PRAGMA table_info(knowledge)")
+        }
+        for name in ("source_path_norm", "content_path_norm", "metadata_path_norm"):
+            if name not in knowledge_columns:
+                self.db.execute(f"ALTER TABLE knowledge ADD COLUMN {name} TEXT NOT NULL DEFAULT ''")
+        file_columns = {
+            row["name"] for row in self.db.execute("PRAGMA table_info(internal_files)")
+        }
+        for name in ("path_norm", "filename_norm", "directory_norm"):
+            if name not in file_columns:
+                self.db.execute(f"ALTER TABLE internal_files ADD COLUMN {name} TEXT NOT NULL DEFAULT ''")
+        self.db.executescript("""
+            CREATE INDEX IF NOT EXISTS idx_knowledge_source_path_norm ON knowledge(source_path_norm);
+            CREATE INDEX IF NOT EXISTS idx_knowledge_content_path_norm ON knowledge(content_path_norm);
+            CREATE INDEX IF NOT EXISTS idx_knowledge_metadata_path_norm ON knowledge(metadata_path_norm);
+            CREATE INDEX IF NOT EXISTS idx_internal_files_path_norm ON internal_files(path_norm);
+            CREATE INDEX IF NOT EXISTS idx_internal_files_filename_norm ON internal_files(filename_norm);
+            CREATE INDEX IF NOT EXISTS idx_internal_files_directory_norm ON internal_files(directory_norm);
+        """)
+        for row in self.db.execute("SELECT id,raw_json FROM knowledge").fetchall():
+            raw = _json_object(row["raw_json"])
+            source = _first_string(raw, (
+                "_moc_source_path", "source_path", "sourcePath", "sourceFile",
+                "filePath", "path",
+            ))
+            content = _first_string(raw, (
+                "content_path", "contentPath", "contentFile", "textFile",
+                "text_path", "textPath",
+            ))
+            metadata = _first_string(raw, (
+                "metadata_path", "metadataPath", "metadataFile",
+                "metadata_file",
+            ))
+            self.db.execute("""
+                UPDATE knowledge SET source_path_norm=?,content_path_norm=?,metadata_path_norm=?
+                WHERE id=?
+            """, (normalize_path(source), normalize_path(content),
+                  normalize_path(metadata), row["id"]))
+        for row in self.db.execute("SELECT path FROM internal_files").fetchall():
+            normalized, filename, _extension, directory = path_parts(row["path"])
+            self.db.execute("""
+                UPDATE internal_files SET path_norm=?,filename_norm=?,directory_norm=?
+                WHERE path=?
+            """, (normalized, filename, directory, row["path"]))
+        self.db.commit()
+
+    @staticmethod
+    def route_query(query: str) -> dict[str, Any]:
+        raw = str(query or "").strip()
+        internal_requested = "/" in raw or "\\" in raw
+        relationship = bool(RELATIONSHIP_QUERY.search(normalize_text(raw)))
+        return {
+            "internal_file_branch": internal_requested,
+            "relationship_mode": relationship,
+            "graph_hops": 3 if relationship else 2,
+            "query_variants": [raw] if raw else [],
+            "max_query_variants": MAX_QUERY_VARIANTS,
+        }
+
+    def _literary_lane(self, query: str, pipeline: dict[str, Any]) -> list[dict[str, Any]]:
+        data = pipeline.get("score_data", {})
+        exact = data.get("exact_scores", {})
+        bm25 = data.get("bm25_scores", {})
+        lev = data.get("lev_scores", {})
+        breakdowns = pipeline.get("breakdowns", {})
+        graph_ids = {hit.record_id for hit in pipeline.get("graph_hits", [])}
+        rows_by_id = {
+            str(row["id"]): row for row in data.get("corpus_rows", [])
+        }
+        candidates: dict[str, dict[str, Any]] = {}
+
+        def add(record_id: str, match_type: str, tier: int, score: float,
+                branch: str, row: Any) -> None:
+            if not record_id or row is None:
+                return
+            entry = candidates.get(record_id)
+            if entry is None:
+                entry = {
+                    "source_store": "literary",
+                    "canonical_id": record_id,
+                    "tier": tier,
+                    "match_type": match_type,
+                    "score": float(score),
+                    "record": dict(row),
+                    "matched_branches": [],
+                    "provenance": [],
+                }
+                candidates[record_id] = entry
+            else:
+                entry["tier"] = min(entry["tier"], tier)
+                if tier < entry["tier"] or float(score) > entry["score"]:
+                    entry["match_type"] = match_type
+                entry["score"] = max(entry["score"], float(score))
+            if branch not in entry["matched_branches"]:
+                entry["matched_branches"].append(branch)
+            if branch not in entry["provenance"]:
+                entry["provenance"].append(branch)
+
+        for record_id, row in rows_by_id.items():
+            exact_score = float(exact.get(record_id, 0.0))
+            bm25_score = float(bm25.get(record_id, 0.0))
+            lev_score = float(lev.get(record_id, 0.0))
+            breakdown = breakdowns.get(record_id, {})
+            final_score = float(breakdown.get("total", exact_score + bm25_score + lev_score))
+            if exact_score >= 5.0:
+                add(record_id, "exact_id_or_title", 1, final_score, "exact", row)
+            elif exact_score > 0:
+                add(record_id, "partial_title", 2, final_score, "partial_title", row)
+            if bm25_score > EPS:
+                add(record_id, "bm25_mml", 2, final_score, "bm25_mml", row)
+            if record_id in graph_ids:
+                add(record_id, "verified_graph", 2, final_score, "verified_graph", row)
+            if lev_score > 0:
+                add(record_id, "lev_fallback", 3, final_score, "levenshtein", row)
+
+            raw = _json_object(row["raw_json"])
+            aliases = _aliases(raw, row["aliases"] if "aliases" in row.keys() else "")
+            q_norm = normalize_text(query)
+            if q_norm and any(normalize_text(alias) == q_norm for alias in aliases):
+                add(record_id, "exact_alias", 2, max(final_score, 2.0), "alias", row)
+            elif q_norm and any(q_norm in normalize_text(alias) for alias in aliases if normalize_text(alias)):
+                add(record_id, "partial_alias", 2, max(final_score, 1.0), "alias", row)
+
+        q_path = normalize_path(query)
+        if q_path:
+            path_rows = self.db.execute("""
+                SELECT * FROM knowledge
+                WHERE source_path_norm=? OR content_path_norm=? OR metadata_path_norm=?
+                ORDER BY id
+            """, (q_path, q_path, q_path)).fetchall()
+            for row in path_rows:
+                record_id = str(row["id"])
+                add(record_id, "exact_path", 1, 5.0, "exact_path", row)
+                candidates[record_id]["score"] = max(5.0, candidates[record_id]["score"])
+
+        output = list(candidates.values())
+        output.sort(key=lambda item: (
+            item["tier"], -q10(item["score"], 6), item["canonical_id"]
+        ))
+        for item in output:
+            item["source_path"] = _first_string(
+                _json_object(item["record"].get("raw_json")),
+                ("_moc_source_path", "source_path", "sourcePath", "sourceFile", "filePath", "path"),
+            )
+            raw = _json_object(item["record"].get("raw_json"))
+            item["content_path"] = _first_string(raw, ("content_path", "contentPath", "contentFile", "textFile", "text_path", "textPath"))
+            item["metadata_path"] = _first_string(raw, ("metadata_path", "metadataPath", "metadataFile", "metadata_file"))
+        return output[:MAX_LITERARY]
+
+    def _internal_lane(self, query: str) -> list[dict[str, Any]]:
+        rows = self.db.execute("""
+            SELECT path,extension,content,content_sha256,byte_size,redactions
+            FROM internal_files ORDER BY path
+        """).fetchall()
+        if not rows or not str(query or "").strip():
+            return []
+        q = normalize_text(query)
+        q_path = normalize_path(query)
+        q_tokens = tokenize_text(query)
+        synthetic = [{
+            "id": str(row["path"]),
+            "title": PurePosixPath(str(row["path"])).name,
+            "author": str(row["extension"]),
+            "body": str(row["content"]),
+        } for row in rows]
+        bm25 = bm25_mml_scores(synthetic, query) if q_tokens else {}
+        candidates: dict[str, dict[str, Any]] = {}
+
+        def add(row: Any, match_type: str, tier: int, score: float, branch: str) -> None:
+            path = str(row["path"])
+            entry = candidates.get(path)
+            if entry is None:
+                entry = {
+                    "source_store": "internal_files",
+                    "canonical_id": path,
+                    "tier": tier,
+                    "match_type": match_type,
+                    "score": float(score),
+                    "record": {
+                        "path": path, "extension": row["extension"],
+                        "content_sha256": row["content_sha256"],
+                        "byte_size": int(row["byte_size"]),
+                        "redactions": int(row["redactions"]),
+                        "content": row["content"],
+                    },
+                    "matched_branches": [],
+                    "provenance": [],
+                }
+                candidates[path] = entry
+            else:
+                entry["tier"] = min(entry["tier"], tier)
+                entry["score"] = max(entry["score"], float(score))
+            if branch not in entry["matched_branches"]:
+                entry["matched_branches"].append(branch)
+            if branch not in entry["provenance"]:
+                entry["provenance"].append(branch)
+
+        for row in rows:
+            path = str(row["path"])
+            normalized, filename, _extension, _directory = path_parts(path)
+            if q_path and q_path == normalized:
+                add(row, "exact_path", 1, 5.0, "exact_path")
+                continue
+            if q and q == normalize_text(filename):
+                add(row, "exact_filename", 2, 4.0, "filename")
+                continue
+            score = float(bm25.get(path, 0.0))
+            if score > EPS:
+                add(row, "bm25_mml_or_symbol", 3, score, "bm25_mml")
+                continue
+            content_norm = normalize_text(str(row["content"]))
+            if q and q in normalize_text(filename + " " + row["extension"]):
+                add(row, "partial_filename_or_extension", 4, 1.0, "partial")
+                continue
+            if q and any(token in content_norm.split() for token in q_tokens):
+                add(row, "content_token", 3, 0.5, "content_token")
+                continue
+            if q and len(q) >= 4:
+                similarity = levenshtein_similarity(q, normalize_text(filename))
+                if similarity >= 0.80:
+                    add(row, "levenshtein_filename", 4, 2.0 * similarity, "levenshtein")
+
+        output = list(candidates.values())
+        output.sort(key=lambda item: (
+            item["tier"], -q10(item["score"], 6), item["canonical_id"]
+        ))
+        return output[:MAX_INTERNAL]
+
+    def _conversation_lane(self, query: str) -> list[dict[str, Any]]:
+        query_tokens = set(tokenize_text(query))
+        if not query_tokens:
+            return []
+        rows = self.db.execute("""
+            SELECT id,query,answer,intent,created_at FROM turns
+            ORDER BY id DESC LIMIT 100
+        """).fetchall()
+        candidates = []
+        for row in rows:
+            turn_tokens = set(tokenize_text(str(row["query"] or "")))
+            union = query_tokens | turn_tokens
+            similarity = len(query_tokens & turn_tokens) / len(union) if union else 0.0
+            if similarity <= 0:
+                continue
+            candidates.append({
+                "source_store": "conversation",
+                "canonical_id": str(row["id"]),
+                "tier": 2,
+                "match_type": "conversation_context",
+                "score": similarity,
+                "record": dict(row),
+                "matched_branches": ["conversation_context"],
+                "provenance": ["turns"],
+            })
+        candidates.sort(key=lambda item: (-q10(item["score"], 6), item["canonical_id"]))
+        return candidates[:MAX_CONVERSATION]
+
+    def retrieve(self, query: str) -> dict[str, Any]:
+        raw_query = str(query or "").strip()
+        route = self.route_query(raw_query)
+        pipeline = self.index.run_pipeline(raw_query)
+        literary = self._literary_lane(raw_query, pipeline)
+        internal = self._internal_lane(raw_query)
+        conversation = self._conversation_lane(raw_query)
+        branches = {
+            "exact": any("exact" in hit["matched_branches"] for hit in literary),
+            "exact_path": any("exact_path" in hit["matched_branches"] for hit in literary + internal),
+            "bm25_mml": any("bm25_mml" in hit["matched_branches"] for hit in literary + internal),
+            "alias": any("alias" in hit["matched_branches"] for hit in literary),
+            "verified_graph": any("verified_graph" in hit["matched_branches"] for hit in literary),
+            "internal_files": bool(internal),
+            "conversation_context": bool(conversation),
+        }
+        total_before = len(literary) + len(internal) + len(conversation)
+        unique_keys = {
+            (hit["source_store"], hit["canonical_id"])
+            for hit in literary + internal + conversation
+        }
+        duplicates = max(0, total_before - len(unique_keys))
+        evidence_count = len(literary) + len(conversation)
+        return {
+            "query": raw_query,
+            "route": route,
+            "literary_evidence": literary,
+            "internal_references": internal,
+            "conversation_context": conversation,
+            "diagnostics": {
+                "branch_hit_rate": (
+                    sum(bool(value) for value in branches.values()) / len(branches)
+                    if branches else 0.0
+                ),
+                "branch_hits": branches,
+                "dedup_ratio": duplicates / total_before if total_before else 0.0,
+                # DataHub is a metadata/content hydrator, not a second candidate ranker.
+                "recall_gain_from_datahub": 0.0,
+                "zero_evidence_rate": 1.0 if evidence_count == 0 else 0.0,
+                "literary_candidates": len(literary),
+                "internal_candidates": len(internal),
+                "conversation_candidates": len(conversation),
+            },
+        }
