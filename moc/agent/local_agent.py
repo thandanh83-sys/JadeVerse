@@ -43,6 +43,7 @@ from .brain import BrainEngine
 from .developmental_cognition import DevelopmentalCognitionEngine
 from .language_development import VietnameseAlphabetTutor
 from .speech_development import SpeechDevelopmentEngine
+from .repository_reflection import RepositoryReflectionEngine
 
 
 def normalize(text: str) -> str:
@@ -842,6 +843,12 @@ class LocalStore:
         return {"files_read": files_read, "files_found": len(files),
                 "empty_placeholders_skipped": empty_placeholders,
                 "records_read": records_read, "records_in_store": stored_count}
+
+    def reflect_repository(self, root: str | Path = ".") -> dict[str, Any]:
+        """Index the tracked repository, then reflect over every indexed file."""
+        ingestion = self.store.ingest_repository(root)
+        reflection = RepositoryReflectionEngine(self.store.db).reflect()
+        return {"ingestion": ingestion, "reflection": reflection}
 
     def ingest_repository(self, root: str | Path = ".") -> dict[str, int]:
         """Index every Git-tracked repository file without silently skipping any.
