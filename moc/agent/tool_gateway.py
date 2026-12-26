@@ -33,6 +33,12 @@ class ToolGateway:
         source_path = str(raw.get("_moc_source_path") or "").replace("\\", "/").strip()
         source_id = str(raw.get("_moc_source_id") or "").strip()
         repo_path = str(raw.get("_moc_repo_path") or "").replace("\\", "/").strip()
+        identity_mode = str(raw.get("_moc_identity_mode") or "")
+        record_id = str(record.get("id") or "")
+        identity_matches = (
+            record_id == source_path + "#" + source_id
+            or (identity_mode == "source_id_with_path" and record_id == source_id)
+        )
         if (
             not source_path
             or not source_id
@@ -42,7 +48,7 @@ class ToolGateway:
             or "\\" in source_id
             or "#" in source_id
             or repo_path != "data/" + source_path
-            or str(record.get("id") or "") != source_path + "#" + source_id
+            or not identity_matches
         ):
             return None
         return {
