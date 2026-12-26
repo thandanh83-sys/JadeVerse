@@ -55,12 +55,20 @@ export class RagEngine {
         // natural-language question; do not let generic tokens select another work.
         let resolved = null;
         try {
-            // The production gateway is the canonical path, not a reason to
-            // bypass exact entity resolution. Resolve a named work/author before
-            // broad search so unrelated high-ranking records cannot replace it.
-            resolved = await invokeDataHub('resolveIdFromQuery', [question], question);
+            // A repository path is an exact source locator and must be checked
+            // before title/author matching or broad ranked search.
+            resolved = await invokeDataHub('resolveIdFromPath', [question], question);
         } catch {
             resolved = null;
+        }
+        if (!resolved?.id) {
+            try {
+                // Exact entity resolution protects a named work/author from
+                // being replaced by unrelated high-ranking search candidates.
+                resolved = await invokeDataHub('resolveIdFromQuery', [question], question);
+            } catch {
+                resolved = null;
+            }
         }
         if (signal?.aborted) {
             throw Object.assign(new Error('RAG request was aborted.'), { name: 'AbortError' });
