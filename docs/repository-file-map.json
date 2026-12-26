@@ -8045,8 +8045,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 2898,
-      "sha256": "38fef0c0e1f59a63bf8e2aef44c6b4e09277457a750e797982e90d2a8a080be6"
+      "bytes": 2899,
+      "sha256": "788ef70715ea484677f438fcd532ab204f147ee99b6beb6d52a0adf52f29e835"
     },
     {
       "id": "file:./js/ai/html-sanitizer.js",

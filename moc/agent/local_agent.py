@@ -40,6 +40,7 @@ from .human_cognition import (
 from .development import DevelopmentLedger
 from .developmental_system import DevelopmentalSystem
 from .brain import BrainEngine
+from .developmental_cognition import DevelopmentalCognitionEngine
 
 
 def normalize(text: str) -> str:
@@ -2454,6 +2455,13 @@ class MocLocalAgent:
             cognitive_evidence_state, evidence_validation, claim_validation, source_conflicts,
         )
         validation_bundle["metacognition"] = reflection
+        developmental_cognition = DevelopmentalCognitionEngine.run(
+            query=original_query, intent=result.intent, perception=perception_frame,
+            semantic_frame=semantic_frame, memory=memory_snapshot, records=evidence_records,
+            evidence_state=cognitive_evidence_state, curiosity=curiosity_state,
+            reflection=reflection, evidence_validation=evidence_validation,
+            claim_validation=claim_validation, source_conflicts=source_conflicts,
+        )
         brain_state = BrainEngine.think(
             intent=result.intent,
             perception=perception_frame,
@@ -2476,6 +2484,7 @@ class MocLocalAgent:
 
         result.reasoning_trace = result.reasoning_trace if isinstance(result.reasoning_trace, dict) else {}
         result.reasoning_trace["brain"] = brain_state
+        result.reasoning_trace["developmental_cognition"] = developmental_cognition
         result.reasoning_trace["human_cognition"] = {
             "perception": perception_frame,
             "semantic_frame": semantic_frame,
@@ -2506,6 +2515,9 @@ class MocLocalAgent:
                  "gap_count": len(curiosity_state.get("knowledge_gaps", []))},
                 {"stage": "metacognitive_reflection", "status": reflection.get("status", "not_checked"),
                  "semantic_entailment": "not_proven"},
+                {"stage": "developmental_cognitive_loop", "status": "completed",
+                 "cycles": developmental_cognition.get("cycles_completed", 0),
+                 "decision": developmental_cognition.get("decision", "unknown")},
             ])
         request_id = secrets.token_urlsafe(12)
         attestation = self.output_attestor.issue_and_verify(
