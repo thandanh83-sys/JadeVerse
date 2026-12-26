@@ -249,3 +249,10 @@ test('Agentic RAG maps source-verification and comparison intents from Input Und
     assert.equal(AgenticRagPlanner.plan('Kiểm tra nguồn', { inputIntent: 'SOURCE_VERIFICATION' }).intent, 'source');
     assert.equal(AgenticRagPlanner.plan('Đối chiếu hai tác phẩm', { inputIntent: 'compare' }).intent, 'comparison');
 });
+
+
+test('Agentic RAG retains lexical intent classification when no Input Parser intent is supplied', () => {
+    assert.equal(AgenticRagPlanner.plan('So sánh hai tác phẩm').intent, 'comparison');
+    assert.equal(AgenticRagPlanner.plan('Nêu nội dung chính của tác phẩm').intent, 'summary');
+    assert.equal(AgenticRagPlanner.plan('Phân tích nghệ thuật Truyện Kiều').intent, 'analysis');
+});
