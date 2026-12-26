@@ -355,13 +355,22 @@ class MocKnowledgeIndex:
         return list(edges.values())
 
     def rebuild_typed_graph(self) -> int:
-        rows = self._knowledge_rows()
-        raw_by_id = {row["id"]: self._raw(row) for row in rows}
+        # Graph identity covers every knowledge row, including collection
+        # metadata. BM25 intentionally excludes poetry_collection records, but
+        # that retrieval exclusion must not remove their typed record nodes.
+        all_rows = self.conn.execute(
+            "SELECT rowid AS _rowid_,* FROM knowledge ORDER BY id"
+        ).fetchall()
+        rows = [
+            row for row in all_rows
+            if "record_kind" not in row.keys() or row["record_kind"] != "poetry_collection"
+        ]
+        raw_by_id = {row["id"]: self._raw(row) for row in all_rows}
         nodes: dict[str, tuple[str, str]] = {}
         edges: dict[
             tuple[str, str, str], tuple[str, str, str, float, str, int]
         ] = {}
-        known_ids = {row["id"] for row in rows}
+        known_ids = {row["id"] for row in all_rows}
         source_ids: dict[str, list[str]] = defaultdict(list)
         author_names: dict[str, str] = {}
 
@@ -396,7 +405,7 @@ class MocKnowledgeIndex:
                 note[:500], 1 if verified else 0,
             )
 
-        for row in rows:
+        for row in all_rows:
             add_node(row["id"], "record", str(row["title"] or row["id"]))
 
         for row in rows:
