@@ -6,6 +6,7 @@ never generates labels or infers ground truth from retrieval output.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from collections import Counter
 from pathlib import Path
@@ -90,6 +91,7 @@ def validate_benchmark_rows(
             record_id = str(record.get("id") or "").strip()
             rel_path = str(record.get("path") or "").strip()
             excerpt = str(record.get("source_excerpt") or "")
+            excerpt_digest = str(record.get("source_excerpt_sha256") or "").strip().lower()
             if not record_id or not rel_path:
                 error(index, "missing_record_identity", "Each relevant record needs id and path.")
                 continue
@@ -107,6 +109,10 @@ def validate_benchmark_rows(
                 continue
             if len(excerpt.strip()) < 12:
                 error(index, "source_excerpt_too_short", f"{record_id} @ {rel_path}")
+                continue
+            actual_excerpt_digest = hashlib.sha256(excerpt.encode("utf-8")).hexdigest()
+            if excerpt_digest != actual_excerpt_digest:
+                error(index, "source_excerpt_hash_mismatch", f"{record_id} @ {rel_path}")
                 continue
             try:
                 source_text = source.read_text(encoding="utf-8")
