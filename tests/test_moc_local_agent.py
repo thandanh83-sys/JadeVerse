@@ -249,6 +249,15 @@ class MocLocalAgentTests(unittest.TestCase):
         self.assertEqual(stats["feedback_records"], 1)
         self.assertEqual(stats["preferences"], 1)
 
+    def test_feedback_snapshot_is_available_to_unified_retrieval(self):
+        self.agent.ingest(self.corpus)
+        result = self.agent.ask("Bài thơ A")
+        self.agent.feedback(result.turn_id, "good", "đúng bản ghi")
+        snapshot = self.agent.store._feedback_counts_snapshot()
+        self.assertEqual(snapshot, {"bai-tho-a": (1, 0)})
+        unified = self.agent.unified_search("Bài thơ A")
+        self.assertTrue(unified["literary_evidence"])
+
     def test_feedback_latest_attaches_to_latest_turn(self):
         self.agent.ingest(self.corpus)
         first = self.agent.ask("Bài thơ A")
