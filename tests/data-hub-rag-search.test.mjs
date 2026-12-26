@@ -760,6 +760,12 @@ test('DataHub resolves exact source, metadata and content paths through one cano
             matchedPath: record.data.contentFile,
             pathKind: 'content'
         });
+        assert.deepEqual(DataHub.resolveIdFromPath(`Đọc văn bản tại data/${record.data.contentFile}`), {
+            id,
+            group: 'tinh-hoa',
+            matchedPath: record.data.contentFile,
+            pathKind: 'content'
+        }, 'a full exact path embedded in a natural-language request must resolve');
         assert.equal(DataHub.resolveIdFromPath(`${id}.json`), null, 'basename-only matches are not exact paths');
         assert.equal(DataHub.resolveIdFromPath('../' + record.data.file), null, 'path traversal is rejected');
         assert.equal(DataHub.resolveIdFromPath('/' + record.data.file), null, 'absolute paths are rejected');
