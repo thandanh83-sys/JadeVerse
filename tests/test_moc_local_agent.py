@@ -219,6 +219,37 @@ class MocLocalAgentTests(unittest.TestCase):
         self.assertNotIn("bai-tho-a", result_b.evidence_ids)
 
 
+
+    def test_feedback_links_query_record_version_and_retrieval_snapshot(self):
+        self.agent.ingest(self.corpus)
+        result = self.agent.ask("Bài thơ A")
+        self.agent.feedback(result.turn_id, "good", "đúng nguồn")
+        audit = self.agent.store.db.execute(
+            "SELECT query_id,system_version,result_snapshot_sha256 FROM feedback WHERE turn_id=?",
+            (result.turn_id,),
+        ).fetchone()
+        target = self.agent.store.db.execute(
+            """SELECT query_id,system_version,result_snapshot_sha256
+               FROM feedback_targets WHERE turn_id=? AND record_id='bai-tho-a'""",
+            (result.turn_id,),
+        ).fetchone()
+        turn = self.agent.store.db.execute(
+            "SELECT result_snapshot_json FROM turns WHERE id=?",
+            (result.turn_id,),
+        ).fetchone()
+        self.assertEqual(audit["query_id"], str(result.turn_id))
+        self.assertEqual(target["query_id"], str(result.turn_id))
+        self.assertEqual(audit["system_version"], self.agent.store.system_version)
+        self.assertEqual(target["system_version"], self.agent.store.system_version)
+        expected_hash = hashlib.sha256(turn["result_snapshot_json"].encode("utf-8")).hexdigest()
+        self.assertEqual(audit["result_snapshot_sha256"], expected_hash)
+        self.assertEqual(target["result_snapshot_sha256"], expected_hash)
+        snapshot = json.loads(turn["result_snapshot_json"])
+        self.assertIn("bai-tho-a", snapshot["evidence_ids"])
+        self.assertTrue(snapshot["evidence_sources"])
+        self.assertTrue(self.agent.store.feedback_audit_report()["ok"])
+
+
     def test_memory_persists_across_agent_restart(self):
         database_path = self.root / "memory.sqlite3"
         self.agent.ingest(self.corpus)
