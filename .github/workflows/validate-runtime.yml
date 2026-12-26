@@ -1,6 +1,17 @@
 name: Focused RAG and DataHub validation
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "js/runtime/**"
+      - "js/network/data-hub.js"
+      - "tests/agentic-rag.test.mjs"
+      - "tests/data-hub-rag-search.test.mjs"
+      - "tests/rag-context-forwarding.test.mjs"
+      - "tests/rag-optional-moc.test.mjs"
+      - "tests/om0/assistant.test.mjs"
+      - ".github/workflows/validate-runtime.yml"
   workflow_dispatch:
 
 permissions:
