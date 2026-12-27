@@ -7,12 +7,12 @@
   },
   "architecture": {
     "policy": "single-orchestrator-native-capabilities",
-    "runtime": "js/ai/moc-master.js",
+    "runtime": "js/ai/moc-master.js + moc/agent/local_agent.py",
     "capabilityRegistry": "js/ai/capabilities/index.js",
     "core": "js/runtime/moc-core.js",
     "retrieval": "js/runtime/rag-engine.js",
     "dataHub": "js/network/data-hub.js",
-    "inference": "Website PWA: deterministic Native JavaScript Core and local RAG; Mộc native host: optional Mộc Native Model local inference through a private Python/PyTorch stdio worker; no remote inference API.",
+    "inference": "Canonical core: deterministic Native JavaScript Core and Python CognitiveOrchestrator; zero generative model weights, no external inference API. OM-0 remains isolated research material and is not invoked by canonical request paths.",
     "memory": "browser conversation context managed by js/ai/memory-engine.js",
     "externalInferenceApis": false,
     "externalModelFallbacks": false,
@@ -20,22 +20,13 @@
     "legacyCompatibility": "Former capability names, MocCapabilityMap and MocCapabilityRegistry remain only as source/API compatibility surfaces; they do not represent production actors.",
     "modelOrchestration": {
       "owner": "Mộc",
-      "adapterApi": [
-        "MocAI.attachLocalModelRuntime",
-        "MocAI.invokeLocalModel"
-      ],
+      "adapterApi": [],
       "product": "ngoc-thanh",
-      "acceptedRuntime": {
-        "kind": "local",
-        "product": "ngoc-thanh",
-        "requiredFields": [
-          "modelId",
-          "infer"
-        ]
-      },
-      "inferencePolicy": "local-only; no hosted inference endpoint",
-      "status": "adapter-contract-ready-model-not-connected",
-      "activeModelId": null
+      "acceptedRuntime": null,
+      "inferencePolicy": "disabled-in-canonical-runtime; zero-model-weight deterministic core",
+      "status": "disabled-by-canonical-zero-weight-policy",
+      "activeModelId": null,
+      "note": "The former native-model gateway remains compatibility/research code only; it is not connected to the canonical Mộc brain."
     },
     "workspace": {
       "owner": "Mộc",
@@ -58,20 +49,29 @@
       "modelDirectory": "moc/native/om0/model/",
       "sourceRepository": "https://github.com/thandanh83-sys/OpenMind",
       "modelId": "moc-native-model",
-      "status": "integrated-native-runtime-checkpoint-required",
+      "status": "research-only-not-canonical",
       "host": "Node.js + Python/PyTorch via stdin/stdout",
       "websiteRuntime": false,
       "checkpoint": "artifacts/moc-native-model.pt",
       "checkpointStatus": "not-committed-not-verified",
-      "note": "Mộc owns the native local runtime. GitHub Pages cannot launch a local Node.js/Python process; the browser PWA continues to use Native JavaScript Core and RAG.",
+      "note": "Retained as research/compatibility material only. Canonical Mộc does not load a checkpoint, invoke model inference or require PyTorch.",
       "mocGateway": [
         "MocAI.attachLocalModelRuntime",
         "MocAI.invokeLocalModel"
       ],
-      "integration": "native-cli-routed-through-moc-local-model-gateway",
+      "integration": "isolated-experimental-not-in-canonical-request-path",
       "displayName": "Mộc Native Model",
       "sourceCommit": "35c85d2f2cdd1280a471e1e8b97f92568ee66521",
-      "sourceDisposition": "first-party OM-0 source adapted into the Mộc-owned runtime; not a separate AI or provider"
+      "sourceDisposition": "first-party OM-0 source adapted into the Mộc-owned runtime; not a separate AI or provider",
+      "canonicalRuntime": false
+    },
+    "cognitiveOrchestrator": {
+      "python": "moc/agent/cognitive_orchestrator.py",
+      "requestBoundary": "moc/agent/local_agent.py",
+      "browserAdapter": "js/runtime/rag-engine.js",
+      "policy": "one-logical-identity-two-deterministic-execution-adapters",
+      "storeAuthority": "moc/agent/store.py:v1.2-FINAL-MASTER",
+      "graphAuthority": "bounded-verified-context-only"
     }
   },
   "importedRegistries": {
