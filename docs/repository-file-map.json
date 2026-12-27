@@ -29,7 +29,7 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 777,
+    "fileCount": 778,
     "directoryCount": 107,
     "referenceEdgeCount": 2291,
     "unresolvedStaticReferenceCount": 0,
@@ -45,7 +45,7 @@
       "native-model-runtime": 11,
       "root-or-configuration": 87,
       "styles": 6,
-      "tests": 132
+      "tests": 133
     },
     "filesByMocRole": {
       "application-organ": 6,
@@ -67,10 +67,10 @@
       "shared-capability-semantics": 1,
       "system-configuration": 85,
       "system-maintenance": 15,
-      "verification": 132,
+      "verification": 133,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 777
+    "filesWithMocFootprint": 778
   },
   "directories": [
     {
@@ -6840,8 +6840,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 5816,
-      "sha256": "bd6e2aa3aa930c58eb95b32e746a70e592bbc941924d67e4a49e468eb461f28a"
+      "bytes": 6385,
+      "sha256": "664450bfaf90ce6eaff3080c2ea58c7319c5315c4c51adacc812fa4fee60b7df"
     },
     {
       "id": "file:./docs/MOC-CONFIDENCE-AND-COGNITIVE-GATES.md",
@@ -11085,6 +11085,20 @@
       "format": "py",
       "bytes": 2562,
       "sha256": "626fce9f583918e5dcb6670d706ac6b0de8125b0bc1d6139271c75086a972af3"
+    },
+    {
+      "id": "file:./tests/test_moc_algorithm_catalog.py",
+      "path": "./tests/test_moc_algorithm_catalog.py",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 1064,
+      "sha256": "57dd87875f905bffe48937adac7980c4ebea631f76500087f63762a5bac515ef"
     },
     {
       "id": "file:./tests/test_moc_algorithm_families.py",
