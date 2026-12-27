@@ -87,6 +87,28 @@ class MocCognitiveGraph:
             digest.update(self._json(payload).encode("utf-8"))
             digest.update(b"\\n")
             count += 1
+
+        # Store's Typed Graph is also canonical Store state; fingerprint it
+        # without changing its schema, verification flags, or ranking rules.
+        for table, order_fields in (
+            ("graph_nodes", ("node_type", "node_id")),
+            ("graph_edges", ("src_type", "src_id", "rel_type", "dst_type", "dst_id")),
+        ):
+            if not self._table_exists(table):
+                continue
+            table_columns = [
+                row["name"] for row in self.db.execute(f"PRAGMA table_info({table})")
+            ]
+            if not table_columns:
+                continue
+            ordering = [name for name in order_fields if name in table_columns]
+            order_sql = " ORDER BY " + ",".join(ordering) if ordering else ""
+            digest.update(("table:" + table + "\\n").encode("utf-8"))
+            for row in self.db.execute(
+                "SELECT * FROM " + table + order_sql
+            ):
+                digest.update(self._json([row[name] for name in table_columns]).encode("utf-8"))
+                digest.update(b"\\n")
         return count, digest.hexdigest()
 
     def rebuild(self, curriculum: Any = None) -> dict[str, Any]:
