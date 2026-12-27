@@ -29,6 +29,9 @@ def main() -> int:
                         help="Thư mục repository gốc, mặc định: .")
     parser.add_argument("--stats", action="store_true", help="Hiển thị thống kê local")
     parser.add_argument("--self-model", action="store_true", help="Hiển thị mô hình năng lực/giới hạn của Mộc")
+    parser.add_argument("--vietnamese-writing-profile", action="store_true", help="Hiển thị quy tắc chữ viết tiếng Việt và bảo vệ Unicode")
+    parser.add_argument("--vietnamese-writing-review", metavar="TEXT", help="Kiểm tra Unicode, dấu, khoảng trắng và lỗi chính tả thường gặp trong văn bản")
+    parser.add_argument("--vietnamese-writing-prepare", metavar="TEXT", help="Chuẩn hóa NFC và kiểm tra an toàn văn bản trước khi xuất")
     parser.add_argument("--preschool-profile", action="store_true", help="Hiển thị hồ sơ giáo trình mầm non")
     parser.add_argument("--preschool-stages", action="store_true", help="Liệt kê sáu giai đoạn học")
     parser.add_argument("--preschool-areas", action="store_true", help="Liệt kê sáu lĩnh vực phát triển")
@@ -213,7 +216,9 @@ def main() -> int:
             or args.lifelong_knowledge_profile or args.lifelong_knowledge_stages
             or args.lifelong_knowledge_domains or args.lifelong_knowledge_units
             or args.lifelong_knowledge_unit or args.lifelong_knowledge_path
-            or args.self_model or args.memory_audit or args.learning_audit
+            or args.self_model or args.vietnamese_writing_profile
+            or args.vietnamese_writing_review is not None or args.vietnamese_writing_prepare is not None
+            or args.memory_audit or args.learning_audit
             or args.growth_report or args.growth_plan or args.growth_review
             or args.graph_audit or args.graph_export_unverified is not None or args.feedback_audit
             or args.source_conflict_audit or args.serve
@@ -239,6 +244,16 @@ def main() -> int:
             print(json.dumps(agent.stats(), ensure_ascii=False, indent=2))
         if args.self_model:
             print(json.dumps(agent.self_model_report(), ensure_ascii=False, indent=2))
+        if args.vietnamese_writing_profile:
+            print(json.dumps(agent.vietnamese_writing_profile(), ensure_ascii=False, indent=2))
+        if args.vietnamese_writing_review is not None:
+            print(json.dumps(agent.inspect_vietnamese_text(
+                args.vietnamese_writing_review
+            ), ensure_ascii=False, indent=2))
+        if args.vietnamese_writing_prepare is not None:
+            print(json.dumps(agent.prepare_vietnamese_output(
+                args.vietnamese_writing_prepare
+            ), ensure_ascii=False, indent=2))
         if args.preschool_profile:
             print(json.dumps(agent.speech_development.preschool_profile(), ensure_ascii=False, indent=2))
         if args.preschool_stages:
@@ -555,7 +570,7 @@ def main() -> int:
         if args.once is not None:
             print(json.dumps(agent.ask(args.once).to_public_dict(), ensure_ascii=False, indent=2))
             return 0
-        if not args.ingest and not args.ingest_all and not args.ingest_repository and not args.stats and not args.self_model and not args.memory_audit and not args.learning_audit and not args.growth_report and not args.growth_plan and not args.growth_review:
+        if not args.ingest and not args.ingest_all and not args.ingest_repository and not args.stats and not args.self_model and not args.vietnamese_writing_profile and args.vietnamese_writing_review is None and args.vietnamese_writing_prepare is None and not args.memory_audit and not args.learning_audit and not args.growth_report and not args.growth_plan and not args.growth_review:
             print("Mộc Local Agent — nhập câu hỏi; /exit để thoát.")
             for line in sys.stdin:
                 query = line.strip()
