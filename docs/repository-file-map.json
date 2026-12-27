@@ -8843,8 +8843,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 56600,
-      "sha256": "2f9e35e38c9f851d4a5e192dd5bab52a932ec03df57fd55b006ac7184cba462b"
+      "bytes": 56619,
+      "sha256": "1b07d778ce8e82dae3206add77041f954c4f8c056f1fe1c138c39ce5f2b2bae6"
     },
     {
       "id": "file:./moc/agent/brain.py",
@@ -9067,8 +9067,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 155730,
-      "sha256": "920c1c135f2689b3442f53af6b325e0508bda96211ef2ee969be1d581736d79c"
+      "bytes": 155953,
+      "sha256": "99cf22e7e668fa28d41b6e8c8dab9a0b3f04a53006d2b7a2c4a3dd05d09ed069"
     },
     {
       "id": "file:./moc/agent/lower_secondary_curriculum.py",
