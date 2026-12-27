@@ -25,6 +25,7 @@ on:
     branches: [main]
     paths:
       - "index.html"
+      - "graph3d.html"
       - "manifest.json"
       - "sw.js"
       - "js/**"
