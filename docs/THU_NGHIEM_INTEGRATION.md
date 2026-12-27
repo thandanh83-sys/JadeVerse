@@ -90,3 +90,8 @@ Bản ThuNghiem có một bước trong pipeline phân tích tác phẩm mà b�
 ## Cập nhật nhận diện hiện tại — 2026-12-11
 
 Repository đích hiện là [JadeVerse](https://github.com/thandanh83-sys/JadeVerse); tên hệ thống là **Ngọc Thanh**, AI là **Mộc**. Các tên OpenMind/OM-0 trong phần trên chỉ mô tả nguồn và trạng thái tại thời điểm tích hợp, được giữ nguyên để bảo toàn lịch sử kiểm toán. Trong mã đang chạy, tên hiển thị và model ID đã chuyển sang Mộc / `moc-native-model`; CLI hiện ở `moc/native/om0/model/moc_native_lm.py`. Không có checkpoint đã huấn luyện được xác nhận, nên không coi runtime là mô hình sẵn sàng suy luận.
+
+
+## Current Mộc runtime status
+
+This report is a historical source-repository comparison. The presence and successful transfer of OM-0 files do not make them part of the canonical Mộc brain. The current canonical runtime is deterministic and zero-model-weight; OM-0 remains isolated research/compatibility material and is not invoked by the canonical request path. See [MOC-UNIFIED-COGNITIVE-ARCHITECTURE.md](MOC-UNIFIED-COGNITIVE-ARCHITECTURE.md).

@@ -58,3 +58,8 @@ node --experimental-default-type=module --test tests/moc-ai-ecosystem.test.mjs
 ```
 
 Các lệnh trên kiểm tra mã và hợp đồng trong repository. Nghiệm thu suy luận thực tế còn cần checkpoint hợp lệ, dependency PyTorch và chạy native host trên máy đích.
+
+
+## Current canonical-runtime override
+
+The historical integration above records source provenance and code transfer; it does not mean OM-0 is active in the current Mộc brain. The canonical architecture is now deterministic and zero-model-weight. OM-0 remains isolated research/compatibility code, is not loaded by the canonical request path, and must not be represented as an active production inference runtime. See [MOC-UNIFIED-COGNITIVE-ARCHITECTURE.md](MOC-UNIFIED-COGNITIVE-ARCHITECTURE.md).
