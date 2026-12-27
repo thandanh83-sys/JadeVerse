@@ -48,6 +48,7 @@ from .education_knowledge_router import EducationKnowledgeRouter
 from .repository_reflection import RepositoryReflectionEngine
 from .system_graph import MocSystemGraph
 from .cognitive_graph import MocCognitiveGraph
+from .cognitive_reasoning import MocCognitiveReasoner
 from .system_graph_3d import export_system_graph_3d as _export_system_graph_3d
 
 
@@ -2153,6 +2154,7 @@ class MocLocalAgent:
         # Educational curriculum is a distinct evidence lane; never reuse literary Store v1.2.
         self.education_router = EducationKnowledgeRouter()
         self.cognitive_graph = MocCognitiveGraph(self.store.db)
+        self.cognitive_reasoner = MocCognitiveReasoner(self.store.db)
         self._cognitive_graph_ready = self.cognitive_graph.summary()["node_count"] > 0
         self.security_policy = LiteraryOnlyPolicy()
         self.output_attestor = OutputAttestor()
@@ -2196,6 +2198,33 @@ class MocLocalAgent:
 
     def export_cognitive_graph(self, destination: str | Path) -> dict[str, Any]:
         return self.cognitive_graph.export(str(destination))
+
+    def cognitive_graph_audit(self) -> dict[str, Any]:
+        if not self._cognitive_graph_ready:
+            self.rebuild_cognitive_graph()
+        return self.cognitive_reasoner.audit()
+
+    def cognitive_graph_trace_path(self, source_id: str, target_id: str, *,
+                                   max_hops: int = 4,
+                                   include_unverified: bool = False) -> dict[str, Any]:
+        if not self._cognitive_graph_ready:
+            self.rebuild_cognitive_graph()
+        return self.cognitive_reasoner.trace_paths(
+            source_id, target_id, max_hops=max_hops,
+            include_unverified=include_unverified,
+        )
+
+    def cognitive_graph_prerequisites(self, target_id: str) -> dict[str, Any]:
+        if not self._cognitive_graph_ready:
+            self.rebuild_cognitive_graph()
+        return self.cognitive_reasoner.prerequisite_plan(target_id)
+
+    def cognitive_graph_contradictions(self, *, include_unverified: bool = True) -> dict[str, Any]:
+        if not self._cognitive_graph_ready:
+            self.rebuild_cognitive_graph()
+        return self.cognitive_reasoner.contradictions(
+            include_unverified=include_unverified,
+        )
 
     def system_graph_summary(self) -> dict[str, Any]:
         return MocSystemGraph(self.store.db).summary()
