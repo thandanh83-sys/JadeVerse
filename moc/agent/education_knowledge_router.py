@@ -466,6 +466,7 @@ class EducationKnowledgeRouter:
             if track:
                 units = self.university.units(year=year, track=track)
                 track_name = next((x["name"] for x in self.university.tracks() if x["id"] == track), track)
+                track_domain = domain or _TRACK_DOMAIN.get(track) or "learning_research_ethics"
                 for row in units:
                     row = dict(row)
                     row["track_name"] = track_name
