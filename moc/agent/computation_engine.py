@@ -52,6 +52,18 @@ def _poly(node: ast.AST, var: str = "x") -> list[Fraction]:
             return result[:3]
         if isinstance(node.op, ast.Div) and len(b) == 1 and b[0] != 0:
             return [x / b[0] for x in a]
+        if isinstance(node.op, ast.Pow) and len(b) == 1 and b[0].denominator == 1 and 0 <= b[0] <= 2:
+            power = b[0].numerator
+            result = [Fraction(1)]
+            for _ in range(power):
+                expanded = [Fraction(0)] * (len(result) + len(a) - 1)
+                for i, x in enumerate(result):
+                    for j, y in enumerate(a):
+                        expanded[i+j] += x*y
+                result = expanded
+            if len(result) > 3 and any(result[3:]):
+                raise ValueError("polynomial degree greater than two is unsupported")
+            return result[:3]
     raise ValueError("unsupported polynomial syntax")
 
 

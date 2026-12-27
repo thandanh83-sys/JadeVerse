@@ -11,6 +11,7 @@ import unicodedata
 from typing import Any
 
 from .cognitive_algorithms import evaluate_expression, solve_linear_equation
+from .computation_engine import dispatch_domain
 
 
 def _normalise(value: str) -> str:
@@ -55,6 +56,9 @@ def _variables(equation: str) -> tuple[str, ...]:
 def dispatch_computation(query: str) -> dict[str, Any]:
     """Route explicit Vietnamese/English arithmetic or linear-equation requests."""
     raw = str(query or "").strip()
+    domain_result = dispatch_domain(raw)
+    if domain_result is not None:
+        return domain_result
     normalized = _normalise(raw)
 
     equation_cues = (
