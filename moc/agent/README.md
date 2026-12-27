@@ -368,3 +368,10 @@ Kiểm thử: `tests/test_moc_cognitive_orchestrator.py`.
 All central Python cognitive dispatch now routes through `moc/agent/cognitive_orchestrator.py`: perception, semantic interpretation, memory snapshots, development audit/personality, education routing, planning, evidence assessment, curiosity, metacognition, developmental cycles, research planning, brain-state policy, graph retrieval/expansion and graph reasoning. `MocLocalAgent` remains the request boundary and delegates those stages to the orchestrator. The orchestrator composes existing modules; it does not duplicate their algorithms or own a second corpus.
 
 The `DevelopmentLedger` and `DevelopmentalSystem` retain separate governed tables because they have different append-only contracts; their use is unified through the orchestrator rather than by destructive schema merging. Browser/PWA remains a separate deterministic adapter. Cross-runtime ranking parity and a single-process deployment are not claimed.
+
+
+Kiểm tra sơ đồ điều phối đang chạy:
+
+```powershell
+python -m moc.agent --cognitive-orchestrator-manifest
+```
