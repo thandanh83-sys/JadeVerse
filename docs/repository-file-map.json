@@ -29,9 +29,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 743,
+    "fileCount": 745,
     "directoryCount": 107,
-    "referenceEdgeCount": 2244,
+    "referenceEdgeCount": 2248,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -43,9 +43,9 @@
       "documentation": 26,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
-      "root-or-configuration": 66,
+      "root-or-configuration": 67,
       "styles": 6,
-      "tests": 122
+      "tests": 123
     },
     "filesByMocRole": {
       "application-organ": 6,
@@ -65,12 +65,12 @@
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
-      "system-configuration": 64,
+      "system-configuration": 65,
       "system-maintenance": 14,
-      "verification": 122,
+      "verification": 123,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 743
+    "filesWithMocFootprint": 745
   },
   "directories": [
     {
@@ -8773,8 +8773,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 23087,
-      "sha256": "b5cb3f9fd485d0ef013970d5f3fb562da1b1783be1a2e1b16328a8e72f40d366"
+      "bytes": 24888,
+      "sha256": "51889be95f1dbbdddd25dc533c56e452fda09d5c53a7c10d21fd3e244c0ff50c"
     },
     {
       "id": "file:./moc/agent/REVIEW_PROTOCOL.md",
@@ -8843,8 +8843,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 51755,
-      "sha256": "ae990847a8991aba1db6dc0de7fa4acf202f97d7bf28f7de277c62ec5dc3d928"
+      "bytes": 54073,
+      "sha256": "11c68f170d0ac57bd493a16b1a181d16f12a2e11e23c5cd7700efda908df5aad"
     },
     {
       "id": "file:./moc/agent/brain.py",
@@ -9039,8 +9039,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 132798,
-      "sha256": "7434bdbd9705f5a4d9398ed0cd99df8d9c7e31e2cc3cfd9a25a12d8afd770a1f"
+      "bytes": 133337,
+      "sha256": "1f0ee7bf76fad45b6d3c982345d465f42f18460d3cc359b2e276d677293ebdd2"
     },
     {
       "id": "file:./moc/agent/lower_secondary_curriculum.py",
@@ -9349,6 +9349,20 @@
       "format": "py",
       "bytes": 27647,
       "sha256": "36e73dbd7e36d24b6b4d743f6cad53466eb6113e438c97d93c5fe9e43a6b6d1e"
+    },
+    {
+      "id": "file:./moc/agent/system_graph.py",
+      "path": "./moc/agent/system_graph.py",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "py",
+      "bytes": 16998,
+      "sha256": "8652ca9efefb951e0fe6d7779079ddaa18df3295b688bdecaf8a3cdf999e82af"
     },
     {
       "id": "file:./moc/agent/tool_gateway.py",
@@ -11169,6 +11183,20 @@
       "format": "py",
       "bytes": 2947,
       "sha256": "b9a2ab0eac98928f71f114be193afe0d45624ff8b7f264f2f8e1a83b26d0ad6f"
+    },
+    {
+      "id": "file:./tests/test_moc_system_graph.py",
+      "path": "./tests/test_moc_system_graph.py",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 4594,
+      "sha256": "d09b1af03b6e64a81854b46433d39ad5a815019296f3e844c4217bd7b965018a"
     },
     {
       "id": "file:./tests/test_moc_tool_gateway.py",
@@ -23336,6 +23364,24 @@
     },
     {
       "from": "file:./moc/agent/README.md",
+      "to": "file:./data/ai/capability-catalog.json",
+      "relation": "markdown-code-path",
+      "specifier": "data/ai/capability-catalog.json"
+    },
+    {
+      "from": "file:./moc/agent/README.md",
+      "to": "file:./data/manifests/system-map.json",
+      "relation": "markdown-code-path",
+      "specifier": "data/manifests/system-map.json"
+    },
+    {
+      "from": "file:./moc/agent/README.md",
+      "to": "file:./docs/repository-file-map.json",
+      "relation": "markdown-code-path",
+      "specifier": "docs/repository-file-map.json"
+    },
+    {
+      "from": "file:./moc/agent/README.md",
       "to": "file:./js/ai/identity.js",
       "relation": "markdown-code-path",
       "specifier": "js/ai/identity.js"
@@ -23537,6 +23583,12 @@
       "to": "file:./moc/agent/store.py",
       "relation": "python-import",
       "specifier": "moc/agent/store.py"
+    },
+    {
+      "from": "file:./moc/agent/local_agent.py",
+      "to": "file:./moc/agent/system_graph.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/system_graph.py"
     },
     {
       "from": "file:./moc/agent/local_agent.py",
