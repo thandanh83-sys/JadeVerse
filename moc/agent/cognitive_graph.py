@@ -206,6 +206,11 @@ class MocCognitiveGraph:
             stages = getattr(engine, stage_method)() if stage_method else []
             domains = getattr(engine, domain_method)() if domain_method else []
             units = getattr(engine, unit_method)()
+            unit_index = {
+                self._first(unit, "id", "unit_id", "lesson_id", "code"): unit
+                for unit in units if isinstance(unit, Mapping)
+                and self._first(unit, "id", "unit_id", "lesson_id", "code")
+            }
             for item in stages:
                 if not isinstance(item, Mapping): continue
                 ident = self._first(item, "id", "stage_id", "year_id", "grade_id", "year", "grade", "stage")
@@ -238,6 +243,55 @@ class MocCognitiveGraph:
                          status="verified", content=dict(item),
                          provenance={"source": f"{unit_method}()", "catalog": key})
                 add_edge("brain:moc", uid, "contains_learning_unit", status="verified")
+                # Resolve only explicit prerequisite IDs from the same catalog.
+                raw_prerequisites = (
+                    item.get("prerequisite_ids")
+                    or item.get("prerequisites")
+                    or item.get("requires_units")
+                    or []
+                )
+                prerequisite_values = (
+                    raw_prerequisites if isinstance(raw_prerequisites, list)
+                    else [raw_prerequisites]
+                )
+                for position, prerequisite in enumerate(prerequisite_values):
+                    prerequisite_id = (
+                        self._first(prerequisite, "id", "unit_id", "lesson_id", "code")
+                        if isinstance(prerequisite, Mapping)
+                        else str(prerequisite or "").strip()
+                    )
+                    if not prerequisite_id:
+                        continue
+                    prerequisite_node = f"curriculum:{key}:unit:{prerequisite_id}"
+                    if prerequisite_id in unit_index:
+                        add_edge(
+                            prerequisite_node, uid, "prerequisite_of",
+                            status="verified",
+                            provenance={"source": f"{unit_method}()",
+                                        "field": "prerequisites",
+                                        "position": position,
+                                        "catalog": key},
+                        )
+                    else:
+                        unresolved_id = (
+                            f"unresolved:prerequisite:{key}:"
+                            + hashlib.sha256(
+                                f"{ident}:{position}:{prerequisite_id}".encode("utf-8")
+                            ).hexdigest()[:16]
+                        )
+                        add_node(
+                            unresolved_id, "unresolved_reference",
+                            f"Chưa tìm thấy tiên quyết: {prerequisite_id}",
+                            domain=key, status="unverified",
+                            content={"referenced_unit_id": prerequisite_id,
+                                     "dependent_unit_id": ident},
+                            provenance={"source": f"{unit_method}()",
+                                        "field": "prerequisites",
+                                        "catalog": key},
+                        )
+                        add_edge(uid, unresolved_id, "has_unresolved_prerequisite",
+                                 status="unverified")
+                        totals["unresolved_prerequisites"] += 1
                 stage_id = f"curriculum:{key}:stage:{stage}"
                 if stage and stage_id not in known_ids:
                     add_node(stage_id, "learning_stage", stage, domain=key, status="verified",
