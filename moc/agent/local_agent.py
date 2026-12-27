@@ -273,16 +273,6 @@ class AgentResult:
                 url for url in self.source_urls
                 if isinstance(url, str) and url.startswith("https://")
             ],
-            "evidence_assessment": {
-                key: self.evidence_assessment[key]
-                for key in (
-                    "version", "tier", "label", "Q_verify", "C", "evidence_coverage",
-                    "claim_support_coverage", "selected_evidence_count", "factual_claim_count",
-                    "unmapped_claim_count", "source_conflict_count", "unverified_authorship_record_count", "reason_codes",
-                    "calibration", "semantic_entailment",
-                )
-                if key in self.evidence_assessment
-            } if isinstance(self.evidence_assessment, dict) and self.evidence_assessment else None,
         }
 
 
@@ -1949,6 +1939,7 @@ def _build_claim_evidence_contract(
         methodology_prefixes = (
             "toi la moc toi se phan biet",
             "nhan dinh cua moc",
+            "muc do kiem chung",
             "trich doan lam can cu",
             "toi la moc toi chua tim thay ban ghi phu hop",
             "toi la moc toi chua tim thay ban ghi phu hop trong kho tri thuc local",

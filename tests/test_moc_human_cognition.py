@@ -122,6 +122,11 @@ class HumanCognitionTests(unittest.TestCase):
         )
         self.assertEqual(resolved["status"],"clear")
         self.assertEqual(resolved["resolution_source"],"conversation_memory")
+        recent_reference=AmbiguityDetector.assess(
+            "Tiếp tục phân tích bài thơ vừa hỏi",
+            context_entities=[{"id":"work-a","name":"Tác phẩm A","type":"work"}],
+        )
+        self.assertEqual(recent_reference["status"],"clear")
 
         ambiguous=AmbiguityDetector.assess(
             "Phân tích tác phẩm này",context_entities=[
@@ -263,5 +268,59 @@ class HumanCognitionTests(unittest.TestCase):
         self.assertEqual(action,"answer_with_caveat")
         self.assertNotIn("Tác giả A.",answer)
         self.assertIn("chưa được xác minh",answer)
+
+    def test_degraded_evidence_qualifies_without_erasing_a_supported_answer(self):
+        row={
+            "id":"works/a.json#work-a","body":"Dòng văn bản.",
+            "raw_json":'{"_moc_source_path":"works/a.json","_moc_source_id":"work-a","_moc_repo_path":"data/works/a.json","verificationStatus":"verified","contentReferenceStatus":"verified","textStatus":"complete","rightsStatus":"public_domain"}',
+        }
+        result=Metacognition.reflect(
+            "Kết luận có nguồn.",[row["id"]],[row],
+            {"status":"structurally_ready"},
+            {"status":"degraded","valid":True,"errors":[],"warnings":[{"code":"missing_provenance"}]},
+            {"status":"valid","valid":True,"errors":[],"factual_claim_count":1,
+             "mapped_factual_claim_count":1,"unmapped_claim_count":0,"claim_support_coverage":1.0},
+            {"conflict_count":0,"conflicts":[]},
+        )
+        self.assertEqual(result["confidence_assessment"]["tier"],"qualified_review")
+        answer,action=Metacognition.apply_response_policy("Kết luận có nguồn.",result,{},"analysis")
+        self.assertEqual(action,"answer_with_caveat")
+        self.assertIn("Kết luận có nguồn.",answer)
+
+    def test_partially_supported_claims_are_qualified_not_replaced_by_abstention(self):
+        row={
+            "id":"works/a.json#work-a","body":"Dòng văn bản.",
+            "raw_json":'{"_moc_source_path":"works/a.json","_moc_source_id":"work-a","_moc_repo_path":"data/works/a.json","verificationStatus":"verified","contentReferenceStatus":"verified","textStatus":"complete","rightsStatus":"public_domain"}',
+        }
+        result=Metacognition.reflect(
+            "Một số nhận định có nguồn.",[row["id"]],[row],
+            {"status":"structurally_ready"},
+            {"status":"valid","valid":True,"errors":[]},
+            {"status":"partial","valid":True,"errors":[],"factual_claim_count":2,
+             "mapped_factual_claim_count":1,"unmapped_claim_count":1,"claim_support_coverage":0.5},
+            {"conflict_count":0,"conflicts":[]},
+        )
+        self.assertEqual(result["confidence_assessment"]["tier"],"qualified_review")
+        answer,action=Metacognition.apply_response_policy("Một số nhận định có nguồn.",result,{},"analysis")
+        self.assertEqual(action,"answer_with_caveat")
+        self.assertIn("Một số nhận định có nguồn.",answer)
+
+    def test_all_unmapped_factual_claims_still_require_abstention(self):
+        row={
+            "id":"works/a.json#work-a","body":"Dòng văn bản.",
+            "raw_json":'{"_moc_source_path":"works/a.json","_moc_source_id":"work-a","_moc_repo_path":"data/works/a.json","verificationStatus":"verified","contentReferenceStatus":"verified","textStatus":"complete","rightsStatus":"public_domain"}',
+        }
+        result=Metacognition.reflect(
+            "Kết luận không có nguồn.",[row["id"]],[row],
+            {"status":"structurally_ready"},
+            {"status":"valid","valid":True,"errors":[]},
+            {"status":"partial","valid":True,"errors":[],"factual_claim_count":1,
+             "mapped_factual_claim_count":0,"unmapped_claim_count":1,"claim_support_coverage":0.0},
+            {"conflict_count":0,"conflicts":[]},
+        )
+        self.assertEqual(result["confidence_assessment"]["tier"],"insufficient_evidence")
+        answer,action=Metacognition.apply_response_policy("Kết luận không có nguồn.",result,{},"analysis")
+        self.assertEqual(action,"abstain")
+        self.assertNotIn("Kết luận không có nguồn.",answer)
 
 if __name__=="__main__": unittest.main()
