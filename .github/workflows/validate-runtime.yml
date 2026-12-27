@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
     paths:
+      - "graph3d.html"
+      - "css/graph3d.css"
+      - "js/graph3d*.js"
+      - "tests/graph3d-data.test.mjs"
       - "js/runtime/**"
       - "js/ai/algorithms/**"
       - "tests/moc-deterministic-algorithms.test.mjs"
@@ -65,6 +69,9 @@ jobs:
             tests/rag-context-forwarding.test.mjs \
             tests/rag-optional-moc.test.mjs \
             tests/om0/assistant.test.mjs
+      - name: Validate Mộc 3D graph data and edge integrity
+        run: node --experimental-default-type=module --test tests/graph3d-data.test.mjs
+
       - name: Run Mộc-owned capability and skill registry checks
         run: |
           node --experimental-default-type=module --test \
