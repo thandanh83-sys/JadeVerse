@@ -14,7 +14,7 @@ Store is a data/index adapter, not the architectural boundary or owner of Mộc'
 | `evidence_algorithms.py` | Dependence-group likelihood fusion, evidence-ID deduplication, weighted Reciprocal Rank Fusion |
 | `uncertainty_algorithms.py` | Shannon entropy, Brier score, Wilson interval, Monte Carlo sample summaries |
 | `retrieval_algorithms.py` | Corpus-level BM25F and TF-IDF vector construction, reusing shared text primitives |
-| `learning_algorithms.py` | Classification metrics, deterministic train/test split, PSI drift indicator and feedback rate |
+| `learning_algorithms.py` | Classification metrics, deterministic train/test split, PSI drift indicator, feedback rate and calibration diagnostics |
 | `algorithm_catalog.py` | Versioned machine-readable capability inventory and runtime constraints |
 | `text_algorithms.py` | Unicode normalization, tokenization, character n-grams, Jaccard, weighted Jaccard, cosine similarity, explicit alias expansion |
 | `query_algorithms.py` | Exact-phrase extraction, conservative query-shape classification, deterministic query plans |
@@ -24,10 +24,10 @@ Store is a data/index adapter, not the architectural boundary or owner of Mộc'
 | `validation_algorithms.py` | SHA-256, Unicode diagnostics, relative-path safety, duplicate-ID audit, source-identity audit, completeness ratio |
 | `source_algorithms.py` | Normalized content fingerprints, source-family keys, duplicate-content and source-family collision reports |
 | `feedback_algorithms.py` | Beta posterior from feedback, UCB1 exploration score, bounded deterministic preference update |
-| `benchmark_algorithms.py` | Precision@K, Recall@K, MRR, nDCG@K, Expected Calibration Error |
+| `benchmark_algorithms.py` | Precision@K, Recall@K, MRR, nDCG@K, Expected Calibration Error |\n| `deterministic_algorithms.py` | Binary/interpolation/jump search, sparse table, Fenwick tree, KMP/Z algorithms, bit operations, exact binomial probability |\n| `algorithm_catalog.py` | Versioned machine-readable inventory of algorithms, capabilities and runtime constraints |
 | `tests/test_moc_probability_algorithms.py` | Regression tests for probability and evidence primitives |
 | `tests/test_moc_algorithm_foundation.py` | Tests for text, ranking, graph, symbolic reasoning and data validation |
-| `tests/test_moc_extended_algorithms.py` | Tests for query planning, feedback, source identity and benchmark metrics |
+| `tests/test_moc_extended_algorithms.py` | Tests for query planning, feedback, source identity and benchmark metrics |\n| `tests/test_moc_algorithm_families.py` | Tests for BM25F, TF-IDF, classification and learning/evaluation primitives |
 | `tests/test_moc_algorithm_families.py` | Tests for BM25F, TF-IDF and learning/evaluation primitives |
 
 ## Capability boundaries
