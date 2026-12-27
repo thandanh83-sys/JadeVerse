@@ -29,6 +29,7 @@ def main() -> int:
                         help="Thư mục repository gốc, mặc định: .")
     parser.add_argument("--stats", action="store_true", help="Hiển thị thống kê local")
     parser.add_argument("--self-model", action="store_true", help="Hiển thị mô hình năng lực/giới hạn của Mộc")
+    parser.add_argument("--body-profile", action="store_true", help="Hiển thị bản đồ cơ thể chức năng của Mộc")
     parser.add_argument("--vietnamese-writing-profile", action="store_true", help="Hiển thị quy tắc chữ viết tiếng Việt và bảo vệ Unicode")
     parser.add_argument("--vietnamese-writing-review", metavar="TEXT", help="Kiểm tra Unicode, dấu, khoảng trắng và lỗi chính tả thường gặp trong văn bản")
     parser.add_argument("--vietnamese-writing-prepare", metavar="TEXT", help="Chuẩn hóa NFC và kiểm tra an toàn văn bản trước khi xuất")
@@ -303,6 +304,8 @@ def main() -> int:
             print(json.dumps(agent.stats(), ensure_ascii=False, indent=2))
         if args.self_model:
             print(json.dumps(agent.self_model_report(), ensure_ascii=False, indent=2))
+        if args.body_profile:
+            print(json.dumps(agent.body_report(), ensure_ascii=False, indent=2))
         if args.cognitive_orchestrator_manifest:
             print(json.dumps(agent.cognitive_orchestrator_manifest(), ensure_ascii=False, indent=2))
         if args.vietnamese_writing_profile:
