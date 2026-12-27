@@ -6910,8 +6910,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 9692,
-      "sha256": "ad5ac9b771bb36581e4d68941f7ea88307916263631089bddfb47039c7031c79"
+      "bytes": 9952,
+      "sha256": "b77b5af8234734c16a7ab62b4100c34fc52c2d6b9a1662debcc8bcf3c038b79f"
     },
     {
       "id": "file:./docs/MOC_PERSONALITY_CHARTER.md",
@@ -8787,8 +8787,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 39625,
-      "sha256": "523040136b14690aaf9f8ff8d268edf0ebdf74cfadba5efbffa98b2402e3156d"
+      "bytes": 39750,
+      "sha256": "ebb2ea627ce2169a170e0461e2d76f6a730d54115856e16a614629163f4f24de"
     },
     {
       "id": "file:./moc/agent/REVIEW_PROTOCOL.md",
