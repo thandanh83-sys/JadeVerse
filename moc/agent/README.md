@@ -64,7 +64,7 @@ python -m moc.agent --cognitive-graph-query "đạo hàm" --cognitive-graph-doma
 python -m moc.agent --cognitive-graph-export reports/moc-cognitive-graph.json
 ```
 
-`--cognitive-graph-query` trả về các seed lexical và tiểu đồ thị liên kết tối đa hai bước; đây là truy xuất xác định, chưa phải suy luận tổng quát. `store.py v1.2-FINAL-MASTER` không bị sửa. Đồ thị nhận thức lưu ở các bảng `moc_cognitive_*` riêng trong cùng SQLite database.
+`--cognitive-graph-query` trả về các seed lexical và tiểu đồ thị liên kết tối đa hai bước; đây là truy xuất xác định, chưa phải suy luận tổng quát. Mỗi lượt hỏi văn học và giáo dục đều ghi dấu kích hoạt tiểu đồ thị vào reasoning trace; sau khi ghi metadata lượt hỏi, Mộc đồng bộ một nút episodic event mới từ nhật ký append-only. Nội dung câu hỏi/câu trả lời thô không được sao chép sang graph memory. `store.py v1.2-FINAL-MASTER` không bị sửa. Đồ thị nhận thức lưu ở các bảng `moc_cognitive_*` riêng trong cùng SQLite database.
 
 ## Speech Development — tiến trình học nói của Mộc
 
