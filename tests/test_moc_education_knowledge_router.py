@@ -101,6 +101,7 @@ class EducationKnowledgeRouterTests(unittest.TestCase):
     def test_literary_analysis_is_not_captured_by_education_router(self):
         self.assertIsNone(self.router.resolve("Phân tích bài thơ Đồng Chí"))
         self.assertIsNone(self.router.resolve("Cảm nhận tác phẩm Truyện Kiều"))
+        self.assertIsNone(self.router.resolve("Thể loại thơ Đường luật"))
 
     def test_unclassified_and_internal_prompts_do_not_enter_curriculum(self):
         self.assertIsNone(self.router.resolve("Tôi muốn nói chuyện một chút."))
