@@ -616,6 +616,7 @@ class SelfModel:
             "capabilities":["bounded_query_understanding","intent_specific_planning",
                 "local_persistent_conversation_memory","lexical_and_verified_graph_retrieval",
                 "source_provenance_and_rights_checks","bounded_gap_question_generation",
+                "requested_facet_gap_detection_from_structured_evidence",
                 "structural_self_evaluation","audited_feedback_for_retrieval_ranking",
                 "controlled_vietnamese_response_composition","staged_vietnamese_speech_practice",
                 "staged_educational_curriculum_retrieval_across_11_domains"],
