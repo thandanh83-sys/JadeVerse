@@ -80,6 +80,9 @@ _DOMAIN_HINTS = (
         "khoa hoc tu nhien", "vat ly", "vat li", "hoa hoc", "sinh hoc",
         "hoa hoc", "co hoc", "nhiet hoc", "dien hoc", "di truyen",
         "te bao", "he mat troi", "vu tru", "khi hau", "sinh thai",
+        "anh sang", "bau troi", "nguyen tu", "phan tu", "phan ung hoa hoc",
+        "bang tuan hoan", "quang hop", "ho hap", "nang luong", "van toc",
+        "gia toc", "luc hoc", "dien truong", "tu truong", "song am",
     )),
     ("languages_intercultural", (
         "ngoai ngu", "tieng anh", "tieng phap", "tieng trung", "tieng nhat",
@@ -336,8 +339,8 @@ class EducationKnowledgeRouter:
         return None
 
     @staticmethod
-    def _academic_signal(query: str, stage: str | None) -> bool:
-        if stage is not None:
+    def _academic_signal(query: str, stage: str | None, domain: str | None) -> bool:
+        if stage is not None or domain is not None:
             return True
         return any(_contains_phrase(query, cue) for cue in _ACADEMIC_CUES)
 
@@ -507,11 +510,11 @@ class EducationKnowledgeRouter:
         if not query:
             return None
         stage, info = self._stage(query)
-        if not self._academic_signal(query, stage):
+        domain = self._domain(query)
+        if not self._academic_signal(query, stage, domain):
             return None
         if self._is_literary_request(query, bool(info.get("explicit"))):
             return None
-        domain = self._domain(query)
         if stage in {"babble", "first_words", "short_phrases"} and domain is None:
             domain = "language_communication"
         if domain is None and stage is None:
