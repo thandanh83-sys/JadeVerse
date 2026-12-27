@@ -132,6 +132,11 @@ class CognitiveOrchestrator:
         return CognitiveCore.plan(query, intent, max_evidence=max_evidence)
 
     @staticmethod
+    def dispatch_query(query: str) -> dict[str, Any]:
+        """Route explicit computation requests; leave other queries to retrieval."""
+        return CognitiveCore.dispatch_query(query)
+
+    @staticmethod
     def assess_evidence(records: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
         return CognitiveCore.assess_evidence(records)
 
