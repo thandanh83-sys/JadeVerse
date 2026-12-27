@@ -66,6 +66,29 @@ class MocCognitiveGraph:
                 return str(value).strip()
         return ""
 
+    def store_snapshot(self) -> tuple[int, str]:
+        """Return a deterministic digest of Store-owned knowledge rows."""
+        if not self._table_exists("knowledge"):
+            return 0, hashlib.sha256(b"[]").hexdigest()
+        columns = {
+            row["name"] for row in self.db.execute("PRAGMA table_info(knowledge)")
+        }
+        fields = [
+            name for name in (
+                "id", "title", "author", "body", "raw_json", "status",
+                "completeness", "record_kind", "sha256", "updated_at",
+            ) if name in columns
+        ]
+        digest = hashlib.sha256()
+        count = 0
+        query = "SELECT " + ",".join(fields) + " FROM knowledge ORDER BY id"
+        for row in self.db.execute(query):
+            payload = [row[name] for name in fields]
+            digest.update(self._json(payload).encode("utf-8"))
+            digest.update(b"\\n")
+            count += 1
+        return count, digest.hexdigest()
+
     def rebuild(self, curriculum: Any = None) -> dict[str, Any]:
         nodes: dict[str, tuple[str, str, str, str | None, str, dict[str, Any], dict[str, Any], str]] = {}
         edges: dict[str, tuple[str, str, str, str, dict[str, Any]]] = {}
@@ -180,14 +203,19 @@ class MocCognitiveGraph:
               VALUES(?,?,?,?,?,?)""",
               [(src, dst, rel, status, self._json(props), key)
                for key, (src, dst, rel, status, props) in sorted(edges.items())])
+            store_record_count, store_snapshot_sha256 = self.store_snapshot()
             meta = {"version": self.VERSION, "node_count": str(len(nodes)),
                     "edge_count": str(len(edges)), "curriculum": self._json(curriculum_counts),
+                    "store_record_count": str(store_record_count),
+                    "store_snapshot_sha256": store_snapshot_sha256,
                     "policy": "provenance_required_no_answer_to_knowledge_promotion"}
             self.db.executemany("INSERT OR REPLACE INTO moc_cognitive_meta(key,value) VALUES(?,?)",
                                 list(meta.items()))
         return {"version": self.VERSION, "node_count": len(nodes), "edge_count": len(edges),
                 "nodes_by_type": self._counts("node_type"), "edges_by_relation": self._counts("relation"),
                 "curriculum": curriculum_counts, "episodic_events": episode_count,
+                "store_record_count": store_record_count,
+                "store_snapshot_sha256": store_snapshot_sha256,
                 "store_v12_modified": False}
 
     def _ingest_curriculum(self, engine: Any, add_node: Callable, add_edge: Callable, known_ids: set[str]) -> dict[str, int]:
@@ -495,6 +523,18 @@ class MocCognitiveGraph:
     def _table_exists(self, name: str) -> bool:
         return self.db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (name,)).fetchone() is not None
 
+    def is_store_snapshot_current(self) -> bool:
+        """Detect Store corpus changes without mutating Store tables or scores."""
+        if not self._table_exists("moc_cognitive_meta"):
+            return False
+        stored = self.db.execute(
+            "SELECT value FROM moc_cognitive_meta WHERE key='store_snapshot_sha256'"
+        ).fetchone()
+        if stored is None:
+            return False
+        _count, current_digest = self.store_snapshot()
+        return str(stored["value"]) == current_digest
+
     @staticmethod
     def _object(value: Any) -> dict[str, Any]:
         try:
@@ -511,11 +551,19 @@ class MocCognitiveGraph:
             f"SELECT {column},COUNT(*) AS n FROM {table} GROUP BY {column} ORDER BY {column}")}
 
     def summary(self) -> dict[str, Any]:
+        meta = {
+            str(row["key"]): str(row["value"])
+            for row in self.db.execute("SELECT key,value FROM moc_cognitive_meta")
+        }
+        current_count, _current_digest = self.store_snapshot()
         return {"version": self.VERSION,
                 "node_count": int(self.db.execute("SELECT COUNT(*) FROM moc_cognitive_nodes").fetchone()[0]),
                 "edge_count": int(self.db.execute("SELECT COUNT(*) FROM moc_cognitive_edges").fetchone()[0]),
                 "nodes_by_type": self._counts("node_type"), "edges_by_relation": self._counts("relation"),
-                "policy": "separate_graph_provenance_required_no_automatic_truth_promotion"}
+                "store_record_count": current_count,
+                "store_snapshot_current": self.is_store_snapshot_current(),
+                "indexed_store_record_count": int(meta.get("store_record_count", "0")),
+                "policy": "store_v1.2_is_content_and_ranking_authority_graph_is_context_only"}
 
     def retrieve_subgraph(self, query: str, *, limit: int = 8, max_hops: int = 2,
                           domains: Iterable[str] | None = None,
