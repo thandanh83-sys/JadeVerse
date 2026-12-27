@@ -29,9 +29,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 749,
+    "fileCount": 750,
     "directoryCount": 107,
-    "referenceEdgeCount": 2250,
+    "referenceEdgeCount": 2256,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -43,7 +43,7 @@
       "documentation": 26,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
-      "root-or-configuration": 69,
+      "root-or-configuration": 70,
       "styles": 6,
       "tests": 125
     },
@@ -65,12 +65,12 @@
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
-      "system-configuration": 67,
+      "system-configuration": 68,
       "system-maintenance": 14,
       "verification": 125,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 749
+    "filesWithMocFootprint": 750
   },
   "directories": [
     {
@@ -8945,6 +8945,20 @@
       "sha256": "2ecaa248308af4d5e7de8f4cd68896688fa24ad48a1a2d837fc4103216bf83a5"
     },
     {
+      "id": "file:./moc/agent/education_knowledge_router.py",
+      "path": "./moc/agent/education_knowledge_router.py",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "py",
+      "bytes": 26419,
+      "sha256": "ca199915a165af7dc710d9a9c36be4b08c7bce366457c1df585f53ce83781b89"
+    },
+    {
       "id": "file:./moc/agent/evaluation.py",
       "path": "./moc/agent/evaluation.py",
       "category": "root-or-configuration",
@@ -9053,8 +9067,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 135721,
-      "sha256": "67f41f64b17b7a7dcc0b1750ea13fa141ff91cd5acee6c972ea8db4ac60171ac"
+      "bytes": 136113,
+      "sha256": "9e742fa9bec28fb459458b7424860158ac6c19db5f7b6e4ac5cd0f97489b14c4"
     },
     {
       "id": "file:./moc/agent/lower_secondary_curriculum.py",
@@ -23537,6 +23551,42 @@
       "to": "file:./moc/agent/server.py",
       "relation": "python-import",
       "specifier": "moc/agent/server.py"
+    },
+    {
+      "from": "file:./moc/agent/education_knowledge_router.py",
+      "to": "file:./moc/agent/lifelong_knowledge_curriculum.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/lifelong_knowledge_curriculum.py"
+    },
+    {
+      "from": "file:./moc/agent/education_knowledge_router.py",
+      "to": "file:./moc/agent/lower_secondary_curriculum.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/lower_secondary_curriculum.py"
+    },
+    {
+      "from": "file:./moc/agent/education_knowledge_router.py",
+      "to": "file:./moc/agent/preschool_curriculum.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/preschool_curriculum.py"
+    },
+    {
+      "from": "file:./moc/agent/education_knowledge_router.py",
+      "to": "file:./moc/agent/primary_curriculum.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/primary_curriculum.py"
+    },
+    {
+      "from": "file:./moc/agent/education_knowledge_router.py",
+      "to": "file:./moc/agent/university_curriculum.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/university_curriculum.py"
+    },
+    {
+      "from": "file:./moc/agent/education_knowledge_router.py",
+      "to": "file:./moc/agent/upper_secondary_curriculum.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/upper_secondary_curriculum.py"
     },
     {
       "from": "file:./moc/agent/human_cognition.py",
