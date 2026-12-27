@@ -77,3 +77,20 @@ def test_dispatch_chemistry_balancing():
     result = dispatch_computation("Cân bằng phương trình hóa học: H2 + O2 -> H2O")
     assert result["domain"] == "chemistry"
     assert result["result"]["status"] == "balanced"
+
+
+def test_tangent_special_angles_return_exact_values():
+    assert solve_trigonometry("tan", "45")["exact"] == "1"
+    assert solve_trigonometry("tan", "30")["exact"] == "sqrt(3)/3"
+
+
+def test_trigonometry_and_speed_are_reachable_from_natural_language():
+    trig = dispatch_computation("Tính sin 30°")
+    assert trig["status"] == "completed"
+    assert trig["domain"] == "trigonometry"
+    assert trig["result"]["exact"] == "1/2"
+
+    speed = dispatch_computation("Tốc độ 120 m trong 2 s")
+    assert speed["status"] == "completed"
+    assert speed["domain"] == "physics"
+    assert speed["result"]["value"]["exact"] == "60"
