@@ -64,7 +64,7 @@ A separate adaptation note maps component boundaries, typed interfaces, command 
 ## Cognitive attention and evidence-gap audit
 
 - Curiosity v2 compares explicitly requested structural facets with fields actually present in retrieved source records.
-- Author, historical context and form are reported only when explicit source metadata exists; text status is checked from body/text metadata; comparison requires two distinct retrieved identities.
+- Author, historical context and form require non-placeholder explicit source metadata; text status requires an explicit status field (body presence alone does not prove completeness); comparison requires two distinct canonical work IDs.
 - Theme and imagery remain unassessed rather than guessed because no independent semantic validator is established.
 - Missing facets produce bounded research questions; this stage does not search externally, alter source data, or promote metadata into semantic proof.
 

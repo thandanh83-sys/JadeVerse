@@ -6896,8 +6896,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 6930,
-      "sha256": "c3ce8a871a97f50383d012fc795b959bcd1247f8e91dfa2cd7b8cab37d1c08ca"
+      "bytes": 6971,
+      "sha256": "91b14b028c6658387d2bf2f88961415003217e24aaa74e7516db4ef7d4fb7a5d"
     },
     {
       "id": "file:./docs/MOC-SPACEFLIGHT-PATTERN-ADAPTATION.md",
@@ -6924,8 +6924,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 11891,
-      "sha256": "02065a705eb74795c6c8ea4ac33e672ef8f9379777e1203d7bed5fa5b1039c0c"
+      "bytes": 12028,
+      "sha256": "de97702f12bcb6ddee26b853fb81eabd7cb661e6eb59336d02460f97c1f9cb80"
     },
     {
       "id": "file:./docs/MOC_PERSONALITY_CHARTER.md",
@@ -9151,8 +9151,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 37452,
-      "sha256": "e22512d783bdf52b36bde18f9b1e6643dca78687ed3f5f3cba9f142a7b586865"
+      "bytes": 38306,
+      "sha256": "92acc174280d3c9be1bbae61c4a4a97265780df2c79a4e5fd3399cf5195bba16"
     },
     {
       "id": "file:./moc/agent/input_contract.py",
@@ -11447,8 +11447,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 21563,
-      "sha256": "a8216fff012f1b56778befc13f731bf0298096f49556851d36a9bab659a63aa8"
+      "bytes": 22442,
+      "sha256": "0d943b5bdae8690e7eb490e4ef78b4cc87be115cad1d53578f7489fb0ea9b7a4"
     },
     {
       "id": "file:./tests/test_moc_input_contract_parity.py",

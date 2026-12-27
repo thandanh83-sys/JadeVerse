@@ -140,6 +140,10 @@ class CognitiveOrchestratorTests(unittest.TestCase):
             manifest["invariants"],
         )
         self.assertEqual(manifest["authority"]["semantic_entailment"], "not_proven")
+        self.assertEqual(
+            manifest["components"]["curiosity_gap_detection"],
+            "human_cognition.CuriosityEngine.assess_requested_facets",
+        )
         self.assertIn("one_dispatch_owner", manifest["invariants"])
 
     def test_computation_dispatch_routes_math_and_preserves_literary_lane(self):
@@ -170,6 +174,19 @@ class CognitiveOrchestratorTests(unittest.TestCase):
         self.assertIn("b", result["deduction"]["facts"])
         self.assertEqual(result["calculations"][0]["exact"], "42")
         self.assertEqual(result["equations"][0]["exact"], "5")
+
+    def test_curiosity_facet_audit_is_delegated_without_semantic_promotion(self):
+        result = self.orchestrator.explore(
+            {"requested_facets": ["author", "theme"]},
+            {"status": "structurally_ready"},
+            [{"id": "work-1", "body": "Văn bản."}],
+        )
+        self.assertEqual(result["facet_assessment"]["author"]["status"], "missing_metadata")
+        self.assertEqual(
+            result["facet_assessment"]["theme"]["status"],
+            "not_semantically_assessed",
+        )
+        self.assertTrue(result["semantic_facets_are_not_auto_verified"])
 
     def test_graph_context_and_reasoning_are_delegated(self):
         retrieved = self.orchestrator.retrieve_graph("đạo hàm", limit=4, max_hops=1)
