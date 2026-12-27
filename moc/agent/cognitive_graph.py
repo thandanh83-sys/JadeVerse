@@ -246,6 +246,56 @@ class MocCognitiveGraph:
                     totals["domains"] += 1
                 if domain:
                     add_edge(domain_id, uid, "domain_contains_unit", status="verified")
+                # Promote only explicitly structured curriculum fields into typed subnodes.
+                structured_fields = (
+                    ("topics", "concept", "unit_covers_concept", True),
+                    ("concepts", "concept", "unit_covers_concept", True),
+                    ("learning_outcomes", "learning_outcome", "unit_declares_outcome", False),
+                    ("learning_objectives", "learning_objective", "unit_declares_objective", False),
+                    ("objective", "learning_objective", "unit_declares_objective", False),
+                    ("example", "example", "unit_has_example", False),
+                    ("examples", "example", "unit_has_example", False),
+                    ("practice", "learning_activity", "unit_has_activity", False),
+                    ("task", "learning_activity", "unit_has_activity", False),
+                    ("check_question", "assessment_question", "unit_has_assessment", False),
+                    ("check", "assessment_question", "unit_has_assessment", False),
+                    ("explanation", "explanatory_note", "unit_has_explanation", False),
+                    ("guide", "explanatory_note", "unit_has_explanation", False),
+                )
+                for field_name, child_type, relation, canonical_concept in structured_fields:
+                    raw_values = item.get(field_name)
+                    if raw_values is None:
+                        continue
+                    values = raw_values if isinstance(raw_values, list) else [raw_values]
+                    for position, raw_value in enumerate(values):
+                        if isinstance(raw_value, Mapping):
+                            child_label = self._first(raw_value, "label", "name", "title", "text", "description")
+                            child_content = dict(raw_value)
+                        else:
+                            child_label = str(raw_value or "").strip()
+                            child_content = {"value": child_label}
+                        if not child_label:
+                            continue
+                        if canonical_concept:
+                            canonical_key = " ".join(sorted(self._tokens(child_label))) or child_label.casefold()
+                            child_id = "concept:" + hashlib.sha256(canonical_key.encode("utf-8")).hexdigest()[:20]
+                            if child_id not in known_ids:
+                                add_node(child_id, "concept", child_label, domain="cross_domain",
+                                         status="catalogued",
+                                         content={"canonical_key": canonical_key},
+                                         provenance={"source": "explicit_curriculum_concept"})
+                        else:
+                            identity = self._json([key, ident, field_name, position, child_label])
+                            child_id = "curriculum:" + key + ":" + child_type + ":" + hashlib.sha256(
+                                identity.encode("utf-8")).hexdigest()[:20]
+                            add_node(child_id, child_type, child_label, domain=key, stage=stage or None,
+                                     status="catalogued",
+                                     content={"source_unit": ident, "source_field": field_name,
+                                              "value": child_content},
+                                     provenance={"source": f"{unit_method}()", "field": field_name})
+                        add_edge(uid, child_id, relation, status="verified",
+                                 provenance={"source": f"{unit_method}()", "unit_id": ident,
+                                             "field": field_name, "position": position})
                 totals["units"] += 1
         return dict(totals)
 
