@@ -5,7 +5,7 @@ from moc.agent.probabilistic_algorithms import (
     beta_binomial_posterior,
 )
 from moc.agent.evidence_algorithms import (
-    LikelihoodSignal, fuse_likelihood_signals, reciprocal_rank_fusion,
+    LikelihoodSignal, fuse_likelihood_signals, reciprocal_rank_fusion,\n    assess_evidence_coverage, detect_claim_polarity_conflicts,
 )
 from moc.agent.uncertainty_algorithms import (
     binary_entropy, brier_score, monte_carlo_summary, wilson_interval,
@@ -54,6 +54,18 @@ class ProbabilityAlgorithmTests(unittest.TestCase):
         self.assertEqual(result["selected_signal_count"], 2)
         self.assertEqual(result["selected_evidence_ids"], ["a", "c"])
         self.assertFalse(result["calibrated"])
+
+    def test_evidence_coverage_and_conflict_detection(self):
+        coverage = assess_evidence_coverage(["c1", "c2"], {"c1": ["e1", "e1"]})
+        self.assertEqual(coverage["coverage_ratio"], 0.5)
+        self.assertFalse(coverage["semantic_entailment_verified"])
+        conflicts = detect_claim_polarity_conflicts([
+            {"claim_id": "c1", "evidence_id": "e1", "source_family": "book-a", "polarity": "support"},
+            {"claim_id": "c1", "evidence_id": "e2", "source_family": "book-b", "polarity": "refute"},
+            {"claim_id": "c1", "evidence_id": "e3", "source_family": "book-b", "polarity": "refute"},
+        ])
+        self.assertEqual(conflicts["independent_conflict_count"], 1)
+        self.assertFalse(conflicts["truth_decided"])
 
     def test_reciprocal_rank_fusion(self):
         result = reciprocal_rank_fusion([["a", "b"], ["b", "c"]], k=1)
