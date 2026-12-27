@@ -6924,8 +6924,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 10329,
-      "sha256": "b6717484851b1f30a905c8024707702a23084c830039d76e7b600955052325bd"
+      "bytes": 10987,
+      "sha256": "ecf37546ac033e3a232aa53e2067920d08e7d44c324680eafef79ae501def4d4"
     },
     {
       "id": "file:./docs/MOC_PERSONALITY_CHARTER.md",
@@ -11251,8 +11251,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 9389,
-      "sha256": "a3822a181984be39878b3f1383e8c7af90aaa81701626378df6b67709fd99362"
+      "bytes": 9294,
+      "sha256": "2e0b6fd70561aa037d52bc024cf5bf2abcfadada8073ffe41aee61cfa639b0cd"
     },
     {
       "id": "file:./tests/test_moc_cognitive_reasoning.py",
