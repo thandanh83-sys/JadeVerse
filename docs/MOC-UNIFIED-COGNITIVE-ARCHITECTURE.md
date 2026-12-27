@@ -113,7 +113,7 @@ A passing structural test suite does not establish semantic truth, complete worl
 
 ## 10. Change control
 
-1. Keep Store v1.2 frozen.
+1. Keep storage and retrieval implementations replaceable behind stable contracts.
 2. Route new Python cognitive stages through `CognitiveOrchestrator`.
 3. Add a contract and regression test before connecting a new component.
 4. Preserve source text, canonical IDs, provenance, rights and domain boundaries.
