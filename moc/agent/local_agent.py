@@ -43,6 +43,7 @@ from .system_graph import MocSystemGraph
 from .cognitive_graph import MocCognitiveGraph
 from .cognitive_reasoning import MocCognitiveReasoner
 from .cognitive_orchestrator import CognitiveOrchestrator
+from .body_system import MocBody
 from .system_graph_3d import export_system_graph_3d as _export_system_graph_3d
 
 
@@ -2211,6 +2212,8 @@ class MocLocalAgent:
         self.untrusted_content_scanner = UntrustedContentScanner()
         self.tool_invocation_policy = ToolInvocationPolicy()
         self.tool_gateway = ToolGateway(self, self.tool_invocation_policy)
+        # One functional body coordinates existing organs; it owns no duplicate brain or store.
+        self.body = MocBody(self)
 
     def reflect_repository(self, root: str | Path = ".") -> dict[str, Any]:
         """Index the tracked repository, then reflect over every indexed file."""
@@ -2327,7 +2330,7 @@ class MocLocalAgent:
         self, tool_name: str, arguments: dict[str, Any], impact: str = "read"
     ) -> dict[str, Any]:
         """Invoke one allowlisted local tool through the deny-by-default gateway."""
-        return self.tool_gateway.invoke(tool_name, arguments, impact)
+        return self.body.reach(tool_name, arguments, impact)
 
     def list_security_skills(self) -> list[dict[str, str]]:
         """List Mộc-owned internal defensive capabilities."""
@@ -2935,7 +2938,8 @@ class MocLocalAgent:
             raise ValueError("MOC_INPUT_TOO_LONG: maximum 5000 Unicode code points")
         query = original_query.strip()
         evidence_records: list[dict[str, Any]] = []
-        perception_frame = self.cognition.perceive(original_query)
+        body_input = self.body.sense(original_query)
+        perception_frame = body_input["perception"]
         memory_snapshot = self.cognition.memory_snapshot(self.store)
         learning_snapshot = self.cognition.learning_audit(self.store)
         development_snapshot = self.cognition.development_snapshot()
@@ -2948,7 +2952,7 @@ class MocLocalAgent:
         cognitive_evidence_state: dict[str, Any] = {"status": "empty"}
         if not query:
             raise ValueError("Câu hỏi không được để trống")
-        query_inspection = self.untrusted_content_scanner.inspect(query)
+        query_inspection = body_input["security"]
         computation_route = (
             None if query_inspection.suspicious
             else self.cognition.dispatch_query(query)
@@ -3012,11 +3016,11 @@ class MocLocalAgent:
                 intent, semantic_frame, memory_snapshot,
                 self.store.get_preference("response_style", "balanced"),
             )
-            cognitive_plan = self.cognition.plan(
+            cognitive_plan = self.body.plan(
                 input_request["retrieval_query"], intent, max_evidence=8
             )
             input_request["cognitive_plan"] = cognitive_plan
-            graph_activation = self.cognitive_graph_retrieve(
+            graph_activation = self.body.navigate(
                 input_request["retrieval_query"], limit=5, max_hops=2,
                 domains=["literature"],
             )
@@ -3395,8 +3399,18 @@ class MocLocalAgent:
     def stats(self) -> dict[str, int]:
         return self.store.stats()
 
+    def body_report(self) -> dict[str, Any]:
+        """Return the functional software-body map and live component wiring."""
+        return self.body.snapshot()
+
     def self_model_report(self) -> dict[str, Any]:
-        return {**self.cognition.self_model(), "language_profile": self.language_tutor.profile(), "vietnamese_writing_profile": self.vietnamese_writer.profile(), "speech_profile": self.speech_development.profile()}
+        return {
+            **self.cognition.self_model(),
+            "language_profile": self.language_tutor.profile(),
+            "vietnamese_writing_profile": self.vietnamese_writer.profile(),
+            "speech_profile": self.speech_development.profile(),
+            "body": self.body_report(),
+        }
 
     def memory_audit_report(self) -> dict[str, Any]:
         return self.cognition.memory_audit(self.store)
