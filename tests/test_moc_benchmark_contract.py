@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 
 from tools.validate_moc_benchmark import validate_benchmark_rows, review_digest
+from tools.review_moc_benchmark import review_rows
 
 
 class MocBenchmarkContractTests(unittest.TestCase):
@@ -139,6 +140,43 @@ class MocBenchmarkContractTests(unittest.TestCase):
             rows, self.root, expected_total=1, expected_distribution={"lookup": 1}
         )
         self.assertIn("review_timestamp_missing_timezone", {x["code"] for x in report["errors"]})
+
+
+    def test_moc_critic_approves_only_a_complete_draft(self):
+        draft = [{
+            "query_id": "critic-case",
+            "query": "Truy vấn không có dữ liệu",
+            "category": "lookup",
+            "evidence_mode": "record",
+            "relevant_records": [],
+            "forbidden_record_ids": [],
+            "expect_abstain": True,
+            "acceptance": "Mộc must abstain without source evidence.",
+            "generator": "moc-case-generator-v1",
+        }]
+        reviewed, report = review_rows(draft, self.root)
+        self.assertTrue(report["ok"], report["errors"])
+        self.assertEqual(report["approved_case_count"], 1)
+        self.assertEqual(reviewed[0]["review_status"], "moc_approved")
+        self.assertEqual(reviewed[0]["reviewer"], "moc-benchmark-critic")
+        self.assertNotEqual(reviewed[0]["generator"], reviewed[0]["reviewer"])
+
+    def test_moc_critic_rejects_incomplete_draft(self):
+        draft = [{
+            "query_id": "critic-bad-case",
+            "query": "Truy vấn không có dữ liệu",
+            "category": "lookup",
+            "evidence_mode": "record",
+            "relevant_records": [],
+            "forbidden_record_ids": [],
+            "expect_abstain": True,
+            "generator": "moc-case-generator-v1",
+        }]
+        reviewed, report = review_rows(draft, self.root)
+        self.assertFalse(report["ok"])
+        self.assertEqual(report["approved_case_count"], 0)
+        self.assertEqual(report["rejected_case_count"], 1)
+        self.assertEqual(reviewed[0]["review_status"], "moc_rejected")
 
 if __name__ == "__main__":
     unittest.main()
