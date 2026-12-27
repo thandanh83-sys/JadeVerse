@@ -26,6 +26,7 @@ def inspect_unicode(text: str) -> dict[str, object]:
         "replacement_characters": replacement,
         "nul_characters": nul,
         "suspicious_controls": suspicious_controls,
+        "format_controls": format_controls,
         "valid_utf8_encoding": _encodable(value),
     }
 
