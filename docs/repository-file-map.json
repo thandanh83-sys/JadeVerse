@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 756,
     "directoryCount": 107,
-    "referenceEdgeCount": 2279,
+    "referenceEdgeCount": 2276,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -8913,8 +8913,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 10482,
-      "sha256": "4af52c2b2784cc436030ec7f7e1e2edb08bfb85a63db30f25f0ff6795c139132"
+      "bytes": 10712,
+      "sha256": "2d66b18e33eb76941cb166f9f601d091cf8ebf443c98d8f811097f7ce8866dc1"
     },
     {
       "id": "file:./moc/agent/cognitive_reasoning.py",
@@ -9109,8 +9109,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 161045,
-      "sha256": "9cafef4a846c93c4ad04fe13393ec76945b1bb4cdc69e66c626e0dae81b0b0bc"
+      "bytes": 160492,
+      "sha256": "54805c341b76ac4bca3c69e451f555aca22f05ffc16e60a645d28740f6f814c4"
     },
     {
       "id": "file:./moc/agent/lower_secondary_curriculum.py",
@@ -23794,18 +23794,6 @@
     },
     {
       "from": "file:./moc/agent/local_agent.py",
-      "to": "file:./moc/agent/brain.py",
-      "relation": "python-import",
-      "specifier": "moc/agent/brain.py"
-    },
-    {
-      "from": "file:./moc/agent/local_agent.py",
-      "to": "file:./moc/agent/cognitive_core.py",
-      "relation": "python-import",
-      "specifier": "moc/agent/cognitive_core.py"
-    },
-    {
-      "from": "file:./moc/agent/local_agent.py",
       "to": "file:./moc/agent/cognitive_graph.py",
       "relation": "python-import",
       "specifier": "moc/agent/cognitive_graph.py"
@@ -23827,12 +23815,6 @@
       "to": "file:./moc/agent/development.py",
       "relation": "python-import",
       "specifier": "moc/agent/development.py"
-    },
-    {
-      "from": "file:./moc/agent/local_agent.py",
-      "to": "file:./moc/agent/developmental_cognition.py",
-      "relation": "python-import",
-      "specifier": "moc/agent/developmental_cognition.py"
     },
     {
       "from": "file:./moc/agent/local_agent.py",
