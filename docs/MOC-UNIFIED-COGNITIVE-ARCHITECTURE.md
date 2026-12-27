@@ -35,6 +35,28 @@ These are execution adapters for one logical Mộc identity, not separate person
 
 The specialized modules remain independently testable. They are implementation components, not separate agents, model identities or independent answer generators.
 
+## 2A. Functional software body
+
+The Python runtime now exposes a non-physical functional body through `moc/agent/body_system.py`. `MocBody` is a thin coordination adapter over existing organs; it is not a second brain, a 2D/3D avatar, HTML UI, or a physical robot.
+
+| Region | Existing runtime components | Actual responsibility |
+|---|---|---|
+| Head | `BrainEngine`, `CognitiveOrchestrator`, `CognitiveCore`, `MocCognitiveReasoner` | Central cognition, planning policy and evidence-bounded decisions |
+| Torso | `MocLocalAgent`, `LocalStore`, `CognitiveOrchestrator` | Request coordination, persistence and subsystem integration |
+| Senses | `PerceptionEngine`, `IntentEngine`, `UntrustedContentScanner`, input contract | Receive and classify text input; inspect untrusted content |
+| Left/right arms | `ToolGateway`, `SecuritySkillRegistry`, `ToolInvocationPolicy` | Read approved local records and run bounded defensive checks; no arbitrary shell or write access |
+| Left/right legs | `CognitiveCore.plan`, `MocCognitiveGraph`, `MocCognitiveReasoner`, `EducationKnowledgeRouter` | Navigate verified knowledge relationships and move through bounded task plans |
+| Hands | `TextComposer`, `VietnameseWritingEngine`, `OutputAttestor` | Compose, normalize and attest output |
+| Organs | `MemoryModel`, `DevelopmentLedger`, `DevelopmentalSystem`, curricula and language engines | Maintain episodic context, learning progress and separate educational knowledge |
+| Skin | rights policy, evidence validation and security policy | Enforce source, rights, evidence-lane and tool boundaries |
+| Nervous system | versioned input/evidence/attestation contracts and local bridge | Carry typed signals between stages; Browser/PWA and Python remain separate execution adapters |
+
+The body is active in the Python request path: `sense()` performs perception and untrusted-input inspection; `plan()` uses the canonical bounded planner; `navigate()` calls verified-only graph retrieval; `reach()` routes every tool call through the deny-by-default gateway. `MocLocalAgent.ask()` remains the single answer pipeline. The body report exposes live wiring through `body_report()` and `python -m moc.agent --body-profile`.
+
+The current body supports text-only sensing and local software actions. Image/audio/video perception, physical movement, independent browser/Python process unification and unrestricted side effects are not implemented. A reported `integrated` state means the listed Python organs are wired; it does not claim biological embodiment or cross-runtime process unity.
+
+
+
 ## 3. Authority and data-lane boundaries
 
 | Lane | Canonical authority | Allowed use |
