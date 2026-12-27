@@ -2149,6 +2149,8 @@ class MocLocalAgent:
         self.vietnamese_writer = VietnameseWritingEngine()
         # Mộc's own staged text-expression curriculum; separate from literary evidence.
         self.speech_development = SpeechDevelopmentEngine(self.store.db)
+        self.cognitive_graph = MocCognitiveGraph(self.store.db)
+        self.cognitive_graph.rebuild(self.speech_development)
         self.security_policy = LiteraryOnlyPolicy()
         self.output_attestor = OutputAttestor()
         self.security_skill_registry = SecuritySkillRegistry(attestor=self.output_attestor)
@@ -2165,26 +2167,28 @@ class MocLocalAgent:
 
     def rebuild_system_graph(self, root: str | Path = ".") -> dict[str, Any]:
         """Build Mộc's repository/data/capability graph outside Store v1.2."""
-        return MocSystemGraph(self.store.db).rebuild(root)
+        report = MocSystemGraph(self.store.db).rebuild(root)
+        report["cognitive_graph"] = self.rebuild_cognitive_graph()
+        return report
 
     def rebuild_cognitive_graph(self) -> dict[str, Any]:
         """Build the cross-domain symbolic brain graph from existing local sources."""
-        return MocCognitiveGraph(self.store.db).rebuild(self.speech_development)
+        return self.cognitive_graph.rebuild(self.speech_development)
 
     def cognitive_graph_summary(self) -> dict[str, Any]:
-        return MocCognitiveGraph(self.store.db).summary()
+        return self.cognitive_graph.summary()
 
     def cognitive_graph_retrieve(self, query: str, *, limit: int = 8,
                                  max_hops: int = 2,
                                  domains: list[str] | None = None,
                                  include_unverified: bool = False) -> dict[str, Any]:
-        return MocCognitiveGraph(self.store.db).retrieve_subgraph(
+        return self.cognitive_graph.retrieve_subgraph(
             query, limit=limit, max_hops=max_hops, domains=domains,
             include_unverified=include_unverified,
         )
 
     def export_cognitive_graph(self, destination: str | Path) -> dict[str, Any]:
-        return MocCognitiveGraph(self.store.db).export(str(destination))
+        return self.cognitive_graph.export(str(destination))
 
     def system_graph_summary(self) -> dict[str, Any]:
         return MocSystemGraph(self.store.db).summary()
@@ -2272,10 +2276,14 @@ class MocLocalAgent:
     def ingest(
         self, corpus_path: str | Path, source_root: str | Path | None = None
     ) -> dict[str, int]:
-        return self.store.ingest_jsonl(corpus_path, source_root=source_root)
+        report = self.store.ingest_jsonl(corpus_path, source_root=source_root)
+        self.rebuild_cognitive_graph()
+        return report
 
     def ingest_all(self, data_root: str | Path = "data") -> dict[str, int]:
-        return self.store.ingest_directory(data_root)
+        report = self.store.ingest_directory(data_root)
+        self.rebuild_cognitive_graph()
+        return report
 
     def ingest_repository(self, repository_root: str | Path = ".") -> dict[str, int]:
         return self.store.ingest_repository(repository_root)
@@ -2360,6 +2368,19 @@ class MocLocalAgent:
                 input_request["retrieval_query"], intent, max_evidence=8
             )
             input_request["cognitive_plan"] = cognitive_plan
+            graph_activation = self.cognitive_graph_retrieve(
+                input_request["retrieval_query"], limit=5, max_hops=2,
+                domains=["literature"],
+            )
+            input_request["cognitive_graph_activation"] = {
+                "version": graph_activation.get("version"),
+                "status": graph_activation.get("status"),
+                "seed_ids": graph_activation.get("seeds", []),
+                "activated_node_ids": [item.get("node_id") for item in graph_activation.get("nodes", [])],
+                "activated_edge_count": len(graph_activation.get("edges", [])),
+                "unverified_edges_included": False,
+                "role": "symbolic_attention_context_only_not_evidence",
+            }
             gateway_result = self.invoke_tool(
                 "search_literary_corpus",
                 {"query": input_request["retrieval_query"], "limit": 8},
