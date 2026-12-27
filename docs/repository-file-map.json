@@ -9361,8 +9361,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 5389,
-      "sha256": "4f4545fa32312b5f7fdffc6b065455049f9e2efa942cbc0bf82f562ef44553f6"
+      "bytes": 5397,
+      "sha256": "068375e79b11bdd0b7402d44f182fd051ee6b5f96d042c1e84c9a0b160fb1dd0"
     },
     {
       "id": "file:./moc/agent/repository_reflection.py",
@@ -11153,8 +11153,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 3924,
-      "sha256": "10cbc057ceb64620880bc3de2bff9e992cdf70a9a7ba2770f9edcb54d62d0bbf"
+      "bytes": 3928,
+      "sha256": "1c440627c2ce78f16436a50577fdd989848976adb526b2f5c355284a7d78085f"
     },
     {
       "id": "file:./tests/test_moc_architecture_audit.py",
