@@ -54,7 +54,7 @@ class CognitiveAlgorithmTests(unittest.TestCase):
                 Rule("r2", ("b",), "c"),
             ],
         )
-        self.assertEqual(result["derived"], {"c": "r1"})
+        self.assertEqual(result["derived"], {"c": ["r1", "r2"]})
         self.assertEqual(result["derivation_sources"], {"c": ["r1", "r2"]})
         self.assertEqual(len(result["trace"]), 2)
         self.assertTrue(result["complete"])
