@@ -36,6 +36,12 @@ class FakeDevelopment:
     def report(self):
         return {"status": "ok"}
 
+    def learning_plan(self):
+        return {"status": "plan"}
+
+    def review_milestone(self, milestone_id, decision, **kwargs):
+        return {"milestone_id": milestone_id, "decision": decision, **kwargs}
+
 
 class FakeDevelopmental:
     def audit(self):
@@ -52,6 +58,18 @@ class FakeDevelopmental:
 
     def research_plan(self, curiosity, evidence_ids):
         return {"evidence_ids": list(evidence_ids)}
+
+    def set_personality(self, changes, reviewer):
+        return {"changes": changes, "reviewer": reviewer}
+
+    def propose_learning(self, title, observation, tests, rollback):
+        return {"title": title, "tests": tests}
+
+    def review_learning(self, proposal_id, decision, reviewer, note):
+        return {"proposal_id": proposal_id, "decision": decision}
+
+    def learning_proposals(self):
+        return [{"proposal_id": 1}]
 
 
 class FakeEducationRouter:
@@ -112,6 +130,12 @@ class CognitiveOrchestratorTests(unittest.TestCase):
         self.assertEqual(self.orchestrator.record_developmental_cycle({}, "reviewed", 2)["cycles_completed"], 2)
         self.assertEqual(self.orchestrator.record_turn("q", "lookup", "ok", [], 7)["turn_id"], 7)
         self.assertEqual(self.orchestrator.research_plan({}, ["r1"])["evidence_ids"], ["r1"])
+        self.assertEqual(self.orchestrator.development_learning_plan()["status"], "plan")
+        self.assertEqual(self.orchestrator.review_development_milestone("m1", "approve")["decision"], "approve")
+        self.assertEqual(self.orchestrator.set_personality_profile({"voice": "formal"}, reviewer="mentor")["reviewer"], "mentor")
+        self.assertEqual(self.orchestrator.propose_learning_change("p", "o", ["t"], "r")["tests"], ["t"])
+        self.assertEqual(self.orchestrator.review_learning_change(1, "approve", reviewer="mentor", note="reviewed")["proposal_id"], 1)
+        self.assertEqual(self.orchestrator.learning_proposals()[0]["proposal_id"], 1)
 
     def test_brain_state_uses_shared_learning_profiles(self):
         state = self.orchestrator.brain_state(
