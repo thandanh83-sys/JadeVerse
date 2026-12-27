@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 778,
     "directoryCount": 107,
-    "referenceEdgeCount": 2291,
+    "referenceEdgeCount": 2287,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -6840,8 +6840,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 6385,
-      "sha256": "664450bfaf90ce6eaff3080c2ea58c7319c5315c4c51adacc812fa4fee60b7df"
+      "bytes": 5193,
+      "sha256": "c3a10b5c30125e914ba5a4a3770f7f8f3be7093ff3cd13c12e25bc39e4139df0"
     },
     {
       "id": "file:./docs/MOC-CONFIDENCE-AND-COGNITIVE-GATES.md",
@@ -9179,8 +9179,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 997,
-      "sha256": "e7f2d5466555a3408aac7a7ff7bc29759f5e468d239068b24aa40bc6c6e6d32b"
+      "bytes": 2985,
+      "sha256": "3b5818330f0e862e734f99bb6bda1909963808cea94a3eca60aaa465d4dff177"
     },
     {
       "id": "file:./moc/agent/lifelong_knowledge_curriculum.py",
@@ -21351,30 +21351,6 @@
       "to": "file:./tests/native-workflow-toolkit.test.mjs",
       "relation": "markdown-code-path",
       "specifier": "tests/native-workflow-toolkit.test.mjs"
-    },
-    {
-      "from": "file:./docs/MOC-ALGORITHM-FOUNDATION.md",
-      "to": "file:./tests/test_moc_algorithm_families.py",
-      "relation": "markdown-code-path",
-      "specifier": "tests/test_moc_algorithm_families.py"
-    },
-    {
-      "from": "file:./docs/MOC-ALGORITHM-FOUNDATION.md",
-      "to": "file:./tests/test_moc_algorithm_foundation.py",
-      "relation": "markdown-code-path",
-      "specifier": "tests/test_moc_algorithm_foundation.py"
-    },
-    {
-      "from": "file:./docs/MOC-ALGORITHM-FOUNDATION.md",
-      "to": "file:./tests/test_moc_extended_algorithms.py",
-      "relation": "markdown-code-path",
-      "specifier": "tests/test_moc_extended_algorithms.py"
-    },
-    {
-      "from": "file:./docs/MOC-ALGORITHM-FOUNDATION.md",
-      "to": "file:./tests/test_moc_probability_algorithms.py",
-      "relation": "markdown-code-path",
-      "specifier": "tests/test_moc_probability_algorithms.py"
     },
     {
       "from": "file:./docs/MOC-CONFIDENCE-AND-COGNITIVE-GATES.md",
