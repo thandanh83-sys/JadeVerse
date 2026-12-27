@@ -43,6 +43,27 @@ class MocLocalAgentTests(unittest.TestCase):
         self.assertEqual(learning["speech"]["stage"], "babble")
         self.assertFalse(learning["learning_is_literary_evidence"])
 
+    def test_local_ask_routes_explicit_computation_through_cognitive_core(self):
+        arithmetic = self.agent.ask("Tính 12 cộng 8 nhân 3")
+        self.assertEqual(arithmetic.intent, "calculation")
+        self.assertEqual(arithmetic.answer, "Kết quả chính xác: 36.")
+        self.assertTrue(arithmetic.verified)
+        self.assertEqual(arithmetic.evidence_ids, [])
+        self.assertEqual(
+            arithmetic.reasoning_trace["evidence_lane"],
+            "deterministic_computation_not_literary_evidence",
+        )
+
+        equation = self.agent.ask("Giải phương trình 2x + 3 = 7")
+        self.assertEqual(equation.answer, "Nghiệm duy nhất: x = 2.")
+        self.assertEqual(equation.reasoning_trace["computation"]["route"], "linear_equation")
+
+    def test_local_ask_abstains_on_unsupported_computation(self):
+        result = self.agent.ask("Giải phương trình x*x = 9")
+        self.assertEqual(result.intent, "computation_unsupported")
+        self.assertEqual(result.confidence, 0.0)
+        self.assertIn("chỉ xử lý số học tường minh", result.answer)
+
     def test_speech_development_is_exposed_by_local_agent(self):
         profile = self.agent.speech_profile()
         lesson = self.agent.speech_lesson()
