@@ -146,6 +146,7 @@ def _build_moc_intelligence_graph(repository_root: str | Path) -> dict[str, Any]
             "license": item.get("license"),
         })
         add_edge(family_id, "skill:" + skill_id, "contains_skill")
+        add_edge("skill:" + skill_id, "stage:output", "skill_result_to_output_review")
 
     security_root = root / "moc/agent/security_skills"
     security_handler = root / "moc/agent/security.py"
@@ -161,6 +162,7 @@ def _build_moc_intelligence_graph(repository_root: str | Path) -> dict[str, Any]
                          "activation_status": "native-defensive-handler" if security_handler.is_file() else "reference-only",
                      })
             add_edge("stage:skills", "security-skill:" + security_id, "registers_defensive_skill")
+            add_edge("security-skill:" + security_id, "stage:output", "security_result_to_output_review")
             security_skill_count += 1
 
     return {
