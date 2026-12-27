@@ -42,6 +42,7 @@ from .developmental_system import DevelopmentalSystem
 from .brain import BrainEngine
 from .developmental_cognition import DevelopmentalCognitionEngine
 from .language_development import VietnameseAlphabetTutor
+from .vietnamese_writing import VietnameseWritingEngine
 from .speech_development import SpeechDevelopmentEngine
 from .repository_reflection import RepositoryReflectionEngine
 
@@ -2141,6 +2142,8 @@ class MocLocalAgent:
         self.developmental = DevelopmentalSystem(self.store.db)
         # Conversational literacy tutor is separate from literary evidence and Store v1.2.
         self.language_tutor = VietnameseAlphabetTutor()
+        # Display-text integrity is separate from accent-folded retrieval normalization.
+        self.vietnamese_writer = VietnameseWritingEngine()
         # Mộc's own staged text-expression curriculum; separate from literary evidence.
         self.speech_development = SpeechDevelopmentEngine(self.store.db)
         self.security_policy = LiteraryOnlyPolicy()
@@ -2190,6 +2193,15 @@ class MocLocalAgent:
 
     def language_check_letter(self, letter: str, learner_answer: str) -> dict[str, Any]:
         return self.language_tutor.check_letter(letter, learner_answer)
+
+    def vietnamese_writing_profile(self) -> dict[str, Any]:
+        return self.vietnamese_writer.profile()
+
+    def inspect_vietnamese_text(self, text: str) -> dict[str, Any]:
+        return self.vietnamese_writer.inspect(text)
+
+    def prepare_vietnamese_output(self, text: str) -> dict[str, Any]:
+        return self.vietnamese_writer.prepare_output(text)
 
     def speech_profile(self) -> dict[str, Any]:
         """Return Mộc's current, human-reviewed speech-development stage."""
@@ -2596,6 +2608,37 @@ class MocLocalAgent:
                  "cycles": developmental_cognition.get("cycles_completed", 0),
                  "decision": developmental_cognition.get("decision", "unknown")},
             ])
+        # Normalize the final display text before attestation and persistence.
+        # Search normalization elsewhere intentionally folds accents for retrieval only.
+        writing_report = self.vietnamese_writer.prepare_output(result.answer)
+        result.answer = writing_report["output_text"]
+        if writing_report["blocked"]:
+            result.intent = "text_integrity_warning"
+            result.evidence_ids = []
+            result.source_urls = []
+            result.evidence_sources = []
+            result.confidence = 0.0
+            result.evidence_contract = {
+                "version": "moc.evidence.v1",
+                "status": "empty",
+                "selectedIds": [],
+                "items": [],
+            }
+            result.claim_evidence_contract = {
+                "version": "moc.claim-evidence.v1",
+                "status": "empty",
+                "claims": [],
+                "supported_count": 0,
+                "derived_count": 0,
+                "unmapped_count": 0,
+            }
+        result.reasoning_trace["vietnamese_text_integrity"] = {
+            "version": writing_report["version"],
+            "status": writing_report["status"],
+            "blocked": writing_report["blocked"],
+            "issue_codes": [issue["code"] for issue in writing_report["issues"]],
+            "spelling_candidates": writing_report["spelling_candidates"],
+        }
         request_id = secrets.token_urlsafe(12)
         attestation = self.output_attestor.issue_and_verify(
             result.answer,
@@ -2631,7 +2674,7 @@ class MocLocalAgent:
         return self.store.stats()
 
     def self_model_report(self) -> dict[str, Any]:
-        return {**SelfModel.describe(), "language_profile": self.language_tutor.profile(), "speech_profile": self.speech_development.profile()}
+        return {**SelfModel.describe(), "language_profile": self.language_tutor.profile(), "vietnamese_writing_profile": self.vietnamese_writer.profile(), "speech_profile": self.speech_development.profile()}
 
     def memory_audit_report(self) -> dict[str, Any]:
         return MemoryModel.audit(self.store)
