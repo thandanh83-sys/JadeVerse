@@ -72,7 +72,7 @@ class MocCognitiveGraphTests(unittest.TestCase):
                 rel_type TEXT,verified INTEGER,evidence_note TEXT);
             INSERT INTO graph_nodes VALUES('work-1','record','Tác phẩm thử');
             INSERT INTO graph_nodes VALUES('author-1','author','Tác giả thử');
-            INSERT INTO graph_edges VALUES('work-1','record','author-1','author','written_by',1,'source-backed');
+            INSERT INTO graph_edges VALUES('record','work-1','author','author-1','written_by',1,'source-backed');
         """)
         self.graph.rebuild()
         edge = self.db.execute(
