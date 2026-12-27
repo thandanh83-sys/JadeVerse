@@ -2370,7 +2370,7 @@ class MocLocalAgent:
 
     def education_curriculum_profile(self) -> dict[str, Any]:
         """Return the staged curriculum inventory available to the educational router."""
-        return self.education_router.profile()
+        return self.cognition.education_profile()
 
     def _ask_education(self, query: str, route: dict[str, Any]) -> AgentResult:
         """Answer from authored curriculum outlines through the deterministic cognitive loop."""
@@ -2754,12 +2754,12 @@ class MocLocalAgent:
             "knowledge_truth_verified": False,
         }
         result.turn_id = self.store.remember_turn(query, result)
-        self.developmental.record_turn(
+        self.cognition.record_turn(
             query, result.intent, reflection.get("status", "unknown"),
             result.evidence_ids, result.turn_id,
         )
         if self._cognitive_graph_ready:
-            self.cognitive_graph.sync_latest_episode()
+            self.cognition.sync_latest_episode()
         return result
 
     def ask(
@@ -3202,7 +3202,7 @@ class MocLocalAgent:
         result.verified = True
         result.turn_id = self.store.remember_turn(query, result)
         self.cognition.record_turn(query, result.intent, reflection.get('status', 'unknown'), result.evidence_ids, result.turn_id)
-        self.cognitive_graph.sync_latest_episode()
+        self.cognition.sync_latest_episode()
         return result
 
     def feedback(self, turn_id: int | None, rating: str, note: str = "") -> None:
