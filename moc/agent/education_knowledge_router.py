@@ -112,12 +112,12 @@ _DOMAIN_HINTS = (
     )),
     ("society_history_civics", (
         "lich su", "dia ly", "dia li", "cong dan", "xa hoi hoc",
-        "chinh tri hoc", "phap luat", "luat hoc", "quan tri cong",
+        "chinh tri hoc", "phap luat", "luat hoc", "luat", "quan tri cong",
     )),
     ("health_wellbeing_safety", (
         "suc khoe", "dinh duong", "an toan", "tam ly hoc", "y sinh",
         "sinh ly hoc", "ve sinh", "cham soc suc khoe", "y hoc", "duoc hoc",
-        "dieu duong", "y te",
+        "dieu duong", "y te", "y khoa",
     )),
     ("arts_design_creativity", (
         "my thuat", "mi thuat", "am nhac", "hoi hoa", "thiet ke",
@@ -506,13 +506,13 @@ class EducationKnowledgeRouter:
     def _university_track(query: str, domain: str | None) -> str | None:
         aliases = (
             ("engineering_technology", ("ky thuat", "dien tu", "co khi", "xay dung")),
-            ("law_public_policy", ("luat hoc", "phap luat", "chinh sach cong", "quan tri cong")),
+            ("law_public_policy", ("luat hoc", "phap luat", "luat", "chinh sach cong", "quan tri cong")),
             ("social_sciences_psychology", ("xa hoi hoc", "tam ly hoc", "nhan hoc")),
             ("business_economics", ("quan tri kinh doanh", "kinh doanh", "tai chinh", "ke toan", "marketing")),
             ("mathematics_statistics", ("toan hoc", "thong ke", "toan va du lieu")),
             ("natural_sciences", ("vat ly", "vat li", "hoa hoc", "sinh hoc", "khoa hoc tu nhien")),
-            ("computer_science_ai", ("khoa hoc may tinh", "lap trinh", "tri tue nhan tao", "du lieu", "tin hoc")),
-            ("health_biomedical", ("y sinh", "khoa hoc suc khoe", "suc khoe", "y hoc", "duoc hoc", "dieu duong")),
+            ("computer_science_ai", ("khoa hoc may tinh", "lap trinh", "tri tue nhan tao", "ai", "du lieu", "tin hoc")),
+            ("health_biomedical", ("y sinh", "khoa hoc suc khoe", "suc khoe", "y khoa", "y hoc", "duoc hoc", "dieu duong")),
             ("education_pedagogy", ("su pham", "giao duc", "phuong phap day hoc")),
             ("agriculture_environment", ("nong nghiep", "moi truong", "thuc pham", "chan nuoi", "trong trot")),
             ("arts_media_design", ("my thuat", "mi thuat", "thiet ke", "truyen thong", "nghe thuat")),
