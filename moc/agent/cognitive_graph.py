@@ -555,13 +555,16 @@ class MocCognitiveGraph:
             str(row["key"]): str(row["value"])
             for row in self.db.execute("SELECT key,value FROM moc_cognitive_meta")
         }
-        current_count, _current_digest = self.store_snapshot()
+        current_count, current_digest = self.store_snapshot()
+        store_snapshot_current = (
+            meta.get("store_snapshot_sha256", "") == current_digest
+        )
         return {"version": self.VERSION,
                 "node_count": int(self.db.execute("SELECT COUNT(*) FROM moc_cognitive_nodes").fetchone()[0]),
                 "edge_count": int(self.db.execute("SELECT COUNT(*) FROM moc_cognitive_edges").fetchone()[0]),
                 "nodes_by_type": self._counts("node_type"), "edges_by_relation": self._counts("relation"),
                 "store_record_count": current_count,
-                "store_snapshot_current": self.is_store_snapshot_current(),
+                "store_snapshot_current": store_snapshot_current,
                 "indexed_store_record_count": int(meta.get("store_record_count", "0")),
                 "policy": "store_v1.2_is_content_and_ranking_authority_graph_is_context_only"}
 
