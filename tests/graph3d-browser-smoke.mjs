@@ -109,7 +109,7 @@ try {
     const bodyInspector = await page.locator('#detail-meta').innerText();
     assert.match(bodyInspector, /left_leg/);
     assert.match(bodyInspector, /MocCognitiveGraph/);
-    assert.match(bodyInspector, /moc\\/agent\\/cognitive_graph\\.py/);
+    assert.ok(bodyInspector.includes('moc/agent/cognitive_graph.py'));
 
 
     await page.locator('#scenario-select').selectOption('analysis');
