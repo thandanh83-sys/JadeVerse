@@ -136,6 +136,20 @@ class CognitiveOrchestrator:
         return CognitiveCore.assess_evidence(records)
 
     @staticmethod
+    def think_and_calculate(
+        *, facts: Sequence[str] = (), rules: Sequence[Any] = (),
+        calculations: Sequence[str] = (), equations: Sequence[str] = (),
+        claim_ids: Sequence[str] = (),
+        supported_by: Mapping[str, Sequence[str]] | None = None,
+    ) -> dict[str, Any]:
+        """Expose Mộc's deterministic deduction and exact-calculation pipeline."""
+        return CognitiveCore.think_and_calculate(
+            facts=facts, rules=rules, calculations=calculations,
+            equations=equations, claim_ids=claim_ids,
+            supported_by=supported_by,
+        )
+
+    @staticmethod
     def explore(semantic_frame: Mapping[str, Any], evidence_state: Mapping[str, Any],
                 records: Sequence[Mapping[str, Any]],
                 source_conflicts: Mapping[str, Any] | None = None) -> dict[str, Any]:
@@ -241,6 +255,7 @@ class CognitiveOrchestrator:
                 "semantic_interpretation": "human_cognition.SemanticUnderstanding",
                 "episodic_memory": "human_cognition.MemoryModel",
                 "planning": "cognitive_core.CognitiveCore",
+                "deduction_and_exact_calculation": "cognitive_algorithms.run_cognitive_pipeline",
                 "retrieval_context": "cognitive_graph.MocCognitiveGraph",
                 "graph_reasoning": "cognitive_reasoning.MocCognitiveReasoner",
                 "evidence_validation": "evidence_validation",
@@ -252,7 +267,7 @@ class CognitiveOrchestrator:
                 "education_routing": "education_knowledge_router",
             },
             "authority": {
-                "literary_content_and_ranking": "store_v1.2",
+                "literary_content_and_ranking": "current_retrieval_adapter",
                 "educational_content": "education_knowledge_router_and_curricula",
                 "graph": "verified_context_and_explicit_relationships_only",
                 "conversation_memory": "context_only_not_evidence",
@@ -261,7 +276,7 @@ class CognitiveOrchestrator:
             "invariants": [
                 "one_dispatch_owner",
                 "no_external_llm_or_model_weights",
-                "store_v1.2_is_unchanged_and_authoritative",
+                "retrieval_adapter_is_replaceable_and_not_a_core_boundary",
                 "graph_never_promotes_context_to_evidence",
                 "unverified_edges_are_not_traversed_by_default",
                 "learning_progress_does_not_self_approve",
