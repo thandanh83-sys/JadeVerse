@@ -36,6 +36,9 @@ def fuse_likelihood_signals(prior: float,
         ratio = float(signal.likelihood_ratio)
         if not math.isfinite(ratio) or ratio <= 0:
             raise ValueError("likelihood_ratio must be finite and positive")
+        previous = unique.get(signal.evidence_id)
+        if previous is not None and previous != signal:
+            raise ValueError("conflicting payloads share the same evidence_id")
         unique.setdefault(signal.evidence_id, signal)
     grouped: dict[str, list[LikelihoodSignal]] = {}
     for signal in unique.values():
@@ -135,12 +138,17 @@ def detect_claim_polarity_conflicts(
             raise ValueError("claim_id, evidence_id and source_family are required")
         if polarity not in {"support", "refute"}:
             raise ValueError("polarity must be 'support' or 'refute'")
-        unique.setdefault((claim_id, evidence_id), {
+        observation = {
             "claim_id": claim_id,
             "evidence_id": evidence_id,
             "source_family": source_family,
             "polarity": polarity,
-        })
+        }
+        key = (claim_id, evidence_id)
+        previous = unique.get(key)
+        if previous is not None and previous != observation:
+            raise ValueError("conflicting metadata shares the same claim/evidence identity")
+        unique.setdefault(key, observation)
     grouped: dict[str, list[dict[str, str]]] = {}
     for item in unique.values():
         grouped.setdefault(item["claim_id"], []).append(item)
