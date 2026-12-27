@@ -8535,8 +8535,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 40563,
-      "sha256": "72f830ad26034ca1b56436cb9b14739cbdbf0890cf4072486741d4cd99d713ee"
+      "bytes": 40665,
+      "sha256": "f40165edaae6a440ae57540daacd53505f0914b928a0b907477a0252028689c9"
     },
     {
       "id": "file:./js/main.js",
