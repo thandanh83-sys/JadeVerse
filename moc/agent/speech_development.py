@@ -14,6 +14,7 @@ from typing import Any
 from .preschool_curriculum import PreschoolCurriculumEngine
 from .primary_curriculum import PrimaryCurriculumEngine
 from .lower_secondary_curriculum import LowerSecondaryCurriculumEngine
+from .upper_secondary_curriculum import UpperSecondaryCurriculumEngine
 
 
 STAGES: tuple[dict[str, Any], ...] = (
@@ -77,6 +78,7 @@ class SpeechDevelopmentEngine:
         self.preschool_curriculum = PreschoolCurriculumEngine()
         self.primary_curriculum = PrimaryCurriculumEngine()
         self.lower_secondary_curriculum = LowerSecondaryCurriculumEngine()
+        self.upper_secondary_curriculum = UpperSecondaryCurriculumEngine()
         self.db.execute("""
             CREATE TABLE IF NOT EXISTS moc_speech_profile (
                 profile_id INTEGER PRIMARY KEY CHECK(profile_id = 1),
@@ -99,6 +101,32 @@ class SpeechDevelopmentEngine:
             (STAGE_IDS[0],),
         )
         self.db.commit()
+
+    def upper_secondary_profile(self) -> dict[str, Any]:
+        return self.upper_secondary_curriculum.profile()
+
+    def upper_secondary_grades(self) -> list[dict[str, Any]]:
+        return self.upper_secondary_curriculum.grades()
+
+    def upper_secondary_subjects(
+        self, grade: int | None = None, status: str | None = None
+    ) -> list[dict[str, Any]]:
+        return self.upper_secondary_curriculum.subjects(grade=grade, status=status)
+
+    def upper_secondary_units(
+        self, grade: int | None = None, subject: str | None = None
+    ) -> list[dict[str, Any]]:
+        return self.upper_secondary_curriculum.units(grade=grade, subject=subject)
+
+    def upper_secondary_unit(self, unit_id: str) -> dict[str, Any]:
+        return self.upper_secondary_curriculum.unit(unit_id)
+
+    def validate_upper_secondary_plan(
+        self, selected_subjects: list[str], special_study_subjects: list[str]
+    ) -> dict[str, Any]:
+        return self.upper_secondary_curriculum.validate_study_plan(
+            selected_subjects, special_study_subjects
+        )
 
     def lower_secondary_profile(self) -> dict[str, Any]:
         return self.lower_secondary_curriculum.profile()
