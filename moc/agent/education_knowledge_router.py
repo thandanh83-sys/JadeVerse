@@ -83,6 +83,7 @@ _DOMAIN_HINTS = (
         "anh sang", "bau troi", "nguyen tu", "phan tu", "phan ung hoa hoc",
         "bang tuan hoan", "quang hop", "ho hap", "nang luong", "van toc",
         "gia toc", "luc hoc", "dien truong", "tu truong", "song am",
+        "ky thuat", "co khi", "dien tu", "cong nghe ky thuat", "xay dung",
     )),
     ("languages_intercultural", (
         "ngoai ngu", "tieng anh", "tieng phap", "tieng trung", "tieng nhat",
@@ -103,7 +104,8 @@ _DOMAIN_HINTS = (
     )),
     ("health_wellbeing_safety", (
         "suc khoe", "dinh duong", "an toan", "tam ly hoc", "y sinh",
-        "sinh ly hoc", "ve sinh", "cham soc suc khoe",
+        "sinh ly hoc", "ve sinh", "cham soc suc khoe", "y hoc", "duoc hoc",
+        "dieu duong", "y te",
     )),
     ("arts_design_creativity", (
         "my thuat", "mi thuat", "am nhac", "hoi hoa", "thiet ke",
@@ -116,8 +118,25 @@ _DOMAIN_HINTS = (
     ("learning_research_ethics", (
         "hoc cach hoc", "tu hoc", "tu duy phan bien", "nghien cuu",
         "dao duc hoc thuat", "phuong phap luan", "liem chinh hoc thuat",
+        "su pham", "giao duc", "day hoc",
     )),
 )
+
+_TRACK_DOMAIN = {
+    "humanities_languages": "literacy_literature_media",
+    "social_sciences_psychology": "society_history_civics",
+    "law_public_policy": "society_history_civics",
+    "business_economics": "finance_economy_environment",
+    "mathematics_statistics": "math_logic",
+    "natural_sciences": "science_inquiry",
+    "computer_science_ai": "digital_computing_data_ai",
+    "engineering_technology": "science_inquiry",
+    "health_biomedical": "health_wellbeing_safety",
+    "education_pedagogy": "learning_research_ethics",
+    "agriculture_environment": "science_inquiry",
+    "arts_media_design": "arts_design_creativity",
+    "architecture_built_environment": "arts_design_creativity",
+}
 
 _UNIVERSITY_TRACK = {
     "language_communication": "humanities_languages",
@@ -401,8 +420,11 @@ class EducationKnowledgeRouter:
             subject = self._subject_override(query, stage, grade)
             if subject is None and domain is not None:
                 subject = _SUBJECT_IDS.get(stage, {}).get(domain)
-                if subject is None and stage == "primary" and domain == "science_inquiry":
+                if stage == "primary" and domain == "science_inquiry":
                     subject = "natural_social_science" if grade is not None and grade <= 3 else "science"
+                elif stage == "upper_secondary" and domain == "science_inquiry":
+                    # The upper-secondary curriculum separates physics, chemistry and biology.
+                    subject = None
             units = engine.units(grade=grade, subject=subject)
             for row in units:
                 row_domain = domain or self._domain_from_subject(str(row.get("subject") or ""))
@@ -421,9 +443,10 @@ class EducationKnowledgeRouter:
                 for row in units:
                     row = dict(row)
                     row["track_name"] = track_name
+                    track_domain = domain or _TRACK_DOMAIN.get(track, "learning_research_ethics")
                     rows.append(_normalise_unit(row, stage=f"university_year{row['year']}",
-                        stage_label=f"Đại học năm {row['year']}", domain=domain or "learning_research_ethics",
-                        domain_name=self._domain_names.get(domain or "learning_research_ethics", track_name),
+                        stage_label=f"Đại học năm {row['year']}", domain=track_domain,
+                        domain_name=self._domain_names.get(track_domain, track_name),
                         source_key="university"))
             elif year is not None:
                 stage_id = f"university_year{year}"
@@ -462,15 +485,15 @@ class EducationKnowledgeRouter:
     def _university_track(query: str, domain: str | None) -> str | None:
         aliases = (
             ("engineering_technology", ("ky thuat", "dien tu", "co khi", "xay dung")),
-            ("law_public_policy", ("luat hoc", "chinh sach cong", "quan tri cong")),
+            ("law_public_policy", ("luat hoc", "phap luat", "chinh sach cong", "quan tri cong")),
             ("social_sciences_psychology", ("xa hoi hoc", "tam ly hoc", "nhan hoc")),
             ("business_economics", ("quan tri kinh doanh", "kinh doanh", "tai chinh", "ke toan", "marketing")),
             ("mathematics_statistics", ("toan hoc", "thong ke", "toan va du lieu")),
             ("natural_sciences", ("vat ly", "vat li", "hoa hoc", "sinh hoc", "khoa hoc tu nhien")),
             ("computer_science_ai", ("khoa hoc may tinh", "lap trinh", "tri tue nhan tao", "du lieu", "tin hoc")),
-            ("health_biomedical", ("y sinh", "khoa hoc suc khoe", "suc khoe")),
+            ("health_biomedical", ("y sinh", "khoa hoc suc khoe", "suc khoe", "y hoc", "duoc hoc", "dieu duong")),
             ("education_pedagogy", ("su pham", "giao duc", "phuong phap day hoc")),
-            ("agriculture_environment", ("nong nghiep", "moi truong", "thuc pham")),
+            ("agriculture_environment", ("nong nghiep", "moi truong", "thuc pham", "chan nuoi", "trong trot")),
             ("arts_media_design", ("my thuat", "mi thuat", "thiet ke", "truyen thong", "nghe thuat")),
             ("architecture_built_environment", ("kien truc", "do thi", "xay dung")),
             ("humanities_languages", ("nhan van", "ngon ngu", "van hoc", "lich su", "dich thuat")),
