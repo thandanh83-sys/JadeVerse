@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 755,
     "directoryCount": 107,
-    "referenceEdgeCount": 2267,
+    "referenceEdgeCount": 2269,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -6868,8 +6868,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 11433,
-      "sha256": "35c15d3531745dcfec395d30f180cfc04da80810114ae9bef8961c4eeb9446ad"
+      "bytes": 12675,
+      "sha256": "8229dc7347bea5f1549f9a344ae0ac23c104aa5cb2a2a6564176a305ccbe67ba"
     },
     {
       "id": "file:./docs/MOC-MASTER-IMPLEMENTATION-STATUS.md",
@@ -8773,8 +8773,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 36907,
-      "sha256": "f6dd1361bd6f8b9980b6e7a665083d129ad1e3fb8334f2b1ee6e50e2ccba525e"
+      "bytes": 38643,
+      "sha256": "654c963645645a6a4bcb45d4a66eda81c5f48aa4abd8338cb7e01edb19cb903f"
     },
     {
       "id": "file:./moc/agent/REVIEW_PROTOCOL.md",
@@ -21037,6 +21037,12 @@
       "specifier": "data/manifests/system-map.json"
     },
     {
+      "from": "file:./docs/MOC-MASTER-ARCHITECTURE.md",
+      "to": "file:./tests/test_moc_cognitive_orchestrator.py",
+      "relation": "markdown-code-path",
+      "specifier": "tests/test_moc_cognitive_orchestrator.py"
+    },
+    {
       "from": "file:./docs/MOC_SKILL_OWNERSHIP_AND_DEDUP_AUDIT.md",
       "to": "dir:./data/van/tac-pham/danh-gia",
       "relation": "markdown-code-path",
@@ -23543,6 +23549,12 @@
       "to": "file:./tests/test_moc_cognitive_graph.py",
       "relation": "markdown-code-path",
       "specifier": "tests/test_moc_cognitive_graph.py"
+    },
+    {
+      "from": "file:./moc/agent/README.md",
+      "to": "file:./tests/test_moc_cognitive_orchestrator.py",
+      "relation": "markdown-code-path",
+      "specifier": "tests/test_moc_cognitive_orchestrator.py"
     },
     {
       "from": "file:./moc/agent/README.md",
