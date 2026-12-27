@@ -46,10 +46,15 @@ def _clean_expression(value: str) -> str:
 
 
 def _variables(equation: str) -> tuple[str, ...]:
-    names: set[str] = set()
+    """Extract candidate identifiers without evaluating either side."""
+    if not isinstance(equation, str) or equation.count("=") != 1:
+        raise ValueError("equation must contain exactly one equals sign")
+    names = set()
     for part in equation.split("=", 1):
-        tree = ast.parse(part.strip(), mode="eval")
-        names.update(node.id for node in ast.walk(tree) if isinstance(node, ast.Name))
+        # The expression has already been reduced to a bounded arithmetic
+        # grammar. Identifier scanning avoids AST indentation edge cases and
+        # does not execute or evaluate user input.
+        names.update(re.findall(r"(?<![A-Za-z0-9_])[A-Za-z_][A-Za-z0-9_]*", part.strip()))
     return tuple(sorted(names))
 
 
