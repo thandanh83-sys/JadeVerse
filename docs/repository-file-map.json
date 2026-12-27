@@ -10341,8 +10341,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 6827,
-      "sha256": "1b9980a530776067fab69ae7619dd48f0213953e5a740c6b9bd48ee71e16aa12"
+      "bytes": 6822,
+      "sha256": "d31037592072f6f8a723a9f05171f3775478c06f0d16e2894f98fd83263ed11b"
     },
     {
       "id": "file:./tests/graph3d-data.test.mjs",
