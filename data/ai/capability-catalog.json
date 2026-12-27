@@ -20,13 +20,24 @@
     "legacyCompatibility": "Former capability names, MocCapabilityMap and MocCapabilityRegistry remain only as source/API compatibility surfaces; they do not represent production actors.",
     "modelOrchestration": {
       "owner": "Mộc",
-      "adapterApi": [],
+      "adapterApi": [
+        "MocAI.attachLocalModelRuntime",
+        "MocAI.invokeLocalModel"
+      ],
       "product": "ngoc-thanh",
-      "acceptedRuntime": null,
+      "acceptedRuntime": {
+        "kind": "local",
+        "product": "ngoc-thanh",
+        "requiredFields": [
+          "modelId",
+          "infer"
+        ],
+        "enabled": false
+      },
       "inferencePolicy": "disabled-in-canonical-runtime; zero-model-weight deterministic core",
       "status": "disabled-by-canonical-zero-weight-policy",
       "activeModelId": null,
-      "note": "The former native-model gateway remains compatibility/research code only; it is not connected to the canonical Mộc brain."
+      "note": "The adapter API remains for backward compatibility and isolated research only; it is not connected to canonical request paths."
     },
     "workspace": {
       "owner": "Mộc",
