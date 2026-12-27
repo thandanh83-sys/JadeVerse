@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 782,
     "directoryCount": 107,
-    "referenceEdgeCount": 2292,
+    "referenceEdgeCount": 2294,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -6924,8 +6924,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 11189,
-      "sha256": "ecf27fd046c1c01518bf4e1dc067dabae690505007cb600b8b5bf06d2091d17e"
+      "bytes": 11648,
+      "sha256": "eab96982763a198e7a36a10b97a72bb60cd289e03da83587f8fe16badb96409b"
     },
     {
       "id": "file:./docs/MOC_PERSONALITY_CHARTER.md",
@@ -9221,8 +9221,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 160659,
-      "sha256": "dbaddc0b3ac0f2334e475eda530811b821b3cbae3a22c0fd20a4088710625dcf"
+      "bytes": 166040,
+      "sha256": "a08951a2f07fe96536f8194df66b2b96fbaa0c175561c632e30631c3404a32ca"
     },
     {
       "id": "file:./moc/agent/lower_secondary_curriculum.py",
@@ -9361,8 +9361,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 5420,
-      "sha256": "d658a8223802218ca043ddd431ac76402cba61cdc09db3ad8966085a99cfcbd3"
+      "bytes": 5502,
+      "sha256": "0321aba7bd4b5d29acf2527b277a13c0ec504fa010255be2e07a4aca7cbe1813"
     },
     {
       "id": "file:./moc/agent/repository_reflection.py",
@@ -11475,8 +11475,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 64129,
-      "sha256": "03d59cd05adfbd932c279ab9e33b47f2692660b71bd7df425a8b5f95dd4e1eb2"
+      "bytes": 65234,
+      "sha256": "4c11b01788222dac0f6baa8cca123f6982148bcb9fc563bca750ae3f9cea10b4"
     },
     {
       "id": "file:./tests/test_moc_local_server.py",
@@ -11573,8 +11573,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 2090,
-      "sha256": "f9ad0156c695ad1758b52046effb962df9245cc41bab199c189c1e3ae048f955"
+      "bytes": 2341,
+      "sha256": "3c2258e30b7ac2767c05939ee9578533fd9053b6583bdf464ba927b461c854cf"
     },
     {
       "id": "file:./tests/test_moc_repository_reflection.py",
@@ -21461,6 +21461,18 @@
       "to": "file:./tests/test_moc_cognitive_reasoning.py",
       "relation": "markdown-code-path",
       "specifier": "tests/test_moc_cognitive_reasoning.py"
+    },
+    {
+      "from": "file:./docs/MOC-UNIFIED-COGNITIVE-ARCHITECTURE.md",
+      "to": "file:./tests/test_moc_local_agent.py",
+      "relation": "markdown-code-path",
+      "specifier": "tests/test_moc_local_agent.py"
+    },
+    {
+      "from": "file:./docs/MOC-UNIFIED-COGNITIVE-ARCHITECTURE.md",
+      "to": "file:./tests/test_moc_reasoning_dispatch.py",
+      "relation": "markdown-code-path",
+      "specifier": "tests/test_moc_reasoning_dispatch.py"
     },
     {
       "from": "file:./docs/MOC_SKILL_OWNERSHIP_AND_DEDUP_AUDIT.md",
