@@ -48,6 +48,24 @@ try {
     assert.match(await page.locator('#graph-stats').textContent(), /14 năng lực/);
     assert.equal(await page.locator('#sim-dock').isHidden(), false);
 
+    const footPoint = await page.evaluate(() => {
+        let foot = null;
+        window.mocGraphViewer.avatar.traverse(object => {
+            if (object.userData?.bodyPart?.name === 'Bàn chân trái') foot = object;
+        });
+        if (!foot) return null;
+        const camera = window.mocGraphViewer.camera;
+        const point = foot.getWorldPosition(new camera.position.constructor()).project(camera);
+        const rect = document.querySelector('#graph-canvas').getBoundingClientRect();
+        return {
+            x: rect.left + ((point.x + 1) / 2) * rect.width,
+            y: rect.top + ((1 - point.y) / 2) * rect.height
+        };
+    });
+    assert.ok(footPoint, 'Could not locate the left foot mesh for picking.');
+    await page.mouse.click(footPoint.x, footPoint.y);
+    await page.waitForFunction(() => document.querySelector('#detail-title')?.textContent === 'Bàn chân trái', null, { timeout: 5000 });
+
     await page.locator('#scenario-select').selectOption('analysis');
     await page.locator('#simulation-play').click();
     await page.waitForFunction(() => document.querySelector('#simulation-status')?.textContent.includes('ĐANG PHÁT'), null, { timeout: 5000 });
