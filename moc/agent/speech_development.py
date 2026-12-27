@@ -134,6 +134,34 @@ class SpeechDevelopmentEngine:
             selected_subjects, special_study_subjects
         )
 
+    def _university_engine(self) -> Any:
+        engine = getattr(self, "_university_curriculum", None)
+        if engine is None:
+            from .university_curriculum import UniversityCurriculumEngine
+            engine = UniversityCurriculumEngine()
+            self._university_curriculum = engine
+        return engine
+
+    def university_profile(self) -> dict[str, Any]:
+        return self._university_engine().profile()
+
+    def university_years(self) -> list[dict[str, Any]]:
+        return self._university_engine().years()
+
+    def university_tracks(self) -> list[dict[str, Any]]:
+        return self._university_engine().tracks()
+
+    def university_units(
+        self, year: int | None = None, track: str | None = None
+    ) -> list[dict[str, Any]]:
+        return self._university_engine().units(year=year, track=track)
+
+    def university_unit(self, unit_id: str) -> dict[str, Any]:
+        return self._university_engine().unit(unit_id)
+
+    def university_learning_path(self, track: str) -> dict[str, Any]:
+        return self._university_engine().learning_path(track)
+
     def lower_secondary_profile(self) -> dict[str, Any]:
         return self.lower_secondary_curriculum.profile()
 
