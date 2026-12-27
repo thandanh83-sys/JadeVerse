@@ -6910,8 +6910,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 6971,
-      "sha256": "91b14b028c6658387d2bf2f88961415003217e24aaa74e7516db4ef7d4fb7a5d"
+      "bytes": 7860,
+      "sha256": "4ccc0f231f090f41bff61b37bffc517212898092869771f940cd07c1e23552bf"
     },
     {
       "id": "file:./docs/MOC-SPACEFLIGHT-PATTERN-ADAPTATION.md",
@@ -6938,8 +6938,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 12028,
-      "sha256": "de97702f12bcb6ddee26b853fb81eabd7cb661e6eb59336d02460f97c1f9cb80"
+      "bytes": 14599,
+      "sha256": "db22379d5ea82bfe7ab39821abeaf35e5c48f9d64c253083bde83ce5abf61b65"
     },
     {
       "id": "file:./docs/MOC_PERSONALITY_CHARTER.md",
@@ -8535,8 +8535,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 41800,
-      "sha256": "ef89bef2f729a7ef0d78c1963357e416795a73a093bdcad3c07b7384221530f3"
+      "bytes": 41808,
+      "sha256": "4aa64f10c3eb13f62f169b500e69617c1cf9988d49fd5940b8c19cf8cb8b32a0"
     },
     {
       "id": "file:./js/main.js",
@@ -8871,8 +8871,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 42809,
-      "sha256": "faf03bb6de61a70fa698230d857b14c3d6130b5cda79b535500b1cbd0aaa55ea"
+      "bytes": 43909,
+      "sha256": "ad2efa97cf29a130cc603dcca23b808440c1a4dd4ee936fc4d7e92000b2e4611"
     },
     {
       "id": "file:./moc/agent/REVIEW_PROTOCOL.md",
@@ -10355,8 +10355,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 7110,
-      "sha256": "97e31b30fbdb162c8835d62dc8da9ca0e0b749ce3d4066c498575379b5510b1a"
+      "bytes": 7104,
+      "sha256": "8794b249ede52ba6cd450d2d7c1d4143262aa7ca0c4b82b174d777fc5fdd31cf"
     },
     {
       "id": "file:./tests/graph3d-data.test.mjs",
