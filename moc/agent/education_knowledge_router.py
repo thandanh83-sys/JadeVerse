@@ -51,6 +51,13 @@ _LEVEL_CUES = (
     "thcs", "trung hoc co so", "thpt", "trung hoc pho thong",
     "dai hoc", "sinh vien", "lop ",
 )
+_INTERNAL_SYSTEM_CUES = (
+    "moc duoc lap trinh", "moc duoc xay dung", "moc hoat dong nhu the nao",
+    "ma nguon", "source code", "kien truc noi bo", "cau truc he thong",
+    "runtime", "repository", "github", "api cua moc", "agent cua moc",
+    "file code", "thu muc code", "trien khai moc", "co che noi bo",
+    "quy trinh noi bo", "huong dan code", "cach moc duoc tao ra",
+)
 _LITERAL_LITERATURE_CUES = (
     "bai tho", "tac pham", "doan tho", "cau tho", "nha tho", "tac gia",
 )
@@ -362,6 +369,15 @@ class EducationKnowledgeRouter:
         if level == "primary" and grade is not None and grade >= 4 and _contains_phrase(query, "khoa hoc"):
             return "science"
         return None
+
+    @staticmethod
+    def _is_internal_system_request(query: str) -> bool:
+        if any(_contains_phrase(query, cue) for cue in _INTERNAL_SYSTEM_CUES):
+            return True
+        return "moc" in query and any(
+            _contains_phrase(query, cue)
+            for cue in ("lap trinh", "ma hoa", "viet code", "xay dung", "trien khai", "cai dat")
+        )
 
     @staticmethod
     def _academic_signal(query: str, stage: str | None, domain: str | None) -> bool:
