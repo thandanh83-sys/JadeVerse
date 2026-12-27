@@ -54,6 +54,8 @@ class SystemGraph3DTests(unittest.TestCase):
             self.assertEqual(graph["counts"]["capabilities"], 14)
             self.assertEqual(graph["counts"]["catalog_capabilities"], 11)
             self.assertEqual(graph["counts"]["skills"], 91)
+            self.assertEqual(
+                sum(node["type"] == "moc_orchestrator" for node in graph["nodes"]), 1)
             self.assertTrue(all(
                 edge["src_id"] in {node["id"] for node in graph["nodes"]}
                 and edge["dst_id"] in {node["id"] for node in graph["nodes"]}
