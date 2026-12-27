@@ -41,6 +41,8 @@ def breadth_first_distances(
 def shortest_path(
     graph: Mapping[str, Sequence[str]], start: str, target: str, *, max_depth: int = 6
 ) -> tuple[str, ...] | None:
+    if max_depth < 0:
+        raise ValueError("max_depth must be non-negative")
     if start == target:
         return (start,)
     queue = deque([(start, (start,))])
