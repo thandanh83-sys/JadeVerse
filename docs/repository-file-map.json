@@ -8773,8 +8773,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 32318,
-      "sha256": "e6a9b943320ec7aac03608ba0341c7800ce85dbb72e1676630fe134ce0af957b"
+      "bytes": 32641,
+      "sha256": "af69d379c7bc406bdcc39f375f6b579ee662cced9fedae31b062ac1554c089ca"
     },
     {
       "id": "file:./moc/agent/REVIEW_PROTOCOL.md",
@@ -9067,8 +9067,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 154460,
-      "sha256": "e1d5956e343f1d78ea59ab31fbb67a211e9cd8873d9918abd126ef5e152a40a8"
+      "bytes": 155730,
+      "sha256": "920c1c135f2689b3442f53af6b325e0508bda96211ef2ee969be1d581736d79c"
     },
     {
       "id": "file:./moc/agent/lower_secondary_curriculum.py",
@@ -10985,8 +10985,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 6475,
-      "sha256": "df33031cf5418040759c95404d99e6f58983f597e5d7b929db562efdca81582e"
+      "bytes": 6701,
+      "sha256": "6d7485759e77089a1a669cb405520df9df603462bff2d797819f4415ed82a7b2"
     },
     {
       "id": "file:./tests/test_moc_evidence_validation.py",
