@@ -8507,8 +8507,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 16743,
-      "sha256": "9284511b0248a1b8489fc6328040e9472311cd6ca166f70d614505deb115772b"
+      "bytes": 16832,
+      "sha256": "caaf404881c7f2b0eb86bab3d36aac55ce58416a0fda4eaebb9a110a6d85c8a8"
     },
     {
       "id": "file:./js/graph3d-ui.js",
@@ -10341,8 +10341,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 6827,
-      "sha256": "1b9980a530776067fab69ae7619dd48f0213953e5a740c6b9bd48ee71e16aa12"
+      "bytes": 6822,
+      "sha256": "d31037592072f6f8a723a9f05171f3775478c06f0d16e2894f98fd83263ed11b"
     },
     {
       "id": "file:./tests/graph3d-data.test.mjs",
