@@ -119,6 +119,8 @@ def main() -> int:
                         help="Xuất các nút đồ thị hệ thống dạng JSON UTF-8")
     parser.add_argument("--system-graph-export-edges", type=Path,
                         help="Xuất các cạnh đồ thị hệ thống dạng JSON UTF-8")
+    parser.add_argument("--system-graph-3d-export", type=Path,
+                        help="Xuất trình khám phá đồ thị hệ thống 3D dạng HTML độc lập, chạy ngoại tuyến")
     parser.add_argument("--feedback-audit", action="store_true", help="Báo cáo vòng đời feedback, không hiển thị ghi chú")
     parser.add_argument("--source-conflict-audit", action="store_true",
                         help="Quét xung đột tác giả trên toàn bộ kho văn học; chỉ báo cáo, không tự giải quyết")
@@ -248,6 +250,7 @@ def main() -> int:
             or args.system_graph_export is not None
             or args.system_graph_export_nodes is not None
             or args.system_graph_export_edges is not None
+            or args.system_graph_3d_export is not None
             or args.feedback_audit
             or args.source_conflict_audit or args.serve
         )
@@ -523,6 +526,9 @@ def main() -> int:
                              ensure_ascii=False, indent=2))
         if args.system_graph_export_edges is not None:
             print(json.dumps(agent.export_system_graph(args.system_graph_export_edges, "edges"),
+                             ensure_ascii=False, indent=2))
+        if args.system_graph_3d_export is not None:
+            print(json.dumps(agent.export_system_graph_3d(args.system_graph_3d_export),
                              ensure_ascii=False, indent=2))
         if args.feedback_audit:
             print(json.dumps(agent.store.feedback_audit_report(), ensure_ascii=False, indent=2))
