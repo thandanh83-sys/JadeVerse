@@ -12,10 +12,16 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from validate_moc_benchmark import (
+try:
+    from validate_moc_benchmark import (
     REVIEWER_ID, REVIEWER_VERSION, REVIEW_CHECKS,
-    review_digest, validate_benchmark_rows,
-)
+        review_digest, validate_benchmark_rows,
+    )
+except ModuleNotFoundError:
+    from tools.validate_moc_benchmark import (
+        REVIEWER_ID, REVIEWER_VERSION, REVIEW_CHECKS,
+        review_digest, validate_benchmark_rows,
+    )
 
 
 def review_rows(rows: list[dict[str, Any]], repo_root: str | Path) -> tuple[list[dict[str, Any]], dict[str, Any]]:
@@ -32,7 +38,6 @@ def review_rows(rows: list[dict[str, Any]], repo_root: str | Path) -> tuple[list
             "Deterministic critic passed schema, source path, exact excerpt hash, "
             "record binding, abstention consistency, and acceptance-rule checks."
         )
-        case.setdefault("generator", "moc-benchmark-case-generator")
         case["review_attestation_sha256"] = review_digest(case)
         reviewed.append(case)
 
