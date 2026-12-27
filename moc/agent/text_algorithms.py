@@ -1,6 +1,7 @@
 """Deterministic text-analysis primitives for the pre-core Mộc foundation."""
 from __future__ import annotations
 
+import math
 import re
 import unicodedata
 from collections import Counter
@@ -44,10 +45,12 @@ def jaccard_similarity(left: Iterable[str], right: Iterable[str]) -> float:
 
 def weighted_jaccard(left: Mapping[str, float], right: Mapping[str, float]) -> float:
     keys = set(left) | set(right)
-    denominator = sum(max(float(left.get(k, 0)), float(right.get(k, 0))) for k in keys)
-    if any(float(left.get(k, 0)) < 0 or float(right.get(k, 0)) < 0 for k in keys):
-        raise ValueError("weights must be non-negative")
-    numerator = sum(min(float(left.get(k, 0)), float(right.get(k, 0))) for k in keys)
+    left_values = {key: float(left.get(key, 0)) for key in keys}
+    right_values = {key: float(right.get(key, 0)) for key in keys}
+    if any(not math.isfinite(value) or value < 0 for value in (*left_values.values(), *right_values.values())):
+        raise ValueError("weights must be finite and non-negative")
+    denominator = sum(max(left_values[key], right_values[key]) for key in keys)
+    numerator = sum(min(left_values[key], right_values[key]) for key in keys)
     return numerator / denominator if denominator else 0.0
 
 
