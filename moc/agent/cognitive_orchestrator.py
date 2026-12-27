@@ -261,6 +261,7 @@ class CognitiveOrchestrator:
                 "episodic_memory": "human_cognition.MemoryModel",
                 "planning": "cognitive_core.CognitiveCore",
                 "deduction_and_exact_calculation": "cognitive_algorithms.run_cognitive_pipeline",
+                "natural_language_computation_dispatch": "reasoning_dispatch.dispatch_computation",
                 "retrieval_context": "cognitive_graph.MocCognitiveGraph",
                 "graph_reasoning": "cognitive_reasoning.MocCognitiveReasoner",
                 "evidence_validation": "evidence_validation",
