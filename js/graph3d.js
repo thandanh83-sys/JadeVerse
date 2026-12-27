@@ -305,6 +305,7 @@ export class MocGraph3D {
         this.camera = new THREE.PerspectiveCamera(45, 1, 0.1, 250);
         this.camera.position.set(10, 7, 16);
         this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
+        this.renderer.domElement.dataset.engine = 'Three.js r188';
         this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
         this.renderer.setSize(canvas.clientWidth || window.innerWidth, canvas.clientHeight || window.innerHeight, false);
         this.renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -732,11 +733,15 @@ export class MocGraph3D {
         cancelAnimationFrame(this.frame);
         this.resizeObserver.disconnect();
         this.controls.dispose();
-        this.avatar.userData.dispose?.();
-        this.nodeGeometry.dispose();
-        this.nodeMaterial.dispose();
-        this.photonGeometry.dispose();
-        this.photon.material.dispose();
+        const geometries = new Set();
+        const materials = new Set();
+        this.scene.traverse(object => {
+            if (object.geometry) geometries.add(object.geometry);
+            if (Array.isArray(object.material)) object.material.forEach(material => materials.add(material));
+            else if (object.material) materials.add(object.material);
+        });
+        geometries.forEach(geometry => geometry.dispose());
+        materials.forEach(material => material.dispose());
         this.environmentTarget.dispose();
         this.pmrem.dispose();
         this.renderer.dispose();
