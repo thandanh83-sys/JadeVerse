@@ -98,8 +98,7 @@ try {
     await page.waitForFunction(() => document.querySelector('#detail-title')?.textContent === 'Bàn chân trái', null, { timeout: 5000 }).catch(async error => {
         const events = await page.evaluate(() => window.__graph3dTestPointerEvents || []);
         const detail = await page.locator('#detail-title').textContent();
-        error.message += ' | body click diagnostics: ' + JSON.stringify({ raycastCheck, footPoint, events, detail });
-        throw error;
+        throw new Error(error.message + ' | body click diagnostics: ' + JSON.stringify({ raycastCheck, footPoint, events, detail }));
     });
 
     await page.locator('#scenario-select').selectOption('analysis');
