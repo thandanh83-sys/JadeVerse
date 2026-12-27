@@ -59,7 +59,7 @@ class AlgorithmFoundationTests(unittest.TestCase):
             [Rule("r1", ("a", "b"), "c"), Rule("r2", ("c",), "d")],
         )
         self.assertEqual(result["facts"], ["a", "b", "c", "d"])
-        self.assertEqual(result["derived"], {"c": "r1", "d": "r2"})
+        self.assertEqual(result["derived"], {"c": ["r1"], "d": ["r2"]})
         self.assertEqual(compare_claims(["c1", "c2"], {"c1": ["e1"]})["unmapped"], 1)
 
     def test_data_validation(self):
