@@ -59,7 +59,7 @@ def validate_relative_source_path(path: str) -> bool:
 
 
 def audit_record_ids(records: Iterable[Mapping[str, object]]) -> dict[str, object]:
-    ids = [str(record.get("id", "")).strip() for record in records]
+    ids = [str(record.get("id") or "").strip() for record in records]
     counts = Counter(ids)
     missing = sum(not item for item in ids)
     duplicates = sorted(item for item, count in counts.items() if item and count > 1)
@@ -82,7 +82,7 @@ def audit_source_identity(
         and validate_relative_source_path(normalized_repo)
     )
     expected = f"{normalized_source}#{source_id}"
-    composite = str(record_id) == expected
+    composite = bool(str(source_id).strip()) and str(record_id) == expected
     same_path = normalized_repo == f"data/{normalized_source}"
     return {
         "status": "verified" if safe and composite and same_path else "mismatch",
