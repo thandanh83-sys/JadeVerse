@@ -17,8 +17,9 @@ Hợp đồng nhân cách dùng chung được đồng bộ giữa `js/ai/identi
 Cơ thể không tạo thêm bộ não, kho dữ liệu hoặc quyền thực thi song song:
 - `sense()`: gọi perception và bộ quét đầu vào không tin cậy.
 - `plan()`: chuyển yêu cầu qua `CognitiveCore` hiện có.
-- `navigate()`: truy xuất đồ thị với cạnh chưa xác minh bị loại mặc định.
-- `reach()`: chỉ gọi `ToolGateway`; công cụ chỉ-đọc vẫn bị giới hạn bởi policy.
+- `navigate()`, `follow_records()`, `follow_curriculum()`: đi theo đồ thị từ kết quả và ID chuẩn xác; cạnh chưa xác minh bị loại.
+- `reach()`, `protect()`: gọi ToolGateway và SecuritySkillRegistry theo policy deny-by-default.
+- `attest()`: xác thực tính toàn vẹn đầu ra qua HMAC, không xác nhận sự thật của nội dung.
 - `snapshot()`: báo cáo bộ phận nào đã được nối và ranh giới runtime.
 
 Xem bản đồ bộ phận bằng:
