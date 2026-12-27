@@ -16,8 +16,139 @@ def _json_for_script(value: Any) -> str:
     return json.dumps(value, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
 
 
-def export_system_graph_3d(db: sqlite3.Connection, destination: str | Path) -> dict[str, Any]:
-    """Write a standalone, offline HTML explorer from the populated System Graph."""
+def _build_moc_intelligence_graph(repository_root: str | Path) -> dict[str, Any]:
+    """Build a truthful intelligence view from the canonical catalog and runtime registry."""
+    root = Path(repository_root).expanduser().resolve()
+    catalog_path = root / "data/ai/capability-catalog.json"
+    skills_path = root / "data/ai/claude-skills-index.json"
+    registry_path = root / "js/ai/capabilities/index.js"
+    missing = [str(path.relative_to(root)) for path in (catalog_path, skills_path, registry_path) if not path.is_file()]
+    if missing:
+        return {"nodes": [], "edges": [], "status": "incomplete", "missing_sources": missing,
+                "counts": {"stages": 0, "capabilities": 0, "skills": 0}}
+
+    catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+    skill_index = json.loads(skills_path.read_text(encoding="utf-8"))
+    registry_source = registry_path.read_text(encoding="utf-8")
+    import re
+
+    match = re.search(r"const moduleMap = Object\\.freeze\\(\\{(.*?)\\n\\}\\);", registry_source, re.S)
+    if not match:
+        raise ValueError("Cannot parse canonical MocCapabilityMap from js/ai/capabilities/index.js")
+    capability_ids = re.findall(r"^\\s*['\"]([^'\"]+)['\"]\\s*:", match.group(1), re.M)
+    declared_ids = {
+        str(item.get("id")) for item in catalog.get("currentNgocThanhCapabilities", [])
+        if isinstance(item, dict) and item.get("id")
+    }
+    if len(capability_ids) != len(set(capability_ids)):
+        raise ValueError("Duplicate capability IDs in canonical runtime registry")
+
+    stages = [
+        ("input", "Tầng 1 · Tiếp nhận & NLP", "input", "#a855f7",
+         ["js/ai/smart-input-parser.js", "js/ai/input-understanding.js", "js/ai/nlp/entity-extractor.js"]),
+        ("router", "Tầng 2 · Điều phối Mộc", "router", "#70d6c2",
+         ["js/ai/moc-master.js", "moc/agent/cognitive_orchestrator.py", "moc/agent/local_agent.py"]),
+        ("rag", "Tầng 3 · RAG & DataHub", "rag", "#f59e0b",
+         ["js/runtime/rag-engine.js", "js/network/data-hub.js", "moc/agent/unified_retrieval.py"]),
+        ("core", "Tầng 4 · Năng lực native", "core", "#06b6d4",
+         ["js/ai/capabilities/index.js"]),
+        ("skills", "Tầng 5 · Skills & kiểm soát", "skills", "#f43f5e",
+         ["data/ai/claude-skills-index.json", "js/ai/native-skills/"]),
+        ("output", "Tầng 6 · Kiểm định, đầu ra & trí nhớ", "output", "#10b981",
+         ["js/ai/output-ai.js", "js/ai/memory-engine.js", "moc/agent/evidence_validation.py"]),
+    ]
+    nodes: list[dict[str, Any]] = []
+    edges: list[dict[str, Any]] = []
+
+    def add_node(node_id: str, node_type: str, label: str, properties: dict[str, Any]) -> None:
+        nodes.append({"id": node_id, "type": node_type, "label": label,
+                      "properties": properties, "graph_mode": "moc-intelligence"})
+
+    def add_edge(source: str, target: str, relation: str, properties: dict[str, Any] | None = None) -> None:
+        edges.append({"src_id": source, "dst_id": target, "relation": relation,
+                      "properties": properties or {}})
+
+    for stage_id, label, key, color, sources in stages:
+        add_node("stage:" + stage_id, "moc_stage", label, {
+            "stage": key, "color": color, "source_paths": sources,
+            "status": "architecture-declared",
+        })
+    for left, right in zip(stages, stages[1:]):
+        add_edge("stage:" + left[0], "stage:" + right[0], "execution_order",
+                 {"order": stages.index(right) + 1, "kind": "declared_pipeline"})
+
+    catalog_by_id = {
+        str(item.get("id")): item for item in catalog.get("currentNgocThanhCapabilities", [])
+        if isinstance(item, dict) and item.get("id")
+    }
+    for capability_id in capability_ids:
+        declaration = catalog_by_id.get(capability_id, {})
+        capability_node = "capability:" + capability_id
+        add_node(capability_node, "moc_capability",
+                 str(declaration.get("name") or capability_id.replace("-", " ").title()), {
+                     "id": capability_id,
+                     "runtime_registered": True,
+                     "catalog_declared": capability_id in declared_ids,
+                     "catalog_source": declaration.get("source"),
+                     "implementation_module": "js/ai/capabilities/" + capability_id + ".js",
+                     "status": "registered-in-canonical-runtime",
+                 })
+        add_edge("stage:core", capability_node, "registers_capability")
+        add_edge(capability_node, "stage:skills", "available_to_skill_layer")
+
+    skill_items = skill_index.get("skills", [])
+    family_nodes: dict[str, str] = {}
+    for item in skill_items if isinstance(skill_items, list) else []:
+        if not isinstance(item, dict):
+            continue
+        skill_id = str(item.get("id") or item.get("name") or "").strip()
+        if not skill_id:
+            continue
+        moc = item.get("moc") if isinstance(item.get("moc"), dict) else {}
+        family = str(moc.get("capabilityFamily") or item.get("domain") or "unclassified")
+        family_id = family_nodes.get(family)
+        if family_id is None:
+            family_id = "skill-family:" + family
+            family_nodes[family] = family_id
+            add_node(family_id, "moc_skill_family", family.replace("-", " ").title(), {
+                "family": family, "status": "catalog-grouping",
+            })
+            add_edge("stage:skills", family_id, "groups_skill_family")
+        native_path = str(moc.get("nativeImplementationPath") or "")
+        native_status = str(moc.get("activationStatus") or "not-declared")
+        add_node("skill:" + skill_id, "moc_skill", str(item.get("name") or skill_id), {
+            "id": skill_id, "package_id": skill_id, "domain": item.get("domain"),
+            "description": item.get("description"),
+            "capability_family": family,
+            "activation_status": native_status,
+            "native_implementation": bool(moc.get("nativeImplementation")),
+            "runtime_execution": moc.get("runtimeExecution"),
+            "native_implementation_path": native_path,
+            "source_path": moc.get("sourcePath") or item.get("upstreamPath"),
+            "license": item.get("license"),
+        })
+        add_edge(family_id, "skill:" + skill_id, "contains_skill")
+
+    return {
+        "nodes": nodes, "edges": edges, "status": "complete",
+        "counts": {
+            "stages": len(stages), "capabilities": len(capability_ids),
+            "catalog_capabilities": len(declared_ids), "skills": sum(1 for n in nodes if n["type"] == "moc_skill"),
+            "skill_families": len(family_nodes),
+        },
+        "sources": {
+            "capability_catalog": "data/ai/capability-catalog.json",
+            "capability_runtime_registry": "js/ai/capabilities/index.js",
+            "skills_index": "data/ai/claude-skills-index.json",
+        },
+        "policy": "Catalog and runtime registry are distinct authorities; skills are catalog metadata, not proof of per-request execution.",
+    }
+
+
+def export_system_graph_3d(
+    db: sqlite3.Connection, destination: str | Path, repository_root: str | Path = "."
+) -> dict[str, Any]:
+    """Write a standalone, offline 3D explorer with file and Mộc intelligence modes."""
     db.row_factory = sqlite3.Row
     nodes = []
     for row in db.execute(
@@ -36,12 +167,15 @@ def export_system_graph_3d(db: sqlite3.Connection, destination: str | Path) -> d
     for edge in edges:
         edge["properties"] = json.loads(edge.pop("properties_json"))
 
-    payload = _json_for_script({"nodes": nodes, "edges": edges})
+    intelligence = _build_moc_intelligence_graph(repository_root)
+    payload = _json_for_script({"nodes": nodes, "edges": edges, "intelligence": intelligence})
     html = _HTML.replace("__MOC_GRAPH_DATA__", payload)
     path = Path(destination)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(html, encoding="utf-8")
     return {"path": str(path), "node_count": len(nodes), "edge_count": len(edges),
+            "intelligence_counts": intelligence.get("counts", {}),
+            "intelligence_status": intelligence.get("status", "unavailable"),
             "format": "standalone-html", "external_dependencies": 0}
 
 
@@ -68,6 +202,9 @@ h1{font-size:16px;margin:0 0 14px}h2{font-size:13px;color:var(--accent);margin:1
 #details{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 ui-monospace,Consolas,monospace;background:#0b1320;padding:10px;border-radius:8px;max-height:42vh;overflow:auto}
 #legend{display:grid;grid-template-columns:1fr 1fr;gap:7px;font-size:11px}.legend-item{display:flex;align-items:center;gap:7px;color:#b8c7d9}.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
 #matches{max-height:160px;overflow:auto}.match{display:block;width:100%;text-align:left;margin:4px 0;font-size:12px}
+ .mode-switch{display:flex;gap:4px}.mode-switch button{font-size:12px;padding:6px 8px}
+#simDock{position:absolute;left:12px;right:12px;bottom:10px;z-index:3;background:#09131eec;border:1px solid #31505a;border-radius:12px;padding:9px 11px;box-shadow:0 8px 32px #0008}
+#simDock[hidden]{display:none}.sim-head,.sim-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.sim-head{justify-content:space-between;color:var(--accent);font-size:11px;letter-spacing:.08em}.sim-controls{margin-top:7px}.sim-controls select{min-width:190px;flex:1}.sim-controls button{font-size:12px}.sim-controls #simStatus{font:11px ui-monospace,monospace;color:#b9c8d9;flex:1;min-width:180px}
 @media(max-width:760px){#layout{grid-template-columns:minmax(0,1fr)}aside{position:absolute;right:8px;top:66px;bottom:8px;width:min(290px,82vw);z-index:1;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 40px #0008}#stats{top:auto;bottom:55px;right:12px}.top{gap:7px}.brand{font-size:12px}input{min-width:90px}}
 </style>
 </head>
@@ -85,12 +222,30 @@ h1{font-size:16px;margin:0 0 14px}h2{font-size:13px;color:var(--accent);margin:1
  <button id="clearSelection" type="button">Bỏ chọn</button>
  <button id="exportJson" type="button">Xuất JSON</button><button id="exportPng" type="button">Lưu ảnh</button>
  <button id="reset" type="button">Đặt lại</button>
+ <span class="mode-switch" role="group" aria-label="Chế độ đồ thị">
+  <button id="modeFiles" type="button" aria-pressed="true">Toàn bộ tệp</button>
+  <button id="modeMoc" type="button" aria-pressed="false">Trí tuệ Mộc</button>
+ </span>
 </header>
 <div id="layout">
  <main id="stage">
   <canvas id="graph" aria-label="Đồ thị tri thức ba chiều tương tác"></canvas>
   <div id="stats"></div>
   <div id="hint">Kéo nền: xoay · Lăn chuột: zoom · Kéo nút: di chuyển · Nhấp nút: xem chi tiết</div>
+  <section id="simDock" aria-label="Mô phỏng luồng thực thi" hidden>
+   <div class="sim-head"><strong>MỘC · EXECUTION SIMULATOR</strong><button id="dockCollapse" type="button" aria-expanded="true">Thu gọn</button></div>
+   <div class="sim-controls">
+    <select id="scenario" aria-label="Câu hỏi mẫu">
+     <option value="fortune">Bói một bài thơ</option>
+     <option value="analysis">Bình giảng Truyện Kiều</option>
+     <option value="literary-knowledge">Truy vấn điển tích Hàn Mặc Tử</option>
+    </select>
+    <button id="simPlay" type="button">▶ Chạy mô phỏng</button>
+    <button id="simPrev" type="button">⏮ Bước trước</button>
+    <button id="simNext" type="button">⏭ Bước sau</button>
+    <span id="simStatus">Sẵn sàng · chưa chạy request thật</span>
+   </div>
+  </section>
  </main>
  <aside>
   <h1>Thông tin nút</h1>
@@ -106,19 +261,24 @@ h1{font-size:16px;margin:0 0 14px}h2{font-size:13px;color:var(--accent);margin:1
 <script>
 'use strict';
 const DATA=__MOC_GRAPH_DATA__;
-const COLORS={system:'#f5d76e',git_branch:'#f39c6b',subsystem:'#70d6c2',directory:'#8db6ff',file:'#6e9fe8',data_file:'#b39ddb',capability:'#f08db8',data_record:'#9bd18b',unresolved_reference:'#ff7777'};
+const COLORS={system:'#f5d76e',git_branch:'#f39c6b',subsystem:'#70d6c2',directory:'#8db6ff',file:'#6e9fe8',data_file:'#b39ddb',capability:'#f08db8',data_record:'#9bd18b',unresolved_reference:'#ff7777',moc_stage:'#70d6c2',moc_capability:'#06b6d4',moc_skill_family:'#f43f5e',moc_skill:'#f59e0b'};
 const $=id=>document.getElementById(id),canvas=$('graph'),ctx=canvas.getContext('2d');
-const nodes=DATA.nodes,edges=DATA.edges,nodeById=new Map(nodes.map(n=>[n.id,n]));
-const typeNames=[...new Set(nodes.map(n=>n.type))].sort();
-const relationNames=[...new Set(edges.map(e=>e.relation))].sort();
+let activeMode='files',nodes=DATA.nodes,edges=DATA.edges,nodeById=new Map(nodes.map(n=>[n.id,n]));
+const allNodes=[...DATA.nodes,...(DATA.intelligence?.nodes||[])],allEdges=[...DATA.edges,...(DATA.intelligence?.edges||[])];
+const typeNames=[...new Set(allNodes.map(n=>n.type))].sort();
+const relationNames=[...new Set(allEdges.map(e=>e.relation))].sort();
+let simulationPlaying=false,simulationStartedAt=0,simulationProgress=0,simulationStep=0,simulationPath=[],simulationFrame=0;
+const SIM_DURATION=1050;
+
 for(const relation of relationNames){const o=document.createElement('option');o.value=relation;o.textContent=relation;$('relationFilter').append(o)}
 for(const t of typeNames){const o=document.createElement('option');o.value=t;o.textContent=t;$('typeFilter').append(o);const item=document.createElement('div');item.className='legend-item';item.innerHTML='<i class="dot"></i><span></span>';item.querySelector('.dot').style.background=COLORS[t]||'#aaa';item.querySelector('span').textContent=t;$('legend').append(item)}
-$('stats').textContent=nodes.length.toLocaleString()+' nút · '+edges.length.toLocaleString()+' cạnh';
+function updateStats(){}
 const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
-const radius={system:0,git_branch:105,subsystem:155,directory:245,file:315,data_file:330,capability:250,data_record:395,unresolved_reference:420};
-const groupIndex={system:0,git_branch:1,subsystem:2,directory:3,file:4,data_file:5,capability:6,data_record:7,unresolved_reference:8};
-for(const n of nodes){const h=hash(n.id),a=(h%100000)/100000*Math.PI*2,b=((h>>>8)%100000)/100000*Math.PI*2,r=radius[n.type]??300;const spread=n.type==='system'?0:1;
- n.p=[Math.cos(a)*Math.sin(b)*r*spread,Math.sin(a)*Math.sin(b)*r*spread,Math.cos(b)*r*spread];n.base=n.p.slice();n.screen=null}
+const radius={system:0,git_branch:105,subsystem:155,directory:245,file:315,data_file:330,capability:250,data_record:395,unresolved_reference:420,moc_stage:120,moc_capability:245,moc_skill_family:325,moc_skill:405};
+const groupIndex={system:0,git_branch:1,subsystem:2,directory:3,file:4,data_file:5,capability:6,data_record:7,unresolved_reference:8,moc_stage:0,moc_capability:1,moc_skill_family:2,moc_skill:3};
+function seedPositions(list){for(const n of list){const h=hash(n.id),a=(h%100000)/100000*Math.PI*2,b=((h>>>8)%100000)/100000*Math.PI*2,r=radius[n.type]??300;const spread=n.type==='system'?0:1;
+ n.p=[Math.cos(a)*Math.sin(b)*r*spread,Math.sin(a)*Math.sin(b)*r*spread,Math.cos(b)*r*spread];n.base=n.p.slice();n.screen=null}}
+seedPositions(nodes);
 let yaw=.55,pitch=-.22,zoom=1,selected=null,hovered=null,drag=null,filteredType='',filteredRelation='',searchTerm='',showEdges=true,neighborsOnly=false,width=1,height=1,dpr=1;
 const adjacentIds=()=>{const ids=new Set(selected?[selected.id]:[]);if(selected)for(const e of edges){if(e.src_id===selected.id)ids.add(e.dst_id);if(e.dst_id===selected.id)ids.add(e.src_id)}return ids};
 const project=p=>{const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);const x=p[0]*cy-p[2]*sy,z=p[0]*sy+p[2]*cy,y=p[1]*cp-z*sp,zz=p[1]*sp+z*cp;const perspective=850/(850+zz);return{x:width/2+x*perspective*zoom,y:height/2+y*perspective*zoom,z:zz,scale:perspective*zoom}};
@@ -129,6 +289,7 @@ function draw(){
  const projected=nodes.map(n=>{const q=project(n.p);n.screen=q;return n}).sort((a,b)=>b.screen.z-a.screen.z);
  ctx.lineWidth=1;
  if(showEdges)for(const e of edges){if(filteredRelation&&e.relation!==filteredRelation)continue;const a=nodeById.get(e.src_id),b=nodeById.get(e.dst_id);if(!a||!b||!a.screen||!b.screen)continue;const hot=selected&&(e.src_id===selected.id||e.dst_id===selected.id);if(neighborsOnly&&selected&&!hot)continue;if(selected&&!hot)continue;ctx.strokeStyle=hot?'rgba(112,214,194,.72)':'rgba(104,139,177,.13)';ctx.lineWidth=hot?1.5:.65;ctx.beginPath();ctx.moveTo(a.screen.x,a.screen.y);ctx.lineTo(b.screen.x,b.screen.y);ctx.stroke()}
+ if(activeMode==='moc'&&simulationPath.length>1&&simulationStep<simulationPath.length-1){const a=nodeById.get(simulationPath[simulationStep]),b=nodeById.get(simulationPath[simulationStep+1]);if(a?.screen&&b?.screen){const t=Math.max(0,Math.min(1,simulationProgress)),x=a.screen.x+(b.screen.x-a.screen.x)*t,y=a.screen.y+(b.screen.y-a.screen.y)*t;ctx.save();ctx.shadowBlur=24;ctx.shadowColor='#70d6c2';ctx.fillStyle='#eafffb';ctx.beginPath();ctx.arc(x,y,4.5,0,Math.PI*2);ctx.fill();ctx.restore()}}
  for(const n of projected){if(!visible(n))continue;const q=n.screen,base=n.type==='system'?9:n.type==='subsystem'?6:n.type==='git_branch'?6:3.2;const r=Math.max(1.4,base*q.scale);const active=n===selected||n===hovered;ctx.beginPath();ctx.arc(q.x,q.y,r+(active?3:0),0,Math.PI*2);ctx.fillStyle=COLORS[n.type]||'#aaa';ctx.globalAlpha=Math.max(.38,Math.min(1,1-q.z/1400));ctx.fill();ctx.globalAlpha=1;if(active){ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke();ctx.font='12px system-ui';ctx.fillStyle='#f3f7ff';ctx.fillText(n.label.slice(0,60),q.x+10,q.y-9)}}
 }
 function select(n){selected=n;if(!n){$('selection').textContent='Chọn một nút trong không gian 3D.';$('details').textContent='';draw();return}
@@ -153,7 +314,18 @@ function download(name,type,content){const blob=new Blob([content],{type}),url=U
 $('exportJson').addEventListener('click',()=>download('moc-system-graph.json','application/json;charset=utf-8',JSON.stringify(DATA,null,2)));
 $('exportPng').addEventListener('click',()=>{const a=document.createElement('a');a.download='moc-system-graph.png';a.href=canvas.toDataURL('image/png');a.click()});
 $('reset').addEventListener('click',()=>{yaw=.55;pitch=-.22;zoom=1;for(const n of nodes)n.p=n.base.slice();neighborsOnly=false;showEdges=true;filteredType='';filteredRelation='';$('typeFilter').value='';$('relationFilter').value='';$('neighbors').setAttribute('aria-pressed','false');$('neighbors').textContent='Nút lân cận';$('toggleEdges').setAttribute('aria-pressed','true');$('toggleEdges').textContent='Ẩn cạnh';select(null);draw()});
-window.addEventListener('resize',resize);resize();select(null);
+function setMode(mode){stopSimulation();activeMode=mode;nodes=mode==='moc'?(DATA.intelligence?.nodes||[]):DATA.nodes;edges=mode==='moc'?(DATA.intelligence?.edges||[]):DATA.edges;nodeById=new Map(nodes.map(n=>[n.id,n]));seedPositions(nodes);selected=null;hovered=null;filteredType='';filteredRelation='';searchTerm='';$('search').value='';$('typeFilter').value='';$('relationFilter').value='';$('modeFiles').setAttribute('aria-pressed',String(mode==='files'));$('modeMoc').setAttribute('aria-pressed',String(mode==='moc'));$('simDock').hidden=mode!=='moc';$('hint').textContent=mode==='moc'?'Đồ thị năng lực: kéo để xoay · nhấp nút để xem nguồn và trạng thái':'Kéo nền: xoay · Lăn chuột: zoom · Kéo nút: di chuyển · Nhấp nút: xem chi tiết';updateStats();select(null);draw()}
+function setScenario(){const value=$('scenario').value;const capability=value==='fortune'?'fortune':value==='analysis'?'analysis':'literary-knowledge';const capNode='capability:'+capability;const candidates=nodes.filter(n=>n.type==='moc_skill');const wanted=value==='fortune'?/poetry|creative|writing|reflection/i:value==='analysis'?/research|analysis|literature/i:/research|knowledge|search/i;const skill=candidates.find(n=>wanted.test((n.id+' '+n.label+' '+(n.properties?.description||''))))||candidates[0];const family=skill?nodes.find(n=>n.id==='skill-family:'+skill.properties.capability_family):null;simulationPath=['stage:input','stage:router','stage:rag','stage:core',capNode,'stage:skills',...(family?[family.id]:[]),...(skill?[skill.id]:[]),'stage:output'].filter((id,i,a)=>nodeById.has(id)&&(i===0||nodeById.has(a[i-1])));simulationStep=0;simulationProgress=0;$('simStatus').textContent='Kịch bản minh họa · chưa chạy request thật';draw()}
+function stopSimulation(){simulationPlaying=false;if(simulationFrame)cancelAnimationFrame(simulationFrame);simulationFrame=0;$('simPlay').textContent='▶ Chạy mô phỏng'}
+function animateSimulation(){if(!simulationPlaying)return;const elapsed=performance.now()-simulationStartedAt;simulationProgress=Math.min(1,elapsed/SIM_DURATION);if(simulationProgress>=1){simulationProgress=0;simulationStep++;if(simulationStep>=simulationPath.length-1){stopSimulation();simulationStep=simulationPath.length-1;$('simStatus').textContent='Hoàn tất mô phỏng minh họa';draw();return}simulationStartedAt=performance.now()}draw();simulationFrame=requestAnimationFrame(animateSimulation)}
+$('modeFiles').addEventListener('click',()=>setMode('files'));$('modeMoc').addEventListener('click',()=>setMode('moc'));
+$('scenario').addEventListener('change',setScenario);
+$('simPlay').addEventListener('click',()=>{if(activeMode!=='moc')setMode('moc');if(simulationPlaying){stopSimulation();$('simStatus').textContent='Đã tạm dừng mô phỏng';return}if(!simulationPath.length)setScenario();if(simulationStep>=simulationPath.length-1){simulationStep=0;simulationProgress=0}simulationPlaying=true;simulationStartedAt=performance.now();$('simPlay').textContent='Ⅱ Tạm dừng';$('simStatus').textContent='Đang phát luồng minh họa · không phải telemetry runtime';simulationFrame=requestAnimationFrame(animateSimulation)});
+$('simNext').addEventListener('click',()=>{stopSimulation();simulationStep=Math.min(Math.max(0,simulationPath.length-2),simulationStep+1);simulationProgress=0;$('simStatus').textContent='Bước '+(simulationStep+1)+' / '+Math.max(1,simulationPath.length-1);draw()});
+$('simPrev').addEventListener('click',()=>{stopSimulation();simulationStep=Math.max(0,simulationStep-1);simulationProgress=0;$('simStatus').textContent='Bước '+(simulationStep+1)+' / '+Math.max(1,simulationPath.length-1);draw()});
+$('dockCollapse').addEventListener('click',()=>{const dock=$('simDock'),collapsed=dock.classList.toggle('collapsed');$('simStatus').hidden=collapsed;$('scenario').hidden=collapsed;$('simPlay').hidden=collapsed;$('simPrev').hidden=collapsed;$('simNext').hidden=collapsed;$('dockCollapse').textContent=collapsed?'Mở điều khiển':'Thu gọn';$('dockCollapse').setAttribute('aria-expanded',String(!collapsed));if(collapsed){$('simDock').style.padding='6px 10px'}else{$('simDock').style.padding='9px 11px'}});
+function initFilters(){for(const relation of relationNames){const o=document.createElement('option');o.value=relation;o.textContent=relation;$('relationFilter').append(o)}for(const t of typeNames){const o=document.createElement('option');o.value=t;o.textContent=t;$('typeFilter').append(o);const item=document.createElement('div');item.className='legend-item';item.innerHTML='<i class="dot"></i><span></span>';item.querySelector('.dot').style.background=COLORS[t]||'#aaa';item.querySelector('span').textContent=t;$('legend').append(item)}}
+initFilters();updateStats();setMode('files');setMode('moc');setMode('files');window.addEventListener('resize',resize);resize();select(null);
 </script>
 </body>
 </html>
