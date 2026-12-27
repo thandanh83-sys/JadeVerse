@@ -58,6 +58,24 @@ class MocLocalAgentTests(unittest.TestCase):
         self.assertEqual(equation.answer, "Nghiệm duy nhất: x = 2.")
         self.assertEqual(equation.reasoning_trace["computation"]["route"], "linear_equation")
 
+    def test_local_ask_renders_all_supported_domain_solver_results(self):
+        cases = (
+            ("Tính sin 30°", "sin(30°) = 1/2."),
+            ("Tốc độ 120 m trong 2 s", "Kết quả: 60 (speed)."),
+            ("Cân bằng phương trình hóa học: H2 + O2 -> H2O", "Phương trình đã cân bằng: 2H2 + 1O2 -> 2H2O."),
+            ("Giải phương trình bậc hai: x^2 - 5x + 6 = 0", "Nghiệm thực chính xác: 2, 3."),
+            ("Đạo hàm: 3*x^2 + 2*x + 1", "Đạo hàm đã tính được."),
+        )
+        for query, expected in cases:
+            with self.subTest(query=query):
+                result = self.agent.ask(query)
+                self.assertEqual(result.intent, "calculation")
+                self.assertIn(expected, result.answer)
+                self.assertEqual(result.reasoning_trace["evidence_lane"],
+                                 "deterministic_computation_not_literary_evidence")
+                self.assertTrue(result.verified)
+                self.assertEqual(result.evidence_ids, [])
+
     def test_local_ask_abstains_on_unsupported_computation(self):
         result = self.agent.ask("Giải phương trình x*x = 9")
         self.assertEqual(result.intent, "computation_unsupported")
