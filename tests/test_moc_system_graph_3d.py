@@ -18,6 +18,13 @@ class SystemGraph3DTests(unittest.TestCase):
             root = Path(temp)
             (root / "data" / "ai").mkdir(parents=True)
             (root / "js" / "ai" / "capabilities").mkdir(parents=True)
+            security_root = root / "moc" / "agent" / "security_skills"
+            for skill_id in (
+                "detecting-indirect-prompt-injection", "securing-agent-tool-boundary",
+                "protecting-secrets-and-sensitive-data", "hardening-ci-cd-supply-chain",
+                "verifying-output-and-audit-integrity", "responding-to-security-incidents",
+            ):
+                (security_root / skill_id).mkdir(parents=True)
             catalog_ids = [
                 "literary-knowledge", "literature", "poetics", "history",
                 "literary-analysis", "khuc-tan-thuong", "goi-mo",
@@ -57,6 +64,8 @@ class SystemGraph3DTests(unittest.TestCase):
             self.assertEqual(graph["counts"]["capabilities"], 14)
             self.assertEqual(graph["counts"]["catalog_capabilities"], 11)
             self.assertEqual(graph["counts"]["skills"], 91)
+            self.assertEqual(graph["counts"]["security_skills"], 6)
+            self.assertEqual(graph["counts"]["total_skill_nodes"], 97)
             self.assertEqual(
                 sum(node["type"] == "moc_orchestrator" for node in graph["nodes"]), 1)
             self.assertTrue(all(
