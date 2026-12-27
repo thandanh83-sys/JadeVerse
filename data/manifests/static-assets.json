@@ -1,7 +1,6 @@
 {
   "root": [
     "./",
-    "./graph3d.html",
     "./index.html",
     "./manifest.json"
   ],

@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 790,
     "directoryCount": 107,
-    "referenceEdgeCount": 2304,
+    "referenceEdgeCount": 2305,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -7219,8 +7219,8 @@
         "runtime": "presentation"
       },
       "format": "html",
-      "bytes": 27542,
-      "sha256": "e5e1d87227ca6d61e1665655961bb60bbf1304e99dc545225b34df6710c483b0"
+      "bytes": 27992,
+      "sha256": "271607c47531f12615ba41904c36b8997bec60a7d640eb85c3cd5dd64eb67a6e"
     },
     {
       "id": "file:./js/ai.js",
@@ -10075,8 +10075,8 @@
         "runtime": "configuration"
       },
       "format": "js",
-      "bytes": 31432,
-      "sha256": "65b4032ba4431d134e5d0acd305381b5cd2a8ee653a00eec234e2420a9b2d19c"
+      "bytes": 31688,
+      "sha256": "fc64727af49913c7a12f4b1331e2c4cdfdd578a20e0eb075d64356853b5087a6"
     },
     {
       "id": "file:./tests/accordion-request-race.test.mjs",
@@ -22101,6 +22101,12 @@
       "to": "file:./css/variables.css",
       "relation": "html-resource",
       "specifier": "css/variables.css?v=0.0.2"
+    },
+    {
+      "from": "file:./index.html",
+      "to": "file:./graph3d.html",
+      "relation": "html-resource",
+      "specifier": "./graph3d.html"
     },
     {
       "from": "file:./index.html",
