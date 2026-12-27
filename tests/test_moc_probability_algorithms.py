@@ -5,7 +5,8 @@ from moc.agent.probabilistic_algorithms import (
     beta_binomial_posterior,
 )
 from moc.agent.evidence_algorithms import (
-    LikelihoodSignal, fuse_likelihood_signals, reciprocal_rank_fusion,\n    assess_evidence_coverage, detect_claim_polarity_conflicts,
+    LikelihoodSignal, fuse_likelihood_signals, reciprocal_rank_fusion,
+    assess_evidence_coverage, detect_claim_polarity_conflicts,
 )
 from moc.agent.uncertainty_algorithms import (
     binary_entropy, brier_score, monte_carlo_summary, wilson_interval,
