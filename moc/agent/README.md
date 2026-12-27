@@ -286,9 +286,9 @@ python -m moc.agent --system-graph-export-edges reports/moc-system-graph-edges.j
 Đồ thị phản ánh snapshot của nhánh đang checkout. Bản đồ phải được cập nhật trước bằng `python tools/build_repository_map.py` và `python tools/build_data_map.py` khi cấu trúc hoặc dữ liệu thay đổi.
 
 
-## System Graph 3D — trình khám phá đồ thị tương tác
+## Công cụ phụ: System Graph 3D — không phải bộ não Mộc
 
-Mộc có thể xuất System Graph đã nạp trong SQLite thành một trang HTML 3D độc lập. Trang dùng tọa độ 3 chiều, phép chiếu phối cảnh và Canvas của trình duyệt; không tải thư viện/CDN, không cần API hoặc kết nối mạng.
+Đây chỉ là công cụ quan sát snapshot System Graph cho người bảo trì, không phải kiến trúc nhận thức và không tham gia suy luận của Mộc. Bộ não đồ thị thực tế nằm trong `cognitive_graph.py`; không cần xuất HTML 3D để Mộc vận hành. Nếu không cần công cụ quan sát, có thể bỏ qua toàn bộ lệnh ở mục này. Trang dùng tọa độ 3 chiều, phép chiếu phối cảnh và Canvas của trình duyệt; không tải thư viện/CDN, không cần API hoặc kết nối mạng.
 
 Tạo bản đồ nguồn và nạp đồ thị trước:
 
