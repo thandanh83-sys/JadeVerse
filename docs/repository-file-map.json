@@ -9669,8 +9669,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 30992,
-      "sha256": "90aa29614331252755c61dbf86f57d035ac3a5976eb39295962cddd5ac961ce3"
+      "bytes": 31579,
+      "sha256": "0e5701aec3c29b12bdf7cb3be857d8ea635de36d5b9ecc91c06b5953f926c5ec"
     },
     {
       "id": "file:./moc/agent/text_algorithms.py",
@@ -11727,8 +11727,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 5412,
-      "sha256": "c634c94d112f5e53bb0815bbc1e6fa6a90f4ac59776964503eba481fdb83be7f"
+      "bytes": 5529,
+      "sha256": "758a4d26fa4454b6268580316773844696ef7c78c53aafe283b4864e0d53ca7b"
     },
     {
       "id": "file:./tests/test_moc_tool_gateway.py",
