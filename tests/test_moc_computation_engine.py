@@ -52,3 +52,28 @@ def test_dispatch_routes_quadratic_without_touching_literary_queries():
 def test_known_but_unimplemented_domain_is_explicitly_unsupported():
     result = dispatch_computation("Giải bài vật lý về chuyển động")
     assert result["status"] == "unsupported"
+
+
+from moc.agent.computation_engine import balance_chemical_equation, solve_physics, solve_trigonometry
+
+
+def test_special_angle_trigonometry():
+    result = solve_trigonometry("sin", "30")
+    assert result["exact"] == "1/2"
+
+
+def test_physics_speed_formula():
+    result = solve_physics("speed", {"distance": "120", "time": "2"})
+    assert result["value"]["exact"] == "60"
+
+
+def test_chemical_equation_balancing():
+    result = balance_chemical_equation("H2+O2->H2O")
+    assert result["status"] == "balanced"
+    assert result["coefficients"] == [2, 1, 2]
+
+
+def test_dispatch_chemistry_balancing():
+    result = dispatch_computation("Cân bằng phương trình hóa học: H2 + O2 -> H2O")
+    assert result["domain"] == "chemistry"
+    assert result["result"]["status"] == "balanced"
