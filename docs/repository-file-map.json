@@ -29,9 +29,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 728,
+    "fileCount": 729,
     "directoryCount": 107,
-    "referenceEdgeCount": 2235,
+    "referenceEdgeCount": 2236,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -43,7 +43,7 @@
       "documentation": 25,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
-      "root-or-configuration": 60,
+      "root-or-configuration": 61,
       "styles": 6,
       "tests": 114
     },
@@ -65,12 +65,12 @@
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
-      "system-configuration": 58,
+      "system-configuration": 59,
       "system-maintenance": 14,
       "verification": 114,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 728
+    "filesWithMocFootprint": 729
   },
   "directories": [
     {
@@ -9029,6 +9029,20 @@
       "sha256": "285d0d38e3a6de6324509c823ac040dd525e12bdf24f278e11b2ef78be85c763"
     },
     {
+      "id": "file:./moc/agent/primary_curriculum.py",
+      "path": "./moc/agent/primary_curriculum.py",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "py",
+      "bytes": 54842,
+      "sha256": "2b6775b51099f6e10284c1415b24d30f6c432d3d64ad681ac32435baf1e78987"
+    },
+    {
       "id": "file:./moc/agent/ranking.py",
       "path": "./moc/agent/ranking.py",
       "category": "root-or-configuration",
@@ -9277,8 +9291,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 8752,
-      "sha256": "cee1afd34c897f4f10ab92508e2e07f1c30e89b9af5522b96faf400179a96244"
+      "bytes": 9677,
+      "sha256": "f8b5a35f9b73060a0f36d1278cec2d8d91b6951a4397d274195af447a400411f"
     },
     {
       "id": "file:./moc/agent/store.py",
@@ -23357,6 +23371,12 @@
       "to": "file:./moc/agent/preschool_curriculum.py",
       "relation": "python-import",
       "specifier": "moc/agent/preschool_curriculum.py"
+    },
+    {
+      "from": "file:./moc/agent/speech_development.py",
+      "to": "file:./moc/agent/primary_curriculum.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/primary_curriculum.py"
     },
     {
       "from": "file:./moc/agent/store.py",
