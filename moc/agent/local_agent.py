@@ -49,6 +49,7 @@ from .repository_reflection import RepositoryReflectionEngine
 from .system_graph import MocSystemGraph
 from .cognitive_graph import MocCognitiveGraph
 from .cognitive_reasoning import MocCognitiveReasoner
+from .cognitive_orchestrator import CognitiveOrchestrator
 from .system_graph_3d import export_system_graph_3d as _export_system_graph_3d
 
 
@@ -2155,6 +2156,11 @@ class MocLocalAgent:
         self.education_router = EducationKnowledgeRouter()
         self.cognitive_graph = MocCognitiveGraph(self.store.db)
         self.cognitive_reasoner = MocCognitiveReasoner(self.store.db)
+        self.cognition = CognitiveOrchestrator(
+            graph=self.cognitive_graph, reasoner=self.cognitive_reasoner,
+            developmental=self.developmental, speech=self.speech_development,
+            language_tutor=self.language_tutor,
+        )
         self._cognitive_graph_ready = self.cognitive_graph.summary()["node_count"] > 0
         self.security_policy = LiteraryOnlyPolicy()
         self.output_attestor = OutputAttestor()
@@ -2782,9 +2788,9 @@ class MocLocalAgent:
             raise ValueError("MOC_INPUT_TOO_LONG: maximum 5000 Unicode code points")
         query = original_query.strip()
         evidence_records: list[dict[str, Any]] = []
-        perception_frame = PerceptionEngine.observe(original_query)
-        memory_snapshot = MemoryModel.snapshot(self.store)
-        learning_snapshot = ControlledLearner.audit(self.store)
+        perception_frame = self.cognition.perceive(original_query)
+        memory_snapshot = self.cognition.memory_snapshot(self.store)
+        learning_snapshot = self.cognition.learning_audit(self.store)
         development_snapshot = self.development.report()
         developmental_snapshot = self.developmental.audit()
         personality_profile = self.developmental.personality()
@@ -2848,12 +2854,12 @@ class MocLocalAgent:
                 if validated_contract["retrieval_query"].strip():
                     input_request["retrieval_query"] = validated_contract["retrieval_query"].strip()
             intent = input_request["intent"]
-            semantic_frame = SemanticUnderstanding.interpret(input_request.get("request_contract"))
-            discourse_plan = DiscourseManager.plan(
+            semantic_frame = self.cognition.interpret(input_request.get("request_contract"))
+            discourse_plan = self.cognition.discourse_plan(
                 intent, semantic_frame, memory_snapshot,
                 self.store.get_preference("response_style", "balanced"),
             )
-            cognitive_plan = CognitiveCore.plan(
+            cognitive_plan = self.cognition.plan(
                 input_request["retrieval_query"], intent, max_evidence=8
             )
             input_request["cognitive_plan"] = cognitive_plan
@@ -2916,8 +2922,8 @@ class MocLocalAgent:
                 else:
                     records.append(record)
             evidence_records = records
-            cognitive_evidence_state = CognitiveCore.assess_evidence(records)
-            curiosity_state = CuriosityEngine.explore(semantic_frame, cognitive_evidence_state, records)
+            cognitive_evidence_state = self.cognition.assess_evidence(records)
+            curiosity_state = self.cognition.explore(semantic_frame, cognitive_evidence_state, records)
             result = TextComposer.compose(
                 query, intent, records,
                 response_style=self.store.get_preference("response_style", "balanced"),
@@ -3079,15 +3085,15 @@ class MocLocalAgent:
             "source_conflicts": source_conflicts,
             "semantic_entailment": "not_proven",
         }
-        curiosity_state = CuriosityEngine.explore(
+        curiosity_state = self.cognition.explore(
             semantic_frame, cognitive_evidence_state, evidence_records, source_conflicts
         )
-        reflection = Metacognition.reflect(
+        reflection = self.cognition.reflect(
             result.answer, result.evidence_ids, evidence_records,
             cognitive_evidence_state, evidence_validation, claim_validation, source_conflicts,
             semantic_frame,
         )
-        final_answer, response_action = Metacognition.apply_response_policy(
+        final_answer, response_action = self.cognition.apply_response_policy(
             result.answer, reflection, semantic_frame, result.intent
         )
         if final_answer != result.answer:
@@ -3105,7 +3111,7 @@ class MocLocalAgent:
         reflection["response_action"] = response_action
         result.evidence_assessment = dict(reflection.get("confidence_assessment") or {})
         validation_bundle["metacognition"] = reflection
-        developmental_cognition = DevelopmentalCognitionEngine.run(
+        developmental_cognition = self.cognition.developmental_cycle(
             query=original_query, intent=result.intent, perception=perception_frame,
             semantic_frame=semantic_frame, memory=memory_snapshot, records=evidence_records,
             evidence_state=cognitive_evidence_state, curiosity=curiosity_state,
@@ -3117,21 +3123,13 @@ class MocLocalAgent:
             developmental_cognition.get("decision", "unknown"),
             developmental_cognition.get("cycles_completed", 0),
         )
-        brain_state = BrainEngine.think(
-            intent=result.intent,
-            perception=perception_frame,
-            semantic_frame=semantic_frame,
-            memory=memory_snapshot,
-            plan=cognitive_plan,
-            evidence_state=cognitive_evidence_state,
-            evidence_validation=evidence_validation,
-            claim_validation=claim_validation,
-            source_conflicts=source_conflicts,
-            curiosity=curiosity_state,
-            reflection=reflection,
-            evidence_ids=result.evidence_ids,
-            speech_profile=self.speech_development.profile(),
-            language_profile=self.language_tutor.profile(),
+        brain_state = self.cognition.brain_state(
+            intent=result.intent, perception=perception_frame,
+            semantic_frame=semantic_frame, memory=memory_snapshot,
+            plan=cognitive_plan, evidence_state=cognitive_evidence_state,
+            evidence_validation=evidence_validation, claim_validation=claim_validation,
+            source_conflicts=source_conflicts, curiosity=curiosity_state,
+            reflection=reflection, evidence_ids=result.evidence_ids,
         )
         # The validation bundle is embedded before HMAC attestation below.
         result.claim_evidence_contract["validation"] = validation_bundle
@@ -3154,9 +3152,9 @@ class MocLocalAgent:
             "personality_profile": personality_profile,
             "learning_state": {"language": self.language_tutor.profile(), "speech": self.speech_development.profile(), "learning_is_literary_evidence": False},
             "research_plan": self.developmental.research_plan(curiosity_state, result.evidence_ids),
-            "self_model": {**SelfModel.describe(), "speech_profile": self.speech_development.profile()},
+            "self_model": {**self.cognition.self_model(), "speech_profile": self.speech_development.profile()},
             "metacognition": reflection,
-            "cognitive_cycle": CognitiveCycle.trace(
+            "cognitive_cycle": self.cognition.cycle_trace(
                 perception_frame, semantic_frame, memory_snapshot, cognitive_plan,
                 cognitive_evidence_state, curiosity_state, reflection, result.answer,
             ),
