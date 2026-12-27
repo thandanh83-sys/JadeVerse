@@ -8997,8 +8997,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 15044,
-      "sha256": "1da57161a113a9d33792bc9ff090faf873205c4c851c826f5c0d8d6404736462"
+      "bytes": 15245,
+      "sha256": "5151057b9fc5430f3b98f645d071263b44d80060a1a36ad00aca1e8e9dbd876f"
     },
     {
       "id": "file:./moc/agent/deterministic_algorithms.py",
@@ -11307,8 +11307,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 2715,
-      "sha256": "ed771b9ecc5f065c175ae74b5d96a62628db3d29ed45be19dd19af7429e12ada"
+      "bytes": 3350,
+      "sha256": "eea096fd7935169fecf95997a44edf020db8e4401192d32e703690cc11e96981"
     },
     {
       "id": "file:./tests/test_moc_data_integrity_audit.py",
