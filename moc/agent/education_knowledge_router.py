@@ -59,7 +59,8 @@ _INTERNAL_SYSTEM_CUES = (
     "quy trinh noi bo", "huong dan code", "cach moc duoc tao ra",
 )
 _LITERAL_LITERATURE_CUES = (
-    "bai tho", "tac pham", "doan tho", "cau tho", "nha tho", "tac gia",
+    "tho", "ca dao", "luc bat", "bai tho", "tac pham",
+    "doan tho", "cau tho", "nha tho", "tac gia",
 )
 _INTERNAL_IMPLEMENTATION_CUES = (
     "moc duoc lap trinh", "moc duoc xay dung", "moc duoc tao ra",
@@ -596,7 +597,15 @@ class EducationKnowledgeRouter:
         for row in rows:
             score, overlap = self._score(query, row)
             ranked.append((score, overlap, row))
-        ranked.sort(key=lambda item: (-item[0], -item[1], item[2]["id"]))
+        preferred_university_track = (
+            self._university_track(query, domain) if stage == "university" else None
+        )
+        ranked.sort(key=lambda item: (
+            -item[0],
+            -item[1],
+            0 if preferred_university_track and item[2].get("track") == preferred_university_track else 1,
+            item[2]["id"],
+        ))
         explicit_level = bool(info.get("explicit"))
         grade_only_overview = stage in {"primary", "lower_secondary", "upper_secondary"} and info.get("grade") is not None and domain is None
         if grade_only_overview:
