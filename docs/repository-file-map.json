@@ -6896,8 +6896,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 6296,
-      "sha256": "541008b6750668cff4410f461f4eae9ce44be40bb15e74ec3df770be00f01453"
+      "bytes": 6930,
+      "sha256": "c3ce8a871a97f50383d012fc795b959bcd1247f8e91dfa2cd7b8cab37d1c08ca"
     },
     {
       "id": "file:./docs/MOC-SPACEFLIGHT-PATTERN-ADAPTATION.md",
@@ -6924,8 +6924,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 11648,
-      "sha256": "eab96982763a198e7a36a10b97a72bb60cd289e03da83587f8fe16badb96409b"
+      "bytes": 11891,
+      "sha256": "02065a705eb74795c6c8ea4ac33e672ef8f9379777e1203d7bed5fa5b1039c0c"
     },
     {
       "id": "file:./docs/MOC_PERSONALITY_CHARTER.md",
@@ -8969,8 +8969,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 13524,
-      "sha256": "4a70a325a39b10142c1c6751ffb6e0550e109eb6569bc5dd52fb6973b728663d"
+      "bytes": 13626,
+      "sha256": "e847b684a9f9196cee991e28fc7add42f243b3960a555aa68c34557b7cc71733"
     },
     {
       "id": "file:./moc/agent/cognitive_reasoning.py",
@@ -9151,8 +9151,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 33230,
-      "sha256": "2b59c926ec92315a1ddf0081cdd8b4bc12f6c83caf0134265efa0a1f99013cb8"
+      "bytes": 37452,
+      "sha256": "e22512d783bdf52b36bde18f9b1e6643dca78687ed3f5f3cba9f142a7b586865"
     },
     {
       "id": "file:./moc/agent/input_contract.py",
@@ -11447,8 +11447,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 18979,
-      "sha256": "c4d0ac929fa00ed7c319c76c78b4b9a02a6a0548708206c71d4567e6639b6d8a"
+      "bytes": 21563,
+      "sha256": "a8216fff012f1b56778befc13f731bf0298096f49556851d36a9bab659a63aa8"
     },
     {
       "id": "file:./tests/test_moc_input_contract_parity.py",

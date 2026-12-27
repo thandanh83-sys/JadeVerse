@@ -61,6 +61,13 @@ A separate adaptation note maps component boundaries, typed interfaces, command 
 - Spaceflight architecture patterns were documented as adaptations, not as adopted runtime frameworks.
 - The loopback bridge now reports a minimal lifecycle health state and records a bounded in-process transition history.
 
+## Cognitive attention and evidence-gap audit
+
+- Curiosity v2 compares explicitly requested structural facets with fields actually present in retrieved source records.
+- Author, historical context and form are reported only when explicit source metadata exists; text status is checked from body/text metadata; comparison requires two distinct retrieved identities.
+- Theme and imagery remain unassessed rather than guessed because no independent semantic validator is established.
+- Missing facets produce bounded research questions; this stage does not search externally, alter source data, or promote metadata into semantic proof.
+
 ## Acceptance rule
 
 A capability is not considered complete merely because a module exists. Completion requires: implementation, tests, CI success on the current main commit, contract and threat-boundary review, and a clear statement of any remaining limitation.
