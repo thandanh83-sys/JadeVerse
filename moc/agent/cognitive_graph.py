@@ -9,6 +9,7 @@ import hashlib
 import json
 import re
 import sqlite3
+import unicodedata
 from collections import Counter, deque
 from typing import Any, Callable, Iterable, Mapping
 
@@ -53,6 +54,8 @@ class MocCognitiveGraph:
     @staticmethod
     def _tokens(value: str) -> set[str]:
         text = str(value or "").casefold().replace("đ", "d")
+        text = unicodedata.normalize("NFD", text)
+        text = "".join(ch for ch in text if unicodedata.category(ch) != "Mn")
         return set(re.findall(r"[a-z0-9]{2,}", text))
 
     @staticmethod
