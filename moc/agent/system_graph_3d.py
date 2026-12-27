@@ -57,7 +57,7 @@ _HTML = r"""<!doctype html>
 #app{height:100%;display:grid;grid-template-rows:auto 1fr}.top{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line);background:#0c1421;z-index:2}
 .brand{font-weight:750;letter-spacing:.02em;white-space:nowrap}.brand small{display:block;color:var(--muted);font-weight:400;font-size:11px}
 input,select,button{background:#111f30;border:1px solid #30435c;border-radius:8px;color:var(--text);padding:8px 10px;font:inherit}
-input{min-width:180px;flex:1}button{cursor:pointer}button:hover{border-color:var(--accent)}
+input{min-width:180px;flex:1}button{cursor:pointer}button:hover{border-color:var(--accent)}button[aria-pressed="true"]{border-color:var(--accent);background:#173b3a}
 #layout{min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 290px}#stage{position:relative;min-width:0;min-height:0}
 canvas{width:100%;height:100%;display:block;cursor:grab}canvas.dragging{cursor:grabbing}
 #hint{position:absolute;left:14px;bottom:12px;color:#9aabc0;background:#0c1421cc;border:1px solid #26364c;padding:8px 10px;border-radius:8px;pointer-events:none;font-size:12px}
@@ -77,7 +77,14 @@ h1{font-size:16px;margin:0 0 14px}h2{font-size:13px;color:var(--accent);margin:1
  <div class="brand">MỘC · SYSTEM GRAPH 3D<small>Đồ thị kiến trúc, mã nguồn, năng lực và dữ liệu</small></div>
  <input id="search" type="search" placeholder="Tìm nút theo tên hoặc ID…" aria-label="Tìm nút">
  <select id="typeFilter" aria-label="Lọc loại nút"><option value="">Tất cả loại nút</option></select>
- <button id="reset" type="button">Đặt lại góc nhìn</button>
+ <select id="relationFilter" aria-label="Lọc quan hệ"><option value="">Tất cả quan hệ</option></select>
+ <button id="zoomIn" type="button" title="Phóng to">＋</button><button id="zoomOut" type="button" title="Thu nhỏ">－</button>
+ <button id="neighbors" type="button" aria-pressed="false">Nút lân cận</button>
+ <button id="toggleEdges" type="button" aria-pressed="true">Ẩn cạnh</button>
+ <button id="centerSelected" type="button">Tập trung nút</button>
+ <button id="clearSelection" type="button">Bỏ chọn</button>
+ <button id="exportJson" type="button">Xuất JSON</button><button id="exportPng" type="button">Lưu ảnh</button>
+ <button id="reset" type="button">Đặt lại</button>
 </header>
 <div id="layout">
  <main id="stage">
@@ -103,6 +110,8 @@ const COLORS={system:'#f5d76e',git_branch:'#f39c6b',subsystem:'#70d6c2',director
 const $=id=>document.getElementById(id),canvas=$('graph'),ctx=canvas.getContext('2d');
 const nodes=DATA.nodes,edges=DATA.edges,nodeById=new Map(nodes.map(n=>[n.id,n]));
 const typeNames=[...new Set(nodes.map(n=>n.type))].sort();
+const relationNames=[...new Set(edges.map(e=>e.relation))].sort();
+for(const relation of relationNames){const o=document.createElement('option');o.value=relation;o.textContent=relation;$('relationFilter').append(o)}
 for(const t of typeNames){const o=document.createElement('option');o.value=t;o.textContent=t;$('typeFilter').append(o);const item=document.createElement('div');item.className='legend-item';item.innerHTML='<i class="dot"></i><span></span>';item.querySelector('.dot').style.background=COLORS[t]||'#aaa';item.querySelector('span').textContent=t;$('legend').append(item)}
 $('stats').textContent=nodes.length.toLocaleString()+' nút · '+edges.length.toLocaleString()+' cạnh';
 const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
@@ -110,15 +119,16 @@ const radius={system:0,git_branch:105,subsystem:155,directory:245,file:315,data_
 const groupIndex={system:0,git_branch:1,subsystem:2,directory:3,file:4,data_file:5,capability:6,data_record:7,unresolved_reference:8};
 for(const n of nodes){const h=hash(n.id),a=(h%100000)/100000*Math.PI*2,b=((h>>>8)%100000)/100000*Math.PI*2,r=radius[n.type]??300;const spread=n.type==='system'?0:1;
  n.p=[Math.cos(a)*Math.sin(b)*r*spread,Math.sin(a)*Math.sin(b)*r*spread,Math.cos(b)*r*spread];n.base=n.p.slice();n.screen=null}
-let yaw=.55,pitch=-.22,zoom=1,selected=null,hovered=null,drag=null,filteredType='',searchTerm='',width=1,height=1,dpr=1;
+let yaw=.55,pitch=-.22,zoom=1,selected=null,hovered=null,drag=null,filteredType='',filteredRelation='',searchTerm='',showEdges=true,neighborsOnly=false,width=1,height=1,dpr=1;
+const adjacentIds=()=>{const ids=new Set(selected?[selected.id]:[]);if(selected)for(const e of edges){if(e.src_id===selected.id)ids.add(e.dst_id);if(e.dst_id===selected.id)ids.add(e.src_id)}return ids};
 const project=p=>{const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);const x=p[0]*cy-p[2]*sy,z=p[0]*sy+p[2]*cy,y=p[1]*cp-z*sp,zz=p[1]*sp+z*cp;const perspective=850/(850+zz);return{x:width/2+x*perspective*zoom,y:height/2+y*perspective*zoom,z:zz,scale:perspective*zoom}};
-function visible(n){return(!filteredType||n.type===filteredType)&&(!searchTerm||(n.label+' '+n.id).toLowerCase().includes(searchTerm))}
+function visible(n){return(!filteredType||n.type===filteredType)&&(!searchTerm||(n.label+' '+n.id).toLowerCase().includes(searchTerm))&&(!neighborsOnly||!selected||adjacentIds().has(n.id))}
 function resize(){const r=canvas.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);width=r.width;height=r.height;canvas.width=Math.max(1,Math.round(width*dpr));canvas.height=Math.max(1,Math.round(height*dpr));ctx.setTransform(dpr,0,0,dpr,0,0);draw()}
 function draw(){
  ctx.clearRect(0,0,width,height);const glow=ctx.createRadialGradient(width*.5,height*.48,5,width*.5,height*.48,Math.max(width,height)*.75);glow.addColorStop(0,'#14253a');glow.addColorStop(1,'#080e18');ctx.fillStyle=glow;ctx.fillRect(0,0,width,height);
  const projected=nodes.map(n=>{const q=project(n.p);n.screen=q;return n}).sort((a,b)=>b.screen.z-a.screen.z);
  ctx.lineWidth=1;
- for(const e of edges){const a=nodeById.get(e.src_id),b=nodeById.get(e.dst_id);if(!a||!b||!a.screen||!b.screen)continue;const hot=selected&&(e.src_id===selected.id||e.dst_id===selected.id);if(selected&&!hot)continue;ctx.strokeStyle=hot?'rgba(112,214,194,.72)':'rgba(104,139,177,.13)';ctx.lineWidth=hot?1.5:.65;ctx.beginPath();ctx.moveTo(a.screen.x,a.screen.y);ctx.lineTo(b.screen.x,b.screen.y);ctx.stroke()}
+ if(showEdges)for(const e of edges){if(filteredRelation&&e.relation!==filteredRelation)continue;const a=nodeById.get(e.src_id),b=nodeById.get(e.dst_id);if(!a||!b||!a.screen||!b.screen)continue;const hot=selected&&(e.src_id===selected.id||e.dst_id===selected.id);if(neighborsOnly&&selected&&!hot)continue;if(selected&&!hot)continue;ctx.strokeStyle=hot?'rgba(112,214,194,.72)':'rgba(104,139,177,.13)';ctx.lineWidth=hot?1.5:.65;ctx.beginPath();ctx.moveTo(a.screen.x,a.screen.y);ctx.lineTo(b.screen.x,b.screen.y);ctx.stroke()}
  for(const n of projected){if(!visible(n))continue;const q=n.screen,base=n.type==='system'?9:n.type==='subsystem'?6:n.type==='git_branch'?6:3.2;const r=Math.max(1.4,base*q.scale);const active=n===selected||n===hovered;ctx.beginPath();ctx.arc(q.x,q.y,r+(active?3:0),0,Math.PI*2);ctx.fillStyle=COLORS[n.type]||'#aaa';ctx.globalAlpha=Math.max(.38,Math.min(1,1-q.z/1400));ctx.fill();ctx.globalAlpha=1;if(active){ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke();ctx.font='12px system-ui';ctx.fillStyle='#f3f7ff';ctx.fillText(n.label.slice(0,60),q.x+10,q.y-9)}}
 }
 function select(n){selected=n;if(!n){$('selection').textContent='Chọn một nút trong không gian 3D.';$('details').textContent='';draw();return}
@@ -132,7 +142,17 @@ canvas.addEventListener('wheel',ev=>{ev.preventDefault();zoom=Math.max(.25,Math.
 canvas.addEventListener('dblclick',ev=>{const p=point(ev),n=hit(p.x,p.y);if(n){select(n);const k=n.p.map(v=>-v);yaw=Math.atan2(k[0],k[2]);pitch=Math.atan2(k[1],Math.hypot(k[0],k[2]));draw()}});
 $('search').addEventListener('input',ev=>{searchTerm=ev.target.value.trim().toLowerCase();const matches=nodes.filter(visible).slice(0,30);$('matches').replaceChildren();if(!searchTerm){$('matches').textContent='Nhập từ khóa để lọc.';draw();return}for(const n of matches){const b=document.createElement('button');b.className='match';b.textContent=n.label+' · '+n.type;b.onclick=()=>{select(n);yaw=Math.atan2(n.p[0],n.p[2]);pitch=Math.atan2(n.p[1],Math.hypot(n.p[0],n.p[2]));draw()};$('matches').append(b)}if(!matches.length)$('matches').textContent='Không tìm thấy nút phù hợp.';draw()});
 $('typeFilter').addEventListener('change',ev=>{filteredType=ev.target.value;draw()});
-$('reset').addEventListener('click',()=>{yaw=.55;pitch=-.22;zoom=1;for(const n of nodes)n.p=n.base.slice();select(null);draw()});
+$('relationFilter').addEventListener('change',ev=>{filteredRelation=ev.target.value;draw()});
+$('zoomIn').addEventListener('click',()=>{zoom=Math.min(3.5,zoom*1.2);draw()});
+$('zoomOut').addEventListener('click',()=>{zoom=Math.max(.25,zoom/1.2);draw()});
+$('neighbors').addEventListener('click',()=>{neighborsOnly=!neighborsOnly;$('neighbors').setAttribute('aria-pressed',String(neighborsOnly));$('neighbors').textContent=neighborsOnly?'Hiện tất cả nút':'Nút lân cận';draw()});
+$('toggleEdges').addEventListener('click',()=>{showEdges=!showEdges;$('toggleEdges').setAttribute('aria-pressed',String(showEdges));$('toggleEdges').textContent=showEdges?'Ẩn cạnh':'Hiện cạnh';draw()});
+$('centerSelected').addEventListener('click',()=>{if(!selected)return;const p=selected.p;yaw=Math.atan2(p[0],p[2]);pitch=Math.atan2(p[1],Math.hypot(p[0],p[2]));zoom=Math.max(zoom,1.25);draw()});
+$('clearSelection').addEventListener('click',()=>{neighborsOnly=false;$('neighbors').setAttribute('aria-pressed','false');$('neighbors').textContent='Nút lân cận';select(null)});
+function download(name,type,content){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+$('exportJson').addEventListener('click',()=>download('moc-system-graph.json','application/json;charset=utf-8',JSON.stringify(DATA,null,2)));
+$('exportPng').addEventListener('click',()=>{const a=document.createElement('a');a.download='moc-system-graph.png';a.href=canvas.toDataURL('image/png');a.click()});
+$('reset').addEventListener('click',()=>{yaw=.55;pitch=-.22;zoom=1;for(const n of nodes)n.p=n.base.slice();neighborsOnly=false;showEdges=true;filteredType='';filteredRelation='';$('typeFilter').value='';$('relationFilter').value='';$('neighbors').setAttribute('aria-pressed','false');$('neighbors').textContent='Nút lân cận';$('toggleEdges').setAttribute('aria-pressed','true');$('toggleEdges').textContent='Ẩn cạnh';select(null);draw()});
 window.addEventListener('resize',resize);resize();select(null);
 </script>
 </body>
