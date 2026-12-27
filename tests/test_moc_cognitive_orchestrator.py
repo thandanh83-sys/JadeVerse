@@ -12,6 +12,21 @@ class FakeGraph:
     def expand_from_seed_ids(self, seed_ids, **kwargs):
         return {"seeds": list(seed_ids), "kwargs": kwargs, "source": "graph"}
 
+    def is_store_snapshot_current(self):
+        return True
+
+    def summary(self):
+        return {"node_count": 0}
+
+    def rebuild(self, curriculum=None):
+        return {"status": "rebuilt"}
+
+    def export(self, destination):
+        return {"destination": destination}
+
+    def sync_latest_episode(self):
+        return {"status": "synced"}
+
 
 class FakeReasoner:
     def trace_paths(self, source_id, target_id, **kwargs):
@@ -76,6 +91,9 @@ class FakeEducationRouter:
     def resolve(self, query):
         return {"query": query}
 
+    def profile(self):
+        return {"status": "ready"}
+
 
 class CognitiveOrchestratorTests(unittest.TestCase):
     def setUp(self):
@@ -127,6 +145,12 @@ class CognitiveOrchestratorTests(unittest.TestCase):
         self.assertEqual(self.orchestrator.developmental_audit()["status"], "ok")
         self.assertEqual(self.orchestrator.personality_profile()["identity_id"], "moc.single-childlike.v2")
         self.assertEqual(self.orchestrator.resolve_education("đạo hàm")["query"], "đạo hàm")
+        self.assertEqual(self.orchestrator.education_profile()["status"], "ready")
+        self.assertTrue(self.orchestrator.graph_snapshot_current())
+        self.assertEqual(self.orchestrator.graph_summary()["node_count"], 0)
+        self.assertEqual(self.orchestrator.rebuild_graph()["status"], "rebuilt")
+        self.assertEqual(self.orchestrator.export_graph("graph.json")["destination"], "graph.json")
+        self.assertEqual(self.orchestrator.sync_latest_episode()["status"], "synced")
         self.assertEqual(self.orchestrator.record_developmental_cycle({}, "reviewed", 2)["cycles_completed"], 2)
         self.assertEqual(self.orchestrator.record_turn("q", "lookup", "ok", [], 7)["turn_id"], 7)
         self.assertEqual(self.orchestrator.research_plan({}, ["r1"])["evidence_ids"], ["r1"])
