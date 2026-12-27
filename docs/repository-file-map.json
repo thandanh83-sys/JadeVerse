@@ -29,9 +29,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 791,
+    "fileCount": 792,
     "directoryCount": 107,
-    "referenceEdgeCount": 2318,
+    "referenceEdgeCount": 2319,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -43,7 +43,7 @@
       "documentation": 28,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
-      "root-or-configuration": 91,
+      "root-or-configuration": 92,
       "styles": 7,
       "tests": 138
     },
@@ -65,12 +65,12 @@
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
-      "system-configuration": 89,
+      "system-configuration": 90,
       "system-maintenance": 15,
       "verification": 138,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 791
+    "filesWithMocFootprint": 792
   },
   "directories": [
     {
@@ -8973,6 +8973,20 @@
       "sha256": "2c7f7e42feb3ffc81bab471777bab406b3a7b1e64fdac128cd1db832b0e9181b"
     },
     {
+      "id": "file:./moc/agent/body_system.py",
+      "path": "./moc/agent/body_system.py",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "py",
+      "bytes": 9472,
+      "sha256": "25e6d06641dc48dc05cb2fa1d5868ac7b3039012f462319913dc028ee1646002"
+    },
+    {
       "id": "file:./moc/agent/brain.py",
       "path": "./moc/agent/brain.py",
       "category": "root-or-configuration",
@@ -9305,8 +9319,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 169409,
-      "sha256": "ca9fddd513ab1bb3d1dc414041ca23089d0b2b0e7c83d063c4acccfa6fde0109"
+      "bytes": 169824,
+      "sha256": "c9d1918efce3bf38004a68a264be469d816a747841ba31578588c8848acfced9"
     },
     {
       "id": "file:./moc/agent/lower_secondary_curriculum.py",
@@ -24479,6 +24493,12 @@
       "to": "file:./moc/agent/store.py",
       "relation": "python-import",
       "specifier": "moc/agent/store.py"
+    },
+    {
+      "from": "file:./moc/agent/local_agent.py",
+      "to": "file:./moc/agent/body_system.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/body_system.py"
     },
     {
       "from": "file:./moc/agent/local_agent.py",
