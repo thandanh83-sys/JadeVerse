@@ -153,6 +153,12 @@ Luồng định tuyến production là `ask-dao.js → MocAI.processQuery() → 
 
 Tài liệu triển khai web: [js/runtime/README.md](js/runtime/README.md).
 
+### Giáo trình học thuật trong Mộc Local Agent
+
+Runtime Python local có một làn giáo dục riêng, tách khỏi làn bằng chứng văn học: bản đồ 11 giai đoạn từ bập bẹ đến năm 4 đại học, 11 lĩnh vực, 121 đơn vị học tập, các chương trình theo cấp/lớp và 13 hướng ngành đại học. Bộ định tuyến chọn học liệu từ các module curriculum hiện có và chạy qua vòng nhận thức xác định của Mộc. Đây là các đề cương nội bộ, không phải toàn bộ tri thức nhân loại hoặc giáo trình chính thức đã được xác minh độc lập. Phạm vi website GitHub Pages vẫn là trải nghiệm văn học/DataHub riêng; phần định tuyến học thuật này thuộc Python Local Agent.
+
+Tài liệu chi tiết: [moc/agent/README.md — Education Knowledge](moc/agent/README.md#education-knowledge--từ-bập-bẹ-đến-đại-học).
+
 ### Mộc Native Runtime
 
 - `moc/native/om0/` là runtime mô hình bản địa thuộc Mộc, được quản lý và phát triển như một bộ phận của hệ thống Mộc trong Ngọc Thanh.
