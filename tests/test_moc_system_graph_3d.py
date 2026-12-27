@@ -36,6 +36,13 @@ class SystemGraph3DTests(unittest.TestCase):
             self.assertIn("contains_file", html)
             self.assertIn("pointerdown", html)
             self.assertIn("wheel", html)
+            for control in ("zoomIn", "zoomOut", "neighbors", "toggleEdges",
+                            "centerSelected", "clearSelection", "exportJson",
+                            "exportPng", "relationFilter", "typeFilter", "reset"):
+                with self.subTest(control=control):
+                    self.assertIn('id="' + control + '"', html)
+            self.assertIn("application/json;charset=utf-8", html)
+            self.assertIn("image/png", html)
             self.assertNotIn("https://", html)
         db.close()
 
