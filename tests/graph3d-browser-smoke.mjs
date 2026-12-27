@@ -98,7 +98,12 @@ try {
     await page.waitForFunction(() => document.querySelector('#detail-title')?.textContent === 'Bàn chân trái', null, { timeout: 5000 }).catch(async error => {
         const events = await page.evaluate(() => window.__graph3dTestPointerEvents || []);
         const detail = await page.locator('#detail-title').textContent();
-        throw new Error(error.message + ' | body click diagnostics: ' + JSON.stringify({ raycastCheck, footPoint, events, detail }));
+        const rendererPick = await page.evaluate(() => ({
+            lastPick: window.mocGraphViewer.lastPick,
+            mode: window.mocGraphViewer.mode,
+            uiReady: Boolean(window.mocGraphUI && typeof window.mocGraphUI.showDetails === 'function')
+        }));
+        throw new Error(error.message + ' | body click diagnostics: ' + JSON.stringify({ raycastCheck, footPoint, events, detail, rendererPick }));
     });
 
     await page.locator('#scenario-select').selectOption('analysis');
