@@ -47,7 +47,7 @@ class PerceptionEngine:
 class AmbiguityDetector:
     """Deterministic reference-resolution gate over explicit and episodic entities."""
     _PATTERNS = (
-        ("work", re.compile(r"\b(tac pham nay|bai tho nay|van ban nay|tac pham do|bai tho do)\b")),
+        ("work", re.compile(r"\b(tac pham nay|bai tho nay|van ban nay|tac pham do|bai tho do|bai tho vua hoi|tac pham vua hoi|bai tho vua noi|tac pham vua noi|bai tho vua nhac|tac pham vua nhac|bai tho luc nay)\b")),
         ("author", re.compile(r"\b(tac gia nay|ong ay|ba ay)\b")),
         ("generic", re.compile(r"\b(no|nguoi ay|nhan vat nay)\b")),
     )
@@ -118,7 +118,7 @@ class AmbiguityDetector:
 class SemanticUnderstanding:
     """Bounded semantic frame derived from the canonical input contract."""
     FACETS={
-        "author":("tac gia","quy thuoc","cua ai","ai viet","ai sang tac","tac gia cua"),
+        "author":("tac gia","quy thuoc","cua ai","ai viet","ai sang tac","tac gia cua","author","written by","who wrote","authored by"),
         "historical_context":("boi canh","lich su","thoi dai"),
         "form":("the tho","hinh thuc","ket cau","nhip dieu","van"),
         "imagery":("hinh anh","bieu tuong","an du","tu ngu"),
@@ -343,7 +343,7 @@ class Metacognition:
         evidence_coverage=round(len(selected_records)/len(selected),6) if selected else 0.0
         evidence_status=str(ev.get("status") or "not_checked")
         claim_status=str(claims.get("status") or "not_checked")
-        evidence_valid=(evidence_status=="valid" and ev.get("valid",True) is not False)
+        evidence_valid=(evidence_status in {"valid","degraded"} and ev.get("valid",True) is not False)
         claims_valid=(claim_status not in {"invalid","not_checked"} and claims.get("valid",True) is not False)
         ambiguity_blocked=(
             str(semantic.get("ambiguity_status") or "")=="detected"
@@ -369,13 +369,18 @@ class Metacognition:
                 if not (author_status=="verified" or author_status.startswith("verified_")):
                     unverified_authorship.append(str(record.get("id") or ""))
 
+        no_claims_supported=(factual_count>0 and mapped_count==0)
         reason_codes=[]
         if not selected:
             reason_codes.append("no_selected_evidence")
+        if no_claims_supported:
+            reason_codes.append("no_factual_claim_has_source_support")
         if unknown or evidence_coverage<1.0:
             reason_codes.append("evidence_id_not_resolved")
         if not evidence_valid:
             reason_codes.append("source_identity_or_evidence_contract_not_verified")
+        elif evidence_status=="degraded":
+            reason_codes.append("evidence_provenance_warning")
         if not claims_valid:
             reason_codes.append("claim_contract_invalid_or_unchecked")
         if ambiguity_blocked:
@@ -396,13 +401,15 @@ class Metacognition:
         hard_block=(
             not selected or bool(unknown) or evidence_coverage<1.0
             or not evidence_valid or not claims_valid or ambiguity_blocked
-            or bool(unmapped) or (factual_count and claim_coverage is not None and claim_coverage<1.0)
+            or no_claims_supported
             or state.get("status")=="empty" or not str(answer or "").strip()
         )
         qualified=(
             (q_verify is not None and q_verify<1.0)
             or (completeness is not None and completeness<1.0)
-            or bool(conflict_count) or bool(unverified_authorship)
+            or bool(conflict_count) or bool(unverified_authorship) or bool(unmapped)
+            or (claim_coverage is not None and claim_coverage<1.0)
+            or evidence_status=="degraded"
         )
         if hard_block:
             tier,label="insufficient_evidence","Chưa đủ bằng chứng"
@@ -417,7 +424,7 @@ class Metacognition:
             status="abstain"
         elif conflict_count:
             status="human_review_required"
-        elif unmapped or claims.get("status")=="partial":
+        elif unmapped or claims.get("status")=="partial" or evidence_status=="degraded":
             status="partial_review"
         else:
             status="structural_checks_passed"
@@ -466,14 +473,14 @@ class Metacognition:
                 note="Nhận định của Mộc: cần làm rõ đối tượng trước khi truy xuất và kết luận."
                 action="ask_clarifying_question"
             else:
-                body="Nhận định của Mộc: chưa đủ bằng chứng có thể kiểm chứng từ kho hiện tại; Mộc không suy đoán hoặc tự phục dựng phần văn bản thiếu."
+                body="Mộc chưa tìm thấy bản ghi phù hợp có thể dùng làm căn cứ; chưa đủ bằng chứng để kết luận và Mộc không suy đoán hoặc tự phục dựng phần văn bản thiếu."
                 note=""
                 action="abstain"
             return (body+"\n\n**Mức độ kiểm chứng: "+label+".**"+("\n"+note if note else "")),action
         if tier=="qualified_review":
             reasons=assessment.get("reason_codes",[])
             if "authorship_attribution_not_verified" in reasons:
-                body="Trạng thái quy thuộc tác giả của bản ghi chưa được xác minh. Mộc không thể khẳng định tên tác giả từ bản ghi này; cần đối chiếu nguồn sơ cấp hoặc hồ sơ dị bản."
+                body="Nhận định của Mộc: trạng thái quy thuộc tác giả chưa được xác minh. Vì vậy Mộc chưa thể khẳng định tên tác giả; cần đối chiếu nguồn sơ cấp hoặc hồ sơ dị bản."
                 return (
                     body+"\\n\\n**Mức độ kiểm chứng: "+label+".**",
                     "answer_with_caveat",

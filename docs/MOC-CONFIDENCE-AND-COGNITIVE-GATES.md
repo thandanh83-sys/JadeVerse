@@ -19,8 +19,8 @@ The tier is computed from the retrieved records and structural audits. When the 
 | Tier | Conditions | Runtime action |
 | --- | --- | --- |
 | **Đã xác minh nguồn** | Selected IDs resolve; the evidence contract is valid; claim validation is valid; no unresolved ambiguity or source conflict; mean `Q_verify = 1.0`; mean `C = 1.0`; every factual claim is mapped to an allowed source (or there are no factual claims). | Answer with source references and an explicit note that structural validation is not semantic proof. |
-| **Cần đối chiếu dị bản/quy thuộc** | Evidence provenance passes, but verification or completeness is below 1.0, source conflicts exist, or an authorship question lacks an explicitly verified `authorshipStatus`. | Answer only with a visible qualification identifying the review need; an unverified author name is not repeated as a fact. |
-| **Chưa đủ bằng chứng** | No selected evidence; unresolved IDs; invalid/degraded evidence provenance; invalid claim contract; factual claims are unmapped or claim coverage is below 100%; or unresolved subject ambiguity. | Abstain or ask for the missing title/author. |
+| **Cần đối chiếu dị bản/quy thuộc** | Structurally valid but degraded provenance; verification or completeness below 1.0; source conflicts; partially unmapped factual claims while at least one factual claim is supported; or an authorship question without explicitly verified `authorshipStatus`. | Preserve the evidence-bounded answer with a visible qualification; an unverified author name is not repeated as a fact. |
+| **Chưa đủ bằng chứng** | No selected evidence; unresolved IDs; invalid evidence or claim contract; unresolved subject ambiguity; or factual claims exist but none has source support. | Abstain or ask for the missing title/author. |
 
 `Q_verify` and `C` are calculated by the existing v1.2 helper functions in `store.py`. That file is unchanged. Its current completeness policy is authoritative: complete = 1.0, incomplete = 0.3, unknown = 0.1. Mean values are diagnostics; the highest tier additionally requires every selected source to be fully verified and complete, as expressed by the means equalling 1.0.
 
@@ -28,9 +28,9 @@ Claim coverage is:
 
 `(supported claims + deterministically derived claims) / (supported + derived + unmapped factual claims)`.
 
-Methodological/non-factual statements are excluded from the denominator. The claim audit still validates source IDs, paths, fields, and exact body spans. An abstention decision is preserved when the displayed answer is re-audited, so replacing a weak draft cannot upgrade its own confidence.
+Methodological/non-factual statements are excluded from the denominator. The claim audit still validates source IDs, paths, fields, and exact body spans. If all factual claims are unsupported, Mộc abstains; if some factual claims are supported but others remain unmapped, Mộc retains the bounded answer with a qualification. A partially supported claim set is never labeled fully verified. The decision is computed from the original candidate answer and is preserved when the displayed answer is re-audited, so replacing a weak draft cannot upgrade its own confidence.
 
-The word **verified** in this tier refers only to structural source identity and claim-to-source mapping. `semantic_entailment` remains `not_proven`; neither self-consistency nor source identity proves that a literary interpretation is true.
+The public response schema remains unchanged; the selected tier is expressed in the answer's visible status line and retained in the internal audit/attestation trace. The word **verified** in this tier refers only to structural source identity and claim-to-source mapping. `semantic_entailment` remains `not_proven`; neither self-consistency nor source identity proves that a literary interpretation is true.
 
 ## Graph and source identity
 
