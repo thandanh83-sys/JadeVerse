@@ -62,9 +62,13 @@ _LITERAL_LITERATURE_CUES = (
     "bai tho", "tac pham", "doan tho", "cau tho", "nha tho", "tac gia",
 )
 _INTERNAL_IMPLEMENTATION_CUES = (
-    "moc duoc lap trinh", "moc duoc xay dung", "ma nguon cua moc",
+    "moc duoc lap trinh", "moc duoc xay dung", "moc duoc tao ra",
+    "moc hoat dong nhu the nao", "cach moc hoat dong", "cach tao ra moc",
+    "cach lap trinh moc", "moc duoc trien khai", "moc duoc cai dat",
+    "ma nguon cua moc", "source code cua moc", "api noi bo cua moc",
     "kien truc noi bo cua moc", "cau truc repository jadeverse",
     "he thong noi bo cua moc", "runtime noi bo cua moc",
+    "mo hinh noi bo cua moc", "moc dung cong nghe gi",
 )
 _STOP = {
     "va", "la", "cua", "cho", "trong", "mot", "nhung", "cac", "toi",
