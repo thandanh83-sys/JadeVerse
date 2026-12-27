@@ -105,7 +105,7 @@ class HumanCognitionTests(unittest.TestCase):
     def test_curiosity_requires_two_distinct_records_for_comparison(self):
         one = CuriosityEngine.explore(
             {"requested_facets": ["comparison"]}, {"status": "ready"},
-            [{"id": "work-1"}, {"id": "work-1"}],
+            [{"id": "record-a", "work_id": "work-1"}, {"id": "record-b", "work_id": "work-1"}],
         )
         self.assertEqual(
             one["facet_assessment"]["comparison"]["status"],
@@ -113,12 +113,27 @@ class HumanCognitionTests(unittest.TestCase):
         )
         two = CuriosityEngine.explore(
             {"requested_facets": ["comparison"]}, {"status": "ready"},
-            [{"id": "work-1"}, {"id": "work-2"}],
+            [{"id": "record-a", "work_id": "work-1"}, {"id": "record-b", "work_id": "work-2"}],
         )
         self.assertEqual(
             two["facet_assessment"]["comparison"]["status"],
             "sufficient_subject_count",
         )
+
+    def test_curiosity_does_not_treat_body_presence_as_complete_text_status(self):
+        result = CuriosityEngine.explore(
+            {"requested_facets": ["text_status", "author"]},
+            {"status": "structurally_ready"},
+            [{"id": "work-1", "body": "Có nội dung nhưng chưa có trạng thái toàn văn." ,
+              "author": "unknown"}],
+        )
+        self.assertEqual(
+            result["facet_assessment"]["text_status"]["status"],
+            "status_unstated_body_present",
+        )
+        self.assertEqual(result["facet_assessment"]["author"]["status"], "missing_metadata")
+        self.assertIn("requested_facet_missing:text_status", result["knowledge_gaps"])
+        self.assertIn("requested_facet_missing:author", result["knowledge_gaps"])
 
     def test_metacognition_blocks_unknown_evidence_and_never_claims_truth(self):
         result=Metacognition.reflect("Answer",["missing"],[{"id":"work-1"}],
