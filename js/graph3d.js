@@ -125,6 +125,98 @@ function indexFallback(value, count) {
     return Math.floor(deterministicUnit(value) * Math.max(1, count));
 }
 
+const BODY_FUNCTIONS = Object.freeze({
+    head: {
+        label: 'Đầu · nhận thức và điều phối',
+        role: 'Điều phối nhận thức, suy luận, quyết định và tự kiểm tra.',
+        components: ['CognitiveOrchestrator', 'BrainEngine', 'CognitiveCore', 'MocCognitiveReasoner'],
+        sourcePaths: ['moc/agent/cognitive_orchestrator.py', 'moc/agent/brain.py', 'moc/agent/cognitive_core.py', 'moc/agent/cognitive_reasoning.py']
+    },
+    senses: {
+        label: 'Giác quan · tiếp nhận văn bản',
+        role: 'Tiếp nhận văn bản, nhận diện tín hiệu ngôn ngữ và rà soát nội dung không tin cậy. Không biểu thị năng lực nhận ảnh/âm thanh.',
+        components: ['HumanCognition', 'InputContract', 'UntrustedContentScanner'],
+        sourcePaths: ['moc/agent/human_cognition.py', 'moc/agent/input_contract.py', 'moc/agent/security.py']
+    },
+    torso: {
+        label: 'Thân · trục điều phối trung tâm',
+        role: 'Giữ vòng đời yêu cầu, trạng thái phiên và kết nối các thành phần hiện có.',
+        components: ['MocLocalAgent', 'LocalStore', 'CognitiveOrchestrator'],
+        sourcePaths: ['moc/agent/local_agent.py', 'moc/agent/store.py', 'moc/agent/cognitive_orchestrator.py']
+    },
+    neck: {
+        label: 'Cổ · kết nối tín hiệu',
+        role: 'Chuyển hợp đồng đầu vào, trạng thái và ngữ cảnh giữa tiếp nhận với điều phối.',
+        components: ['InputContract', 'CognitiveOrchestrator'],
+        sourcePaths: ['moc/agent/input_contract.py', 'moc/agent/cognitive_orchestrator.py']
+    },
+    left_arm: {
+        label: 'Tay trái · truy xuất và đọc',
+        role: 'Đọc dữ liệu cục bộ thông qua công cụ được cho phép và luồng truy xuất hợp nhất.',
+        components: ['ToolGateway', 'UnifiedRetrieval', 'Retrieval'],
+        sourcePaths: ['moc/agent/tool_gateway.py', 'moc/agent/unified_retrieval.py', 'moc/agent/retrieval.py']
+    },
+    right_arm: {
+        label: 'Tay phải · kiểm tra và bảo vệ',
+        role: 'Áp dụng chính sách công cụ, rà soát bảo mật và từ chối thao tác không được phép.',
+        components: ['SecuritySkillRegistry', 'ToolInvocationPolicy', 'SecurityEngine'],
+        sourcePaths: ['moc/agent/security.py', 'moc/agent/tool_gateway.py']
+    },
+    left_hand: {
+        label: 'Bàn tay trái · thao tác đọc',
+        role: 'Thao tác với công cụ tra cứu chỉ-đọc qua cổng quyền hạn.',
+        components: ['ToolGateway', 'search_literary_corpus', 'read_literary_record'],
+        sourcePaths: ['moc/agent/tool_gateway.py', 'moc/agent/unified_retrieval.py']
+    },
+    right_hand: {
+        label: 'Bàn tay phải · biểu đạt đầu ra',
+        role: 'Chuẩn hóa văn bản tiếng Việt, trình bày câu trả lời và gắn xác thực đầu ra.',
+        components: ['TextComposer', 'VietnameseWritingEngine', 'OutputAttestor'],
+        sourcePaths: ['moc/agent/language.py', 'moc/agent/vietnamese_writing.py', 'moc/agent/local_agent.py']
+    },
+    left_leg: {
+        label: 'Chân trái · định hướng tri thức',
+        role: 'Đi theo quan hệ đồ thị đã xác minh, giữ nguyên ranh giới miền và provenance.',
+        components: ['MocCognitiveGraph', 'MocCognitiveReasoner'],
+        sourcePaths: ['moc/agent/cognitive_graph.py', 'moc/agent/graph_algorithms.py', 'moc/agent/cognitive_reasoning.py']
+    },
+    right_leg: {
+        label: 'Chân phải · lập kế hoạch',
+        role: 'Chia yêu cầu thành thao tác có giới hạn và định tuyến đúng miền kiến thức.',
+        components: ['CognitiveCore.plan', 'EducationKnowledgeRouter', 'ReasoningDispatch'],
+        sourcePaths: ['moc/agent/cognitive_core.py', 'moc/agent/education_knowledge_router.py', 'moc/agent/reasoning_dispatch.py']
+    },
+    organs: {
+        label: 'Cơ quan bên trong · trí nhớ và học tập',
+        role: 'Duy trì ngữ cảnh, tiến trình phát triển, tri thức giáo dục và hỗ trợ ngôn ngữ.',
+        components: ['MemoryModel', 'DevelopmentLedger', 'DevelopmentalSystem', 'SpeechDevelopmentEngine'],
+        sourcePaths: ['moc/agent/store.py', 'moc/agent/development.py', 'moc/agent/developmental_system.py', 'moc/agent/speech_development.py']
+    }
+});
+
+function describeBodyPart(name, description) {
+    const value = String(name || '');
+    const lower = value.toLocaleLowerCase('vi');
+    let region = 'torso';
+    if (/mắt|đầu ngọc|mặt nạ|ấn ngọc trán|vòng miệng|đỉnh đầu|hào quang/.test(lower)) region = 'head';
+    else if (/^cổ/.test(lower)) region = 'neck';
+    else if (/lòng bàn tay|ngón tay|ngón cái/.test(lower)) region = lower.includes('trái') ? 'left_hand' : 'right_hand';
+    else if (/bắp tay|cẳng tay|khớp khuỷu|giáp vai/.test(lower)) region = lower.includes('trái') ? 'left_arm' : 'right_arm';
+    else if (/đùi|đầu gối|cẳng chân|bàn chân|mũi giày/.test(lower)) region = lower.includes('trái') ? 'left_leg' : 'right_leg';
+    else if (/lõi ngọc|tinh thể vai/.test(lower)) region = 'organs';
+    const functional = BODY_FUNCTIONS[region];
+    return {
+        name: value,
+        description,
+        region,
+        regionLabel: functional.label,
+        functionalRole: functional.role,
+        components: [...functional.components],
+        sourcePaths: [...functional.sourcePaths],
+        mappingType: 'functional-software-region-reference'
+    };
+}
+
 function makeBodyPart(parent, geometry, material, name, position, scale, description) {
     const mesh = new THREE.Mesh(geometry, material);
     mesh.name = name;
@@ -132,7 +224,7 @@ function makeBodyPart(parent, geometry, material, name, position, scale, descrip
     if (scale) mesh.scale.set(scale[0], scale[1], scale[2]);
     mesh.castShadow = true;
     mesh.receiveShadow = true;
-    mesh.userData.bodyPart = { name, description };
+    mesh.userData.bodyPart = describeBodyPart(name, description);
     parent.add(mesh);
     return mesh;
 }
@@ -142,7 +234,7 @@ function makeCapsuleSegment(parent, name, radius, length, material, position, de
     group.name = name;
     group.position.set(position[0], position[1], position[2]);
     group.rotation.z = rotationZ;
-    group.userData.bodyPart = { name, description };
+    group.userData.bodyPart = describeBodyPart(name, description);
     const cylinder = makeBodyPart(group, new THREE.CylinderGeometry(radius, radius, length, 16, 1), material,
         name + ' · thân', [0, 0, 0], null, description);
     cylinder.castShadow = true;
