@@ -47,6 +47,16 @@ def main() -> int:
     parser.add_argument("--primary-unit", metavar="UNIT_ID", help="Hiển thị một học phần")
     parser.add_argument("--primary-check", nargs=2, metavar=("UNIT_ID", "ANSWER"),
                         help="Kiểm tra câu trả lời văn bản cho một học phần")
+    parser.add_argument("--lower-secondary-profile", action="store_true", help="Hiển thị hồ sơ chương trình THCS lớp 6–9")
+    parser.add_argument("--lower-secondary-grades", action="store_true", help="Liệt kê bốn khối THCS")
+    parser.add_argument("--lower-secondary-subjects", action="store_true", help="Liệt kê môn học THCS")
+    parser.add_argument("--lower-secondary-grade", type=int, help="Lọc theo lớp 6–9")
+    parser.add_argument("--lower-secondary-required-only", action="store_true", help="Chỉ hiển thị môn bắt buộc")
+    parser.add_argument("--lower-secondary-units", action="store_true", help="Liệt kê học phần THCS; có thể lọc theo lớp/môn")
+    parser.add_argument("--lower-secondary-subject", help="Lọc theo ID môn học THCS")
+    parser.add_argument("--lower-secondary-unit", metavar="UNIT_ID", help="Hiển thị một học phần THCS")
+    parser.add_argument("--lower-secondary-check", nargs=2, metavar=("UNIT_ID", "ANSWER"),
+                        help="Kiểm tra câu trả lời cho học phần THCS")
     parser.add_argument("--memory-audit", action="store_true", help="Kiểm toán bộ nhớ hội thoại local")
     parser.add_argument("--learning-audit", action="store_true", help="Kiểm toán học có kiểm soát từ feedback")
     parser.add_argument("--growth-report", action="store_true", help="Báo cáo lộ trình phát triển có người hướng dẫn duyệt")
@@ -89,6 +99,14 @@ def main() -> int:
         parser.error("--primary-grade chỉ dùng cùng --primary-subjects hoặc --primary-units")
     if args.primary_subject and not args.primary_units:
         parser.error("--primary-subject chỉ dùng cùng --primary-units")
+    if args.lower_secondary_grade is not None and not (
+        args.lower_secondary_subjects or args.lower_secondary_units
+    ):
+        parser.error("--lower-secondary-grade chỉ dùng cùng --lower-secondary-subjects hoặc --lower-secondary-units")
+    if args.lower_secondary_subject and not args.lower_secondary_units:
+        parser.error("--lower-secondary-subject chỉ dùng cùng --lower-secondary-units")
+    if args.lower_secondary_required_only and not args.lower_secondary_subjects:
+        parser.error("--lower-secondary-required-only chỉ dùng cùng --lower-secondary-subjects")
     if args.serve and not args.allowed_origin:
         parser.error("--serve yêu cầu ít nhất một --allowed-origin chính xác")
     if args.serve and args.host != "127.0.0.1":
@@ -128,6 +146,9 @@ def main() -> int:
             or args.preschool_lessons or args.preschool_lesson or args.preschool_check
             or args.primary_profile or args.primary_grades or args.primary_subjects
             or args.primary_units or args.primary_unit or args.primary_check
+            or args.lower_secondary_profile or args.lower_secondary_grades
+            or args.lower_secondary_subjects or args.lower_secondary_units
+            or args.lower_secondary_unit or args.lower_secondary_check
             or args.self_model or args.memory_audit or args.learning_audit
             or args.growth_report or args.growth_plan or args.growth_review
             or args.graph_audit or args.graph_export_unverified is not None or args.feedback_audit
@@ -192,6 +213,28 @@ def main() -> int:
             print(json.dumps(agent.speech_development.check_primary_practice(
                 args.primary_check[0], args.primary_check[1]
             ), ensure_ascii=False, indent=2))
+        if args.lower_secondary_profile:
+            print(json.dumps(agent.speech_development.lower_secondary_profile(), ensure_ascii=False, indent=2))
+        if args.lower_secondary_grades:
+            print(json.dumps(agent.speech_development.lower_secondary_grades(), ensure_ascii=False, indent=2))
+        if args.lower_secondary_subjects:
+            print(json.dumps(agent.speech_development.lower_secondary_subjects(
+                grade=args.lower_secondary_grade,
+                include_electives=not args.lower_secondary_required_only,
+            ), ensure_ascii=False, indent=2))
+        if args.lower_secondary_units:
+            print(json.dumps(agent.speech_development.lower_secondary_units(
+                grade=args.lower_secondary_grade,
+                subject=args.lower_secondary_subject,
+            ), ensure_ascii=False, indent=2))
+        if args.lower_secondary_unit:
+            print(json.dumps(agent.speech_development.lower_secondary_unit(
+                args.lower_secondary_unit
+            ), ensure_ascii=False, indent=2))
+        if args.lower_secondary_check:
+            print(json.dumps(agent.speech_development.check_lower_secondary_practice(
+                args.lower_secondary_check[0], args.lower_secondary_check[1]
+            ), ensure_ascii=False, indent=2))
         if args.memory_audit:
             print(json.dumps(agent.memory_audit_report(), ensure_ascii=False, indent=2))
         if args.learning_audit:
@@ -235,6 +278,9 @@ def main() -> int:
                 or args.preschool_lessons or args.preschool_lesson or args.preschool_check
                 or args.primary_profile or args.primary_grades or args.primary_subjects
                 or args.primary_units or args.primary_unit or args.primary_check
+                or args.lower_secondary_profile or args.lower_secondary_grades
+                or args.lower_secondary_subjects or args.lower_secondary_units
+                or args.lower_secondary_unit or args.lower_secondary_check
                 or args.self_model or args.memory_audit or args.learning_audit
                 or args.growth_report or args.growth_plan or args.growth_review):
             return 0
