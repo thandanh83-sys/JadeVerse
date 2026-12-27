@@ -6840,8 +6840,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 5193,
-      "sha256": "c3a10b5c30125e914ba5a4a3770f7f8f3be7093ff3cd13c12e25bc39e4139df0"
+      "bytes": 5259,
+      "sha256": "f806c535319dfbbd2db28e78f2371d4c1b382709cd76bb01dbe89138474e73c9"
     },
     {
       "id": "file:./docs/MOC-CONFIDENCE-AND-COGNITIVE-GATES.md",
@@ -8885,8 +8885,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 3965,
-      "sha256": "ff61d0c860d0d83e5b798b3b83ac9828ff3448e3c2286b2b9d1a281531ac8b93"
+      "bytes": 4158,
+      "sha256": "b38301e4ef0ec9b7775a61e988f7a8036d6e79de3d786b812f739e0cb9accc96"
     },
     {
       "id": "file:./moc/agent/benchmark_algorithms.py",
@@ -9067,8 +9067,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 3866,
-      "sha256": "1b1bd3456b46d57a876aa1321a410f0a2f5b57de6c4b95a37330270ed74344d8"
+      "bytes": 7329,
+      "sha256": "a56799a6d7cf7ab549663047a416e98ce7ace3398ac81f8f9e9f4c7c0b1a43ce"
     },
     {
       "id": "file:./moc/agent/evidence_validation.py",
@@ -11503,8 +11503,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 3187,
-      "sha256": "0552b217737271359435aaa83e6bdc6c0f6e6d162fb129dc179417510b8a4472"
+      "bytes": 4012,
+      "sha256": "b24e69f9ac83748947df20ecf41335108fef6425fca21c3be0c350fe13d23db7"
     },
     {
       "id": "file:./tests/test_moc_protected_vault.py",
