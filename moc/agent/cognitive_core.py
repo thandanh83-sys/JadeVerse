@@ -90,6 +90,13 @@ class CognitiveCore:
         )
 
     @staticmethod
+    def dispatch_query(query: str) -> dict[str, Any]:
+        """Route explicit natural-language math requests without guessing intent."""
+        from .reasoning_dispatch import dispatch_computation
+
+        return dispatch_computation(query)
+
+    @staticmethod
     def assess_evidence(records: Iterable[Mapping[str, Any]]) -> dict[str, Any]:
         """Summarize observable evidence quality without judging claim truth."""
         items = [item for item in records if isinstance(item, Mapping)]
