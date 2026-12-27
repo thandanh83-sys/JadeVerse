@@ -16,16 +16,16 @@ class CurriculumFixture:
 
     def preschool_lessons(self):
         return [
+            {"id": "lesson-2", "title": "Ghép âm tiết",
+             "stage": "stage-1", "area": "language",
+             "prerequisite_ids": ["lesson-1"],
+             "concepts": ["Ghép âm tiết"]},
             {"id": "lesson-1", "title": "Âm tiết đầu tiên",
              "stage": "stage-1", "area": "language",
              "concepts": ["Mẫu âm tiết", "Nhận diện ký tự"],
              "learning_outcomes": ["Nhận biết mẫu lặp"],
              "example": "a – ba – ma",
              "practice": "Nhóm chuỗi theo mẫu"},
-            {"id": "lesson-2", "title": "Ghép âm tiết",
-             "stage": "stage-1", "area": "language",
-             "prerequisite_ids": ["lesson-1"],
-             "concepts": ["Ghép âm tiết"]},
         ]
 
 
