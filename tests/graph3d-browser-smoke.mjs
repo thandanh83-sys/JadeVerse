@@ -63,12 +63,37 @@ try {
         };
     });
     assert.ok(footPoint, 'Could not locate the left foot mesh for picking.');
+    const raycastCheck = await page.evaluate(point => {
+        const viewer = window.mocGraphViewer;
+        const rect = document.querySelector('#graph-canvas').getBoundingClientRect();
+        viewer.pointer.set(((point.x - rect.left) / rect.width) * 2 - 1,
+            -((point.y - rect.top) / rect.height) * 2 + 1);
+        viewer.raycaster.setFromCamera(viewer.pointer, viewer.camera);
+        const bodyHits = viewer.raycaster.intersectObject(viewer.avatar, true)
+            .filter(hit => hit.object.userData?.bodyPart)
+            .slice(0, 8)
+            .map(hit => hit.object.userData.bodyPart.name);
+        const nodeHits = viewer.nodeInstances
+            ? viewer.raycaster.intersectObject(viewer.nodeInstances, false).slice(0, 4).map(hit => viewer.graphNodes[hit.instanceId]?.id)
+            : [];
+        return { bodyHits, nodeHits };
+    }, footPoint);
+    assert.ok(raycastCheck.bodyHits.includes('Bàn chân trái'),
+        'Body raycast missed the foot mesh: ' + JSON.stringify(raycastCheck));
     await page.mouse.click(footPoint.x, footPoint.y);
     await page.waitForFunction(() => document.querySelector('#detail-title')?.textContent === 'Bàn chân trái', null, { timeout: 5000 });
 
     await page.locator('#scenario-select').selectOption('analysis');
     await page.locator('#simulation-play').click();
-    await page.waitForFunction(() => document.querySelector('#simulation-status')?.textContent.includes('ĐANG PHÁT'), null, { timeout: 5000 });
+    const simulationStart = await page.evaluate(() => ({
+        playing: window.mocGraphViewer.simulation.playing,
+        path: window.mocGraphViewer.simulation.path,
+        status: document.querySelector('#simulation-status')?.textContent
+    }));
+    assert.equal(simulationStart.playing, true,
+        'Play control did not start the route: ' + JSON.stringify(simulationStart));
+    assert.match(simulationStart.status || '', /ĐANG PHÁT/,
+        'Simulator UI did not reflect the running state: ' + JSON.stringify(simulationStart));
     await page.locator('#simulation-next').click();
     assert.match(await page.locator('#simulation-progress').textContent(), /Bước/);
 
