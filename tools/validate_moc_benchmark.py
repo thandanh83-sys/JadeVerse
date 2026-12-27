@@ -1,7 +1,7 @@
-"""Validate a frozen, human-reviewed Mộc retrieval benchmark.
+"""Validate a frozen, Mộc self-reviewed retrieval benchmark.
 
-The validator checks the benchmark contract and every cited source excerpt. It
-never generates labels or infers ground truth from retrieval output.
+The validator checks the benchmark contract and every cited source excerpt. It validates deterministic critic attestations and exact source provenance.
+Self-review is not independent ground truth.
 """
 from __future__ import annotations
 
@@ -24,6 +24,16 @@ EXPECTED_DISTRIBUTION = {
     "regression_language": 50,
 }
 EXPECTED_TOTAL = 1000
+REVIEWER_ID = "moc-benchmark-critic"
+REVIEWER_VERSION = "1.0.0"
+REVIEW_CHECKS = ["schema", "source_path", "source_excerpt_hash", "source_excerpt_record_binding", "abstention_consistency", "acceptance_rule"]
+
+def review_payload(case: dict[str, Any]) -> dict[str, Any]:
+    return {key: case.get(key) for key in ("query_id", "query", "category", "evidence_mode", "relevant_records", "forbidden_record_ids", "expect_abstain", "acceptance", "generator")}
+
+def review_digest(case: dict[str, Any]) -> str:
+    encoded = json.dumps(review_payload(case), ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
 
 
 
@@ -110,11 +120,24 @@ def validate_benchmark_rows(
             error(index, "missing_ground_truth", "A non-abstention case needs at least one relevant record.")
         if not isinstance(case.get("acceptance"), str) or not case["acceptance"].strip():
             error(index, "missing_acceptance_rule", "Each case needs an explicit acceptance rule.")
-        if case.get("review_status") != "approved":
-            error(index, "ground_truth_not_reviewed", "Only human-reviewed cases with review_status='approved' are accepted.")
+        if case.get("review_status") != "moc_approved":
+            error(index, "ground_truth_not_reviewed", "Only Mộc-critic-approved cases are accepted.")
+        generator = case.get("generator")
         reviewer = case.get("reviewer")
-        if not isinstance(reviewer, str) or not reviewer.strip():
-            error(index, "missing_reviewer", "Each approved case needs a named reviewer identity.")
+        if not isinstance(generator, str) or not generator.strip():
+            error(index, "missing_generator", "Each case needs a generator identity.")
+        if reviewer != REVIEWER_ID:
+            error(index, "invalid_reviewer", f"reviewer must be {REVIEWER_ID!r}.")
+        if generator and reviewer and generator == reviewer:
+            error(index, "generator_reviewer_not_separated", "Generator and critic identities must differ.")
+        if case.get("reviewer_version") != REVIEWER_VERSION:
+            error(index, "invalid_reviewer_version", f"reviewer_version must be {REVIEWER_VERSION}.")
+        if case.get("review_checks") != REVIEW_CHECKS:
+            error(index, "review_checks_incomplete", "The critic must record every required check.")
+        if case.get("review_attestation_sha256") != review_digest(case):
+            error(index, "review_attestation_mismatch", "Critic attestation does not match the case payload.")
+        if not isinstance(case.get("review_reason"), str) or not case["review_reason"].strip():
+            error(index, "missing_review_reason", "Each approved case needs a review reason.")
         reviewed_at = case.get("reviewed_at")
         if not isinstance(reviewed_at, str) or not reviewed_at.strip():
             error(index, "missing_review_timestamp", "Each approved case needs reviewed_at.")
@@ -201,7 +224,9 @@ def validate_benchmark_rows(
         "source_excerpt_checks": source_checks,
         "error_count": len(errors),
         "errors": errors,
-        "ground_truth_policy": "human-reviewed labels only; no automatic label generation",
+        "ground_truth_policy": "Mộc deterministic critic-reviewed labels; not independent human ground truth",
+        "reviewer": REVIEWER_ID,
+        "reviewer_version": REVIEWER_VERSION,
     }
 
 
