@@ -2146,7 +2146,9 @@ class MocLocalAgent:
         # Mộc's own staged text-expression curriculum; separate from literary evidence.
         self.speech_development = SpeechDevelopmentEngine(self.store.db)
         # Educational curriculum is a distinct evidence lane; never reuse literary Store v1.2.
-        self.education_router = EducationKnowledgeRouter()
+        self.education_router = EducationKnowledgeRouter(
+            curricula=self.speech_development.curriculum_engines()
+        )
         self.cognitive_graph = MocCognitiveGraph(self.store.db)
         self.cognitive_reasoner = MocCognitiveReasoner(self.store.db)
         self.cognition = CognitiveOrchestrator(
