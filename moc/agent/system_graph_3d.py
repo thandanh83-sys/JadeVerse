@@ -73,9 +73,17 @@ def _build_moc_intelligence_graph(repository_root: str | Path) -> dict[str, Any]
             "stage": key, "color": color, "source_paths": sources,
             "status": "architecture-declared",
         })
+    add_node("orchestrator:moc", "moc_orchestrator", "Mộc Orchestrator", {
+        "owner": "Mộc", "runtime": "moc/agent/cognitive_orchestrator.py",
+        "browser_adapter": "js/ai/moc-master.js", "status": "canonical-coordinator",
+    })
     for left, right in zip(stages, stages[1:]):
-        add_edge("stage:" + left[0], "stage:" + right[0], "execution_order",
-                 {"order": stages.index(right) + 1, "kind": "declared_pipeline"})
+        if left[0] == "router":
+            add_edge("stage:router", "orchestrator:moc", "dispatches_through")
+            add_edge("orchestrator:moc", "stage:rag", "routes_to_retrieval")
+        else:
+            add_edge("stage:" + left[0], "stage:" + right[0], "execution_order",
+                     {"order": stages.index(right) + 1, "kind": "declared_pipeline"})
 
     catalog_by_id = {
         str(item.get("id")): item for item in catalog.get("currentNgocThanhCapabilities", [])
@@ -261,7 +269,7 @@ h1{font-size:16px;margin:0 0 14px}h2{font-size:13px;color:var(--accent);margin:1
 <script>
 'use strict';
 const DATA=__MOC_GRAPH_DATA__;
-const COLORS={system:'#f5d76e',git_branch:'#f39c6b',subsystem:'#70d6c2',directory:'#8db6ff',file:'#6e9fe8',data_file:'#b39ddb',capability:'#f08db8',data_record:'#9bd18b',unresolved_reference:'#ff7777',moc_stage:'#70d6c2',moc_capability:'#06b6d4',moc_skill_family:'#f43f5e',moc_skill:'#f59e0b'};
+const COLORS={system:'#f5d76e',git_branch:'#f39c6b',subsystem:'#70d6c2',directory:'#8db6ff',file:'#6e9fe8',data_file:'#b39ddb',capability:'#f08db8',data_record:'#9bd18b',unresolved_reference:'#ff7777',moc_stage:'#70d6c2',moc_orchestrator:'#70d6c2',moc_capability:'#06b6d4',moc_skill_family:'#f43f5e',moc_skill:'#f59e0b'};
 const $=id=>document.getElementById(id),canvas=$('graph'),ctx=canvas.getContext('2d');
 let activeMode='files',nodes=DATA.nodes,edges=DATA.edges,nodeById=new Map(nodes.map(n=>[n.id,n]));
 const allNodes=[...DATA.nodes,...(DATA.intelligence?.nodes||[])],allEdges=[...DATA.edges,...(DATA.intelligence?.edges||[])];
@@ -274,8 +282,8 @@ for(const relation of relationNames){const o=document.createElement('option');o.
 for(const t of typeNames){const o=document.createElement('option');o.value=t;o.textContent=t;$('typeFilter').append(o);const item=document.createElement('div');item.className='legend-item';item.innerHTML='<i class="dot"></i><span></span>';item.querySelector('.dot').style.background=COLORS[t]||'#aaa';item.querySelector('span').textContent=t;$('legend').append(item)}
 function updateStats(){$('stats').textContent=nodes.length.toLocaleString()+' nút · '+edges.length.toLocaleString()+' cạnh';$('modeFiles').textContent='Toàn bộ tệp ('+DATA.nodes.filter(n=>n.type==='file'||n.type==='data_file').length.toLocaleString()+')';$('modeMoc').textContent='Trí tuệ Mộc ('+(DATA.intelligence?.nodes?.length||0).toLocaleString()+')';}
 const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
-const radius={system:0,git_branch:105,subsystem:155,directory:245,file:315,data_file:330,capability:250,data_record:395,unresolved_reference:420,moc_stage:120,moc_capability:245,moc_skill_family:325,moc_skill:405};
-const groupIndex={system:0,git_branch:1,subsystem:2,directory:3,file:4,data_file:5,capability:6,data_record:7,unresolved_reference:8,moc_stage:0,moc_capability:1,moc_skill_family:2,moc_skill:3};
+const radius={system:0,git_branch:105,subsystem:155,directory:245,file:315,data_file:330,capability:250,data_record:395,unresolved_reference:420,moc_stage:120,moc_orchestrator:0,moc_capability:245,moc_skill_family:325,moc_skill:405};
+const groupIndex={system:0,git_branch:1,subsystem:2,directory:3,file:4,data_file:5,capability:6,data_record:7,unresolved_reference:8,moc_stage:0,moc_orchestrator:0,moc_capability:1,moc_skill_family:2,moc_skill:3};
 function seedPositions(list){for(const n of list){const h=hash(n.id),a=(h%100000)/100000*Math.PI*2,b=((h>>>8)%100000)/100000*Math.PI*2,r=radius[n.type]??300;const spread=n.type==='system'?0:1;
  n.p=[Math.cos(a)*Math.sin(b)*r*spread,Math.sin(a)*Math.sin(b)*r*spread,Math.cos(b)*r*spread];n.base=n.p.slice();n.screen=null}}
 seedPositions(nodes);
@@ -322,8 +330,8 @@ function animateSimulation(){if(!simulationPlaying)return;const elapsed=performa
 $('modeFiles').addEventListener('click',()=>setMode('files'));$('modeMoc').addEventListener('click',()=>setMode('moc'));
 $('scenario').addEventListener('change',setScenario);
 $('simPlay').addEventListener('click',()=>{if(activeMode!=='moc')setMode('moc');if(simulationPlaying){stopSimulation();$('simStatus').textContent='Đã tạm dừng mô phỏng';return}if(!simulationPath.length)setScenario();if(simulationStep>=simulationPath.length-1){simulationStep=0;simulationProgress=0}simulationPlaying=true;simulationStartedAt=performance.now();$('simPlay').textContent='Ⅱ Tạm dừng';$('simStatus').textContent='Đang phát luồng minh họa · không phải telemetry runtime';simulationFrame=requestAnimationFrame(animateSimulation)});
-$('simNext').addEventListener('click',()=>{stopSimulation();simulationStep=Math.min(Math.max(0,simulationPath.length-2),simulationStep+1);simulationProgress=0;$('simStatus').textContent='Bước '+(simulationStep+1)+' / '+Math.max(1,simulationPath.length-1);draw()});
-$('simPrev').addEventListener('click',()=>{stopSimulation();simulationStep=Math.max(0,simulationStep-1);simulationProgress=0;$('simStatus').textContent='Bước '+(simulationStep+1)+' / '+Math.max(1,simulationPath.length-1);draw()});
+$('simNext').addEventListener('click',()=>{if(!simulationPath.length)setScenario();stopSimulation();simulationStep=Math.min(Math.max(0,simulationPath.length-2),simulationStep+1);simulationProgress=0;$('simStatus').textContent='Bước '+(simulationStep+1)+' / '+Math.max(1,simulationPath.length-1);draw()});
+$('simPrev').addEventListener('click',()=>{if(!simulationPath.length)setScenario();stopSimulation();simulationStep=Math.max(0,simulationStep-1);simulationProgress=0;$('simStatus').textContent='Bước '+(simulationStep+1)+' / '+Math.max(1,simulationPath.length-1);draw()});
 $('dockCollapse').addEventListener('click',()=>{const dock=$('simDock'),collapsed=dock.classList.toggle('collapsed');$('simStatus').hidden=collapsed;$('scenario').hidden=collapsed;$('simPlay').hidden=collapsed;$('simPrev').hidden=collapsed;$('simNext').hidden=collapsed;$('dockCollapse').textContent=collapsed?'Mở điều khiển':'Thu gọn';$('dockCollapse').setAttribute('aria-expanded',String(!collapsed));if(collapsed){$('simDock').style.padding='6px 10px'}else{$('simDock').style.padding='9px 11px'}});
 function initFilters(){for(const relation of relationNames){const o=document.createElement('option');o.value=relation;o.textContent=relation;$('relationFilter').append(o)}for(const t of typeNames){const o=document.createElement('option');o.value=t;o.textContent=t;$('typeFilter').append(o);const item=document.createElement('div');item.className='legend-item';item.innerHTML='<i class="dot"></i><span></span>';item.querySelector('.dot').style.background=COLORS[t]||'#aaa';item.querySelector('span').textContent=t;$('legend').append(item)}}
 initFilters();updateStats();setMode('files');setMode('moc');setMode('files');window.addEventListener('resize',resize);resize();select(null);
