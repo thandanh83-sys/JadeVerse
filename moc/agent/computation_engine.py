@@ -167,9 +167,15 @@ def solve_trigonometry(function: str, degrees: str) -> dict[str, Any]:
     key = function.casefold()
     values = {"sin": sin_value, "cos": cos_value}
     if key == "tan":
-        if cos_value == "0":
+        tangent_values = {
+            0: "0", 30: "sqrt(3)/3", 45: "1", 60: "sqrt(3)",
+            90: None, 180: "0", 270: None, 360: "0",
+        }
+        tangent = tangent_values[n]
+        if tangent is None:
             raise ValueError("tangent is undefined at this angle")
-        return {"status":"completed","function":"tan","degrees":n,"exact":"sin/cos","method":"exact_special_angle"}
+        return {"status":"completed","function":"tan","degrees":n,
+                "exact":tangent,"method":"exact_special_angle"}
     if key not in values:
         raise ValueError("function must be sin, cos, or tan")
     return {"status":"completed","function":key,"degrees":n,"exact":values[key],"method":"exact_special_angle"}
