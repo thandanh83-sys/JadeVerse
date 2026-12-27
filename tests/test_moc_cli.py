@@ -34,6 +34,15 @@ class MocAuditCliTests(unittest.TestCase):
         self.assertNotIn("Mộc Local Agent — nhập câu hỏi", result.stdout)
         return result, json.loads(result.stdout)
 
+    def test_cognitive_orchestrator_manifest_is_machine_readable(self):
+        result, report = self._run_audit("--cognitive-orchestrator-manifest")
+        self.assertEqual(report["version"], "moc.cognitive-orchestrator.v1")
+        self.assertEqual(report["mode"], "single_deterministic_orchestrator")
+        self.assertFalse(report["model_weights"])
+        self.assertFalse(report["external_inference"])
+        self.assertEqual(report["authority"]["literary_content_and_ranking"], "store_v1.2")
+        self.assertEqual(result.stderr, "")
+
     def test_graph_audit_is_machine_readable_and_non_interactive(self):
         result, report = self._run_audit("--graph-audit")
         self.assertTrue(report["ok"])
