@@ -11643,8 +11643,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 3565,
-      "sha256": "de6bc16760b663800abca7a81e6b54324b994664cca0e9a408c770d2adaf7fdc"
+      "bytes": 3569,
+      "sha256": "99f5109754029434dfb1caa5734ef3f03bd75c8b6115fefd5ec3f621c924873b"
     },
     {
       "id": "file:./tools/split_authors.py",
