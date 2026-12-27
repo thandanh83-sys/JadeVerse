@@ -42,10 +42,10 @@ class SystemGraph3DTests(unittest.TestCase):
                 "translation", "character", "comparison", "khuc-tan-thuong", "goi-mo",
                 "programming", "math-simulator", "visualization",
             ]
-            registry = "const moduleMap = Object.freeze({\\n" + "".join(
-                f"    '{item}': {item.title().replace('-', '')}Capability,\\n"
+            registry = "const moduleMap = Object.freeze({\n" + "".join(
+                f"    '{item}': {item.title().replace('-', '')}Capability,\n"
                 for item in runtime_ids
-            ) + "});\\n"
+            ) + "});\n"
             (root / "js" / "ai" / "capabilities" / "index.js").write_text(
                 registry, encoding="utf-8")
             graph = _build_moc_intelligence_graph(root)
