@@ -29,9 +29,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 778,
+    "fileCount": 780,
     "directoryCount": 107,
-    "referenceEdgeCount": 2287,
+    "referenceEdgeCount": 2289,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -43,9 +43,9 @@
       "documentation": 28,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
-      "root-or-configuration": 87,
+      "root-or-configuration": 88,
       "styles": 6,
-      "tests": 133
+      "tests": 134
     },
     "filesByMocRole": {
       "application-organ": 6,
@@ -65,12 +65,12 @@
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
-      "system-configuration": 85,
+      "system-configuration": 86,
       "system-maintenance": 15,
-      "verification": 133,
+      "verification": 134,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 778
+    "filesWithMocFootprint": 780
   },
   "directories": [
     {
@@ -6840,8 +6840,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 5404,
-      "sha256": "f688d32e49a475ff9b01ef02a80a843fd1c329dc2ee3aa693c32442aa741766b"
+      "bytes": 7016,
+      "sha256": "f16661978f60a049b521da76d8e6ac03957197ed7882912f8d3c938d5af36354"
     },
     {
       "id": "file:./docs/MOC-CONFIDENCE-AND-COGNITIVE-GATES.md",
@@ -8885,8 +8885,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 4156,
-      "sha256": "e5d4fd0fedfd1f8307c644616cb99d5ca8ecbe49c953de1a55876b34ce576fc4"
+      "bytes": 4665,
+      "sha256": "42c6da705119d83ab64d3b742b3ea80fa0fb67527db5587c98208c9c1cb3420a"
     },
     {
       "id": "file:./moc/agent/benchmark_algorithms.py",
@@ -8915,6 +8915,20 @@
       "format": "py",
       "bytes": 9452,
       "sha256": "12aad40245433b41f9ded2015a1c54029d7f32c2afedc4924cdb6891fea63891"
+    },
+    {
+      "id": "file:./moc/agent/cognitive_algorithms.py",
+      "path": "./moc/agent/cognitive_algorithms.py",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "py",
+      "bytes": 7784,
+      "sha256": "a10d1650ceb3ad32de76bdcba44bb1f0c31477090b5f117e456ecb6da046701e"
     },
     {
       "id": "file:./moc/agent/cognitive_core.py",
@@ -11183,6 +11197,20 @@
       "format": "py",
       "bytes": 4776,
       "sha256": "3f8655ff4c24386903eacd4897f1814cc7ed03760427114e20b958247b998721"
+    },
+    {
+      "id": "file:./tests/test_moc_cognitive_algorithms.py",
+      "path": "./tests/test_moc_cognitive_algorithms.py",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 2114,
+      "sha256": "f66e790b78a47ce3aa23a1b28b602aa697feca0d02e9abb250f5fd29f6698fea"
     },
     {
       "id": "file:./tests/test_moc_cognitive_core.py",
@@ -24045,6 +24073,18 @@
       "to": "file:./moc/agent/probabilistic_algorithms.py",
       "relation": "python-import",
       "specifier": "moc/agent/probabilistic_algorithms.py"
+    },
+    {
+      "from": "file:./moc/agent/cognitive_algorithms.py",
+      "to": "file:./moc/agent/evidence_algorithms.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/evidence_algorithms.py"
+    },
+    {
+      "from": "file:./moc/agent/cognitive_algorithms.py",
+      "to": "file:./moc/agent/reasoning_algorithms.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/reasoning_algorithms.py"
     },
     {
       "from": "file:./moc/agent/cognitive_orchestrator.py",

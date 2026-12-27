@@ -21,11 +21,25 @@ Store is a data/index adapter, not the owner of Mộc's capabilities. Foundation
 | `ranking_algorithms.py` | Min-max normalization, weighted feature scoring, Maximal Marginal Relevance, Rank-Biased Overlap |
 | `graph_algorithms.py` | Bounded BFS, shortest path, connected components, deterministic PageRank |
 | `reasoning_algorithms.py` | Three-valued logic, explicit Horn-rule forward chaining, claim/evidence mapping |
+| `cognitive_algorithms.py` | Explicit deduction pipeline, exact rational arithmetic, safe arithmetic-expression parser, one-variable linear-equation solver, claim/evidence audit |
 | `validation_algorithms.py` | SHA-256, Unicode diagnostics, relative-path safety, duplicate-ID audit, source-identity audit, completeness ratio |
 | `source_algorithms.py` | Normalized content fingerprints, source-family keys, duplicate-content and source-family collision reports |
 | `feedback_algorithms.py` | Beta posterior from feedback, UCB1 exploration score, bounded deterministic preference update |
 | `benchmark_algorithms.py` | Precision@K, Recall@K, MRR, nDCG@K, Expected Calibration Error |
 | `deterministic_algorithms.py` | Binary/interpolation/jump search, sparse table, Fenwick tree, KMP/Z algorithms, bit operations, exact binomial probability |
+
+## Thinking and calculation pipeline
+
+The new `cognitive_algorithms.py` composes independent primitives in a fixed, inspectable order:
+
+1. Accept caller-supplied facts, explicit rules, claims, evidence mappings and calculation expressions.
+2. Apply bounded positive-Horn forward chaining and retain rule provenance.
+3. Evaluate arithmetic using exact `Fraction` values; never call `eval` or execute user code.
+4. Solve one-variable linear equations and explicitly report unique, identity or inconsistent cases.
+5. Map claims to evidence IDs and report structural coverage without asserting semantic entailment.
+6. Return stages, intermediate outputs and limitations as a machine-readable trace.
+
+This is a deterministic reasoning-and-calculation capability, not free-form human-like thought. It does not invent premises, infer semantic truth from keyword overlap, or silently convert a numerical score into confidence in a claim.
 
 ## Capability boundaries
 
@@ -33,9 +47,14 @@ Store is a data/index adapter, not the owner of Mộc's capabilities. Foundation
 - Ranking algorithms compare candidates; their scores are not probabilities or evidence.
 - Graph algorithms describe connectivity and centrality; PageRank is not source quality or truth.
 - Symbolic reasoning only derives conclusions from explicit caller-supplied rules and preserves rule provenance.
+- The calculation parser accepts numeric literals and a bounded arithmetic grammar only; names, function calls, imports and arbitrary code are rejected.
+- The linear solver handles affine one-variable equations only; nonlinear systems are outside its declared scope.
+- Exact arithmetic validates the calculation over supplied inputs, not the real-world correctness or meaning of those inputs.
+- Claim/evidence mapping measures structural coverage; it does not establish that a source entails a claim.
 - Source fingerprints identify normalized-content duplicates; they never merge, delete, or certify records.
 - Feedback models user interaction, not ground-truth relevance.
-- Evidence polarity conflicts are structural reports from explicit labels and source-family IDs; they do not determine which source is correct.\n- Benchmark metrics measure against supplied labels; they do not certify the labels themselves.
+- Evidence polarity conflicts are structural reports from explicit labels and source-family IDs; they do not determine which source is correct.
+- Benchmark metrics measure against supplied labels; they do not certify the labels themselves.
 - Validation reports diagnose data and provenance; they do not silently repair or overwrite records.
 
 ## Non-negotiable safeguards
