@@ -10356,7 +10356,7 @@
       },
       "format": "mjs",
       "bytes": 7350,
-      "sha256": "840a5f02c041c889fc50246b4c962535f97c99f3514b9fbf062e200ac6ee4858"
+      "sha256": "b80be30669da92bff39cdbe1f8ce084a14ffd5e369acf4ff6bbb0d54a8c74d9d"
     },
     {
       "id": "file:./tests/graph3d-data.test.mjs",
