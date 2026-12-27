@@ -67,6 +67,29 @@ class CognitiveCore:
         }
 
     @staticmethod
+    def think_and_calculate(
+        *, facts: Iterable[str] = (), rules: Iterable[Any] = (),
+        calculations: Iterable[str] = (), equations: Iterable[str] = (),
+        claim_ids: Iterable[str] = (),
+        supported_by: Mapping[str, Iterable[str]] | None = None,
+    ) -> dict[str, Any]:
+        """Run explicit deduction, exact arithmetic and evidence-coverage checks.
+
+        This is deterministic capability composition, not free-form semantic
+        reasoning. It accepts only caller-supplied facts, rules and expressions.
+        """
+        from .cognitive_algorithms import run_cognitive_pipeline
+
+        return run_cognitive_pipeline(
+            facts=facts,
+            rules=tuple(rules),
+            calculations=tuple(calculations),
+            equations=tuple(equations),
+            claim_ids=tuple(claim_ids),
+            supported_by=supported_by or {},
+        )
+
+    @staticmethod
     def assess_evidence(records: Iterable[Mapping[str, Any]]) -> dict[str, Any]:
         """Summarize observable evidence quality without judging claim truth."""
         items = [item for item in records if isinstance(item, Mapping)]
