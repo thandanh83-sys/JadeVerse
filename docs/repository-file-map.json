@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 779,
     "directoryCount": 107,
-    "referenceEdgeCount": 2289,
+    "referenceEdgeCount": 2290,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -9123,8 +9123,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 4446,
-      "sha256": "32cb8ed6f53b221d470d100c23f58c9a9c94c7cfe9364d93d7cbaaa90352da3c"
+      "bytes": 4527,
+      "sha256": "35466a7fbe7e30885adde043cc944bae822fa8ace4da774c6bfc1d48fa8318b0"
     },
     {
       "id": "file:./moc/agent/human_cognition.py",
@@ -9193,8 +9193,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 7210,
-      "sha256": "edef9795f116319e9b1171b072d94fed3bfb1324d66903f7ab859c4913f31fa6"
+      "bytes": 997,
+      "sha256": "e7f2d5466555a3408aac7a7ff7bc29759f5e468d239068b24aa40bc6c6e6d32b"
     },
     {
       "id": "file:./moc/agent/lifelong_knowledge_curriculum.py",
@@ -9389,8 +9389,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 4763,
-      "sha256": "86636e540db5a8edf9c876fac274260e5d43172f5fe16716396cec24c62ff310"
+      "bytes": 2969,
+      "sha256": "da2bc55ab1197b2bb4bf916f8d6e1515691a2eb75bd1b8e16a68a8e70c27204f"
     },
     {
       "id": "file:./moc/agent/rights.py",
@@ -9739,8 +9739,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 3375,
-      "sha256": "9f9bc773a7758f730dbf3ef9c12f57c256b0ad5bc46d18663b312922c28e8cd0"
+      "bytes": 3410,
+      "sha256": "2931e9110a37700f5af6ac238d80e68e6f56231f4589d2b94c9bbd2f0fd9e191"
     },
     {
       "id": "file:./moc/agent/vietnamese_writing.py",
@@ -24323,6 +24323,12 @@
       "to": "file:./moc/agent/store.py",
       "relation": "python-import",
       "specifier": "moc/agent/store.py"
+    },
+    {
+      "from": "file:./moc/agent/retrieval_algorithms.py",
+      "to": "file:./moc/agent/text_algorithms.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/text_algorithms.py"
     },
     {
       "from": "file:./moc/agent/server.py",
