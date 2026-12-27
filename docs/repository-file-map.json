@@ -8535,8 +8535,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 39721,
-      "sha256": "325b5e6c60d8586804d3d6fff0044c889b711068884b8f0fa1bbe490bc04b303"
+      "bytes": 40085,
+      "sha256": "8e04e6431e31a8381030338b13354983b35fc18d3218e630721b9eb0ce828858"
     },
     {
       "id": "file:./js/main.js",
@@ -10355,8 +10355,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 5389,
-      "sha256": "b109877215915a5dabe486e280b7d0a112cda0f4b90d6884a64ac71a3f246954"
+      "bytes": 5615,
+      "sha256": "386ea6266e77d5ccd65bb16fd1e06f5e2b7abba90baad0e96dcc1ca52ad4866c"
     },
     {
       "id": "file:./tests/history-attribution-status.test.mjs",
