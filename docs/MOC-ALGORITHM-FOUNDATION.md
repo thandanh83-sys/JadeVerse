@@ -35,7 +35,7 @@ Store is a data/index adapter, not the owner of Mộc's capabilities. Foundation
 - Symbolic reasoning only derives conclusions from explicit caller-supplied rules and preserves rule provenance.
 - Source fingerprints identify normalized-content duplicates; they never merge, delete, or certify records.
 - Feedback models user interaction, not ground-truth relevance.
-- Benchmark metrics measure against supplied labels; they do not certify the labels themselves.
+- Evidence polarity conflicts are structural reports from explicit labels and source-family IDs; they do not determine which source is correct.\n- Benchmark metrics measure against supplied labels; they do not certify the labels themselves.
 - Validation reports diagnose data and provenance; they do not silently repair or overwrite records.
 
 ## Non-negotiable safeguards

@@ -1,7 +1,7 @@
 """Versioned machine-readable inventory of Mộc's pre-core algorithm capabilities."""
 from __future__ import annotations
 
-ALGORITHM_CATALOG_VERSION = "moc.algorithm-foundation.v2.1"
+ALGORITHM_CATALOG_VERSION = "moc.algorithm-foundation.v2.2"
 RUNTIME_REQUIREMENTS = {
     "python": "3.10+",
     "dependencies": "standard-library-only",
