@@ -1,6 +1,9 @@
 """Tests for the offline interactive 3D System Graph exporter."""
 import json
+import re
+import shutil
 import sqlite3
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -102,6 +105,15 @@ class SystemGraph3DTests(unittest.TestCase):
             self.assertIn("application/json;charset=utf-8", html)
             self.assertIn("image/png", html)
             self.assertNotIn("https://", html)
+            if shutil.which("node"):
+                scripts = re.findall(r"<script>(.*?)</script>", html, re.S)
+                self.assertEqual(len(scripts), 1)
+                script_path = Path(temp) / "viewer.js"
+                script_path.write_text(scripts[0], encoding="utf-8")
+                subprocess.run(
+                    ["node", "--check", str(script_path)],
+                    check=True, capture_output=True, text=True,
+                )
         db.close()
 
 
