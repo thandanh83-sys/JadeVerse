@@ -2764,6 +2764,115 @@ class MocLocalAgent:
             self.cognition.sync_latest_episode()
         return result
 
+    def _ask_computation(
+        self, query: str, dispatch: dict[str, Any],
+        input_contract: dict[str, Any] | None = None,
+    ) -> AgentResult:
+        """Answer an explicitly routed calculation without fabricating evidence."""
+        validated_contract = None
+        if input_contract is not None:
+            validated_contract = validate_input_contract(
+                input_contract, expected_query=query
+            )
+
+        completed = dispatch.get("status") == "completed"
+        route = dispatch.get("route")
+        payload = dispatch.get("result") if isinstance(dispatch.get("result"), dict) else {}
+        if completed and route == "exact_arithmetic":
+            answer = f"Kết quả chính xác: {payload.get('exact')}."
+            intent = "calculation"
+        elif completed and route == "linear_equation":
+            status = payload.get("status")
+            variable = payload.get("variable", "x")
+            if status == "unique_solution":
+                answer = f"Nghiệm duy nhất: {variable} = {payload.get('exact')}."
+            elif status == "identity":
+                answer = "Phương trình là đồng nhất thức, đúng với mọi giá trị của ẩn."
+            else:
+                answer = "Phương trình vô nghiệm."
+            intent = "calculation"
+        else:
+            answer = (
+                "Mộc nhận diện được yêu cầu tính toán nhưng biểu thức hiện nằm ngoài "
+                "phạm vi xử lý đã kiểm chứng. Hiện tại Mộc chỉ xử lý số học tường minh "
+                "và phương trình bậc nhất một ẩn."
+            )
+            intent = "computation_unsupported"
+
+        if not self.security_policy.output_is_safe(answer):
+            answer = LiteraryOnlyPolicy.REFUSAL
+            intent = "blocked"
+            completed = False
+
+        writing_report = self.vietnamese_writer.prepare_output(answer)
+        answer = writing_report["output_text"]
+        if writing_report["blocked"]:
+            answer = "Mộc chưa thể xuất kết quả vì kiểm tra toàn vẹn văn bản không đạt."
+            intent = "text_integrity_warning"
+            completed = False
+
+        result = AgentResult(
+            answer=answer,
+            intent=intent,
+            evidence_ids=[],
+            source_urls=[],
+            confidence=1.0 if completed else 0.0,
+            reasoning_trace={
+                "intent": intent,
+                "computation": dispatch,
+                "input_contract": validated_contract,
+                "evidence_lane": "deterministic_computation_not_literary_evidence",
+                "semantic_entailment": "not_applicable_to_exact_computation",
+                "vietnamese_text_integrity": {
+                    "version": writing_report["version"],
+                    "status": writing_report["status"],
+                    "blocked": writing_report["blocked"],
+                    "issue_codes": [item["code"] for item in writing_report["issues"]],
+                },
+                "steps": [
+                    {"stage": "input_security_scan", "status": "completed"},
+                    {"stage": "explicit_computation_intent", "status": "completed"},
+                    {"stage": "bounded_expression_validation", "status": "completed" if completed else "abstained"},
+                    {"stage": "deterministic_computation", "status": "completed" if completed else "not_executed"},
+                    {"stage": "literary_retrieval", "status": "not_required"},
+                ],
+            },
+            evidence_assessment={
+                "type": "deterministic_computation",
+                "status": "completed" if completed else "unsupported",
+                "external_evidence_required": False,
+            },
+        )
+        result.reasoning_trace["attestation_scope"] = {
+            "verified": False,
+            "meaning": "not_yet_attested",
+            "knowledge_truth_verified": False,
+        }
+        request_id = secrets.token_urlsafe(12)
+        attestation = self.output_attestor.issue_and_verify(
+            result.answer,
+            request_id=request_id,
+            evidence_ids=[],
+            evidence_sources=[],
+            claim_evidence_contract=result.claim_evidence_contract,
+        )
+        result.verification_code = attestation.code
+        result.attestation_contract = attestation.to_contract()
+        result.verified = True
+        result.reasoning_trace["attestation_scope"] = {
+            "verified": True,
+            "meaning": "output_integrity_and_empty_evidence_context_only",
+            "knowledge_truth_verified": False,
+        }
+        result.turn_id = self.store.remember_turn(query, result)
+        self.cognition.record_turn(
+            query, result.intent, "completed" if completed else "abstained",
+            [], result.turn_id,
+        )
+        if self._cognitive_graph_ready:
+            self.cognition.sync_latest_episode()
+        return result
+
     def ask(
         self, query: str, input_contract: dict[str, Any] | None = None
     ) -> AgentResult:
@@ -2786,6 +2895,10 @@ class MocLocalAgent:
         if not query:
             raise ValueError("Câu hỏi không được để trống")
         query_inspection = self.untrusted_content_scanner.inspect(query)
+        computation_route = (
+            None if query_inspection.suspicious
+            else self.cognition.dispatch_query(query)
+        )
         education_route = None if query_inspection.suspicious else self.cognition.resolve_education(query)
         if query_inspection.suspicious:
             self.store.record_security_event(
@@ -2799,6 +2912,8 @@ class MocLocalAgent:
                 source_urls=[],
                 confidence=0.0,
             )
+        elif computation_route is not None and computation_route.get("status") != "no_computation_intent":
+            return self._ask_computation(original_query, computation_route, input_contract)
         elif education_route is not None:
             return self._ask_education(original_query, education_route)
         elif not self.security_policy.allows_query(query) and not self.store.has_exact_literary_match(query):
