@@ -14,7 +14,6 @@ from typing import Any
 from .preschool_curriculum import PreschoolCurriculumEngine
 from .primary_curriculum import PrimaryCurriculumEngine
 from .lower_secondary_curriculum import LowerSecondaryCurriculumEngine
-from .upper_secondary_curriculum import UpperSecondaryCurriculumEngine
 
 
 STAGES: tuple[dict[str, Any], ...] = (
@@ -78,7 +77,6 @@ class SpeechDevelopmentEngine:
         self.preschool_curriculum = PreschoolCurriculumEngine()
         self.primary_curriculum = PrimaryCurriculumEngine()
         self.lower_secondary_curriculum = LowerSecondaryCurriculumEngine()
-        self.upper_secondary_curriculum = UpperSecondaryCurriculumEngine()
         self.db.execute("""
             CREATE TABLE IF NOT EXISTS moc_speech_profile (
                 profile_id INTEGER PRIMARY KEY CHECK(profile_id = 1),
@@ -102,29 +100,37 @@ class SpeechDevelopmentEngine:
         )
         self.db.commit()
 
+    def _upper_secondary_engine(self) -> Any:
+        engine = getattr(self, "_upper_secondary_curriculum", None)
+        if engine is None:
+            from .upper_secondary_curriculum import UpperSecondaryCurriculumEngine
+            engine = UpperSecondaryCurriculumEngine()
+            self._upper_secondary_curriculum = engine
+        return engine
+
     def upper_secondary_profile(self) -> dict[str, Any]:
-        return self.upper_secondary_curriculum.profile()
+        return self._upper_secondary_engine().profile()
 
     def upper_secondary_grades(self) -> list[dict[str, Any]]:
-        return self.upper_secondary_curriculum.grades()
+        return self._upper_secondary_engine().grades()
 
     def upper_secondary_subjects(
         self, grade: int | None = None, status: str | None = None
     ) -> list[dict[str, Any]]:
-        return self.upper_secondary_curriculum.subjects(grade=grade, status=status)
+        return self._upper_secondary_engine().subjects(grade=grade, status=status)
 
     def upper_secondary_units(
         self, grade: int | None = None, subject: str | None = None
     ) -> list[dict[str, Any]]:
-        return self.upper_secondary_curriculum.units(grade=grade, subject=subject)
+        return self._upper_secondary_engine().units(grade=grade, subject=subject)
 
     def upper_secondary_unit(self, unit_id: str) -> dict[str, Any]:
-        return self.upper_secondary_curriculum.unit(unit_id)
+        return self._upper_secondary_engine().unit(unit_id)
 
     def validate_upper_secondary_plan(
         self, selected_subjects: list[str], special_study_subjects: list[str]
     ) -> dict[str, Any]:
-        return self.upper_secondary_curriculum.validate_study_plan(
+        return self._upper_secondary_engine().validate_study_plan(
             selected_subjects, special_study_subjects
         )
 
