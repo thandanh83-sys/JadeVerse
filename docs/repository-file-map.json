@@ -29,7 +29,7 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 729,
+    "fileCount": 730,
     "directoryCount": 107,
     "referenceEdgeCount": 2236,
     "unresolvedStaticReferenceCount": 0,
@@ -45,7 +45,7 @@
       "native-model-runtime": 11,
       "root-or-configuration": 61,
       "styles": 6,
-      "tests": 114
+      "tests": 115
     },
     "filesByMocRole": {
       "application-organ": 6,
@@ -67,10 +67,10 @@
       "shared-capability-semantics": 1,
       "system-configuration": 59,
       "system-maintenance": 14,
-      "verification": 114,
+      "verification": 115,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 729
+    "filesWithMocFootprint": 730
   },
   "directories": [
     {
@@ -8829,8 +8829,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 28208,
-      "sha256": "6bf0dc37c79476d10ed8fecee686cdbd0bde7dc7bab29bd210eda95c8571f3c9"
+      "bytes": 30885,
+      "sha256": "d1e83c674f5a8ac4f447cb4e92df652593d5eb3411aef4655daabccebd508480"
     },
     {
       "id": "file:./moc/agent/brain.py",
@@ -10931,6 +10931,20 @@
       "format": "py",
       "bytes": 3410,
       "sha256": "c6099cf45dcc4f3320a54b254d0176f708c8e3a9d5361303c622daadd4cb6b0c"
+    },
+    {
+      "id": "file:./tests/test_moc_primary_curriculum.py",
+      "path": "./tests/test_moc_primary_curriculum.py",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 4291,
+      "sha256": "a01bcc053e454973f8e02c3ca3e220cdf72811b34b192d48134f4ef8802e5eec"
     },
     {
       "id": "file:./tests/test_moc_protected_vault.py",
