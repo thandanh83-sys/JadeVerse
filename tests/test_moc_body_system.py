@@ -47,6 +47,15 @@ class MocBodySystemTests(unittest.TestCase):
         )
         self.assertEqual(denied_write["error"]["code"], "tool_not_authorized")
 
+    def test_right_arm_runs_only_registered_defensive_checks(self):
+        report = self.agent.body.protect(
+            "securing-agent-tool-boundary",
+            {"tool_name": "shell", "impact": "write"},
+        )
+        self.assertTrue(report["ok"])
+        self.assertFalse(report["authorized"])
+        self.assertEqual(report["decision"], "deny")
+
     def test_body_senses_plan_and_navigates_through_existing_components(self):
         sensed = self.agent.body.sense("Vì sao bài thơ này có nhiều cách hiểu?")
         self.assertEqual(sensed["perception"]["modality"], "text")
