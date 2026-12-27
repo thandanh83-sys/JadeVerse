@@ -110,7 +110,7 @@ class MocBody:
                 "role": "Điều phối nhận thức, suy luận, quyết định và tự kiểm tra.",
                 "components": [
                     "CognitiveOrchestrator", "BrainEngine", "CognitiveCore",
-                    "MocCognitiveReasoner",
+                    "MocCognitiveReasoner", "MocBody.plan",
                 ],
                 "status": "wired" if self._wired(agent.cognition, agent.cognitive_reasoner) else "degraded",
             },
@@ -123,7 +123,7 @@ class MocBody:
             "senses": {
                 "label": "Hệ giác quan và tiếp nhận",
                 "role": "Nhận đầu vào, nhận diện tín hiệu ngôn ngữ và kiểm tra nội dung không tin cậy.",
-                "components": ["PerceptionEngine", "IntentEngine", "UntrustedContentScanner", "InputContract"],
+                "components": ["PerceptionEngine", "IntentEngine", "UntrustedContentScanner", "InputContract", "MocBody.sense"],
                 "status": "wired" if self._wired(agent.untrusted_content_scanner) else "degraded",
                 "modalities": ["text"],
                 "unsupported_modalities": ["image", "audio", "video"],
@@ -131,7 +131,7 @@ class MocBody:
             "left_arm": {
                 "label": "Tay trái — truy xuất và đọc",
                 "role": "Đọc dữ liệu cục bộ thông qua công cụ được cho phép.",
-                "components": ["ToolGateway", "search_literary_corpus", "read_literary_record"],
+                "components": ["ToolGateway", "MocBody.reach", "search_literary_corpus", "read_literary_record"],
                 "status": "wired" if gateway_tools else "degraded",
                 "allowed_impacts": sorted({str(item.get("impact")) for item in gateway_tools}),
                 "tool_count": len(gateway_tools),
@@ -139,7 +139,7 @@ class MocBody:
             "right_arm": {
                 "label": "Tay phải — kiểm tra và bảo vệ",
                 "role": "Thực hiện các kiểm tra an toàn có giới hạn.",
-                "components": ["SecuritySkillRegistry", "ToolInvocationPolicy"],
+                "components": ["SecuritySkillRegistry", "ToolInvocationPolicy", "MocBody.protect"],
                 "status": "wired" if security_skills and agent.security_skills and agent.tool_invocation_policy else "degraded",
                 "skill_count": len(agent.security_skills),
                 "registered_capability_count": len(security_skills),
@@ -147,7 +147,7 @@ class MocBody:
             "left_leg": {
                 "label": "Chân trái — định hướng tri thức",
                 "role": "Đi theo quan hệ đồ thị đã xác minh và đúng phạm vi.",
-                "components": ["MocCognitiveGraph", "MocCognitiveReasoner"],
+                "components": ["MocCognitiveGraph", "MocCognitiveReasoner", "MocBody.navigate", "MocBody.follow_records", "MocBody.follow_curriculum"],
                 "status": "wired" if all(callable(item) for item in graph_methods) else "degraded",
                 "unverified_edges_traversed": False,
             },
@@ -160,7 +160,7 @@ class MocBody:
             "hands": {
                 "label": "Hai bàn tay — biểu đạt và bàn giao",
                 "role": "Soạn câu trả lời, bảo toàn chữ viết và xác thực tính toàn vẹn đầu ra.",
-                "components": ["TextComposer", "VietnameseWritingEngine", "OutputAttestor"],
+                "components": ["TextComposer", "VietnameseWritingEngine", "OutputAttestor", "MocBody.attest"],
                 "status": "wired" if self._wired(agent.vietnamese_writer, agent.output_attestor) else "degraded",
             },
             "organs": {
@@ -211,7 +211,7 @@ class MocBody:
             "regions": regions,
             "coordination_loop": [
                 "sense", "interpret", "remember_context", "plan", "navigate",
-                "retrieve", "verify", "reach", "express", "attest", "reflect",
+                "retrieve", "verify", "reach", "protect", "express", "attest", "reflect",
             ],
             "safety_boundaries": {
                 "tool_access_is_gateway_only": True,
