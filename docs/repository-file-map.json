@@ -6924,8 +6924,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 11133,
-      "sha256": "312016c58a17af83e679da58da72e31cdee0fcd823d5aaa43fc5097926292532"
+      "bytes": 11189,
+      "sha256": "ecf27fd046c1c01518bf4e1dc067dabae690505007cb600b8b5bf06d2091d17e"
     },
     {
       "id": "file:./docs/MOC_PERSONALITY_CHARTER.md",
