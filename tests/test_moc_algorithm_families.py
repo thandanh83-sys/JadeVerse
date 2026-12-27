@@ -2,7 +2,7 @@ import unittest
 from moc.agent.retrieval_algorithms import bm25f, character_ngrams, cosine_similarity, edit_similarity, jaccard_similarity, levenshtein_distance, tfidf_vectors, tokenize
 from moc.agent.graph_algorithms import adjacency_from_edges, breadth_first_distances, connected_components, pagerank, shortest_path
 from moc.agent.reasoning_algorithms import Rule, compare_claims, forward_chain, three_valued_and, three_valued_or
-from moc.agent.learning_algorithms import classification_metrics, deterministic_split, expected_calibration_error, feedback_rate, population_stability_index
+from moc.agent.learning_algorithms import calibration_bins, classification_metrics, deterministic_split, expected_calibration_error, feedback_rate, population_stability_index, ranking_metrics
 
 class RetrievalTests(unittest.TestCase):
     def test_text(self):
@@ -45,6 +45,12 @@ class LearningTests(unittest.TestCase):
         self.assertEqual(result["tp"],1)
         self.assertAlmostEqual(result["accuracy"],0.75)
         self.assertGreater(expected_calibration_error([0.9,0.1],[0,1]),0)
+        bins=calibration_bins([0.9,0.1],[1,0],bins=2)
+        self.assertEqual(len(bins),2)
+        ranked=ranking_metrics({"q1":{"a":2,"b":1},"q2":{"x":1}},
+                               {"q1":["a","b"],"q2":["z"]},k=2)
+        self.assertAlmostEqual(ranked["mrr"],0.5)
+        self.assertAlmostEqual(ranked["ndcg_at_k"],1.0)
         split=deterministic_split(["a","b","c","d"],test_fraction=0.5)
         self.assertEqual(split,deterministic_split(["a","b","c","d"],test_fraction=0.5))
         self.assertEqual(set(split[0])|set(split[1]),{"a","b","c","d"})
