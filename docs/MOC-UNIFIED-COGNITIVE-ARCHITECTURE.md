@@ -14,7 +14,7 @@ Mộc has one product identity and one set of evidence, safety and authority rul
 | Adapter | Entry path | Responsibilities | Important boundary |
 |---|---|---|---|
 | Browser/PWA | `MocAI → SmartInputParser/InputUnderstanding → AgenticRagPlanner → RagEngine → DataHub → NativeMocCore` | Browser input, RAG/DataHub retrieval, deterministic response composition and UI | It remains a browser runtime; it does not execute the Python Local Agent unless the explicit loopback bridge is enabled. |
-| Python local | `Local API/CLI → MocLocalAgent → CognitiveOrchestrator → Store/Graph/validators` | SQLite/FTS5, Store v1.2, unified retrieval, typed graph, episodic metadata, audit and output attestation | The orchestrator is the single dispatcher for the Python cognitive pipeline. |
+| Python local | `Local API/CLI → MocLocalAgent → CognitiveOrchestrator → Store/Graph/validators` | replaceable retrieval adapter, typed graph, episodic metadata, audit and output attestation | The orchestrator is the single dispatcher for the Python cognitive pipeline. |
 
 These are execution adapters for one logical Mộc identity, not separate personas or collaborating AI agents. They are not yet one process and do not share one executable ranking implementation. The cross-runtime contracts preserve request/evidence identity, but ranking parity must not be claimed unless separately measured.
 
@@ -25,7 +25,7 @@ These are execution adapters for one logical Mộc identity, not separate person
 1. **Perception and input interpretation** — `PerceptionEngine`, `SemanticUnderstanding`, validated `moc.input.v2`.
 2. **Context and memory** — `MemoryModel`; episodic context is metadata only, never literary evidence.
 3. **Planning** — `CognitiveCore` creates a bounded, deterministic operation plan.
-4. **Deduction and computation** — `cognitive_algorithms.run_cognitive_pipeline` combines explicit-rule forward chaining, exact rational arithmetic, linear-equation solving and claim-to-evidence coverage checks. Results include method/provenance fields and explicit limits; it does not infer unstated premises or prove semantic entailment.
+4. **Deduction and computation** — `reasoning_dispatch.dispatch_computation` recognizes explicit Vietnamese/English computation cues and routes supported expressions; `cognitive_algorithms.run_cognitive_pipeline` combines explicit-rule forward chaining, exact rational arithmetic, linear-equation solving and claim-to-evidence coverage checks. Results include method/provenance fields and explicit limits; it does not infer unstated premises or prove semantic entailment.
 5. **Knowledge routing** — `EducationKnowledgeRouter` selects an educational curriculum lane when applicable; otherwise the literary request follows the Store lane.
 6. **Retrieval and graph context** — Store/unified retrieval selects candidates; the typed graph supplies bounded relationship context. Graph activation cannot add evidence or change Store ranking.
 7. **Evidence validation** — source identity, provenance, rights, completeness, lane isolation, claim mapping and source-conflict checks.
@@ -39,7 +39,7 @@ The specialized modules remain independently testable. They are implementation c
 
 | Lane | Canonical authority | Allowed use |
 |---|---|---|
-| Literary content and ranking | Store v1.2 over the canonical `knowledge` corpus | Only validated literary evidence may support literary answers. |
+| Literary content and ranking | Current replaceable retrieval adapter over the canonical `knowledge` corpus | Only validated literary evidence may support literary answers. |
 | Educational knowledge | `EducationKnowledgeRouter` and the existing preschool, primary, lower-secondary, upper-secondary, university and lifelong curriculum modules | Educational instruction and learning paths; not silently converted into literary evidence. |
 | Relationship context | `MocCognitiveGraph` and `MocCognitiveReasoner` | Explicit, provenance-bearing graph relations; verified edges by default. |
 | Internal repository | `MocSystemGraph`, repository reflection and the isolated internal-file store | Code/system inventory and engineering tasks only; never literary evidence. |
