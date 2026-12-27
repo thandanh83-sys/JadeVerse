@@ -1,4 +1,5 @@
 """Tests for Mộc's universal provenance-aware cognitive graph."""
+import hashlib
 import json
 import sqlite3
 import unittest
@@ -62,6 +63,37 @@ class MocCognitiveGraphTests(unittest.TestCase):
         expanded_relations = {e["relation"] for e in expanded["edges"]}
         self.assertNotIn("authored_by", default_relations)
         self.assertIn("authored_by", expanded_relations)
+
+    def test_episodic_memory_keeps_only_feature_metadata_and_hash_chain(self):
+        self.db.execute("""CREATE TABLE moc_life_events(
+            event_id INTEGER PRIMARY KEY,event_type TEXT,payload_json TEXT,
+            previous_hash TEXT,event_hash TEXT,created_at TEXT)""")
+        payload = json.dumps({
+            "turn_id": 7, "query_sha256": "digest-only", "intent": "lookup",
+            "decision": "evidence_bounded", "raw_dialogue_stored": False,
+            "literary_evidence": False, "query_text": "must not be stored",
+        }, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+        created_at = "2026-12-27T00:00:00Z"
+        event_body = json.dumps({
+            "event_type": "turn_metadata", "payload_json": payload,
+            "previous_hash": "MOC-DEVELOPMENTAL-GENESIS", "created_at": created_at,
+        }, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+        event_hash = hashlib.sha256(event_body.encode("utf-8")).hexdigest()
+        self.db.execute("INSERT INTO moc_life_events VALUES(?,?,?,?,?,?)", (
+            1, "turn_metadata", payload, "MOC-DEVELOPMENTAL-GENESIS",
+            event_hash, created_at,
+        ))
+        self.db.commit()
+        report = self.graph.rebuild()
+        self.assertEqual(report["episodic_events"], 1)
+        row = self.db.execute(
+            "SELECT content_json,epistemic_status FROM moc_cognitive_nodes "
+            "WHERE node_id='memory:episode:1'"
+        ).fetchone()
+        self.assertEqual(row["epistemic_status"], "recorded")
+        self.assertIn("digest-only", row["content_json"])
+        self.assertNotIn("must not be stored", row["content_json"])
+        self.assertEqual(self.graph.sync_latest_episode()["event_integrity_valid"], True)
 
     def test_query_empty_and_export(self):
         self.graph.rebuild(CurriculumFixture())
