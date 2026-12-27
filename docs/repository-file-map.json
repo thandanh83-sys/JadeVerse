@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 756,
     "directoryCount": 107,
-    "referenceEdgeCount": 2276,
+    "referenceEdgeCount": 2277,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -1702,8 +1702,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 156083,
-      "sha256": "006b807e943270477e32077c67ce30a61f10932439bb995a9b49070a96ed0377"
+      "bytes": 156938,
+      "sha256": "151e70032dcdb26aa68b987fb2377f985968661382415c4abf869b733f54b2f4"
     },
     {
       "id": "file:./data/ai/claude-skills-index.json",
@@ -1745,7 +1745,7 @@
       },
       "format": "json",
       "bytes": 37117,
-      "sha256": "b2227c7215d81050d34f8c71a0859692ece439d6ddd8551ba814e011f50f62c0"
+      "sha256": "67b8958757e3f951a80333005ce2ab0a2ee1e8181c1a79dcb350d5fc6b95f13a"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1843,7 +1843,7 @@
       },
       "format": "json",
       "bytes": 640673,
-      "sha256": "0161a9db7130910233085ff5ee922d9f6b6356307f3ab532242ed0a781cbd84a"
+      "sha256": "92544315fc70f2be3b318b38d8bcc063e7fd89640a0cd2f31109ed50526acb11"
     },
     {
       "id": "file:./data/van/README.md",
@@ -6994,8 +6994,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 9572,
-      "sha256": "fd268f88705dc8a356a076fa214c249846883d9eee38db72aea300cf7442dd19"
+      "bytes": 10026,
+      "sha256": "cd45d9600c83697fd98113398fd03e1a70a6bbc898f16eda61ff3bfe8e6f9fa6"
     },
     {
       "id": "file:./docs/UNIFIED_RETRIEVAL_CONTRACT.md",
@@ -7092,8 +7092,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 5558,
-      "sha256": "1a3c67a3305ca0f3d557bed9da44b7c917be89a310a1b56d6f953ffbea5b406e"
+      "bytes": 6059,
+      "sha256": "89e26ecd90716a5a8313170e4d8c208decace9743d79bd7ca562f31563399261"
     },
     {
       "id": "file:./docs/operational-architecture.md",
@@ -12973,12 +12973,6 @@
       "to": "file:./js/ai/memory-engine.js",
       "relation": "json-path-literal",
       "specifier": "js/ai/memory-engine.js"
-    },
-    {
-      "from": "file:./data/ai/capability-catalog.json",
-      "to": "file:./js/ai/moc-master.js",
-      "relation": "json-path-literal",
-      "specifier": "js/ai/moc-master.js"
     },
     {
       "from": "file:./data/ai/capability-catalog.json",
@@ -21219,6 +21213,12 @@
       "specifier": "tests/om0/*"
     },
     {
+      "from": "file:./docs/THU_NGHIEM_INTEGRATION.md",
+      "to": "file:./docs/MOC-UNIFIED-COGNITIVE-ARCHITECTURE.md",
+      "relation": "markdown-link",
+      "specifier": "MOC-UNIFIED-COGNITIVE-ARCHITECTURE.md"
+    },
+    {
       "from": "file:./docs/ai-routing-architecture.md",
       "to": "file:./docs/repository-file-map.json",
       "relation": "markdown-code-path",
@@ -21277,6 +21277,12 @@
       "to": "file:./tests/moc-ai-ecosystem.test.mjs",
       "relation": "markdown-code-path",
       "specifier": "tests/moc-ai-ecosystem.test.mjs"
+    },
+    {
+      "from": "file:./docs/openmind-integration.md",
+      "to": "file:./docs/MOC-UNIFIED-COGNITIVE-ARCHITECTURE.md",
+      "relation": "markdown-link",
+      "specifier": "MOC-UNIFIED-COGNITIVE-ARCHITECTURE.md"
     },
     {
       "from": "file:./docs/operational-architecture.md",
