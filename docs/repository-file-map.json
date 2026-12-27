@@ -29,9 +29,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 753,
+    "fileCount": 755,
     "directoryCount": 107,
-    "referenceEdgeCount": 2261,
+    "referenceEdgeCount": 2267,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -43,9 +43,9 @@
       "documentation": 26,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
-      "root-or-configuration": 71,
+      "root-or-configuration": 72,
       "styles": 6,
-      "tests": 127
+      "tests": 128
     },
     "filesByMocRole": {
       "application-organ": 6,
@@ -65,12 +65,12 @@
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
-      "system-configuration": 69,
+      "system-configuration": 70,
       "system-maintenance": 14,
-      "verification": 127,
+      "verification": 128,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 753
+    "filesWithMocFootprint": 755
   },
   "directories": [
     {
@@ -8889,6 +8889,20 @@
       "sha256": "7bffdd45dbbc6790ed7511ec78888fba34022b012d9f34d998e3d0b80a2fc0fd"
     },
     {
+      "id": "file:./moc/agent/cognitive_orchestrator.py",
+      "path": "./moc/agent/cognitive_orchestrator.py",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "py",
+      "bytes": 9006,
+      "sha256": "18019c4b9688ea185084c6dfab9765fccd276940a1830e1e9875676b7a01d9c7"
+    },
+    {
       "id": "file:./moc/agent/cognitive_reasoning.py",
       "path": "./moc/agent/cognitive_reasoning.py",
       "category": "root-or-configuration",
@@ -9081,8 +9095,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 160640,
-      "sha256": "d96a44da54a97d271e2d9752d93c5f1b387bdf576c674d601017c4f51b21fbdf"
+      "bytes": 160935,
+      "sha256": "a73afc66f0d44823d99d96392e3827fe133075cb6f35f3f4dbf88f2c51d612cf"
     },
     {
       "id": "file:./moc/agent/lower_secondary_curriculum.py",
@@ -10917,6 +10931,20 @@
       "format": "py",
       "bytes": 11589,
       "sha256": "407c4e1b6cf5aca99e69d385c8a66435044ab9641667c9d9518d7bd5fb4f7f2d"
+    },
+    {
+      "id": "file:./tests/test_moc_cognitive_orchestrator.py",
+      "path": "./tests/test_moc_cognitive_orchestrator.py",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 4019,
+      "sha256": "3703b7f26ced2b14f1957bf7f2b01eefea84e3065fae5a20df91dd994628466c"
     },
     {
       "id": "file:./tests/test_moc_cognitive_reasoning.py",
@@ -23613,6 +23641,36 @@
       "specifier": "moc/agent/server.py"
     },
     {
+      "from": "file:./moc/agent/cognitive_orchestrator.py",
+      "to": "file:./moc/agent/brain.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/brain.py"
+    },
+    {
+      "from": "file:./moc/agent/cognitive_orchestrator.py",
+      "to": "file:./moc/agent/cognitive_core.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/cognitive_core.py"
+    },
+    {
+      "from": "file:./moc/agent/cognitive_orchestrator.py",
+      "to": "file:./moc/agent/cognitive_reasoning.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/cognitive_reasoning.py"
+    },
+    {
+      "from": "file:./moc/agent/cognitive_orchestrator.py",
+      "to": "file:./moc/agent/developmental_cognition.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/developmental_cognition.py"
+    },
+    {
+      "from": "file:./moc/agent/cognitive_orchestrator.py",
+      "to": "file:./moc/agent/human_cognition.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/human_cognition.py"
+    },
+    {
       "from": "file:./moc/agent/education_knowledge_router.py",
       "to": "file:./moc/agent/lifelong_knowledge_curriculum.py",
       "relation": "python-import",
@@ -23671,6 +23729,12 @@
       "to": "file:./moc/agent/cognitive_graph.py",
       "relation": "python-import",
       "specifier": "moc/agent/cognitive_graph.py"
+    },
+    {
+      "from": "file:./moc/agent/local_agent.py",
+      "to": "file:./moc/agent/cognitive_orchestrator.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/cognitive_orchestrator.py"
     },
     {
       "from": "file:./moc/agent/local_agent.py",
