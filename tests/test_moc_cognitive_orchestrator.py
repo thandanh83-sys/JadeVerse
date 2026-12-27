@@ -130,7 +130,15 @@ class CognitiveOrchestratorTests(unittest.TestCase):
         self.assertEqual(manifest["mode"], "single_deterministic_orchestrator")
         self.assertFalse(manifest["model_weights"])
         self.assertFalse(manifest["external_inference"])
-        self.assertEqual(manifest["authority"]["literary_content_and_ranking"], "store_v1.2")
+        self.assertEqual(manifest["authority"]["literary_content_and_ranking"], "current_retrieval_adapter")
+        self.assertEqual(
+            manifest["components"]["deduction_and_exact_calculation"],
+            "cognitive_algorithms.run_cognitive_pipeline",
+        )
+        self.assertIn(
+            "retrieval_adapter_is_replaceable_and_not_a_core_boundary",
+            manifest["invariants"],
+        )
         self.assertEqual(manifest["authority"]["semantic_entailment"], "not_proven")
         self.assertIn("one_dispatch_owner", manifest["invariants"])
 
@@ -142,6 +150,17 @@ class CognitiveOrchestratorTests(unittest.TestCase):
         evidence = self.orchestrator.assess_evidence([])
         self.assertEqual(evidence["status"], "empty")
         self.assertIn("no_evidence", evidence["blockers"])
+
+    def test_thinking_and_calculation_are_exposed_through_one_orchestrator(self):
+        from moc.agent.reasoning_algorithms import Rule
+
+        result = self.orchestrator.think_and_calculate(
+            facts=["a"], rules=[Rule("r", ("a",), "b")],
+            calculations=["6 * 7"], equations=["2*x = 10"],
+        )
+        self.assertIn("b", result["deduction"]["facts"])
+        self.assertEqual(result["calculations"][0]["exact"], "42")
+        self.assertEqual(result["equations"][0]["exact"], "5")
 
     def test_graph_context_and_reasoning_are_delegated(self):
         retrieved = self.orchestrator.retrieve_graph("đạo hàm", limit=4, max_hops=1)

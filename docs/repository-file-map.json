@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 780,
     "directoryCount": 107,
-    "referenceEdgeCount": 2289,
+    "referenceEdgeCount": 2290,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -8941,8 +8941,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 5953,
-      "sha256": "feca3d2d19c9941ff86066fba5400896e3035cfdb4d5e0794cc8df47d6fa2309"
+      "bytes": 6864,
+      "sha256": "b470252bec65b3a92be022c8c4fbcc0210ca91d025985ab32f0976bd09290bbd"
     },
     {
       "id": "file:./moc/agent/cognitive_graph.py",
@@ -8969,8 +8969,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 12383,
-      "sha256": "1b3c677601048ce2881f50c8c5f6bb639857e098891af7a55d0ab47c6ee656b8"
+      "bytes": 13129,
+      "sha256": "c908742b2960b3a08ed58c393b7044d1751babeb49328953dc07d7109c39f980"
     },
     {
       "id": "file:./moc/agent/cognitive_reasoning.py",
@@ -11223,8 +11223,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 1961,
-      "sha256": "87063413665df50503104a38f40a17c146d8c9d444d69195912e1a21804354cb"
+      "bytes": 2824,
+      "sha256": "46973d64c537630dbea121f0268a840e53b8efa8e39be0beabb203c651644339"
     },
     {
       "id": "file:./tests/test_moc_cognitive_graph.py",
@@ -11251,8 +11251,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 8462,
-      "sha256": "b4692f8f70a92ec9a39b6c82b168c7c100b148b6e961d994e9245bdee8e55560"
+      "bytes": 9389,
+      "sha256": "a3822a181984be39878b3f1383e8c7af90aaa81701626378df6b67709fd99362"
     },
     {
       "id": "file:./tests/test_moc_cognitive_reasoning.py",
@@ -24085,6 +24085,12 @@
       "to": "file:./moc/agent/reasoning_algorithms.py",
       "relation": "python-import",
       "specifier": "moc/agent/reasoning_algorithms.py"
+    },
+    {
+      "from": "file:./moc/agent/cognitive_core.py",
+      "to": "file:./moc/agent/cognitive_algorithms.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/cognitive_algorithms.py"
     },
     {
       "from": "file:./moc/agent/cognitive_orchestrator.py",
