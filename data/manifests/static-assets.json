@@ -18,6 +18,7 @@
     "./js/audit.js",
     "./js/config.js",
     "./js/games/literature-games-ui.js",
+    "./js/graph3d-moc-data.js",
     "./js/main.js",
     "./js/offline.js",
     "./js/render.js",

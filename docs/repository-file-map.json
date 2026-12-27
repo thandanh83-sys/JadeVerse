@@ -29,13 +29,13 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 784,
+    "fileCount": 785,
     "directoryCount": 107,
-    "referenceEdgeCount": 2297,
+    "referenceEdgeCount": 2298,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
-      "application-code": 109,
+      "application-code": 110,
       "assets": 12,
       "automation": 13,
       "build-and-validation-tools": 15,
@@ -48,7 +48,7 @@
       "tests": 136
     },
     "filesByMocRole": {
-      "application-organ": 6,
+      "application-organ": 7,
       "architectural-memory": 29,
       "capability-registry": 1,
       "central-intelligence": 1,
@@ -70,7 +70,7 @@
       "verification": 136,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 784
+    "filesWithMocFootprint": 785
   },
   "directories": [
     {
@@ -1745,7 +1745,7 @@
       },
       "format": "json",
       "bytes": 37117,
-      "sha256": "67b8958757e3f951a80333005ce2ab0a2ee1e8181c1a79dcb350d5fc6b95f13a"
+      "sha256": "ac463db0a0876c08f535053859c7926040927b75634603b04d0965f863df8f69"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1828,8 +1828,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 26350,
-      "sha256": "0384564119c3835f3a2336cfb09fd855e89a369c706872ca23a358908926e5f8"
+      "bytes": 26382,
+      "sha256": "67f23130402c03ff0786a753930ccf0b93f73eeac06c9ed172145015330b8a1b"
     },
     {
       "id": "file:./data/manifests/system-map.json",
@@ -8469,6 +8469,20 @@
       "sha256": "72dd849ca524c0703ebc819296b43dac56a8b9d813844b6a79c81e541cafea7a"
     },
     {
+      "id": "file:./js/graph3d-moc-data.js",
+      "path": "./js/graph3d-moc-data.js",
+      "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "application-organ",
+        "relation": "web-interface-or-service-coordinated-by-moc",
+        "runtime": "active"
+      },
+      "format": "js",
+      "bytes": 16161,
+      "sha256": "637dbc5cbaa0f77a4d88cdf6e6f1712d5487ee76180ad067641a64ad469534d6"
+    },
+    {
       "id": "file:./js/main.js",
       "path": "./js/main.js",
       "category": "application-code",
@@ -11279,8 +11293,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 9861,
-      "sha256": "56806a2e3722dd2cedd40fffe56337b43bec8cdf56b37a7c05dee6e7f5561c8f"
+      "bytes": 10626,
+      "sha256": "dca3b7594fba457ee57a8517435e3b04f8cc79a697fcace38315d3b3d96f25dd"
     },
     {
       "id": "file:./tests/test_moc_cognitive_reasoning.py",
@@ -23523,6 +23537,12 @@
       "to": "file:./js/network/index.js",
       "relation": "module-import",
       "specifier": "./network/index.js"
+    },
+    {
+      "from": "file:./js/graph3d-moc-data.js",
+      "to": "file:./js/ai/capabilities/index.js",
+      "relation": "module-import",
+      "specifier": "./ai/capabilities/index.js"
     },
     {
       "from": "file:./js/main.js",
