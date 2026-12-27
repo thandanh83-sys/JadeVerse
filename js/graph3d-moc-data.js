@@ -163,17 +163,22 @@ export function parseSecuritySkillIds(markdown) {
     return [...new Set(result)];
 }
 
-export function buildMocIntelligenceGraph({ capabilityIds, getCapabilityInfo, catalog, skillIndex, securitySkillIds = [] }) {
+export function buildMocIntelligenceGraph({ capabilityIds, getCapabilityInfo, catalog, skillIndex, securitySkillIds = [], repositoryPaths = [] }) {
     if (!Array.isArray(capabilityIds) || typeof getCapabilityInfo !== 'function') {
         throw new TypeError('Thiếu capability runtime registry.');
     }
     const graph = createGraphBuilder();
+    const repositoryPathSet = new Set(repositoryPaths.map(normalizePath));
     const catalogItems = new Map((catalog?.currentNgocThanhCapabilities || []).filter(Boolean).map(item => [item.id, item]));
     const stages = STAGE_DEFINITIONS;
     for (const stage of stages) {
         addNode(graph, {
             id: 'stage:' + stage.id, type: 'moc_stage', label: stage.label,
-            summary: stage.summary, properties: { stage: stage.id, color: stage.color, sourcePaths: stage.sourcePaths, sourceStatus: 'architecture-declared' }
+            summary: stage.summary, properties: {
+                stage: stage.id, color: stage.color, sourcePaths: stage.sourcePaths,
+                sourceChecks: stage.sourcePaths.map(path => ({ path, exists: repositoryPathSet.has(normalizePath(path)) })),
+                sourceStatus: 'architecture-declared'
+            }
         });
     }
     addNode(graph, {
@@ -231,7 +236,9 @@ export function buildMocIntelligenceGraph({ capabilityIds, getCapabilityInfo, ca
                 nativeImplementation: Boolean(moc.nativeImplementation),
                 runtimeExecution: moc.runtimeExecution || '',
                 nativeImplementationPath: moc.nativeImplementationPath || '',
+                nativeImplementationFileExists: Boolean(moc.nativeImplementationPath) && repositoryPathSet.has(normalizePath(moc.nativeImplementationPath)),
                 sourcePath: moc.sourcePath || item.upstreamPath || '',
+                sourcePathExists: Boolean(moc.sourcePath) && repositoryPathSet.has(normalizePath(moc.sourcePath)),
                 license: item.license || ''
             }
         });
@@ -299,7 +306,8 @@ export async function loadGraphData() {
         getCapabilityInfo: id => registry.getCapabilityInfo(id),
         catalog: results[2],
         skillIndex: results[3],
-        securitySkillIds: parseSecuritySkillIds(results[4])
+        securitySkillIds: parseSecuritySkillIds(results[4]),
+        repositoryPaths: results[0].files.map(item => item.path)
     });
     return {
         files: fileGraph,
