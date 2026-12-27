@@ -8773,8 +8773,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 32641,
-      "sha256": "af69d379c7bc406bdcc39f375f6b579ee662cced9fedae31b062ac1554c089ca"
+      "bytes": 32929,
+      "sha256": "f3a04211b476e3b70cf38bd456229dccc141d978704439c13a3e50d721fcee1e"
     },
     {
       "id": "file:./moc/agent/REVIEW_PROTOCOL.md",
