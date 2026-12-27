@@ -46,7 +46,7 @@ def _clean_expression(value: str) -> str:
 def _variables(equation: str) -> tuple[str, ...]:
     names: set[str] = set()
     for part in equation.split("=", 1):
-        tree = ast.parse(part, mode="eval")
+        tree = ast.parse(part.strip(), mode="eval")
         names.update(node.id for node in ast.walk(tree) if isinstance(node, ast.Name))
     return tuple(sorted(names))
 

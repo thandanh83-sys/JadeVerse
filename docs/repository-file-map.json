@@ -29,9 +29,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 781,
+    "fileCount": 782,
     "directoryCount": 107,
-    "referenceEdgeCount": 2291,
+    "referenceEdgeCount": 2292,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -45,7 +45,7 @@
       "native-model-runtime": 11,
       "root-or-configuration": 89,
       "styles": 6,
-      "tests": 134
+      "tests": 135
     },
     "filesByMocRole": {
       "application-organ": 6,
@@ -67,10 +67,10 @@
       "shared-capability-semantics": 1,
       "system-configuration": 87,
       "system-maintenance": 15,
-      "verification": 134,
+      "verification": 135,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 781
+    "filesWithMocFootprint": 782
   },
   "directories": [
     {
@@ -6924,8 +6924,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 10987,
-      "sha256": "ecf37546ac033e3a232aa53e2067920d08e7d44c324680eafef79ae501def4d4"
+      "bytes": 11189,
+      "sha256": "ecf27fd046c1c01518bf4e1dc067dabae690505007cb600b8b5bf06d2091d17e"
     },
     {
       "id": "file:./docs/MOC_PERSONALITY_CHARTER.md",
@@ -8927,8 +8927,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 7784,
-      "sha256": "a10d1650ceb3ad32de76bdcba44bb1f0c31477090b5f117e456ecb6da046701e"
+      "bytes": 10078,
+      "sha256": "54056156a1d661db6e6f8437105459d389d1d07affe17235269d62a70849dcba"
     },
     {
       "id": "file:./moc/agent/cognitive_core.py",
@@ -8941,8 +8941,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 6864,
-      "sha256": "b470252bec65b3a92be022c8c4fbcc0210ca91d025985ab32f0976bd09290bbd"
+      "bytes": 7127,
+      "sha256": "2dc1fcd1503762dadcc34b5319f336d6061fbbfc0c50aa8349fca0fc1284fc3a"
     },
     {
       "id": "file:./moc/agent/cognitive_graph.py",
@@ -8969,8 +8969,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 13129,
-      "sha256": "c908742b2960b3a08ed58c393b7044d1751babeb49328953dc07d7109c39f980"
+      "bytes": 13438,
+      "sha256": "99d56b5208b592a6c76a20949efe5492d8a26e51cafff8ff2b9b6c7f19ff36ac"
     },
     {
       "id": "file:./moc/agent/cognitive_reasoning.py",
@@ -9347,8 +9347,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 5858,
-      "sha256": "2f690af5cf5356e814a2866ba9e2e1ee11dd3ac09bd8e495e206e78362cbbfa6"
+      "bytes": 6433,
+      "sha256": "d8e35d316d72d0a03e0840538dec59e0c84b1ff6b19cfc40b19c60654015e841"
     },
     {
       "id": "file:./moc/agent/reasoning_dispatch.py",
@@ -11265,8 +11265,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 9294,
-      "sha256": "2e0b6fd70561aa037d52bc024cf5bf2abcfadada8073ffe41aee61cfa639b0cd"
+      "bytes": 9861,
+      "sha256": "56806a2e3722dd2cedd40fffe56337b43bec8cdf56b37a7c05dee6e7f5561c8f"
     },
     {
       "id": "file:./tests/test_moc_cognitive_reasoning.py",
@@ -11561,6 +11561,20 @@
       "format": "py",
       "bytes": 7194,
       "sha256": "b15658da7002dc4a0c491989fde399be7f86187e94815e98ad3aec092fd6f77d"
+    },
+    {
+      "id": "file:./tests/test_moc_reasoning_dispatch.py",
+      "path": "./tests/test_moc_reasoning_dispatch.py",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 1916,
+      "sha256": "44625f3ae23e38b083e85b93af3790e4df55f5358ae70a36d876a0a886264b94"
     },
     {
       "id": "file:./tests/test_moc_repository_reflection.py",
@@ -24105,6 +24119,12 @@
       "to": "file:./moc/agent/cognitive_algorithms.py",
       "relation": "python-import",
       "specifier": "moc/agent/cognitive_algorithms.py"
+    },
+    {
+      "from": "file:./moc/agent/cognitive_core.py",
+      "to": "file:./moc/agent/reasoning_dispatch.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/reasoning_dispatch.py"
     },
     {
       "from": "file:./moc/agent/cognitive_orchestrator.py",
