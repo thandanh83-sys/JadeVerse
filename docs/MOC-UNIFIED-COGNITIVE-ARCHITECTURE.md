@@ -117,3 +117,12 @@ A passing structural test suite does not establish semantic truth, complete worl
 4. Preserve source text, canonical IDs, provenance, rights and domain boundaries.
 5. Never claim a capability is complete based only on a module or class existing.
 6. Update this document and the implementation ledger whenever runtime boundaries or authority change.
+
+
+## 11. Inspect the active dispatch contract
+
+Run the local manifest command to inspect the version, component map and authority boundaries without starting an interactive conversation:
+
+```powershell
+python -m moc.agent --cognitive-orchestrator-manifest
+```

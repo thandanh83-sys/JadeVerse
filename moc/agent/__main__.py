@@ -591,7 +591,7 @@ def main() -> int:
             print(json.dumps(agent.store.feedback_audit_report(), ensure_ascii=False, indent=2))
         if args.source_conflict_audit:
             print(json.dumps(agent.store.source_conflict_audit_report(), ensure_ascii=False, indent=2))
-        if (args.reflect_repository or args.graph_rebuild or args.graph_summary or args.graph_audit
+        if (args.cognitive_orchestrator_manifest or args.reflect_repository or args.graph_rebuild or args.graph_summary or args.graph_audit
                 or args.graph_export_nodes is not None or args.graph_export_edges is not None
                 or args.graph_export_unverified is not None
                 or args.system_graph_rebuild or args.system_graph_summary
