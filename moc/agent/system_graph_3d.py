@@ -147,11 +147,29 @@ def _build_moc_intelligence_graph(repository_root: str | Path) -> dict[str, Any]
         })
         add_edge(family_id, "skill:" + skill_id, "contains_skill")
 
+    security_root = root / "moc/agent/security_skills"
+    security_handler = root / "moc/agent/security.py"
+    security_skill_count = 0
+    if security_root.is_dir():
+        for directory in sorted(path for path in security_root.iterdir() if path.is_dir()):
+            security_id = directory.name
+            add_node("security-skill:" + security_id, "moc_security_skill",
+                     security_id.replace("-", " ").title(), {
+                         "id": security_id, "source_directory": str(directory.relative_to(root)),
+                         "handler": "moc/agent/security.py",
+                         "handler_exists": security_handler.is_file(),
+                         "activation_status": "native-defensive-handler" if security_handler.is_file() else "reference-only",
+                     })
+            add_edge("stage:skills", "security-skill:" + security_id, "registers_defensive_skill")
+            security_skill_count += 1
+
     return {
         "nodes": nodes, "edges": edges, "status": "complete",
         "counts": {
             "stages": len(stages), "capabilities": len(capability_ids),
             "catalog_capabilities": len(declared_ids), "skills": sum(1 for n in nodes if n["type"] == "moc_skill"),
+            "security_skills": security_skill_count,
+            "total_skill_nodes": sum(1 for n in nodes if n["type"] in {"moc_skill", "moc_security_skill"}),
             "skill_families": len(family_nodes),
         },
         "sources": {
@@ -279,7 +297,7 @@ h1{font-size:16px;margin:0 0 14px}h2{font-size:13px;color:var(--accent);margin:1
 <script>
 'use strict';
 const DATA=__MOC_GRAPH_DATA__;
-const COLORS={system:'#f5d76e',git_branch:'#f39c6b',subsystem:'#70d6c2',directory:'#8db6ff',file:'#6e9fe8',data_file:'#b39ddb',capability:'#f08db8',data_record:'#9bd18b',unresolved_reference:'#ff7777',moc_stage:'#70d6c2',moc_orchestrator:'#70d6c2',moc_capability:'#06b6d4',moc_skill_family:'#f43f5e',moc_skill:'#f59e0b'};
+const COLORS={system:'#f5d76e',git_branch:'#f39c6b',subsystem:'#70d6c2',directory:'#8db6ff',file:'#6e9fe8',data_file:'#b39ddb',capability:'#f08db8',data_record:'#9bd18b',unresolved_reference:'#ff7777',moc_stage:'#70d6c2',moc_orchestrator:'#70d6c2',moc_capability:'#06b6d4',moc_skill_family:'#f43f5e',moc_skill:'#f59e0b',moc_security_skill:'#f43f5e'};
 const $=id=>document.getElementById(id),canvas=$('graph'),ctx=canvas.getContext('2d');
 let activeMode='files',nodes=DATA.nodes,edges=DATA.edges,nodeById=new Map(nodes.map(n=>[n.id,n]));
 const allNodes=[...DATA.nodes,...(DATA.intelligence?.nodes||[])],allEdges=[...DATA.edges,...(DATA.intelligence?.edges||[])];
@@ -292,8 +310,8 @@ for(const relation of relationNames){const o=document.createElement('option');o.
 for(const t of typeNames){const o=document.createElement('option');o.value=t;o.textContent=t;$('typeFilter').append(o);const item=document.createElement('div');item.className='legend-item';item.innerHTML='<i class="dot"></i><span></span>';item.querySelector('.dot').style.background=COLORS[t]||'#aaa';item.querySelector('span').textContent=t;$('legend').append(item)}
 function updateStats(){$('stats').textContent=nodes.length.toLocaleString()+' nút · '+edges.length.toLocaleString()+' cạnh';$('modeFiles').textContent='Toàn bộ tệp ('+DATA.nodes.filter(n=>n.type==='file'||n.type==='data_file').length.toLocaleString()+')';$('modeMoc').textContent='Trí tuệ Mộc ('+(DATA.intelligence?.nodes?.length||0).toLocaleString()+')';}
 const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
-const radius={system:0,git_branch:105,subsystem:155,directory:245,file:315,data_file:330,capability:250,data_record:395,unresolved_reference:420,moc_stage:120,moc_orchestrator:0,moc_capability:245,moc_skill_family:325,moc_skill:405};
-const groupIndex={system:0,git_branch:1,subsystem:2,directory:3,file:4,data_file:5,capability:6,data_record:7,unresolved_reference:8,moc_stage:0,moc_orchestrator:0,moc_capability:1,moc_skill_family:2,moc_skill:3};
+const radius={system:0,git_branch:105,subsystem:155,directory:245,file:315,data_file:330,capability:250,data_record:395,unresolved_reference:420,moc_stage:120,moc_orchestrator:0,moc_capability:245,moc_skill_family:325,moc_skill:405,moc_security_skill:375};
+const groupIndex={system:0,git_branch:1,subsystem:2,directory:3,file:4,data_file:5,capability:6,data_record:7,unresolved_reference:8,moc_stage:0,moc_orchestrator:0,moc_capability:1,moc_skill_family:2,moc_skill:3,moc_security_skill:4};
 function seedPositions(list){for(const n of list){const h=hash(n.id),a=(h%100000)/100000*Math.PI*2,b=((h>>>8)%100000)/100000*Math.PI*2,r=radius[n.type]??300;const spread=n.type==='system'?0:1;
  n.p=[Math.cos(a)*Math.sin(b)*r*spread,Math.sin(a)*Math.sin(b)*r*spread,Math.cos(b)*r*spread];n.base=n.p.slice();n.screen=null}}
 seedPositions(nodes);
