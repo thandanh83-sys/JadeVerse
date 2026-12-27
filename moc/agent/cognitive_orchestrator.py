@@ -54,6 +54,31 @@ class CognitiveOrchestrator:
     def resolve_education(self, query: str) -> dict[str, Any] | None:
         return self.education_router.resolve(query)
 
+    def development_learning_plan(self) -> dict[str, Any]:
+        return self.development_ledger.learning_plan()
+
+    def review_development_milestone(self, milestone_id: str, decision: str, **kwargs: Any) -> dict[str, Any]:
+        return self.development_ledger.review_milestone(
+            milestone_id, decision, **kwargs
+        )
+
+    def set_personality_profile(self, changes: Mapping[str, str], *, reviewer: str) -> dict[str, Any]:
+        return self.developmental.set_personality(dict(changes), reviewer=reviewer)
+
+    def propose_learning_change(self, title: str, observation: str,
+                                tests: Sequence[str], rollback: str) -> dict[str, Any]:
+        return self.developmental.propose_learning(title, observation, list(tests), rollback)
+
+    def review_learning_change(self, proposal_id: int, decision: str, *,
+                               reviewer: str, note: str) -> dict[str, Any]:
+        return self.developmental.review_learning(
+            proposal_id, decision, reviewer=reviewer, note=note
+        )
+
+    def learning_proposals(self) -> list[dict[str, Any]]:
+        return self.developmental.learning_proposals()
+
+
     def record_developmental_cycle(self, cycle: Mapping[str, Any],
                                    decision: str, cycles_completed: int) -> Any:
         return self.developmental.record_cognitive_cycle(
