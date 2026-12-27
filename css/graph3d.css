@@ -83,7 +83,7 @@ button,a{-webkit-tap-highlight-color:transparent}
 .sim-dock-head strong{display:block;margin-top:3px;font-size:12px}
 .dock-collapse{padding:6px 9px;font-size:10px}
 .sim-controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:10px}
-.sim-controls[hidden]{display:none}
+.sim-controls[hidden],#sim-controls[hidden]{display:none!important}
 .scenario-label{color:#8ba79f;font-size:9px}
 .sim-controls select{min-width:180px;flex:1;height:34px;padding:0 9px;border:1px solid rgba(112,214,194,.2);border-radius:8px;background:#081a1d;color:#e7fbf6;font-size:10px}
 .sim-button{height:34px;padding:0 10px;font-size:10px}
