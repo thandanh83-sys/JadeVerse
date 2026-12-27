@@ -307,7 +307,10 @@ export async function loadGraphData() {
         catalog: results[2],
         skillIndex: results[3],
         securitySkillIds: parseSecuritySkillIds(results[4]),
-        repositoryPaths: results[0].files.map(item => item.path)
+        repositoryPaths: [
+            ...results[0].files.map(item => item.path),
+            ...results[0].directories.map(item => item.path)
+        ]
     });
     return {
         files: fileGraph,
