@@ -424,10 +424,10 @@ class EducationKnowledgeRouter:
                         stage_label=f"Đại học năm {row['year']}", domain=domain or "learning_research_ethics",
                         domain_name=self._domain_names.get(domain or "learning_research_ethics", track_name),
                         source_key="university"))
-            else:
-                stage_id = f"university_year{year}" if year else None
+            elif year is not None:
+                stage_id = f"university_year{year}"
                 for row in self.lifelong.units(stage=stage_id, domain=domain):
-                    rows.append(_normalise_unit(row, stage=str(row.get("stage") or stage_id or "university"),
+                    rows.append(_normalise_unit(row, stage=str(row.get("stage") or stage_id),
                         stage_label=str(row.get("stage_label") or "Đại học"),
                         domain=str(row.get("domain") or domain),
                         domain_name=str(row.get("domain_name") or self._domain_names.get(str(domain), "Đại học")),
