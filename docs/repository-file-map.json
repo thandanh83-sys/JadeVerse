@@ -9109,8 +9109,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 160492,
-      "sha256": "54805c341b76ac4bca3c69e451f555aca22f05ffc16e60a645d28740f6f814c4"
+      "bytes": 160557,
+      "sha256": "37b1afbc1f3179d820e0a8876277a67652aa1a049812a0c73e9040a4c2a18166"
     },
     {
       "id": "file:./moc/agent/lower_secondary_curriculum.py",
