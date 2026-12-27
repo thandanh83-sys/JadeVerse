@@ -66,6 +66,17 @@ python -m moc.agent --cognitive-graph-export reports/moc-cognitive-graph.json
 
 `--cognitive-graph-query` trả về các seed lexical và tiểu đồ thị liên kết tối đa hai bước; đây là truy xuất xác định, chưa phải suy luận tổng quát. Mỗi lượt hỏi văn học và giáo dục đều ghi dấu kích hoạt tiểu đồ thị vào reasoning trace; sau khi ghi metadata lượt hỏi, Mộc đồng bộ một nút episodic event mới từ nhật ký append-only. Nội dung câu hỏi/câu trả lời thô không được sao chép sang graph memory. `store.py v1.2-FINAL-MASTER` không bị sửa. Đồ thị nhận thức lưu ở các bảng `moc_cognitive_*` riêng trong cùng SQLite database.
 
+### Kết hợp Store v1.2 với Cognitive Graph
+
+Store và Cognitive Graph dùng chung kết nối SQLite của `LocalStore`, nhưng giữ đúng vai trò riêng:
+- Store v1.2 là nguồn nội dung văn học chuẩn, bộ truy xuất và bộ xếp hạng. FTS5/BM25-MML, Typed Graph và công thức xếp hạng không bị Cognitive Graph ghi đè.
+- Cognitive Graph chỉ lưu nút tham chiếu, metadata, quan hệ và provenance. Nội dung thân bài vẫn nằm trong bảng `knowledge`; graph node chỉ giữ `record_id`, `body_available`, trạng thái và hash nguồn, không nhân bản toàn văn.
+- Sau khi Store chọn evidence IDs, Mộc ánh xạ chính xác thành `literary:record:<canonical_id>` rồi mở rộng các cạnh đã xác minh trong miền literature. Kết quả chỉ được ghi vào reasoning trace, không thêm tài liệu vào evidence pack, không đổi thứ hạng và không tự nâng mức xác minh.
+- Nhánh giáo dục làm tương tự với ID học phần `curriculum:<catalog>:unit:<id>`; miền mở rộng bị giới hạn theo cấp học/lĩnh vực đã định tuyến.
+- ID không tồn tại được trả về trong `missing_seed_ids`; không ghép bằng tên gần giống. Cạnh chưa xác minh và nút ngoài miền bị loại mặc định.
+
+API nội bộ `expand_from_seed_ids` nhận ID nút chính xác. Kiểm thử ranh giới Store–Graph nằm trong `tests/test_moc_cognitive_graph.py`. Không sửa `moc/agent/store.py` và không thay đổi công thức Store v1.2.
+
 ### Suy luận đồ thị xác định
 
 `moc/agent/cognitive_reasoning.py` bổ sung bốn phép kiểm tra có thể giải thích:
