@@ -235,3 +235,32 @@ python -m moc.agent --system-graph-export-edges reports/moc-system-graph-edges.j
 ```
 
 Đồ thị phản ánh snapshot của nhánh đang checkout. Bản đồ phải được cập nhật trước bằng `python tools/build_repository_map.py` và `python tools/build_data_map.py` khi cấu trúc hoặc dữ liệu thay đổi.
+
+
+## System Graph 3D — trình khám phá đồ thị tương tác
+
+Mộc có thể xuất System Graph đã nạp trong SQLite thành một trang HTML 3D độc lập. Trang dùng tọa độ 3 chiều, phép chiếu phối cảnh và Canvas của trình duyệt; không tải thư viện/CDN, không cần API hoặc kết nối mạng.
+
+Tạo bản đồ nguồn và nạp đồ thị trước:
+
+```powershell
+python tools/build_repository_map.py
+python tools/build_data_map.py
+python -m moc.agent --system-graph-rebuild --repository-root .
+python -m moc.agent --system-graph-summary
+```
+
+Xuất và mở giao diện:
+
+```powershell
+python -m moc.agent --system-graph-3d-export reports/moc-system-graph-3d.html
+Start-Process reports/moc-system-graph-3d.html
+```
+
+Tương tác: kéo nền để xoay không gian, lăn chuột để phóng to/thu nhỏ, kéo nút để bố trí lại, nhấp nút để xem metadata/provenance và số cạnh vào/ra, tìm kiếm theo tên/ID và lọc theo loại nút. Nút và cạnh được lấy trực tiếp từ hai bảng `moc_system_graph_nodes` và `moc_system_graph_edges`; tệp HTML là snapshot tại thời điểm xuất. Chạy lại lệnh export sau khi rebuild để cập nhật giao diện.
+
+Bộ dựng 3D chỉ đọc System Graph; không sửa Store v1.2-FINAL-MASTER, không thay đổi trạng thái xác minh của Typed Graph văn học và không tự biến tham chiếu chưa xử lý thành quan hệ đã xác minh. Kiểm thử:
+
+```powershell
+python -m unittest tests.test_moc_system_graph_3d -v
+```
