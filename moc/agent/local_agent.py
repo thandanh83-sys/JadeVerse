@@ -2155,7 +2155,7 @@ class MocLocalAgent:
             education_router=self.education_router, speech=self.speech_development,
             language_tutor=self.language_tutor,
         )
-        self._cognitive_graph_ready = self.cognitive_graph.summary()["node_count"] > 0
+        self._cognitive_graph_ready = self.cognition.graph_summary()["node_count"] > 0
         self.security_policy = LiteraryOnlyPolicy()
         self.output_attestor = OutputAttestor()
         self.security_skill_registry = SecuritySkillRegistry(attestor=self.output_attestor)
@@ -2178,19 +2178,19 @@ class MocLocalAgent:
 
     def rebuild_cognitive_graph(self) -> dict[str, Any]:
         """Build the cross-domain symbolic brain graph from existing local sources."""
-        report = self.cognitive_graph.rebuild(self.speech_development)
+        report = self.cognition.rebuild_graph(self.speech_development)
         self._cognitive_graph_ready = True
         return report
 
     def ensure_cognitive_graph_current(self) -> dict[str, Any]:
         """Rebuild the graph when the canonical Store corpus has changed."""
-        if not self.cognitive_graph.is_store_snapshot_current():
+        if not self.cognition.graph_snapshot_current():
             return self.rebuild_cognitive_graph()
         return {"status": "current", "store_snapshot_current": True}
 
     def cognitive_graph_summary(self) -> dict[str, Any]:
         self.ensure_cognitive_graph_current()
-        return self.cognitive_graph.summary()
+        return self.cognition.graph_summary()
 
     def cognitive_graph_retrieve(self, query: str, *, limit: int = 8,
                                  max_hops: int = 2,
@@ -2235,7 +2235,7 @@ class MocLocalAgent:
 
     def export_cognitive_graph(self, destination: str | Path) -> dict[str, Any]:
         self.ensure_cognitive_graph_current()
-        return self.cognitive_graph.export(str(destination))
+        return self.cognition.export_graph(str(destination))
 
     def cognitive_graph_audit(self) -> dict[str, Any]:
         self.ensure_cognitive_graph_current()
