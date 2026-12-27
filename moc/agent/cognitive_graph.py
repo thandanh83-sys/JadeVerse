@@ -145,6 +145,9 @@ class MocCognitiveGraph:
         # Curriculum nodes are imported through the existing deterministic curriculum APIs.
         curriculum_counts = self._ingest_curriculum(curriculum, add_node, add_edge, known_ids) if curriculum else {}
 
+        # Append-only episodic memory stores feature metadata, never raw dialogue.
+        episode_count = self._ingest_episodes(add_node, add_edge)
+
         # Repository/system architecture is a distinct internal lane, never public factual evidence.
         if self._table_exists("moc_system_graph_nodes") and self._table_exists("moc_system_graph_edges"):
             for row in self.db.execute("SELECT node_id,node_type,label,properties_json,source_sha256 FROM moc_system_graph_nodes"):
@@ -178,7 +181,8 @@ class MocCognitiveGraph:
                                 list(meta.items()))
         return {"version": self.VERSION, "node_count": len(nodes), "edge_count": len(edges),
                 "nodes_by_type": self._counts("node_type"), "edges_by_relation": self._counts("relation"),
-                "curriculum": curriculum_counts, "store_v12_modified": False}
+                "curriculum": curriculum_counts, "episodic_events": episode_count,
+                "store_v12_modified": False}
 
     def _ingest_curriculum(self, engine: Any, add_node: Callable, add_edge: Callable, known_ids: set[str]) -> dict[str, int]:
         groups = [
@@ -245,6 +249,116 @@ class MocCognitiveGraph:
                 totals["units"] += 1
         return dict(totals)
 
+    @staticmethod
+    def _safe_episode_payload(raw: Any) -> dict[str, Any]:
+        payload = MocCognitiveGraph._object(raw)
+        allowed = {
+            "turn_id", "query_sha256", "intent", "decision", "evidence_record_ids",
+            "raw_dialogue_stored", "literary_evidence", "reviewer_label",
+            "fields", "profile_sha256", "proposal_id", "status",
+            "prediction_error_codes", "requested_facet_count", "entity_types",
+            "evidence_state", "cycles_completed",
+        }
+        return {key: payload[key] for key in sorted(allowed) if key in payload}
+
+    def _episode_integrity(self, row: Any, previous_hash: str) -> bool:
+        if str(row["previous_hash"]) != previous_hash:
+            return False
+        expected = hashlib.sha256(self._json({
+            "event_type": row["event_type"],
+            "payload_json": row["payload_json"],
+            "previous_hash": row["previous_hash"],
+            "created_at": row["created_at"],
+        }).encode("utf-8")).hexdigest()
+        return expected == str(row["event_hash"])
+
+    def _ingest_episodes(self, add_node: Callable, add_edge: Callable) -> int:
+        if not self._table_exists("moc_life_events"):
+            return 0
+        previous_hash = "MOC-DEVELOPMENTAL-GENESIS"
+        previous_id = None
+        previous_valid = True
+        count = 0
+        rows = self.db.execute(
+            "SELECT event_id,event_type,payload_json,previous_hash,event_hash,created_at "
+            "FROM moc_life_events ORDER BY event_id"
+        ).fetchall()
+        for row in rows:
+            valid = self._episode_integrity(row, previous_hash) and previous_valid
+            eid = f"memory:episode:{int(row['event_id'])}"
+            add_node(eid, "episodic_event", str(row["event_type"]),
+                     domain="episodic_memory", status="recorded" if valid else "tampered",
+                     content={"event_type": row["event_type"],
+                              "created_at": row["created_at"],
+                              "features": self._safe_episode_payload(row["payload_json"])},
+                     provenance={"source": "moc_life_events",
+                                  "event_hash": row["event_hash"],
+                                  "previous_hash": row["previous_hash"],
+                                  "hash_chain_valid": valid})
+            add_edge("brain:moc", eid, "records_episode",
+                     status="verified" if valid else "unverified",
+                     provenance={"source": "append_only_event_log"})
+            if previous_id:
+                add_edge(previous_id, eid, "precedes_episode",
+                         status="verified" if valid else "unverified",
+                         provenance={"source": "event_id_order"})
+            previous_id = eid
+            previous_hash = str(row["event_hash"])
+            previous_valid = valid
+            count += 1
+        return count
+
+    def sync_latest_episode(self) -> dict[str, Any]:
+        """Incrementally mirror the latest feature-only event into episodic memory."""
+        if not self._table_exists("moc_life_events"):
+            return {"status": "unavailable", "stored": False}
+        row = self.db.execute(
+            "SELECT event_id,event_type,payload_json,previous_hash,event_hash,created_at "
+            "FROM moc_life_events ORDER BY event_id DESC LIMIT 1"
+        ).fetchone()
+        if row is None:
+            return {"status": "empty", "stored": False}
+        previous = self.db.execute(
+            "SELECT event_id,event_hash FROM moc_life_events WHERE event_id<? ORDER BY event_id DESC LIMIT 1",
+            (row["event_id"],),
+        ).fetchone()
+        previous_hash = str(previous["event_hash"]) if previous else "MOC-DEVELOPMENTAL-GENESIS"
+        valid = self._episode_integrity(row, previous_hash)
+        eid = f"memory:episode:{int(row['event_id'])}"
+        content = {"event_type": row["event_type"], "created_at": row["created_at"],
+                   "features": self._safe_episode_payload(row["payload_json"])}
+        provenance = {"source": "moc_life_events", "event_hash": row["event_hash"],
+                      "previous_hash": row["previous_hash"], "event_integrity_valid": valid}
+        with self.db:
+            self.db.execute("""INSERT OR REPLACE INTO moc_cognitive_nodes
+              (node_id,node_type,label,domain,stage,epistemic_status,content_json,provenance_json,source_sha256)
+              VALUES(?,?,?,?,?,?,?,?,?)""",
+              (eid, "episodic_event", str(row["event_type"]), "episodic_memory", None,
+               "recorded" if valid else "tampered", self._json(content), self._json(provenance), ""))
+            self._upsert_edge("brain:moc", eid, "records_episode",
+                              "verified" if valid else "unverified",
+                              {"source": "append_only_event_log"})
+            if previous:
+                previous_id = f"memory:episode:{int(previous['event_id'])}"
+                self._upsert_edge(previous_id, eid, "precedes_episode",
+                                  "verified" if valid else "unverified",
+                                  {"source": "event_id_order"})
+        return {"status": "recorded" if valid else "tampered", "stored": True,
+                "node_id": eid, "event_integrity_valid": valid}
+
+    def _upsert_edge(self, src: str, dst: str, relation: str, status: str,
+                     provenance: Mapping[str, Any]) -> None:
+        if self.db.execute("SELECT 1 FROM moc_cognitive_nodes WHERE node_id=?", (src,)).fetchone() is None:
+            return
+        if self.db.execute("SELECT 1 FROM moc_cognitive_nodes WHERE node_id=?", (dst,)).fetchone() is None:
+            return
+        props = dict(provenance)
+        key = hashlib.sha256(self._json([src, dst, relation, status, props]).encode("utf-8")).hexdigest()
+        self.db.execute("""INSERT OR REPLACE INTO moc_cognitive_edges
+          (src_id,dst_id,relation,verification_status,provenance_json,source_key)
+          VALUES(?,?,?,?,?,?)""",
+          (src, dst, relation, status, self._json(props), key))
+
     def _table_exists(self, name: str) -> bool:
         return self.db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (name,)).fetchone() is not None
 
@@ -300,7 +414,7 @@ class MocCognitiveGraph:
             if depth >= max_hops:
                 continue
             edge_sql = "SELECT * FROM moc_cognitive_edges WHERE (src_id=? OR dst_id=?)"
-            edge_sql += " AND relation NOT IN ('contains_literary_evidence','contains_learning_unit','has_learning_stage','covers_domain')"
+            edge_sql += " AND relation NOT IN ('contains_literary_evidence','contains_learning_unit','has_learning_stage','covers_domain','records_episode')"
             if not include_unverified:
                 edge_sql += " AND verification_status='verified'"
             edge_sql += " ORDER BY relation,edge_id"
