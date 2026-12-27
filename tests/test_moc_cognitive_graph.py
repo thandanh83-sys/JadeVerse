@@ -111,6 +111,68 @@ class MocCognitiveGraphTests(unittest.TestCase):
         self.assertNotIn("authored_by", default_relations)
         self.assertIn("authored_by", expanded_relations)
 
+    def test_exact_store_seed_expansion_is_verified_and_domain_scoped(self):
+        self.graph.rebuild()
+        extra_nodes = [
+            ("literary:author:verified", "author", "Tác giả đã xác minh", "literature"),
+            ("literary:concept:unverified", "concept", "Khái niệm chưa xác minh", "literature"),
+            ("system:internal", "system_file", "Tệp nội bộ", "internal_system"),
+        ]
+        self.db.executemany(
+            """INSERT INTO moc_cognitive_nodes
+               (node_id,node_type,label,domain,stage,epistemic_status,
+                content_json,provenance_json,source_sha256)
+               VALUES(?,?,?,?,?,?,?,?,?)""",
+            [
+                (node_id, node_type, label, domain, None, "unknown",
+                 "{}", '{"source":"test_fixture"}', "")
+                for node_id, node_type, label, domain in extra_nodes
+            ],
+        )
+        edges = [
+            ("literary:record:work-1", "literary:author:verified",
+             "authored_by", "verified", "verified-edge"),
+            ("literary:author:verified", "literary:concept:unverified",
+             "related_to", "unverified", "unverified-edge"),
+            ("literary:record:work-1", "system:internal",
+             "references_internal", "verified", "cross-domain-edge"),
+        ]
+        self.db.executemany(
+            """INSERT INTO moc_cognitive_edges
+               (src_id,dst_id,relation,verification_status,provenance_json,source_key)
+               VALUES(?,?,?,?,?,?)""",
+            [
+                (src, dst, relation, status,
+                 '{"source":"test_fixture"}', source_key)
+                for src, dst, relation, status, source_key in edges
+            ],
+        )
+        self.db.commit()
+
+        result = self.graph.expand_from_seed_ids(
+            ["literary:record:work-1", "literary:record:missing"],
+            max_hops=2, domains=["literature"],
+        )
+        node_ids = {item["node_id"] for item in result["nodes"]}
+        self.assertEqual(result["status"], "matched")
+        self.assertEqual(result["seeds"], ["literary:record:work-1"])
+        self.assertEqual(result["missing_seed_ids"], ["literary:record:missing"])
+        self.assertIn("literary:author:verified", node_ids)
+        self.assertNotIn("literary:concept:unverified", node_ids)
+        self.assertNotIn("system:internal", node_ids)
+        self.assertEqual(
+            {edge["verification_status"] for edge in result["edges"]},
+            {"verified"},
+        )
+        self.assertEqual(result["ranking_authority"], "store_v1.2")
+
+        expanded = self.graph.expand_from_seed_ids(
+            ["literary:record:work-1"], max_hops=2,
+            include_unverified=True, domains=["literature"],
+        )
+        expanded_ids = {item["node_id"] for item in expanded["nodes"]}
+        self.assertIn("literary:concept:unverified", expanded_ids)
+
     def test_episodic_memory_keeps_only_feature_metadata_and_hash_chain(self):
         self.db.execute("""CREATE TABLE moc_life_events(
             event_id INTEGER PRIMARY KEY,event_type TEXT,payload_json TEXT,
