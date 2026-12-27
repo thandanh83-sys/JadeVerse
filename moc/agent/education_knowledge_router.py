@@ -295,7 +295,7 @@ class EducationKnowledgeRouter:
             if number <= 9:
                 return "lower_secondary", {"grade": number, "explicit": True}
             return "upper_secondary", {"grade": number, "explicit": True}
-        year = re.search(r"\b(?:dai hoc\s+nam|nam)\s*(1|2|3|4)\s*(?:dai hoc|dh)\b", query)
+        year = re.search(r"\bdai hoc\s+nam\s*(1|2|3|4)\b", query)
         if not year:
             year = re.search(r"\bnam\s*(1|2|3|4)\s+dai hoc\b", query)
         if year:
@@ -475,6 +475,32 @@ class EducationKnowledgeRouter:
             if any(_contains_phrase(query, phrase) for phrase in phrases):
                 return track
         return _UNIVERSITY_TRACK.get(domain or "")
+
+    def profile(self) -> dict[str, Any]:
+        """Return the available curriculum inventory without claiming exhaustiveness."""
+        return {
+            "version": VERSION,
+            "stage_count": self.lifelong.profile()["stage_count"],
+            "domain_count": len(self._domain_names),
+            "lifelong_unit_count": self.lifelong.profile()["unit_count"],
+            "preschool_lesson_count": len(self.preschool.lessons()),
+            "primary_grade_count": len(self.primary.grades()),
+            "primary_unit_count": len(self.primary.units()),
+            "lower_secondary_grade_count": len(self.lower_secondary.grades()),
+            "lower_secondary_unit_count": len(self.lower_secondary.units()),
+            "upper_secondary_grade_count": len(self.upper_secondary.grades()),
+            "upper_secondary_unit_count": len(self.upper_secondary.units()),
+            "university_track_count": len(self.university.tracks()),
+            "university_unit_count": len(self.university.units()),
+            "stages": self.lifelong.stages(),
+            "domains": self.lifelong.domains(),
+            "university_tracks": self.university.tracks(),
+            "scope": "curriculum_maps_and_outlines_not_all_human_knowledge_or_complete_textbooks",
+            "semantic_entailment": "not_proven",
+            "automatic_mastery": False,
+            "automatic_stage_promotion": False,
+            "automatic_qualification": False,
+        }
 
     def resolve(self, raw_query: str, *, limit: int = 3) -> dict[str, Any] | None:
         query = normalize_query(raw_query)
