@@ -50,7 +50,7 @@ class MocBodySystemTests(unittest.TestCase):
     def test_body_senses_plan_and_navigates_through_existing_components(self):
         sensed = self.agent.body.sense("Vì sao bài thơ này có nhiều cách hiểu?")
         self.assertEqual(sensed["perception"]["modality"], "text")
-        self.assertFalse(sensed["raw_input_is_not_evidence"] is False)
+        self.assertTrue(sensed["raw_input_is_not_evidence"])
         plan = self.agent.body.plan("phân tích bài thơ", "analysis")
         self.assertEqual(plan["mode"], "deterministic_bounded_reasoning")
         graph = self.agent.body.navigate(
