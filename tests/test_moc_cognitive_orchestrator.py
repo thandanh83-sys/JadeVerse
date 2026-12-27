@@ -142,6 +142,15 @@ class CognitiveOrchestratorTests(unittest.TestCase):
         self.assertEqual(manifest["authority"]["semantic_entailment"], "not_proven")
         self.assertIn("one_dispatch_owner", manifest["invariants"])
 
+    def test_computation_dispatch_routes_math_and_preserves_literary_lane(self):
+        arithmetic = self.orchestrator.dispatch_query("Tính 9 nhân 7")
+        self.assertEqual(arithmetic["status"], "completed")
+        self.assertEqual(arithmetic["result"]["exact"], "63")
+        equation = self.orchestrator.dispatch_query("Giải 3x = 12")
+        self.assertEqual(equation["result"]["exact"], "4")
+        literary = self.orchestrator.dispatch_query("Phân tích hình tượng người lính")
+        self.assertEqual(literary["route"], "normal_reasoning")
+
     def test_plan_and_empty_evidence_are_deterministic(self):
         first = self.orchestrator.plan("định nghĩa quang hợp", "lookup")
         second = self.orchestrator.plan("định nghĩa quang hợp", "lookup")
