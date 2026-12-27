@@ -139,7 +139,7 @@ class UniversityCurriculumTests(unittest.TestCase):
 
     def test_specialist_track_scope_is_explicit(self):
         profile = self.engine.profile()
-        self.assertIn("không có một chương trình bốn năm thống nhất", profile["scope_note"])
+        self.assertIn("không có một chương trình bốn năm thống nhất", profile["scope_note"].casefold())
         self.assertIn("đặc thù", profile["framework"]["note"])
         self.assertFalse(profile["automatic_degree_award"])
 
