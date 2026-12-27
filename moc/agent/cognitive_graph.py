@@ -643,6 +643,12 @@ class MocCognitiveGraph:
             for row in self.db.execute(sql, params):
                 edge = dict(row)
                 other = edge["dst_id"] if edge["src_id"] == current else edge["src_id"]
+                other_row = self.db.execute(
+                    "SELECT domain FROM moc_cognitive_nodes WHERE node_id=?",
+                    (other,),
+                ).fetchone()
+                if other_row is None or (allowed and other_row["domain"] not in allowed):
+                    continue
                 selected_edges[int(edge["edge_id"])] = edge
                 if other not in visited and len(visited) < max_nodes:
                     visited.add(other)
