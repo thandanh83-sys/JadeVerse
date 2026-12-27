@@ -32,7 +32,7 @@ def _build_moc_intelligence_graph(repository_root: str | Path) -> dict[str, Any]
     registry_source = registry_path.read_text(encoding="utf-8")
     import re
 
-    match = re.search(r"const moduleMap = Object\.freeze\(\{(.*?)\n\}\);", registry_source, re.S)
+    match = re.search(r"const\\s+moduleMap\\s*=\\s*Object\\.freeze\\(\\s*\\{([\\s\\S]*?)\\}\\s*\\)\\s*;", registry_source)
     if not match:
         raise ValueError("Cannot parse canonical MocCapabilityMap from js/ai/capabilities/index.js")
     capability_ids = re.findall(r"^\s*['\"]([^'\"]+)['\"]\s*:", match.group(1), re.M)
