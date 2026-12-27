@@ -2589,7 +2589,7 @@ class MocLocalAgent:
             store=self.store,
             options={"context_entities": self.store.latest_context_entities()},
         )
-        semantic_frame = SemanticUnderstanding.interpret(
+        semantic_frame = self.cognition.interpret(
             input_request.get("request_contract")
         )
         semantic_frame["education_route"] = {
@@ -2597,19 +2597,19 @@ class MocLocalAgent:
             "domain": route.get("domain"),
             "status": route.get("status"),
         }
-        perception = PerceptionEngine.observe(query)
-        memory = MemoryModel.snapshot(self.store)
-        plan = CognitiveCore.plan(query, "education_lookup", max_evidence=8)
+        perception = self.cognition.perceive(query)
+        memory = self.cognition.memory_snapshot(self.store)
+        plan = self.cognition.plan(query, "education_lookup", max_evidence=8)
         source_conflicts = {
             "version": "moc.source-conflicts.v1",
             "conflicts": [],
             "conflict_count": 0,
             "semantic_entailment": "not_proven",
         }
-        curiosity = CuriosityEngine.explore(
+        curiosity = self.cognition.explore(
             semantic_frame, evidence_state, evidence_records, source_conflicts
         )
-        reflection = Metacognition.reflect(
+        reflection = self.cognition.reflect(
             answer, ids, evidence_records, evidence_state,
             evidence_validation, claim_validation, source_conflicts, semantic_frame,
         )
@@ -2627,18 +2627,11 @@ class MocLocalAgent:
             reflection["status"] = "partial_review"
         response_action = "answer_with_curriculum_outline" if units else "abstain_no_curriculum_match"
 
-        developmental_cognition = DevelopmentalCognitionEngine.run(
-            query=query,
-            intent="education_lookup",
-            perception=perception,
-            semantic_frame=semantic_frame,
-            memory=memory,
-            records=evidence_records,
-            evidence_state=evidence_state,
-            curiosity=curiosity,
-            reflection=reflection,
-            evidence_validation=evidence_validation,
-            claim_validation=claim_validation,
+        developmental_cognition = self.cognition.developmental_cycle(
+            query=query, intent="education_lookup", perception=perception,
+            semantic_frame=semantic_frame, memory=memory, records=evidence_records,
+            evidence_state=evidence_state, curiosity=curiosity, reflection=reflection,
+            evidence_validation=evidence_validation, claim_validation=claim_validation,
             source_conflicts=source_conflicts,
         )
         self.cognition.record_developmental_cycle(
@@ -2646,21 +2639,12 @@ class MocLocalAgent:
             developmental_cognition.get("decision", "unknown"),
             developmental_cognition.get("cycles_completed", 0),
         )
-        brain_state = BrainEngine.think(
-            intent="education_lookup",
-            perception=perception,
-            semantic_frame=semantic_frame,
-            memory=memory,
-            plan=plan,
-            evidence_state=evidence_state,
-            evidence_validation=evidence_validation,
-            claim_validation=claim_validation,
-            source_conflicts=source_conflicts,
-            curiosity=curiosity,
-            reflection=reflection,
-            evidence_ids=ids,
-            speech_profile=self.speech_development.profile(),
-            language_profile=self.language_tutor.profile(),
+        brain_state = self.cognition.brain_state(
+            intent="education_lookup", perception=perception,
+            semantic_frame=semantic_frame, memory=memory, plan=plan,
+            evidence_state=evidence_state, evidence_validation=evidence_validation,
+            claim_validation=claim_validation, source_conflicts=source_conflicts,
+            curiosity=curiosity, reflection=reflection, evidence_ids=ids,
         )
 
         result = AgentResult(
@@ -2719,7 +2703,7 @@ class MocLocalAgent:
             "response_action": response_action,
             "developmental_cognition": developmental_cognition,
             "brain": brain_state,
-            "cognitive_cycle": CognitiveCycle.trace(
+            "cognitive_cycle": self.cognition.cycle_trace(
                 perception, semantic_frame, memory, plan, evidence_state,
                 curiosity, reflection, answer,
             ),
@@ -3247,13 +3231,13 @@ class MocLocalAgent:
         return self.store.stats()
 
     def self_model_report(self) -> dict[str, Any]:
-        return {**SelfModel.describe(), "language_profile": self.language_tutor.profile(), "vietnamese_writing_profile": self.vietnamese_writer.profile(), "speech_profile": self.speech_development.profile()}
+        return {**self.cognition.self_model(), "language_profile": self.language_tutor.profile(), "vietnamese_writing_profile": self.vietnamese_writer.profile(), "speech_profile": self.speech_development.profile()}
 
     def memory_audit_report(self) -> dict[str, Any]:
-        return MemoryModel.audit(self.store)
+        return self.cognition.memory_audit(self.store)
 
     def learning_audit_report(self) -> dict[str, Any]:
-        return ControlledLearner.audit(self.store)
+        return self.cognition.learning_audit(self.store)
 
     def development_report(self) -> dict[str, Any]:
         return self.development.report()
