@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import ast
+import inspect
 import unittest
 
 from moc.agent.cognitive_orchestrator import CognitiveOrchestrator
@@ -106,6 +108,21 @@ class CognitiveOrchestratorTests(unittest.TestCase):
             speech=FakeProfile(),
             language_tutor=FakeProfile(),
         )
+
+    def test_orchestrator_has_no_duplicate_method_definitions(self):
+        tree = ast.parse(inspect.getsource(CognitiveOrchestrator))
+        class_node = next(
+            node for node in tree.body
+            if isinstance(node, ast.ClassDef) and node.name == "CognitiveOrchestrator"
+        )
+        method_names = [
+            node.name for node in class_node.body
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+        ]
+        duplicates = sorted({
+            name for name in method_names if method_names.count(name) > 1
+        })
+        self.assertEqual(duplicates, [])
 
     def test_manifest_declares_one_deterministic_dispatch_owner(self):
         manifest = self.orchestrator.manifest()
