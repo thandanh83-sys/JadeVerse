@@ -132,10 +132,8 @@ def forward_chain(
     return {
         "facts": sorted(facts),
         "initial_facts": sorted({item.strip() for item in initial_items}),
-        # Keep the original one-rule mapping stable for existing consumers.
-        # Full multi-rule provenance is exposed separately.
         "derived": {
-            fact: min(rule_ids)
+            fact: sorted(rule_ids)
             for fact, rule_ids in sorted(derivations.items())
         },
         "derivation_sources": {
