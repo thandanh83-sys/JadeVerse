@@ -15,6 +15,26 @@
         }
     }
     </script>
+    <script>
+    (function () {
+        function showGraphError(message) {
+            if (window.mocGraphViewer) return;
+            const loading = document.getElementById('graph-loading');
+            const error = document.getElementById('graph-error');
+            if (loading) loading.hidden = true;
+            if (error) {
+                error.hidden = false;
+                error.textContent = message || 'Không thể tải bộ dựng 3D. Kiểm tra kết nối tới thư viện Three.js và khả năng WebGL của trình duyệt.';
+            }
+        }
+        window.addEventListener('error', function (event) {
+            if (!window.mocGraphViewer) showGraphError('Không tải được Three.js hoặc module 3D. Kiểm tra kết nối mạng, CDN và WebGL.');
+        }, true);
+        window.addEventListener('unhandledrejection', function (event) {
+            if (!window.mocGraphViewer) showGraphError(event.reason && event.reason.message ? event.reason.message : 'Không thể khởi tạo đồ thị 3D.');
+        });
+    }());
+    </script>
     <script type="module" src="./js/graph3d.js"></script>
 </head>
 <body>
