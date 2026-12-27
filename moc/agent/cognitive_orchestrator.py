@@ -54,6 +54,13 @@ class CognitiveOrchestrator:
     def resolve_education(self, query: str) -> dict[str, Any] | None:
         return self.education_router.resolve(query)
 
+    def education_profile(self) -> dict[str, Any]:
+        return self.education_router.profile()
+
+    def sync_latest_episode(self) -> dict[str, Any]:
+        return self.graph.sync_latest_episode()
+
+
     def development_learning_plan(self) -> dict[str, Any]:
         return self.development_ledger.learning_plan()
 
