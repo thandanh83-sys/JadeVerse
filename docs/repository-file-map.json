@@ -29,16 +29,16 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 756,
+    "fileCount": 757,
     "directoryCount": 107,
-    "referenceEdgeCount": 2277,
+    "referenceEdgeCount": 2279,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
       "application-code": 109,
       "assets": 12,
       "automation": 13,
-      "build-and-validation-tools": 14,
+      "build-and-validation-tools": 15,
       "data": 363,
       "documentation": 27,
       "generated-repository-map": 1,
@@ -66,11 +66,11 @@
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
       "system-configuration": 70,
-      "system-maintenance": 14,
+      "system-maintenance": 15,
       "verification": 128,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 756
+    "filesWithMocFootprint": 757
   },
   "directories": [
     {
@@ -1268,8 +1268,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 22589,
-      "sha256": "3db2b4abea3c47591d42f415171fd03a60a3f95616de7873f377abb57d67accb"
+      "bytes": 22725,
+      "sha256": "e65238ca2a8b8eb9c6e7a3921afa5f08033139f39a057cc8d26a46965881ccd4"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -9935,8 +9935,8 @@
         "runtime": "development"
       },
       "format": "json",
-      "bytes": 2017,
-      "sha256": "f75fcaad7e9435b52b50bcc66539b5877728a9cfbe8ddc05a90689c668f0437b"
+      "bytes": 2595,
+      "sha256": "d56fdf9b56d9e9ed1df36140599950736f1fcb590acd2048ed61ff281a156087"
     },
     {
       "id": "file:./tests/fixtures/moc-retrieval-benchmark.jsonl",
@@ -10887,8 +10887,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 6845,
-      "sha256": "a16cfd556e9554662ba50154c6cb562e959bfb3f5b233b7e29e73e50f9ce1a75"
+      "bytes": 8434,
+      "sha256": "a2789cc8d4476bfa58c4aaaad56bd9b2d6a171bc80133841047ceeed323034bd"
     },
     {
       "id": "file:./tests/test_moc_brain.py",
@@ -11633,6 +11633,20 @@
       "sha256": "f30c437d0a67b15cdea613220dcff7c89781d02119513b37d5f27627540381f6"
     },
     {
+      "id": "file:./tools/review_moc_benchmark.py",
+      "path": "./tools/review_moc_benchmark.py",
+      "category": "build-and-validation-tools",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-maintenance",
+        "relation": "build-audit-and-integrity-tools",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 3434,
+      "sha256": "e3e3dadebac1299d7716fe4d11fd3381eff1ad2c236231abf0b4286a789864a4"
+    },
+    {
       "id": "file:./tools/split_authors.py",
       "path": "./tools/split_authors.py",
       "category": "build-and-validation-tools",
@@ -11713,8 +11727,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 10782,
-      "sha256": "09a2e661d0f371e8e774b930b818d2200a6086ee574c751d790d154322961d36"
+      "bytes": 12594,
+      "sha256": "0d2764d7f2100abb299dfdf70a4c12ea91dafc95fa66fcc83bcd289aef8d9204"
     },
     {
       "id": "file:./tools/validate_moc_graph_review.py",
@@ -12403,6 +12417,12 @@
       "to": "file:./tools/audit_moc_data_integrity.py",
       "relation": "workflow-path-literal",
       "specifier": "tools/audit_moc_data_integrity.py"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "file:./tools/review_moc_benchmark.py",
+      "relation": "workflow-path-literal",
+      "specifier": "tools/review_moc_benchmark.py"
     },
     {
       "from": "file:./.github/workflows/moc-local-agent.yml",
@@ -25393,6 +25413,12 @@
       "to": "file:./js/ai/work-policy.js",
       "relation": "module-import",
       "specifier": "../js/ai/work-policy.js"
+    },
+    {
+      "from": "file:./tools/review_moc_benchmark.py",
+      "to": "file:./tools/validate_moc_benchmark.py",
+      "relation": "python-import",
+      "specifier": "tools/validate_moc_benchmark.py"
     }
   ],
   "unresolvedReferences": [],
