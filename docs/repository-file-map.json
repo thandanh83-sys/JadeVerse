@@ -29,9 +29,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 789,
+    "fileCount": 790,
     "directoryCount": 107,
-    "referenceEdgeCount": 2303,
+    "referenceEdgeCount": 2304,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -45,7 +45,7 @@
       "native-model-runtime": 11,
       "root-or-configuration": 91,
       "styles": 7,
-      "tests": 136
+      "tests": 137
     },
     "filesByMocRole": {
       "application-organ": 9,
@@ -67,10 +67,10 @@
       "shared-capability-semantics": 1,
       "system-configuration": 89,
       "system-maintenance": 15,
-      "verification": 136,
+      "verification": 137,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 789
+    "filesWithMocFootprint": 790
   },
   "directories": [
     {
@@ -8535,8 +8535,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 39750,
-      "sha256": "c37a7c4b9c0eb2424dbd7e17e21b807b7f286c3b4d0803907db96ab529045bba"
+      "bytes": 39721,
+      "sha256": "325b5e6c60d8586804d3d6fff0044c889b711068884b8f0fa1bbe490bc04b303"
     },
     {
       "id": "file:./js/main.js",
@@ -10329,6 +10329,20 @@
       "format": "mjs",
       "bytes": 1497,
       "sha256": "7f41bcf914e29e61d5aa87cf330cb59e2376627ad7bc724a2f4e754d1c2a2c11"
+    },
+    {
+      "id": "file:./tests/graph3d-data.test.mjs",
+      "path": "./tests/graph3d-data.test.mjs",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "mjs",
+      "bytes": 5389,
+      "sha256": "b109877215915a5dabe486e280b7d0a112cda0f4b90d6884a64ac71a3f246954"
     },
     {
       "id": "file:./tests/history-attribution-status.test.mjs",
@@ -24907,6 +24921,12 @@
       "to": "file:./js/network/dictionary-db.js",
       "relation": "module-import",
       "specifier": "../js/network/dictionary-db.js"
+    },
+    {
+      "from": "file:./tests/graph3d-data.test.mjs",
+      "to": "file:./js/graph3d-moc-data.js",
+      "relation": "module-import",
+      "specifier": "../js/graph3d-moc-data.js"
     },
     {
       "from": "file:./tests/history-attribution-status.test.mjs",
