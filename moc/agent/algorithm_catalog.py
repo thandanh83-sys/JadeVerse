@@ -1,7 +1,7 @@
 """Versioned machine-readable inventory of Mộc's pre-core algorithm capabilities."""
 from __future__ import annotations
 
-ALGORITHM_CATALOG_VERSION = "moc.algorithm-foundation.v2.2"
+ALGORITHM_CATALOG_VERSION = "moc.algorithm-foundation.v2.3"
 RUNTIME_REQUIREMENTS = {
     "python": "3.10+",
     "dependencies": "standard-library-only",
@@ -36,6 +36,11 @@ CAPABILITIES = (
     {"id":"reasoning.three_valued_logic","module":"reasoning_algorithms","stage":"primitive"},
     {"id":"reasoning.forward_chaining","module":"reasoning_algorithms","stage":"primitive"},
     {"id":"reasoning.claim_evidence_mapping","module":"reasoning_algorithms","stage":"primitive"},
+    {"id":"thinking.explicit_deduction_pipeline","module":"cognitive_algorithms","stage":"composition"},
+    {"id":"thinking.claim_evidence_audit","module":"cognitive_algorithms","stage":"composition"},
+    {"id":"calculation.exact_fraction_arithmetic","module":"cognitive_algorithms","stage":"primitive"},
+    {"id":"calculation.linear_equation_solver","module":"cognitive_algorithms","stage":"primitive"},
+    {"id":"calculation.safe_expression_parser","module":"cognitive_algorithms","stage":"primitive"},
     {"id":"validation.source_identity","module":"validation_algorithms","stage":"primitive"},
     {"id":"validation.completeness","module":"validation_algorithms","stage":"primitive"},
     {"id":"source.content_fingerprint","module":"source_algorithms","stage":"primitive"},
