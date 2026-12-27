@@ -71,6 +71,7 @@ python -m moc.agent --cognitive-graph-export reports/moc-cognitive-graph.json
 `moc/agent/cognitive_reasoning.py` bổ sung bốn phép kiểm tra có thể giải thích:
 - `trace_paths`: tìm đường có hướng giữa hai ID nút bằng BFS; mặc định chỉ đi qua cạnh `verified`, không suy ra cạnh từ độ giống từ khóa.
 - `prerequisite_plan`: sắp xếp tiên quyết theo quan hệ `prerequisite_of` đã xác minh. Quy ước bắt buộc: cạnh đi từ kiến thức tiên quyết đến kiến thức phụ thuộc.
+- Bộ nạp giáo trình chỉ tạo cạnh tiên quyết khi nguồn khai báo rõ `prerequisite_ids`, `prerequisites` hoặc `requires_units`; tham chiếu không tìm thấy được giữ thành nút `unresolved_reference`, không tự nối đoán.
 - `contradictions`: chỉ liệt kê cạnh khai báo tường minh bằng `contradicts`, `contradiction_of` hoặc `conflicts_with`; không tự kết luận hai nội dung mâu thuẫn.
 - `audit`: kiểm tra cạnh mồ côi, provenance trống, trạng thái cạnh ngoài tập cho phép; nút cô lập chỉ là thông tin, không tự động bị xem là lỗi.
 

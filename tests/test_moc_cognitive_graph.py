@@ -15,12 +15,18 @@ class CurriculumFixture:
         return [{"id": "language", "name": "Ngôn ngữ"}]
 
     def preschool_lessons(self):
-        return [{"id": "lesson-1", "title": "Âm tiết đầu tiên",
-                 "stage": "stage-1", "area": "language",
-                 "concepts": ["Mẫu âm tiết", "Nhận diện ký tự"],
-                 "learning_outcomes": ["Nhận biết mẫu lặp"],
-                 "example": "a – ba – ma",
-                 "practice": "Nhóm chuỗi theo mẫu"}]
+        return [
+            {"id": "lesson-1", "title": "Âm tiết đầu tiên",
+             "stage": "stage-1", "area": "language",
+             "concepts": ["Mẫu âm tiết", "Nhận diện ký tự"],
+             "learning_outcomes": ["Nhận biết mẫu lặp"],
+             "example": "a – ba – ma",
+             "practice": "Nhóm chuỗi theo mẫu"},
+            {"id": "lesson-2", "title": "Ghép âm tiết",
+             "stage": "stage-1", "area": "language",
+             "prerequisite_ids": ["lesson-1"],
+             "concepts": ["Ghép âm tiết"]},
+        ]
 
 
 class MocCognitiveGraphTests(unittest.TestCase):
@@ -62,6 +68,13 @@ class MocCognitiveGraphTests(unittest.TestCase):
         self.assertIn("domain_contains_unit", relations)
         self.assertIn("unit_covers_concept", relations)
         self.assertIn("unit_declares_outcome", relations)
+        prerequisite = self.db.execute(
+            "SELECT src_id,dst_id,verification_status FROM moc_cognitive_edges "
+            "WHERE relation='prerequisite_of'"
+        ).fetchone()
+        self.assertEqual(prerequisite["src_id"], "curriculum:preschool:unit:lesson-1")
+        self.assertEqual(prerequisite["dst_id"], "curriculum:preschool:unit:lesson-2")
+        self.assertEqual(prerequisite["verification_status"], "verified")
         self.assertFalse(report["store_v12_modified"])
 
     def test_typed_graph_record_is_bridged_by_exact_canonical_id(self):
