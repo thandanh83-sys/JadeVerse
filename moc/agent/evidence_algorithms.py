@@ -45,6 +45,7 @@ def fuse_likelihood_signals(prior: float,
         selected.append(max(grouped[group],
                             key=lambda item: (abs(math.log(item.likelihood_ratio)),
                                               item.evidence_id)))
+    selected.sort(key=lambda item: item.evidence_id)
     if prior in (0.0, 1.0):
         posterior = prior
     else:
