@@ -100,5 +100,25 @@ class CognitiveAlgorithmTests(unittest.TestCase):
             solve_linear_equation("x + y = 5")
 
 
+    def test_evidence_generator_is_consumed_once_for_both_audits(self):
+        evidence_ids = (item for item in ["source-1", "source-2"])
+        result = run_cognitive_pipeline(
+            claim_ids=["claim-1"],
+            supported_by={"claim-1": evidence_ids},
+        )
+        self.assertEqual(
+            result["claim_mapping"]["claims"][0]["evidence_ids"],
+            ("source-1", "source-2"),
+        )
+        self.assertEqual(
+            result["evidence_coverage"]["claims"][0]["evidence_ids"],
+            ("source-1", "source-2"),
+        )
+
+    def test_evidence_mapping_rejects_invalid_container(self):
+        with self.assertRaises(TypeError):
+            run_cognitive_pipeline(claim_ids=["claim-1"], supported_by=["not-a-map"])
+
+
 if __name__ == "__main__":
     unittest.main()

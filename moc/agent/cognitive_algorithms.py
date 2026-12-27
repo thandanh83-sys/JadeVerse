@@ -199,7 +199,24 @@ def run_cognitive_pipeline(
     )
     calculation_results = [evaluate_expression(item) for item in calculation_inputs]
     equation_results = [solve_linear_equation(item) for item in equation_inputs]
-    evidence_map = supported_by or {}
+    if supported_by is not None and not isinstance(supported_by, Mapping):
+        raise TypeError("supported_by must be a mapping of claim IDs to evidence IDs")
+    evidence_map: dict[str, tuple[str, ...]] = {}
+    for raw_claim_id, raw_evidence_ids in (supported_by or {}).items():
+        claim_key = str(raw_claim_id).strip()
+        if not claim_key:
+            continue
+        if isinstance(raw_evidence_ids, str):
+            evidence_items = (raw_evidence_ids,)
+        else:
+            try:
+                evidence_items = tuple(raw_evidence_ids)
+            except TypeError as exc:
+                raise TypeError("each evidence mapping must be an iterable of IDs") from exc
+        evidence_map[claim_key] = tuple(
+            str(item).strip() for item in evidence_items
+            if item is not None and str(item).strip()
+        )
     mapping = compare_claims(claims, evidence_map)
     coverage = assess_evidence_coverage(claims, evidence_map)
     complete = bool(derivation["complete"])
