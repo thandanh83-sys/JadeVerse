@@ -283,7 +283,14 @@ class MocCognitiveGraph:
                         if not child_label:
                             continue
                         if canonical_concept:
-                            canonical_key = " ".join(sorted(self._tokens(child_label))) or child_label.casefold()
+                            normalized_label = child_label.casefold().replace("đ", "d")
+                            normalized_label = unicodedata.normalize("NFD", normalized_label)
+                            normalized_label = "".join(
+                                ch for ch in normalized_label if unicodedata.category(ch) != "Mn"
+                            )
+                            canonical_key = " ".join(
+                                re.findall(r"[a-z0-9]{2,}", normalized_label)
+                            ) or child_label.casefold()
                             child_id = "concept:" + hashlib.sha256(canonical_key.encode("utf-8")).hexdigest()[:20]
                             if child_id not in known_ids:
                                 add_node(child_id, "concept", child_label, domain="cross_domain",
