@@ -29,9 +29,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 730,
+    "fileCount": 731,
     "directoryCount": 107,
-    "referenceEdgeCount": 2236,
+    "referenceEdgeCount": 2237,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -43,7 +43,7 @@
       "documentation": 25,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
-      "root-or-configuration": 61,
+      "root-or-configuration": 62,
       "styles": 6,
       "tests": 115
     },
@@ -65,12 +65,12 @@
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
-      "system-configuration": 59,
+      "system-configuration": 60,
       "system-maintenance": 14,
       "verification": 115,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 730
+    "filesWithMocFootprint": 731
   },
   "directories": [
     {
@@ -8829,8 +8829,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 30885,
-      "sha256": "d1e83c674f5a8ac4f447cb4e92df652593d5eb3411aef4655daabccebd508480"
+      "bytes": 34346,
+      "sha256": "6fb257bf783c0060d28a0f594a44db0be7f64f335ad2de25f6d6b2d537cb964f"
     },
     {
       "id": "file:./moc/agent/brain.py",
@@ -9013,6 +9013,20 @@
       "format": "py",
       "bytes": 129424,
       "sha256": "17ef9096e7b853b9589cb3f697e50f15ba9bd0131681bf851af5db6b338dcfd0"
+    },
+    {
+      "id": "file:./moc/agent/lower_secondary_curriculum.py",
+      "path": "./moc/agent/lower_secondary_curriculum.py",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "py",
+      "bytes": 72899,
+      "sha256": "37c72fb62b694d51df6ad03118ea2080924662d06de609df98abc43760ad1b3f"
     },
     {
       "id": "file:./moc/agent/preschool_curriculum.py",
@@ -9291,8 +9305,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 9677,
-      "sha256": "f8b5a35f9b73060a0f36d1278cec2d8d91b6951a4397d274195af447a400411f"
+      "bytes": 10847,
+      "sha256": "5e28118f9313b455c9fded6ccc2e57e5856b4bc24569d211a4641bdf5ac5f6ab"
     },
     {
       "id": "file:./moc/agent/store.py",
@@ -23379,6 +23393,12 @@
       "to": "file:./moc/agent/runtime_lifecycle.py",
       "relation": "python-import",
       "specifier": "moc/agent/runtime_lifecycle.py"
+    },
+    {
+      "from": "file:./moc/agent/speech_development.py",
+      "to": "file:./moc/agent/lower_secondary_curriculum.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/lower_secondary_curriculum.py"
     },
     {
       "from": "file:./moc/agent/speech_development.py",
