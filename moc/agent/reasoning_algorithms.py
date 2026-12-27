@@ -54,10 +54,10 @@ def forward_chain(
                 continue
             if all(required in facts for required in rule.requires):
                 fired.add(rule.rule_id)
+                changed = True
                 if rule.produces not in facts:
                     facts.add(rule.produces)
                     derivations[rule.produces] = rule.rule_id
-                    changed = True
         if not changed:
             break
     return {
