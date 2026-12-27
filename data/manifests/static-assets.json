@@ -7,6 +7,7 @@
   "css": [
     "./css/base.css",
     "./css/components.css",
+    "./css/graph3d.css",
     "./css/layouts.css",
     "./css/literature-games.css",
     "./css/reader.css",
