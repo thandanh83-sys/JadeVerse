@@ -8899,8 +8899,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 9006,
-      "sha256": "18019c4b9688ea185084c6dfab9765fccd276940a1830e1e9875676b7a01d9c7"
+      "bytes": 10482,
+      "sha256": "4af52c2b2784cc436030ec7f7e1e2edb08bfb85a63db30f25f0ff6795c139132"
     },
     {
       "id": "file:./moc/agent/cognitive_reasoning.py",
@@ -9095,8 +9095,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 160935,
-      "sha256": "a73afc66f0d44823d99d96392e3827fe133075cb6f35f3f4dbf88f2c51d612cf"
+      "bytes": 161045,
+      "sha256": "9cafef4a846c93c4ad04fe13393ec76945b1bb4cdc69e66c626e0dae81b0b0bc"
     },
     {
       "id": "file:./moc/agent/lower_secondary_curriculum.py",
@@ -10943,8 +10943,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 4019,
-      "sha256": "3703b7f26ced2b14f1957bf7f2b01eefea84e3065fae5a20df91dd994628466c"
+      "bytes": 5615,
+      "sha256": "51cb0f7c5ad6bb3d96afe6dac174cafd59e8463ca5a2635197f6e836d03d0485"
     },
     {
       "id": "file:./tests/test_moc_cognitive_reasoning.py",
