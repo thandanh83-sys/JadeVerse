@@ -72,8 +72,8 @@ class LifelongKnowledgeCurriculum:
             "copyright_policy": "original_explanations_examples_and_tasks_no_textbook_reproduction",
             "stage_note": (
                 "Các giai đoạn bập bẹ/từ đơn/cụm từ là mô hình sắp xếp nội dung văn bản, không phải "
-                "thang đo phát triển của trẻ. Mộc không nghe âm thanh, quan sát trẻ, đánh giá phát âm "
-                "hoặc suy luận tuổi/phát triển từ câu trả lời."
+                "thang đo phát triển của trẻ. Mộc không nghe âm thanh, không quan sát trẻ, "
+                "không đánh giá phát âm và không suy luận tuổi hoặc mức phát triển từ câu trả lời."
             ),
             "scope_note": (
                 "Đây là bản đồ kiến thức bổ sung liên ngành gồm 11 lĩnh vực × 11 giai đoạn. "
