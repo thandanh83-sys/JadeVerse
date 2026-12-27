@@ -32,12 +32,43 @@ class CognitiveOrchestrator:
     EXTERNAL_INFERENCE = False
 
     def __init__(self, *, graph: Any, reasoner: MocCognitiveReasoner,
-                 developmental: Any, speech: Any, language_tutor: Any) -> None:
+                 developmental: Any, development_ledger: Any, education_router: Any,
+                 speech: Any, language_tutor: Any) -> None:
         self.graph = graph
         self.reasoner = reasoner
         self.developmental = developmental
+        self.development_ledger = development_ledger
+        self.education_router = education_router
         self.speech = speech
         self.language_tutor = language_tutor
+
+    def development_snapshot(self) -> dict[str, Any]:
+        return self.development_ledger.report()
+
+    def developmental_audit(self) -> dict[str, Any]:
+        return self.developmental.audit()
+
+    def personality_profile(self) -> dict[str, Any]:
+        return self.developmental.personality()
+
+    def resolve_education(self, query: str) -> dict[str, Any] | None:
+        return self.education_router.resolve(query)
+
+    def record_developmental_cycle(self, cycle: Mapping[str, Any],
+                                   decision: str, cycles_completed: int) -> Any:
+        return self.developmental.record_cognitive_cycle(
+            cycle, decision, cycles_completed
+        )
+
+    def record_turn(self, query: str, intent: str, decision: str,
+                    evidence_ids: Sequence[str], turn_id: int | None = None) -> Any:
+        return self.developmental.record_turn(
+            query, intent, decision, evidence_ids, turn_id
+        )
+
+    def research_plan(self, curiosity: Mapping[str, Any],
+                      evidence_ids: Sequence[str]) -> dict[str, Any]:
+        return self.developmental.research_plan(curiosity, evidence_ids)
 
     @staticmethod
     def perceive(query: str) -> dict[str, Any]:
@@ -169,6 +200,8 @@ class CognitiveOrchestrator:
                 "developmental_cycle": "developmental_cognition.DevelopmentalCognitionEngine",
                 "expression_policy": "brain.BrainEngine",
                 "learning_progress": "speech_development+language_development+curriculum",
+                "development_governance": "development_ledger+developmental_system",
+                "education_routing": "education_knowledge_router",
             },
             "authority": {
                 "literary_content_and_ranking": "store_v1.2",
