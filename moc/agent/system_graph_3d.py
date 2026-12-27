@@ -58,7 +58,7 @@ def _build_moc_intelligence_graph(repository_root: str | Path) -> dict[str, Any]
         ("core", "Tầng 4 · Năng lực native", "core", "#06b6d4",
          ["js/ai/capabilities/index.js"]),
         ("skills", "Tầng 5 · Skills & kiểm soát", "skills", "#f43f5e",
-         ["data/ai/claude-skills-index.json", "js/ai/native-skills/"]),
+         ["data/ai/claude-skills-index.json", "js/ai/native-skills/", "moc/agent/security.py", "moc/agent/security_skills/"]),
         ("output", "Tầng 6 · Kiểm định, đầu ra & trí nhớ", "output", "#10b981",
          ["js/ai/output-ai.js", "js/ai/memory-engine.js", "moc/agent/evidence_validation.py"]),
     ]
