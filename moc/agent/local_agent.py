@@ -2182,15 +2182,21 @@ class MocLocalAgent:
         self._cognitive_graph_ready = True
         return report
 
+    def ensure_cognitive_graph_current(self) -> dict[str, Any]:
+        """Rebuild the graph when the canonical Store corpus has changed."""
+        if not self.cognitive_graph.is_store_snapshot_current():
+            return self.rebuild_cognitive_graph()
+        return {"status": "current", "store_snapshot_current": True}
+
     def cognitive_graph_summary(self) -> dict[str, Any]:
+        self.ensure_cognitive_graph_current()
         return self.cognitive_graph.summary()
 
     def cognitive_graph_retrieve(self, query: str, *, limit: int = 8,
                                  max_hops: int = 2,
                                  domains: list[str] | None = None,
                                  include_unverified: bool = False) -> dict[str, Any]:
-        if not self._cognitive_graph_ready:
-            self.rebuild_cognitive_graph()
+        self.ensure_cognitive_graph_current()
         return self.cognitive_graph.retrieve_subgraph(
             query, limit=limit, max_hops=max_hops, domains=domains,
             include_unverified=include_unverified,
@@ -2200,8 +2206,7 @@ class MocLocalAgent:
         self, record_ids: list[str], *, max_hops: int = 2,
     ) -> dict[str, Any]:
         """Anchor graph context to canonical literary record IDs selected by Store."""
-        if not self._cognitive_graph_ready:
-            self.rebuild_cognitive_graph()
+        self.ensure_cognitive_graph_current()
         seeds = [
             "literary:record:" + str(record_id).strip()
             for record_id in record_ids
@@ -2216,8 +2221,7 @@ class MocLocalAgent:
         self, unit_ids: list[str], domains: list[str], *, max_hops: int = 2,
     ) -> dict[str, Any]:
         """Anchor educational graph context to exact curriculum unit IDs."""
-        if not self._cognitive_graph_ready:
-            self.rebuild_cognitive_graph()
+        self.ensure_cognitive_graph_current()
         seeds = [
             f"curriculum:{domain}:unit:{unit_id}"
             for domain in domains
@@ -2230,31 +2234,28 @@ class MocLocalAgent:
         )
 
     def export_cognitive_graph(self, destination: str | Path) -> dict[str, Any]:
+        self.ensure_cognitive_graph_current()
         return self.cognitive_graph.export(str(destination))
 
     def cognitive_graph_audit(self) -> dict[str, Any]:
-        if not self._cognitive_graph_ready:
-            self.rebuild_cognitive_graph()
+        self.ensure_cognitive_graph_current()
         return self.cognitive_reasoner.audit()
 
     def cognitive_graph_trace_path(self, source_id: str, target_id: str, *,
                                    max_hops: int = 4,
                                    include_unverified: bool = False) -> dict[str, Any]:
-        if not self._cognitive_graph_ready:
-            self.rebuild_cognitive_graph()
+        self.ensure_cognitive_graph_current()
         return self.cognitive_reasoner.trace_paths(
             source_id, target_id, max_hops=max_hops,
             include_unverified=include_unverified,
         )
 
     def cognitive_graph_prerequisites(self, target_id: str) -> dict[str, Any]:
-        if not self._cognitive_graph_ready:
-            self.rebuild_cognitive_graph()
+        self.ensure_cognitive_graph_current()
         return self.cognitive_reasoner.prerequisite_plan(target_id)
 
     def cognitive_graph_contradictions(self, *, include_unverified: bool = True) -> dict[str, Any]:
-        if not self._cognitive_graph_ready:
-            self.rebuild_cognitive_graph()
+        self.ensure_cognitive_graph_current()
         return self.cognitive_reasoner.contradictions(
             include_unverified=include_unverified,
         )
