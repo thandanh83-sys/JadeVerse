@@ -6840,8 +6840,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 5404,
-      "sha256": "f688d32e49a475ff9b01ef02a80a843fd1c329dc2ee3aa693c32442aa741766b"
+      "bytes": 7016,
+      "sha256": "f16661978f60a049b521da76d8e6ac03957197ed7882912f8d3c938d5af36354"
     },
     {
       "id": "file:./docs/MOC-CONFIDENCE-AND-COGNITIVE-GATES.md",
