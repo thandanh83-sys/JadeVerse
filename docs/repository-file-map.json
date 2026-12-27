@@ -29,9 +29,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 787,
+    "fileCount": 789,
     "directoryCount": 107,
-    "referenceEdgeCount": 2300,
+    "referenceEdgeCount": 2303,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -43,8 +43,8 @@
       "documentation": 28,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
-      "root-or-configuration": 90,
-      "styles": 6,
+      "root-or-configuration": 91,
+      "styles": 7,
       "tests": 136
     },
     "filesByMocRole": {
@@ -53,7 +53,7 @@
       "capability-registry": 1,
       "central-intelligence": 1,
       "cognitive-engine": 28,
-      "experience-surface": 20,
+      "experience-surface": 21,
       "knowledge-access": 1,
       "knowledge-network": 4,
       "knowledge-substrate": 363,
@@ -65,12 +65,12 @@
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
-      "system-configuration": 88,
+      "system-configuration": 89,
       "system-maintenance": 15,
       "verification": 136,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 787
+    "filesWithMocFootprint": 789
   },
   "directories": [
     {
@@ -1636,6 +1636,20 @@
       "sha256": "b2d066525c8bdd992b803b7e31a3b1e114d3cb6aa3549fb0cd9fb281dfbf73fd"
     },
     {
+      "id": "file:./css/graph3d.css",
+      "path": "./css/graph3d.css",
+      "category": "styles",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "experience-surface",
+        "relation": "presentation-and-brand-surface",
+        "runtime": "presentation"
+      },
+      "format": "css",
+      "bytes": 11176,
+      "sha256": "fbabc3ad0d12178d9cf3368805e6154c40770accfe1713722df3a3fb3e436f74"
+    },
+    {
       "id": "file:./css/layouts.css",
       "path": "./css/layouts.css",
       "category": "styles",
@@ -1745,7 +1759,7 @@
       },
       "format": "json",
       "bytes": 37117,
-      "sha256": "60e124477c15f00165ce2034340079b41ce400095d8eee58c9babad9706f24cc"
+      "sha256": "c235066c9537d8e43500182e3fa316d2fff31006c30af723884440af51e2c65d"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1828,8 +1842,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 26431,
-      "sha256": "89fa0ec7e059cfb53bd57e0da84e7568ea6d8a9fc32516d0c1c625164fa7d219"
+      "bytes": 26456,
+      "sha256": "1e527b7a3dc7650db191f8ffc1807ec3976b8d8214b3e512ddb173ee7ec31bf5"
     },
     {
       "id": "file:./data/manifests/system-map.json",
@@ -7179,6 +7193,20 @@
       "format": "md",
       "bytes": 24315,
       "sha256": "0d34999e57a12f3f68c93101eabc8492be0b5655d4dc325a19a6332b6442d339"
+    },
+    {
+      "id": "file:./graph3d.html",
+      "path": "./graph3d.html",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "html",
+      "bytes": 7970,
+      "sha256": "56cdbe7482a4aa13b05ea957c21f7db7a2b80c7f45aacd59a99cc974dcfd8efa"
     },
     {
       "id": "file:./index.html",
@@ -21969,6 +21997,24 @@
       "to": "file:./docs/data-audit-2026-12-04.md",
       "relation": "markdown-link",
       "specifier": "data-audit-2026-12-04.md"
+    },
+    {
+      "from": "file:./graph3d.html",
+      "to": "file:./css/graph3d.css",
+      "relation": "html-resource",
+      "specifier": "./css/graph3d.css"
+    },
+    {
+      "from": "file:./graph3d.html",
+      "to": "file:./index.html",
+      "relation": "html-resource",
+      "specifier": "./index.html"
+    },
+    {
+      "from": "file:./graph3d.html",
+      "to": "file:./js/graph3d.js",
+      "relation": "html-resource",
+      "specifier": "./js/graph3d.js"
     },
     {
       "from": "file:./index.html",
