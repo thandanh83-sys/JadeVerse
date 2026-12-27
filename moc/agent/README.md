@@ -361,3 +361,10 @@ python -m unittest discover -s tests -p "test_moc_system_graph_3d.py" -v
 Quyền hạn vẫn tách biệt: Store v1.2 là thẩm quyền nội dung/xếp hạng văn học; EducationKnowledgeRouter và curriculum quản lý làn giáo dục; graph chỉ cung cấp ngữ cảnh/cạnh đã xác minh; hội thoại chỉ là ngữ cảnh. Không có LLM ngoài, model weights, GPU hoặc semantic entailment được tuyên bố.
 
 Kiểm thử: `tests/test_moc_cognitive_orchestrator.py`.
+
+
+### Unified CognitiveOrchestrator — current integration
+
+All central Python cognitive dispatch now routes through `moc/agent/cognitive_orchestrator.py`: perception, semantic interpretation, memory snapshots, development audit/personality, education routing, planning, evidence assessment, curiosity, metacognition, developmental cycles, research planning, brain-state policy, graph retrieval/expansion and graph reasoning. `MocLocalAgent` remains the request boundary and delegates those stages to the orchestrator. The orchestrator composes existing modules; it does not duplicate their algorithms or own a second corpus.
+
+The `DevelopmentLedger` and `DevelopmentalSystem` retain separate governed tables because they have different append-only contracts; their use is unified through the orchestrator rather than by destructive schema merging. Browser/PWA remains a separate deterministic adapter. Cross-runtime ranking parity and a single-process deployment are not claimed.

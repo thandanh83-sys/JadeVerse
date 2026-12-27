@@ -84,3 +84,10 @@ python -m unittest discover -s tests/om0 -p 'test_*.py'
 ```
 
 Các kiểm thử xác nhận contract của mã; không chứng minh chất lượng mô hình hoặc khả năng suy luận khi chưa có checkpoint.
+
+
+## Canonical architecture boundary
+
+**This native model runtime is isolated experimental material, not the canonical Mộc brain.** The current canonical Mộc cognitive dispatch is deterministic and does not load this model, require a checkpoint, or call model inference during a normal answer. The browser/PWA and Python Local Agent use their deterministic RAG/cognitive pipelines as documented in [MOC-UNIFIED-COGNITIVE-ARCHITECTURE.md](../../../docs/MOC-UNIFIED-COGNITIVE-ARCHITECTURE.md).
+
+Keep this code for research and compatibility. Do not report OM-0 as active, production-ready or integrated into the canonical brain unless a future explicit architecture decision, checkpoint review and end-to-end acceptance tests establish that status.

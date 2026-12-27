@@ -132,3 +132,8 @@ The orchestrator composes perception, semantic interpretation, episodic context,
 Authority boundaries remain explicit: Store v1.2 owns literary content and ranking; the education router and curricula own the educational lane; the cognitive graph supplies bounded relationship context; conversation memory is context only. Graph activation cannot add evidence or alter Store ranking. Semantic entailment remains unproven. The orchestrator is deterministic software composition, not biological consciousness or a generative model.
 
 Regression coverage is in `tests/test_moc_cognitive_orchestrator.py`.
+
+
+## Canonical cognitive unification
+
+The authoritative cognitive design is [MOC-UNIFIED-COGNITIVE-ARCHITECTURE.md](MOC-UNIFIED-COGNITIVE-ARCHITECTURE.md). Python cognitive dispatch now flows through `CognitiveOrchestrator`; the browser/PWA remains a separate deterministic adapter. This is one logical Mộc identity with explicit runtime boundaries, not a claim that both adapters are one process or use identical ranking code. The old model-weighted single-inference description is superseded.

@@ -29,9 +29,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 755,
+    "fileCount": 756,
     "directoryCount": 107,
-    "referenceEdgeCount": 2269,
+    "referenceEdgeCount": 2277,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -40,7 +40,7 @@
       "automation": 13,
       "build-and-validation-tools": 14,
       "data": 363,
-      "documentation": 26,
+      "documentation": 27,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
       "root-or-configuration": 72,
@@ -49,7 +49,7 @@
     },
     "filesByMocRole": {
       "application-organ": 6,
-      "architectural-memory": 27,
+      "architectural-memory": 28,
       "capability-registry": 1,
       "central-intelligence": 1,
       "cognitive-engine": 28,
@@ -70,7 +70,7 @@
       "verification": 128,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 755
+    "filesWithMocFootprint": 756
   },
   "directories": [
     {
@@ -6868,8 +6868,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 12675,
-      "sha256": "8229dc7347bea5f1549f9a344ae0ac23c104aa5cb2a2a6564176a305ccbe67ba"
+      "bytes": 13172,
+      "sha256": "7d334e9c5363052f9504b5c47c861ae133cf3b2fd908ccc24fa5e5f81b208eb3"
     },
     {
       "id": "file:./docs/MOC-MASTER-IMPLEMENTATION-STATUS.md",
@@ -6898,6 +6898,20 @@
       "format": "md",
       "bytes": 5456,
       "sha256": "0e394d660d528542f37cd088166519e2a7f69c1932b1a35b93bad602acb5073f"
+    },
+    {
+      "id": "file:./docs/MOC-UNIFIED-COGNITIVE-ARCHITECTURE.md",
+      "path": "./docs/MOC-UNIFIED-COGNITIVE-ARCHITECTURE.md",
+      "category": "documentation",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "architectural-memory",
+        "relation": "system-contracts-and-maintainer-guidance",
+        "runtime": "documentation"
+      },
+      "format": "md",
+      "bytes": 9692,
+      "sha256": "ad5ac9b771bb36581e4d68941f7ea88307916263631089bddfb47039c7031c79"
     },
     {
       "id": "file:./docs/MOC_PERSONALITY_CHARTER.md",
@@ -6938,8 +6952,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 3926,
-      "sha256": "e275087f07658f0602f37ca56cb547410ad5c9a13f21dd32f141e685f0cedb1a"
+      "bytes": 4514,
+      "sha256": "e75c6e78f40afa1c9055adfe2f9b03137f0009b2f18a32820b599328bf076cae"
     },
     {
       "id": "file:./docs/REVIEW_CHECKPOINT.md",
@@ -6966,8 +6980,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 8489,
-      "sha256": "10d942a515bfc5433228b84a0ef5f4aed3da66e03dcf1c1685c5c51d7a6c43f7"
+      "bytes": 1964,
+      "sha256": "a70d2cf2cb62e3d342df8819a2214455fbbe7c6c6d68a6a7c2dd206b1ecc6f79"
     },
     {
       "id": "file:./docs/THU_NGHIEM_INTEGRATION.md",
@@ -8899,8 +8913,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 9006,
-      "sha256": "18019c4b9688ea185084c6dfab9765fccd276940a1830e1e9875676b7a01d9c7"
+      "bytes": 10482,
+      "sha256": "4af52c2b2784cc436030ec7f7e1e2edb08bfb85a63db30f25f0ff6795c139132"
     },
     {
       "id": "file:./moc/agent/cognitive_reasoning.py",
@@ -9095,8 +9109,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 160935,
-      "sha256": "a73afc66f0d44823d99d96392e3827fe133075cb6f35f3f4dbf88f2c51d612cf"
+      "bytes": 161045,
+      "sha256": "9cafef4a846c93c4ad04fe13393ec76945b1bb4cdc69e66c626e0dae81b0b0bc"
     },
     {
       "id": "file:./moc/agent/lower_secondary_curriculum.py",
@@ -9557,8 +9571,8 @@
         "runtime": "native-host"
       },
       "format": "md",
-      "bytes": 5670,
-      "sha256": "14c45a10c8b70c2392282065af506986b2584f388ab01c0de0029eb62e772dc7"
+      "bytes": 6421,
+      "sha256": "a741279b5a7dad6d964d32c6bd72c08ffae13389c88a37abcf4fed13a2537ad3"
     },
     {
       "id": "file:./moc/native/om0/assistant.mjs",
@@ -10943,8 +10957,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 4019,
-      "sha256": "3703b7f26ced2b14f1957bf7f2b01eefea84e3065fae5a20df91dd994628466c"
+      "bytes": 5615,
+      "sha256": "51cb0f7c5ad6bb3d96afe6dac174cafd59e8463ca5a2635197f6e836d03d0485"
     },
     {
       "id": "file:./tests/test_moc_cognitive_reasoning.py",
@@ -21043,6 +21057,36 @@
       "specifier": "tests/test_moc_cognitive_orchestrator.py"
     },
     {
+      "from": "file:./docs/MOC-MASTER-ARCHITECTURE.md",
+      "to": "file:./docs/MOC-UNIFIED-COGNITIVE-ARCHITECTURE.md",
+      "relation": "markdown-link",
+      "specifier": "MOC-UNIFIED-COGNITIVE-ARCHITECTURE.md"
+    },
+    {
+      "from": "file:./docs/MOC-UNIFIED-COGNITIVE-ARCHITECTURE.md",
+      "to": "dir:./tests",
+      "relation": "markdown-code-path",
+      "specifier": "tests/test_moc_*.py"
+    },
+    {
+      "from": "file:./docs/MOC-UNIFIED-COGNITIVE-ARCHITECTURE.md",
+      "to": "file:./tests/test_moc_cognitive_graph.py",
+      "relation": "markdown-code-path",
+      "specifier": "tests/test_moc_cognitive_graph.py"
+    },
+    {
+      "from": "file:./docs/MOC-UNIFIED-COGNITIVE-ARCHITECTURE.md",
+      "to": "file:./tests/test_moc_cognitive_orchestrator.py",
+      "relation": "markdown-code-path",
+      "specifier": "tests/test_moc_cognitive_orchestrator.py"
+    },
+    {
+      "from": "file:./docs/MOC-UNIFIED-COGNITIVE-ARCHITECTURE.md",
+      "to": "file:./tests/test_moc_cognitive_reasoning.py",
+      "relation": "markdown-code-path",
+      "specifier": "tests/test_moc_cognitive_reasoning.py"
+    },
+    {
       "from": "file:./docs/MOC_SKILL_OWNERSHIP_AND_DEDUP_AUDIT.md",
       "to": "dir:./data/van/tac-pham/danh-gia",
       "relation": "markdown-code-path",
@@ -21131,6 +21175,18 @@
       "to": "file:./js/search.js",
       "relation": "markdown-code-path",
       "specifier": "js/search.js"
+    },
+    {
+      "from": "file:./docs/OPENMIND_TRAINING_INTEGRATION.md",
+      "to": "file:./docs/MOC-UNIFIED-COGNITIVE-ARCHITECTURE.md",
+      "relation": "markdown-link",
+      "specifier": "MOC-UNIFIED-COGNITIVE-ARCHITECTURE.md"
+    },
+    {
+      "from": "file:./docs/SINGLE_INTELLIGENCE_ARCHITECTURE.md",
+      "to": "file:./docs/MOC-UNIFIED-COGNITIVE-ARCHITECTURE.md",
+      "relation": "markdown-link",
+      "specifier": "MOC-UNIFIED-COGNITIVE-ARCHITECTURE.md"
     },
     {
       "from": "file:./docs/THU_NGHIEM_INTEGRATION.md",
@@ -23975,6 +24031,12 @@
       "to": "file:./data/van/tac-pham/van-ban/thi-ca/quoc-am-thi-tap.json",
       "relation": "json-path-literal",
       "specifier": "data/van/tac-pham/van-ban/thi-ca/quoc-am-thi-tap.json"
+    },
+    {
+      "from": "file:./moc/native/om0/README.md",
+      "to": "file:./docs/MOC-UNIFIED-COGNITIVE-ARCHITECTURE.md",
+      "relation": "markdown-link",
+      "specifier": "../../../docs/MOC-UNIFIED-COGNITIVE-ARCHITECTURE.md"
     },
     {
       "from": "file:./moc/native/om0/README.md",

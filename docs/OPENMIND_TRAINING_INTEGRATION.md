@@ -69,3 +69,8 @@ Validation chỉ kiểm tra contract và provenance; không tự tải dữ li�
 Một lần huấn luyện chỉ được công nhận khi có mã nguồn và commit, model config, tokenizer ID, dataset manifest, license/provenance review, seed, hardware, optimizer/schedule, token count, training logs, validation metrics, checkpoint SHA-256, safety evaluation và hướng dẫn tái lập.
 
 Các điều kiện nghiệm thu ở trên là tiêu chuẩn áp dụng cho pipeline huấn luyện Mộc.
+
+
+## Architecture status — canonical runtime boundary
+
+This training document describes an isolated research/training pipeline only. It does not authorize model weights or OM-0 inference in Mộc's canonical cognitive runtime. The current canonical design is deterministic and zero-model-weight; see [MOC-UNIFIED-COGNITIVE-ARCHITECTURE.md](MOC-UNIFIED-COGNITIVE-ARCHITECTURE.md). OM-0 training, checkpoints and inference remain outside the normal Local Agent request path. Do not interpret a training script, random initialization or native worker as a production reasoning capability.
