@@ -32,10 +32,10 @@ def _build_moc_intelligence_graph(repository_root: str | Path) -> dict[str, Any]
     registry_source = registry_path.read_text(encoding="utf-8")
     import re
 
-    match = re.search(r"const moduleMap = Object\\.freeze\\(\\{(.*?)\\n\\}\\);", registry_source, re.S)
+    match = re.search(r"const moduleMap = Object\.freeze\(\{(.*?)\n\}\);", registry_source, re.S)
     if not match:
         raise ValueError("Cannot parse canonical MocCapabilityMap from js/ai/capabilities/index.js")
-    capability_ids = re.findall(r"^\\s*['\"]([^'\"]+)['\"]\\s*:", match.group(1), re.M)
+    capability_ids = re.findall(r"^\s*['\"]([^'\"]+)['\"]\s*:", match.group(1), re.M)
     declared_ids = {
         str(item.get("id")) for item in catalog.get("currentNgocThanhCapabilities", [])
         if isinstance(item, dict) and item.get("id")
@@ -90,7 +90,7 @@ def _build_moc_intelligence_graph(repository_root: str | Path) -> dict[str, Any]
                      "runtime_registered": True,
                      "catalog_declared": capability_id in declared_ids,
                      "catalog_source": declaration.get("source"),
-                     "implementation_module": "js/ai/capabilities/" + capability_id + ".js",
+                     "registry_source": "js/ai/capabilities/index.js",
                      "status": "registered-in-canonical-runtime",
                  })
         add_edge("stage:core", capability_node, "registers_capability")
@@ -272,7 +272,7 @@ const SIM_DURATION=1050;
 
 for(const relation of relationNames){const o=document.createElement('option');o.value=relation;o.textContent=relation;$('relationFilter').append(o)}
 for(const t of typeNames){const o=document.createElement('option');o.value=t;o.textContent=t;$('typeFilter').append(o);const item=document.createElement('div');item.className='legend-item';item.innerHTML='<i class="dot"></i><span></span>';item.querySelector('.dot').style.background=COLORS[t]||'#aaa';item.querySelector('span').textContent=t;$('legend').append(item)}
-function updateStats(){}
+function updateStats(){$('stats').textContent=nodes.length.toLocaleString()+' nút · '+edges.length.toLocaleString()+' cạnh';}
 const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
 const radius={system:0,git_branch:105,subsystem:155,directory:245,file:315,data_file:330,capability:250,data_record:395,unresolved_reference:420,moc_stage:120,moc_capability:245,moc_skill_family:325,moc_skill:405};
 const groupIndex={system:0,git_branch:1,subsystem:2,directory:3,file:4,data_file:5,capability:6,data_record:7,unresolved_reference:8,moc_stage:0,moc_capability:1,moc_skill_family:2,moc_skill:3};
@@ -290,7 +290,7 @@ function draw(){
  ctx.lineWidth=1;
  if(showEdges)for(const e of edges){if(filteredRelation&&e.relation!==filteredRelation)continue;const a=nodeById.get(e.src_id),b=nodeById.get(e.dst_id);if(!a||!b||!a.screen||!b.screen)continue;const hot=selected&&(e.src_id===selected.id||e.dst_id===selected.id);if(neighborsOnly&&selected&&!hot)continue;if(selected&&!hot)continue;ctx.strokeStyle=hot?'rgba(112,214,194,.72)':'rgba(104,139,177,.13)';ctx.lineWidth=hot?1.5:.65;ctx.beginPath();ctx.moveTo(a.screen.x,a.screen.y);ctx.lineTo(b.screen.x,b.screen.y);ctx.stroke()}
  if(activeMode==='moc'&&simulationPath.length>1&&simulationStep<simulationPath.length-1){const a=nodeById.get(simulationPath[simulationStep]),b=nodeById.get(simulationPath[simulationStep+1]);if(a?.screen&&b?.screen){const t=Math.max(0,Math.min(1,simulationProgress)),x=a.screen.x+(b.screen.x-a.screen.x)*t,y=a.screen.y+(b.screen.y-a.screen.y)*t;ctx.save();ctx.shadowBlur=24;ctx.shadowColor='#70d6c2';ctx.fillStyle='#eafffb';ctx.beginPath();ctx.arc(x,y,4.5,0,Math.PI*2);ctx.fill();ctx.restore()}}
- for(const n of projected){if(!visible(n))continue;const q=n.screen,base=n.type==='system'?9:n.type==='subsystem'?6:n.type==='git_branch'?6:3.2;const r=Math.max(1.4,base*q.scale);const active=n===selected||n===hovered;ctx.beginPath();ctx.arc(q.x,q.y,r+(active?3:0),0,Math.PI*2);ctx.fillStyle=COLORS[n.type]||'#aaa';ctx.globalAlpha=Math.max(.38,Math.min(1,1-q.z/1400));ctx.fill();ctx.globalAlpha=1;if(active){ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke();ctx.font='12px system-ui';ctx.fillStyle='#f3f7ff';ctx.fillText(n.label.slice(0,60),q.x+10,q.y-9)}}
+ for(const n of projected){if(!visible(n))continue;const q=n.screen,base=n.type==='system'?9:n.type==='subsystem'?6:n.type==='git_branch'?6:3.2;const r=Math.max(1.4,base*q.scale);const active=n===selected||n===hovered;ctx.beginPath();ctx.arc(q.x,q.y,r+(active?3:0),0,Math.PI*2);ctx.fillStyle=n.properties?.color||COLORS[n.type]||'#aaa';ctx.globalAlpha=Math.max(.38,Math.min(1,1-q.z/1400));ctx.fill();ctx.globalAlpha=1;if(active){ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke();ctx.font='12px system-ui';ctx.fillStyle='#f3f7ff';ctx.fillText(n.label.slice(0,60),q.x+10,q.y-9)}}
 }
 function select(n){selected=n;if(!n){$('selection').textContent='Chọn một nút trong không gian 3D.';$('details').textContent='';draw();return}
  $('selection').textContent=n.label;$('details').textContent=JSON.stringify({id:n.id,type:n.type,properties:n.properties,source_sha256:n.source_sha256,relations:{incoming:edges.filter(e=>e.dst_id===n.id).length,outgoing:edges.filter(e=>e.src_id===n.id).length}},null,2);draw()}
@@ -315,7 +315,7 @@ $('exportJson').addEventListener('click',()=>download('moc-system-graph.json','a
 $('exportPng').addEventListener('click',()=>{const a=document.createElement('a');a.download='moc-system-graph.png';a.href=canvas.toDataURL('image/png');a.click()});
 $('reset').addEventListener('click',()=>{yaw=.55;pitch=-.22;zoom=1;for(const n of nodes)n.p=n.base.slice();neighborsOnly=false;showEdges=true;filteredType='';filteredRelation='';$('typeFilter').value='';$('relationFilter').value='';$('neighbors').setAttribute('aria-pressed','false');$('neighbors').textContent='Nút lân cận';$('toggleEdges').setAttribute('aria-pressed','true');$('toggleEdges').textContent='Ẩn cạnh';select(null);draw()});
 function setMode(mode){stopSimulation();activeMode=mode;nodes=mode==='moc'?(DATA.intelligence?.nodes||[]):DATA.nodes;edges=mode==='moc'?(DATA.intelligence?.edges||[]):DATA.edges;nodeById=new Map(nodes.map(n=>[n.id,n]));seedPositions(nodes);selected=null;hovered=null;filteredType='';filteredRelation='';searchTerm='';$('search').value='';$('typeFilter').value='';$('relationFilter').value='';$('modeFiles').setAttribute('aria-pressed',String(mode==='files'));$('modeMoc').setAttribute('aria-pressed',String(mode==='moc'));$('simDock').hidden=mode!=='moc';$('hint').textContent=mode==='moc'?'Đồ thị năng lực: kéo để xoay · nhấp nút để xem nguồn và trạng thái':'Kéo nền: xoay · Lăn chuột: zoom · Kéo nút: di chuyển · Nhấp nút: xem chi tiết';updateStats();select(null);draw()}
-function setScenario(){const value=$('scenario').value;const capability=value==='fortune'?'fortune':value==='analysis'?'analysis':'literary-knowledge';const capNode='capability:'+capability;const candidates=nodes.filter(n=>n.type==='moc_skill');const wanted=value==='fortune'?/poetry|creative|writing|reflection/i:value==='analysis'?/research|analysis|literature/i:/research|knowledge|search/i;const skill=candidates.find(n=>wanted.test((n.id+' '+n.label+' '+(n.properties?.description||''))))||candidates[0];const family=skill?nodes.find(n=>n.id==='skill-family:'+skill.properties.capability_family):null;simulationPath=['stage:input','stage:router','stage:rag','stage:core',capNode,'stage:skills',...(family?[family.id]:[]),...(skill?[skill.id]:[]),'stage:output'].filter((id,i,a)=>nodeById.has(id)&&(i===0||nodeById.has(a[i-1])));simulationStep=0;simulationProgress=0;$('simStatus').textContent='Kịch bản minh họa · chưa chạy request thật';draw()}
+function setScenario(){const value=$('scenario').value;const capability=value==='fortune'?'fortune':value==='analysis'?'analysis':'literary-knowledge';const runtimeCapability=value==='literary-knowledge'?'knowledge':capability;const capNode='capability:'+runtimeCapability;
 function stopSimulation(){simulationPlaying=false;if(simulationFrame)cancelAnimationFrame(simulationFrame);simulationFrame=0;$('simPlay').textContent='▶ Chạy mô phỏng'}
 function animateSimulation(){if(!simulationPlaying)return;const elapsed=performance.now()-simulationStartedAt;simulationProgress=Math.min(1,elapsed/SIM_DURATION);if(simulationProgress>=1){simulationProgress=0;simulationStep++;if(simulationStep>=simulationPath.length-1){stopSimulation();simulationStep=simulationPath.length-1;$('simStatus').textContent='Hoàn tất mô phỏng minh họa';draw();return}simulationStartedAt=performance.now()}draw();simulationFrame=requestAnimationFrame(animateSimulation)}
 $('modeFiles').addEventListener('click',()=>setMode('files'));$('modeMoc').addEventListener('click',()=>setMode('moc'));
