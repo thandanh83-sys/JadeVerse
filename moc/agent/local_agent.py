@@ -102,6 +102,52 @@ def _primary_author(value: Any) -> str:
     return re.sub(r"\s*\([^()]*\)\s*$", "", text).strip()
 
 
+def _format_domain_computation(dispatch: dict[str, Any]) -> str:
+    """Render only fields emitted by the deterministic domain solvers."""
+    domain = str(dispatch.get("domain") or "")
+    result = dispatch.get("result")
+    result = result if isinstance(result, dict) else {}
+    status = str(result.get("status") or "")
+
+    if domain == "algebra":
+        if status == "no_real_roots":
+            return f"Phương trình không có nghiệm thực (biệt thức Δ = {result.get('discriminant')})."
+        if status == "real_roots":
+            roots = ", ".join(str(item.get("exact")) for item in result.get("roots", []))
+            return f"Nghiệm thực chính xác: {roots}."
+        if status == "real_roots_irrational":
+            roots = ", ".join(f"{float(value):.8g}" for value in result.get("approx_roots", []))
+            return f"Phương trình có nghiệm thực vô tỉ; giá trị gần đúng: {roots}. Δ = {result.get('discriminant')}."
+    if domain == "calculus":
+        if "derivative_coefficients_ascending" in result:
+            values = ", ".join(result["derivative_coefficients_ascending"])
+            return f"Đạo hàm đã tính được. Các hệ số theo lũy thừa tăng dần của x: {values}."
+        if "antiderivative_coefficients_ascending" in result:
+            values = ", ".join(result["antiderivative_coefficients_ascending"])
+            return f"Nguyên hàm đã tính được. Các hệ số theo lũy thừa tăng dần của x: {values}; cộng hằng số C."
+    if domain == "geometry":
+        area = result.get("area")
+        if isinstance(area, dict) and area.get("exact") is not None:
+            return f"Diện tích chính xác: {area['exact']} đơn vị diện tích."
+        if result.get("area_expression"):
+            return f"Diện tích: {result['area_expression']} (biểu thức chính xác theo π)."
+    if domain == "trigonometry":
+        if result.get("exact") is not None:
+            return f"{result.get('function')}({result.get('degrees')}°) = {result['exact']}."
+    if domain == "physics":
+        value = result.get("value")
+        if isinstance(value, dict) and value.get("exact") is not None:
+            return (f"Kết quả: {value['exact']} ({result.get('quantity')}). "
+                    f"Công thức: {result.get('formula')}. Đơn vị phụ thuộc đơn vị đầu vào.")
+    if domain == "chemistry":
+        if status == "balanced":
+            return f"Phương trình đã cân bằng: {result.get('equation')}."
+        if status == "no_solution_in_search_bound":
+            return "Chưa tìm được bộ hệ số trong giới hạn tìm kiếm hiện tại; Mộc không kết luận phương trình vô nghiệm."
+    return ("Mộc nhận diện được dạng bài nhưng chưa có kết quả đủ điều kiện để kết luận. "
+            f"Trạng thái bộ giải: {status or 'không xác định'}.")
+
+
 def _record_kind(item: dict[str, Any]) -> str:
     explicit = _pick(
         item, "recordKind", "record_kind", "entityType", "entity_type",
@@ -2781,6 +2827,12 @@ class MocLocalAgent:
         if completed and route == "exact_arithmetic":
             answer = f"Kết quả chính xác: {payload.get('exact')}."
             intent = "calculation"
+        elif completed and dispatch.get("domain"):
+            answer = _format_domain_computation(dispatch)
+            intent = "calculation"
+            inner_status = str(payload.get("status") or "")
+            if inner_status in {"no_solution_in_search_bound", "unsupported", "invalid_or_unsupported"}:
+                completed = False
         elif completed and route == "linear_equation":
             status = payload.get("status")
             variable = payload.get("variable", "x")
