@@ -6938,8 +6938,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 14675,
-      "sha256": "5594721caabfbe768d35751f5b1fcbbf12cd2a5c2644bc425fe3e607a3d10277"
+      "bytes": 14800,
+      "sha256": "ec645e192a46923cce422c0d3edb612d12501f2ca8324db8eea2931903f513b2"
     },
     {
       "id": "file:./docs/MOC_PERSONALITY_CHARTER.md",
@@ -8983,8 +8983,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 11181,
-      "sha256": "7c7ebc77d233807f18c31386a1ea6a99ec8f323599b184b7e0debdb019e48f72"
+      "bytes": 11354,
+      "sha256": "3f1b976feac32705ec3e3088808ebd00e01ba48599f7376c4b1476f0fe8659a6"
     },
     {
       "id": "file:./moc/agent/brain.py",
