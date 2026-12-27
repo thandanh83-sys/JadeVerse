@@ -68,6 +68,27 @@ class MocBodySystemTests(unittest.TestCase):
         self.assertIn("status", graph)
         self.assertFalse(graph.get("unverified_edges_included", False))
 
+    def test_body_legs_follow_exact_record_and_curriculum_ids(self):
+        literary = self.agent.body.follow_records(["work-1"], max_hops=99)
+        curriculum = self.agent.body.follow_curriculum(
+            ["unit-1"], ["primary"], max_hops=99
+        )
+        self.assertIn("status", literary)
+        self.assertIn("status", curriculum)
+        self.assertFalse(literary.get("unverified_edges_included", False))
+        self.assertFalse(curriculum.get("unverified_edges_included", False))
+
+    def test_body_hands_attest_output_integrity_without_claiming_truth(self):
+        attestation = self.agent.body.attest(
+            "Kết quả kiểm tra.",
+            request_id="body-test-request",
+            evidence_ids=[],
+            evidence_sources=[],
+            claim_evidence_contract={"status": "empty"},
+        )
+        self.assertTrue(attestation.code.startswith("MOC-"))
+        self.assertEqual(attestation.request_id, "body-test-request")
+
     def test_self_model_exposes_the_same_live_body_report(self):
         report = self.agent.self_model_report()
         self.assertEqual(report["body"], self.agent.body_report())
