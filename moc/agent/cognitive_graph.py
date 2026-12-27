@@ -264,6 +264,22 @@ class MocCognitiveGraph:
                         continue
                     prerequisite_node = f"curriculum:{key}:unit:{prerequisite_id}"
                     if prerequisite_id in unit_index:
+                        prerequisite_item = unit_index[prerequisite_id]
+                        if prerequisite_node not in known_ids:
+                            prerequisite_label = self._first(
+                                prerequisite_item, "title", "name", "label", "topic"
+                            ) or prerequisite_id
+                            add_node(
+                                prerequisite_node, "learning_unit", prerequisite_label,
+                                domain=key,
+                                stage=self._first(
+                                    prerequisite_item, stage_field,
+                                    stage_field + "_id", "grade", "year"
+                                ) or None,
+                                status="verified", content=dict(prerequisite_item),
+                                provenance={"source": f"{unit_method}()",
+                                            "catalog": key},
+                            )
                         add_edge(
                             prerequisite_node, uid, "prerequisite_of",
                             status="verified",
