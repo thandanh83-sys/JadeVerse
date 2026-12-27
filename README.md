@@ -51,19 +51,23 @@ Các nhóm trao đổi nhiệm vụ và kết quả qua AI Điều phối; chỉ
 
 AI Trích xuất dữ liệu chỉ đọc dữ liệu qua DataHub, hỗ trợ lọc, phân trang, lấy hồ sơ theo ID và kiểm tra ID thiếu/trùng; không ghi đè dữ liệu gốc. AI Game dùng dữ liệu hợp lệ cho câu hỏi kiến thức; chế độ sáng tác phải ghi rõ văn bản mới do Mộc tạo, không gán thành trích dẫn nguồn. Năng lực suy luận của Native Cognitive Agent hiện dựa trên luật, BM25+, đồ thị quan hệ, memory và tổng hợp bằng chứng; không gọi LLM. OM-0 là prototype chưa được xác nhận là runtime production. AI Ngôn ngữ vẫn ở trạng thái giới hạn khi chưa có engine dịch đã kiểm chứng.
 
-## ĐỒ THỊ TRÍ TUỆ 3D MỘC
+## CƠ THỂ REPOSITORY VÀ BỘ ĐIỀU HƯỚNG NỘI BỘ CỦA MỘC
 
-Mở trang [graph3d.html](./graph3d.html) hoặc chọn **Đồ Thị 3D** trên thanh điều hướng. Một WebGL renderer duy nhất phục vụ hai chế độ: **Toàn bộ tệp** và **Trí tuệ Mộc**; đổi chế độ không tạo renderer thứ hai.
+Cơ thể Mộc là toàn bộ cấu trúc phần mềm JadeVerse. Mỗi file Git-tracked là một nút thành phần; thư mục và subsystem xác định cấu trúc bao chứa; mocFootprint mô tả vai trò; các tham chiếu mã nguồn và quan hệ dữ liệu tạo thành mạng kết nối.
 
-- **Toàn bộ tệp:** đọc `docs/repository-file-map.json` và `data/manifests/system-map.json`, hiển thị file, thư mục, subsystem, data record và quan hệ tham chiếu.
-- **Trí tuệ Mộc:** đọc `data/ai/capability-catalog.json`, `data/ai/claude-skills-index.json`, registry `js/ai/capabilities/index.js` và danh sách sáu defensive skills.
-- **Mô hình cơ thể Mộc:** avatar hình người trung tính bằng mesh 3D gồm đầu, cổ, thân, khung chậu, hai tay, các khớp khuỷu, bàn tay/ngón tay, hai chân, đầu gối, cẳng chân và bàn chân. Chọn bộ phận để xem metadata.
-- **Mô phỏng:** photon đi qua DAG theo ba kịch bản mẫu. Đây là mô phỏng kiến trúc, không phải telemetry từ request runtime.
-- **Renderer:** Three.js r188, MeshPhysicalMaterial, ánh sáng vật lý, môi trường phản xạ và InstancedMesh cho nút đồ thị. Phiên bản Three.js được pin ở import map; lần tải đầu cần kết nối tới jsDelivr. JSON và mã nguồn dữ liệu còn lại được đọc từ repository cùng origin.
+docs/repository-file-map.json là nguồn định danh file và quan hệ tham chiếu. data/manifests/system-map.json bổ sung bản đồ file dữ liệu, record và quan hệ. data/ai/capability-catalog.json đóng góp các khai báo năng lực, không được hiểu là bằng chứng rằng mọi năng lực đang chạy.
 
-Số lượng được tính trực tiếp từ manifest và registry tại thời điểm mở trang; không cố định bằng số cũ trong thiết kế.
+Python Local Agent dùng MocSystemGraph làm topology của cơ thể. Bộ điều hướng tìm thành phần theo đường dẫn/vai trò, sau đó tìm đường có giới hạn qua các quan hệ được khai báo. Đường đi là cấu trúc phụ thuộc, không phải log thực thi; file không được thực thi chỉ vì xuất hiện trong đồ thị. System Graph vẫn tách khỏi Store văn học và không biến quan hệ chưa xác minh thành bằng chứng.
 
----
+```powershell
+python tools/build_repository_map.py
+python tools/build_data_map.py
+python -m moc.agent --system-graph-rebuild --repository-root .
+python -m moc.agent --body-profile
+python -m moc.agent --system-graph-route "body_system.py"
+```
+
+Graph3D là năng lực định vị và điều hướng cấu trúc nội bộ trong Mộc, không phải một màn hình đồ họa.
 
 ## II. TRIẾT LÝ CỐT LÕI (CORE PHILOSOPHY)
 
