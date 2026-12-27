@@ -27,6 +27,10 @@ const NODE_RADII = Object.freeze({
     moc_skill_family: 0.085, moc_skill: 0.052, moc_security_skill: 0.075
 });
 
+function normalizePath(value) {
+    return String(value || '').replace(/^\\.\\//, '').replace(/^\\//, '').replace(/\\/+$/, '');
+}
+
 function deterministicUnit(value) {
     let hash = 2166136261;
     for (let i = 0; i < String(value).length; i++) {
