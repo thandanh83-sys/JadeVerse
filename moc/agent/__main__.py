@@ -38,6 +38,15 @@ def main() -> int:
     parser.add_argument("--preschool-lesson", metavar="LESSON_ID", help="Hiển thị một bài học")
     parser.add_argument("--preschool-check", nargs=2, metavar=("LESSON_ID", "ANSWER"),
                         help="Kiểm tra câu trả lời văn bản cho một bài học")
+    parser.add_argument("--primary-profile", action="store_true", help="Hiển thị hồ sơ chương trình tiểu học lớp 1–5")
+    parser.add_argument("--primary-grades", action="store_true", help="Liệt kê năm khối lớp")
+    parser.add_argument("--primary-subjects", action="store_true", help="Liệt kê môn học; có thể lọc theo lớp")
+    parser.add_argument("--primary-grade", type=int, help="Lọc theo lớp 1–5")
+    parser.add_argument("--primary-units", action="store_true", help="Liệt kê bản đồ kiến thức; có thể lọc theo lớp/môn")
+    parser.add_argument("--primary-subject", help="Lọc theo ID môn học")
+    parser.add_argument("--primary-unit", metavar="UNIT_ID", help="Hiển thị một học phần")
+    parser.add_argument("--primary-check", nargs=2, metavar=("UNIT_ID", "ANSWER"),
+                        help="Kiểm tra câu trả lời văn bản cho một học phần")
     parser.add_argument("--memory-audit", action="store_true", help="Kiểm toán bộ nhớ hội thoại local")
     parser.add_argument("--learning-audit", action="store_true", help="Kiểm toán học có kiểm soát từ feedback")
     parser.add_argument("--growth-report", action="store_true", help="Báo cáo lộ trình phát triển có người hướng dẫn duyệt")
@@ -76,6 +85,10 @@ def main() -> int:
         parser.error("--growth-review không dùng đồng thời với chế độ report/plan/serve/once")
     if (args.preschool_stage or args.preschool_area) and not args.preschool_lessons:
         parser.error("--preschool-stage/--preschool-area chỉ dùng cùng --preschool-lessons")
+    if args.primary_grade is not None and not (args.primary_subjects or args.primary_units):
+        parser.error("--primary-grade chỉ dùng cùng --primary-subjects hoặc --primary-units")
+    if args.primary_subject and not args.primary_units:
+        parser.error("--primary-subject chỉ dùng cùng --primary-units")
     if args.serve and not args.allowed_origin:
         parser.error("--serve yêu cầu ít nhất một --allowed-origin chính xác")
     if args.serve and args.host != "127.0.0.1":
@@ -113,6 +126,8 @@ def main() -> int:
             or args.evaluate_retrieval or args.evaluate_datahub_ablation
             or args.preschool_profile or args.preschool_stages or args.preschool_areas
             or args.preschool_lessons or args.preschool_lesson or args.preschool_check
+            or args.primary_profile or args.primary_grades or args.primary_subjects
+            or args.primary_units or args.primary_unit or args.primary_check
             or args.self_model or args.memory_audit or args.learning_audit
             or args.growth_report or args.growth_plan or args.growth_review
             or args.graph_audit or args.graph_export_unverified is not None or args.feedback_audit
@@ -157,6 +172,26 @@ def main() -> int:
             print(json.dumps(agent.speech_development.check_preschool_practice(
                 args.preschool_check[0], args.preschool_check[1]
             ), ensure_ascii=False, indent=2))
+        if args.primary_profile:
+            print(json.dumps(agent.speech_development.primary_profile(), ensure_ascii=False, indent=2))
+        if args.primary_grades:
+            print(json.dumps(agent.speech_development.primary_grades(), ensure_ascii=False, indent=2))
+        if args.primary_subjects:
+            print(json.dumps(agent.speech_development.primary_subjects(
+                grade=args.primary_grade
+            ), ensure_ascii=False, indent=2))
+        if args.primary_units:
+            print(json.dumps(agent.speech_development.primary_units(
+                grade=args.primary_grade, subject=args.primary_subject
+            ), ensure_ascii=False, indent=2))
+        if args.primary_unit:
+            print(json.dumps(agent.speech_development.primary_unit(
+                args.primary_unit
+            ), ensure_ascii=False, indent=2))
+        if args.primary_check:
+            print(json.dumps(agent.speech_development.check_primary_practice(
+                args.primary_check[0], args.primary_check[1]
+            ), ensure_ascii=False, indent=2))
         if args.memory_audit:
             print(json.dumps(agent.memory_audit_report(), ensure_ascii=False, indent=2))
         if args.learning_audit:
@@ -198,6 +233,8 @@ def main() -> int:
                 or args.feedback_audit or args.source_conflict_audit
                 or args.preschool_profile or args.preschool_stages or args.preschool_areas
                 or args.preschool_lessons or args.preschool_lesson or args.preschool_check
+                or args.primary_profile or args.primary_grades or args.primary_subjects
+                or args.primary_units or args.primary_unit or args.primary_check
                 or args.self_model or args.memory_audit or args.learning_audit
                 or args.growth_report or args.growth_plan or args.growth_review):
             return 0
