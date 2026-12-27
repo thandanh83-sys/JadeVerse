@@ -95,7 +95,7 @@ export function buildFileGraph({ fileMap, dataMap }) {
         addNode(graph, {
             id, type: mappedData ? 'data_file' : 'file', label: path.split('/').pop(),
             summary: path, properties: {
-                path: item.path, category: item.category || 'unknown', format: item.format || '',
+                path, category: item.category || 'unknown', format: item.format || '',
                 bytes: item.bytes || 0, sha256: item.sha256 || '',
                 mocFootprint: item.mocFootprint || null,
                 recordCount: mappedData?.recordCount ?? null,
@@ -111,7 +111,7 @@ export function buildFileGraph({ fileMap, dataMap }) {
         const path = normalizePath(item.path || item.id);
         addNode(graph, {
             id: item.id, type: 'data_file', label: path.split('/').pop(),
-            summary: path, properties: { path: item.path, category: item.category, recordCount: item.recordCount, sha256: item.sha256 }
+            summary: path, properties: { path, category: item.category, recordCount: item.recordCount, sha256: item.sha256 }
         });
         addEdge(graph, ensureSubsystem(path), item.id, 'contains_data_file');
     }
