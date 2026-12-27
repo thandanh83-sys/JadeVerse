@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 751,
     "directoryCount": 107,
-    "referenceEdgeCount": 2257,
+    "referenceEdgeCount": 2259,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -1380,8 +1380,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 18929,
-      "sha256": "3ec93575af9498e41346bf50302e399cf93fab6771b82ac343f36c23d2057cb4"
+      "bytes": 19885,
+      "sha256": "7fbf6563c6c1158fc4f2281cdb42f322a38ccd5b4a2fc3755b276b35c15d5525"
     },
     {
       "id": "file:./SECURITY.md",
@@ -8773,8 +8773,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 29423,
-      "sha256": "6c4485039928997fdad8a37fb2aa742c43a4cced9a81f90c1a54d884e5825785"
+      "bytes": 32318,
+      "sha256": "e6a9b943320ec7aac03608ba0341c7800ce85dbb72e1676630fe134ce0af957b"
     },
     {
       "id": "file:./moc/agent/REVIEW_PROTOCOL.md",
@@ -12771,6 +12771,12 @@
       "to": "file:./js/runtime/README.md",
       "relation": "markdown-link",
       "specifier": "js/runtime/README.md"
+    },
+    {
+      "from": "file:./README.md",
+      "to": "file:./moc/agent/README.md",
+      "relation": "markdown-link",
+      "specifier": "moc/agent/README.md#education-knowledge--từ-bập-bẹ-đến-đại-học"
     },
     {
       "from": "file:./README.md",
@@ -23475,6 +23481,12 @@
       "to": "file:./js/ai/moc-style.js",
       "relation": "markdown-code-path",
       "specifier": "js/ai/moc-style.js"
+    },
+    {
+      "from": "file:./moc/agent/README.md",
+      "to": "file:./tests/test_moc_education_knowledge_router.py",
+      "relation": "markdown-code-path",
+      "specifier": "tests/test_moc_education_knowledge_router.py"
     },
     {
       "from": "file:./moc/agent/README.md",
