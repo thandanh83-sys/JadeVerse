@@ -29,7 +29,7 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 742,
+    "fileCount": 743,
     "directoryCount": 107,
     "referenceEdgeCount": 2243,
     "unresolvedStaticReferenceCount": 0,
@@ -45,7 +45,7 @@
       "native-model-runtime": 11,
       "root-or-configuration": 66,
       "styles": 6,
-      "tests": 121
+      "tests": 122
     },
     "filesByMocRole": {
       "application-organ": 6,
@@ -67,10 +67,10 @@
       "shared-capability-semantics": 1,
       "system-configuration": 64,
       "system-maintenance": 14,
-      "verification": 121,
+      "verification": 122,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 742
+    "filesWithMocFootprint": 743
   },
   "directories": [
     {
@@ -11251,8 +11251,22 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 6988,
-      "sha256": "85e818f75b4d60a4747c531d1599599070616ef45c81066a8577f5e392e232e6"
+      "bytes": 8256,
+      "sha256": "e59c1264098f0e47eb0378f6847af65f041114ebd56e0ee35ff2c6e3542eb669"
+    },
+    {
+      "id": "file:./tests/test_moc_vietnamese_writing_integration.py",
+      "path": "./tests/test_moc_vietnamese_writing_integration.py",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 2083,
+      "sha256": "00808d83f64b1f39a100f4de1db8e8b0c0502a7e014312bf5fd4e9cd33875771"
     },
     {
       "id": "file:./tests/test_normalize_all.py",
