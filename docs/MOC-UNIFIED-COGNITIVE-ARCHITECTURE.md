@@ -5,7 +5,7 @@
 **Branch:** `main`  
 **Canonical Python dispatch:** `moc/agent/cognitive_orchestrator.py`  
 **Request/runtime boundary:** `moc/agent/local_agent.py`  
-**Protected retrieval authority:** `moc/agent/store.py` v1.2-FINAL-MASTER (frozen)
+**Retrieval boundary:** replaceable retrieval adapters behind Core contracts; no storage engine is a mandatory architectural boundary
 
 ## 1. One logical intelligence, two execution adapters
 
@@ -25,12 +25,13 @@ These are execution adapters for one logical Mộc identity, not separate person
 1. **Perception and input interpretation** — `PerceptionEngine`, `SemanticUnderstanding`, validated `moc.input.v2`.
 2. **Context and memory** — `MemoryModel`; episodic context is metadata only, never literary evidence.
 3. **Planning** — `CognitiveCore` creates a bounded, deterministic operation plan.
-4. **Knowledge routing** — `EducationKnowledgeRouter` selects an educational curriculum lane when applicable; otherwise the literary request follows the Store lane.
-5. **Retrieval and graph context** — Store/unified retrieval selects candidates; the typed graph supplies bounded relationship context. Graph activation cannot add evidence or change Store ranking.
-6. **Evidence validation** — source identity, provenance, rights, completeness, lane isolation, claim mapping and source-conflict checks.
-7. **Curiosity and metacognition** — identify observable gaps, review the candidate answer and apply the deterministic response policy.
-8. **Developmental trace** — `DevelopmentalCognitionEngine` records bounded symbolic cycles; `DevelopmentalSystem` and `DevelopmentLedger` preserve separately governed records.
-9. **Expression and attestation** — `BrainEngine` summarizes state and next action; Vietnamese text integrity and output attestation run before persistence.
+4. **Deduction and computation** — `cognitive_algorithms.run_cognitive_pipeline` combines explicit-rule forward chaining, exact rational arithmetic, linear-equation solving and claim-to-evidence coverage checks. Results include method/provenance fields and explicit limits; it does not infer unstated premises or prove semantic entailment.
+5. **Knowledge routing** — `EducationKnowledgeRouter` selects an educational curriculum lane when applicable; otherwise the literary request follows the Store lane.
+6. **Retrieval and graph context** — Store/unified retrieval selects candidates; the typed graph supplies bounded relationship context. Graph activation cannot add evidence or change Store ranking.
+7. **Evidence validation** — source identity, provenance, rights, completeness, lane isolation, claim mapping and source-conflict checks.
+8. **Curiosity and metacognition** — identify observable gaps, review the candidate answer and apply the deterministic response policy.
+9. **Developmental trace** — `DevelopmentalCognitionEngine` records bounded symbolic cycles; `DevelopmentalSystem` and `DevelopmentLedger` preserve separately governed records.
+10. **Expression and attestation** — `BrainEngine` summarizes state and next action; Vietnamese text integrity and output attestation run before persistence.
 
 The specialized modules remain independently testable. They are implementation components, not separate agents, model identities or independent answer generators.
 
@@ -47,13 +48,14 @@ The specialized modules remain independently testable. They are implementation c
 
 No lane may silently promote its records into another lane. Exact IDs and provenance are retained. Missing, ambiguous, unverified or rights-restricted sources trigger qualification, clarification or abstention.
 
-## 4. Store v1.2 is frozen
+## 4. Retrieval adapters and Core independence
 
-- `store.py` remains the single source of truth for its existing scoring functions and ranking constants.
-- The cognitive graph is not a second ranker and cannot influence Store scores.
-- Retrieval, DataHub metadata enrichment, graph context, feedback and time decay must not duplicate or override Store scoring.
-- Schema additions belong in separate graph, memory, audit or development tables; do not create a duplicate literary corpus.
-- Any future scoring change requires a separately versioned specification and golden acceptance baseline.
+- Retrieval engines, indexes, databases and stores are replaceable adapters. They provide candidates and source records through explicit contracts; they do not define the cognitive architecture.
+- Core contracts own query interpretation, evidence identity, ranking interfaces, reasoning, calculation, provenance checks and output policy.
+- No Core may require SQLite, FTS5 or a specific Store implementation. Adapters may use those technologies internally when appropriate.
+- A retrieval adapter's ranking is a candidate-ordering signal, never a truth signal. Graph context and feedback cannot silently promote a candidate into verified evidence.
+- Replacing an adapter requires contract, parity, performance and regression tests; it does not require rewriting the cognitive Core layer.
+
 
 ## 5. Graph and reasoning model
 
