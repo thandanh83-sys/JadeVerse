@@ -88,27 +88,34 @@ def pagerank(
     iterations: int = 50, tolerance: float = 1e-10
 ) -> dict[str, float]:
     """Deterministic PageRank; centrality is not evidence validity or truth."""
-    d = float(damping)
-    if not 0 <= d < 1:
-        raise ValueError("damping must be in [0, 1)")
-    if iterations <= 0 or tolerance <= 0:
-        raise ValueError("iterations and tolerance must be positive")
+    import math
+    d, tol = float(damping), float(tolerance)
+    if not math.isfinite(d) or not 0 <= d < 1:
+        raise ValueError("damping must be finite and in [0, 1)")
+    if isinstance(iterations, bool) or not isinstance(iterations, int) or iterations <= 0:
+        raise ValueError("iterations must be a positive integer")
+    if not math.isfinite(tol) or tol <= 0:
+        raise ValueError("tolerance must be finite and positive")
     nodes = sorted(set(graph) | {v for values in graph.values() for v in values})
     if not nodes:
         return {}
     n = len(nodes)
     scores = {node: 1/n for node in nodes}
     outgoing = {node: tuple(sorted(set(graph.get(node, ())))) for node in nodes}
+    incoming: dict[str, list[str]] = {node: [] for node in nodes}
+    for source, targets in outgoing.items():
+        for target in targets:
+            incoming[target].append(source)
     for _ in range(iterations):
         dangling = sum(scores[node] for node in nodes if not outgoing[node])
         updated = {
             node: (1-d)/n + d*dangling/n
-            + d*sum(scores[src]/len(outgoing[src]) for src in nodes if node in outgoing[src])
+            + d*sum(scores[src]/len(outgoing[src]) for src in incoming[node])
             for node in nodes
         }
         delta = sum(abs(updated[node]-scores[node]) for node in nodes)
         scores = updated
-        if delta < tolerance:
+        if delta < tol:
             break
     total = sum(scores.values())
     return {node: scores[node]/total for node in nodes}
