@@ -2203,7 +2203,7 @@ class MocLocalAgent:
                                  domains: list[str] | None = None,
                                  include_unverified: bool = False) -> dict[str, Any]:
         self.ensure_cognitive_graph_current()
-        return self.cognitive_graph.retrieve_subgraph(
+        return self.cognition.retrieve_graph(
             query, limit=limit, max_hops=max_hops, domains=domains,
             include_unverified=include_unverified,
         )
@@ -2218,7 +2218,7 @@ class MocLocalAgent:
             for record_id in record_ids
             if isinstance(record_id, str) and record_id.strip()
         ]
-        return self.cognitive_graph.expand_from_seed_ids(
+        return self.cognition.expand_graph(
             seeds, max_hops=max_hops, include_unverified=False,
             max_nodes=80, domains=["literature"],
         )
@@ -2234,7 +2234,7 @@ class MocLocalAgent:
             for unit_id in unit_ids
             if isinstance(unit_id, str) and unit_id.strip()
         ]
-        return self.cognitive_graph.expand_from_seed_ids(
+        return self.cognition.expand_graph(
             seeds, max_hops=max_hops, include_unverified=False,
             max_nodes=80, domains=domains,
         )
@@ -2245,26 +2245,29 @@ class MocLocalAgent:
 
     def cognitive_graph_audit(self) -> dict[str, Any]:
         self.ensure_cognitive_graph_current()
-        return self.cognitive_reasoner.audit()
+        return self.cognition.graph_audit()
 
     def cognitive_graph_trace_path(self, source_id: str, target_id: str, *,
                                    max_hops: int = 4,
                                    include_unverified: bool = False) -> dict[str, Any]:
         self.ensure_cognitive_graph_current()
-        return self.cognitive_reasoner.trace_paths(
+        return self.cognition.trace_paths(
             source_id, target_id, max_hops=max_hops,
             include_unverified=include_unverified,
         )
 
     def cognitive_graph_prerequisites(self, target_id: str) -> dict[str, Any]:
         self.ensure_cognitive_graph_current()
-        return self.cognitive_reasoner.prerequisite_plan(target_id)
+        return self.cognition.prerequisite_plan(target_id)
 
     def cognitive_graph_contradictions(self, *, include_unverified: bool = True) -> dict[str, Any]:
         self.ensure_cognitive_graph_current()
-        return self.cognitive_reasoner.contradictions(
+        return self.cognition.graph_contradictions(
             include_unverified=include_unverified,
         )
+
+    def cognitive_orchestrator_manifest(self) -> dict[str, Any]:
+        return self.cognition.manifest()
 
     def system_graph_summary(self) -> dict[str, Any]:
         return MocSystemGraph(self.store.db).summary()
@@ -3138,6 +3141,7 @@ class MocLocalAgent:
             result.reasoning_trace["evidence_validation"] = validation_bundle
 
         result.reasoning_trace = result.reasoning_trace if isinstance(result.reasoning_trace, dict) else {}
+        result.reasoning_trace["cognitive_orchestrator"] = self.cognition.manifest()
         result.reasoning_trace["brain"] = brain_state
         result.reasoning_trace["developmental_cognition"] = developmental_cognition
         result.reasoning_trace["human_cognition"] = {
