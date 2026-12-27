@@ -8913,8 +8913,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 10712,
-      "sha256": "2d66b18e33eb76941cb166f9f601d091cf8ebf443c98d8f811097f7ce8866dc1"
+      "bytes": 11880,
+      "sha256": "edbee2a75d4af36558c696bead8e111ea4e78d88cfbd1d1e011ecf29068aa87d"
     },
     {
       "id": "file:./moc/agent/cognitive_reasoning.py",
@@ -9109,8 +9109,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 160557,
-      "sha256": "37b1afbc1f3179d820e0a8876277a67652aa1a049812a0c73e9040a4c2a18166"
+      "bytes": 160605,
+      "sha256": "bb6181d3330cd545b27f703b8cd69de40d220d8e17a3d8bb674ba5aac28088db"
     },
     {
       "id": "file:./moc/agent/lower_secondary_curriculum.py",
