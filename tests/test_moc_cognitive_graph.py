@@ -111,6 +111,20 @@ class MocCognitiveGraphTests(unittest.TestCase):
         self.assertNotIn("authored_by", default_relations)
         self.assertIn("authored_by", expanded_relations)
 
+    def test_store_snapshot_detects_canonical_knowledge_changes(self):
+        report = self.graph.rebuild()
+        self.assertEqual(report["store_record_count"], 1)
+        self.assertTrue(self.graph.is_store_snapshot_current())
+        self.db.execute(
+            "UPDATE knowledge SET body=? WHERE id=?",
+            ("Nội dung đã thay đổi", "work-1"),
+        )
+        self.db.commit()
+        self.assertFalse(self.graph.is_store_snapshot_current())
+        rebuilt = self.graph.rebuild()
+        self.assertTrue(rebuilt["store_v12_modified"] is False)
+        self.assertTrue(self.graph.is_store_snapshot_current())
+
     def test_exact_store_seed_expansion_is_verified_and_domain_scoped(self):
         self.graph.rebuild()
         extra_nodes = [
