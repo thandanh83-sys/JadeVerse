@@ -68,6 +68,15 @@ A separate adaptation note maps component boundaries, typed interfaces, command 
 - Theme and imagery remain unassessed rather than guessed because no independent semantic validator is established.
 - Missing facets produce bounded research questions; this stage does not search externally, alter source data, or promote metadata into semantic proof.
 
+## Functional software body
+
+- Added `moc/agent/body_system.py` as a thin coordinator over the existing Local Agent organs; it does not create another brain, storage system or execution runtime.
+- Wired head, torso, senses, arms, legs, hands, internal organs, protection layer and nervous-system contracts to existing implementations.
+- Connected sensing, bounded planning, verified-only graph navigation and tool access through `MocBody`; the main answer pipeline remains `MocLocalAgent.ask()`.
+- Added `body_report()`, included the body map in the self-model report, and exposed `--body-profile` for inspection.
+- Tool arms remain gateway-only and read-only; arbitrary shell, code execution and filesystem writes are not granted.
+- The Browser/PWA and Python runtimes remain separate adapters. The body is a functional software architecture, not a physical organism or rendered avatar.
+
 ## Acceptance rule
 
 A capability is not considered complete merely because a module exists. Completion requires: implementation, tests, CI success on the current main commit, contract and threat-boundary review, and a clear statement of any remaining limitation.
