@@ -29,9 +29,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 738,
+    "fileCount": 739,
     "directoryCount": 107,
-    "referenceEdgeCount": 2241,
+    "referenceEdgeCount": 2242,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -43,7 +43,7 @@
       "documentation": 26,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
-      "root-or-configuration": 64,
+      "root-or-configuration": 65,
       "styles": 6,
       "tests": 119
     },
@@ -65,12 +65,12 @@
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
-      "system-configuration": 62,
+      "system-configuration": 63,
       "system-maintenance": 14,
       "verification": 119,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 738
+    "filesWithMocFootprint": 739
   },
   "directories": [
     {
@@ -8843,8 +8843,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 41613,
-      "sha256": "8b99faa9a5f5704d6633355644552ddef2046ae0cc90f3cc48558a871f8be199"
+      "bytes": 44957,
+      "sha256": "6c52c9656a88e1853b3334c107ca5417c80d46b75414eb4f161c8c4e0b3e5ab5"
     },
     {
       "id": "file:./moc/agent/brain.py",
@@ -9013,6 +9013,20 @@
       "format": "py",
       "bytes": 6164,
       "sha256": "cede844b981e04b0621a0f7e4a37b0c95cd4a524366cba14de95787913207183"
+    },
+    {
+      "id": "file:./moc/agent/lifelong_knowledge_curriculum.py",
+      "path": "./moc/agent/lifelong_knowledge_curriculum.py",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "py",
+      "bytes": 78661,
+      "sha256": "97ec006b2f952009c159291e3794a63470abe86a15ce16da48a4a6699d7ec8f1"
     },
     {
       "id": "file:./moc/agent/local_agent.py",
@@ -9319,8 +9333,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 13354,
-      "sha256": "9a6c5386026f08b712d47cc10f9bd26729b78479fa264254db74e47e5ba5bd5e"
+      "bytes": 14577,
+      "sha256": "cbecc5c8a8dd0d54e7262828d3aa6e93160ac539d24cff5b583b3bd6b84634c9"
     },
     {
       "id": "file:./moc/agent/store.py",
@@ -23503,6 +23517,12 @@
       "to": "file:./moc/agent/runtime_lifecycle.py",
       "relation": "python-import",
       "specifier": "moc/agent/runtime_lifecycle.py"
+    },
+    {
+      "from": "file:./moc/agent/speech_development.py",
+      "to": "file:./moc/agent/lifelong_knowledge_curriculum.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/lifelong_knowledge_curriculum.py"
     },
     {
       "from": "file:./moc/agent/speech_development.py",
