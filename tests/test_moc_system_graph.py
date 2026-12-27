@@ -1,0 +1,90 @@
+"""Tests for Mộc's separate repository-wide System Graph."""
+import json
+import sqlite3
+import tempfile
+import unittest
+from pathlib import Path
+
+from moc.agent.system_graph import MocSystemGraph
+
+
+class MocSystemGraphTests(unittest.TestCase):
+    def _fixture(self, root: Path):
+        (root / "docs").mkdir()
+        (root / "data" / "manifests").mkdir(parents=True)
+        (root / "data" / "ai").mkdir(parents=True)
+        file_map = {
+            "files": [
+                {"id": "file:./moc/agent/local_agent.py", "path": "./moc/agent/local_agent.py",
+                 "category": "application-code", "format": "py",
+                 "mocFootprint": {"role": "central-intelligence", "runtime": "local"}},
+                {"id": "file:./data/van/works.json", "path": "./data/van/works.json",
+                 "category": "data", "format": "json",
+                 "mocFootprint": {"role": "knowledge-substrate", "runtime": "data"}},
+            ],
+            "directories": [{"id": "dir:./moc/agent", "path": "./moc/agent/"},
+                            {"id": "dir:./data/van", "path": "./data/van/"}],
+            "references": [{"from": "file:./moc/agent/local_agent.py",
+                            "to": "file:./data/van/works.json",
+                            "relation": "path-reference", "specifier": "data/van/works.json"}],
+            "unresolvedReferences": [{"source": "./moc/agent/local_agent.py",
+                                      "specifier": "missing.py"}],
+        }
+        data_map = {
+            "files": [{"id": "file:./data/van/works.json",
+                       "path": "./data/van/works.json", "category": "work-catalog",
+                       "recordCount": 1, "sha256": "abc"}],
+            "directories": [{"id": "dir:./data", "path": "./data/"}],
+            "records": [{"id": "record:work:one", "recordType": "work",
+                         "recordId": "one", "label": "Tác phẩm Một",
+                         "sourceFile": "file:./data/van/works.json",
+                         "fields": ["id", "title"]}],
+            "edges": [],
+            "unresolvedReferences": [{"type": "blocked-work-reference",
+                                      "record": "record:work:one",
+                                      "issues": ["needs-review"]}],
+        }
+        (root / "docs" / "repository-file-map.json").write_text(
+            json.dumps(file_map, ensure_ascii=False), encoding="utf-8")
+        (root / "data" / "manifests" / "system-map.json").write_text(
+            json.dumps(data_map, ensure_ascii=False), encoding="utf-8")
+        (root / "data" / "ai" / "capability-catalog.json").write_text(
+            json.dumps({"currentNgocThanhCapabilities": [
+                {"id": "text-retrieval", "name": "Text Retrieval"}]}),
+            encoding="utf-8")
+
+    def test_rebuild_imports_files_capabilities_records_and_unresolved_nodes(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self._fixture(root)
+            db = sqlite3.connect(":memory:")
+            graph = MocSystemGraph(db)
+            report = graph.rebuild(root)
+            self.assertEqual(report["repository_files"], 2)
+            self.assertEqual(report["repository_references"], 1)
+            self.assertEqual(report["data_records"], 1)
+            summary = graph.summary()
+            self.assertGreaterEqual(summary["nodes_by_type"]["file"], 2)
+            self.assertEqual(summary["nodes_by_type"]["data_record"], 1)
+            self.assertGreaterEqual(summary["nodes_by_type"]["unresolved_reference"], 2)
+            self.assertGreaterEqual(summary["nodes_by_type"]["capability"], 2)
+            self.assertEqual(summary["policy"],
+                             "separate_system_graph_read_only_for_literary_retrieval")
+
+    def test_export_is_utf8_json_and_keeps_edge_provenance(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self._fixture(root)
+            db = sqlite3.connect(":memory:")
+            graph = MocSystemGraph(db)
+            graph.rebuild(root)
+            target = root / "graph.json"
+            graph.export(target, "all")
+            payload = json.loads(target.read_text(encoding="utf-8"))
+            self.assertTrue(any(n["label"] == "Tác phẩm Một" for n in payload["nodes"]))
+            self.assertTrue(any(e["relation"] == "static_reference" for e in payload["edges"]))
+            self.assertTrue(any(n["node_type"] == "unresolved_reference" for n in payload["nodes"]))
+
+
+if __name__ == "__main__":
+    unittest.main()

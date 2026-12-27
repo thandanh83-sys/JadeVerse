@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 743,
     "directoryCount": 107,
-    "referenceEdgeCount": 2243,
+    "referenceEdgeCount": 2244,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -8773,8 +8773,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 21588,
-      "sha256": "b97e9f3af6fc7231ff0da83208afdcf26434faa68ffbaadb498b6f8316e902ce"
+      "bytes": 23087,
+      "sha256": "b5cb3f9fd485d0ef013970d5f3fb562da1b1783be1a2e1b16328a8e72f40d366"
     },
     {
       "id": "file:./moc/agent/REVIEW_PROTOCOL.md",
@@ -8843,8 +8843,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 47075,
-      "sha256": "75e1172a70c728ee1971a775160f33d6e236f34888ee1edc7bb03e8bb5d82f28"
+      "bytes": 51755,
+      "sha256": "ae990847a8991aba1db6dc0de7fa4acf202f97d7bf28f7de277c62ec5dc3d928"
     },
     {
       "id": "file:./moc/agent/brain.py",
@@ -10817,8 +10817,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 1821,
-      "sha256": "f49b6658a55f93605764af6123d0c3c6a7b3204fdd72ada64422d40cdc327b0f"
+      "bytes": 4229,
+      "sha256": "dab3bb986a7c7d5d9a794e834ff5397c0be84d38abb1360867c9a97c846309da"
     },
     {
       "id": "file:./tests/test_moc_cognitive_core.py",
@@ -23345,6 +23345,12 @@
       "to": "file:./js/ai/moc-style.js",
       "relation": "markdown-code-path",
       "specifier": "js/ai/moc-style.js"
+    },
+    {
+      "from": "file:./moc/agent/README.md",
+      "to": "file:./tools/validate_moc_graph_review.py",
+      "relation": "markdown-code-path",
+      "specifier": "tools/validate_moc_graph_review.py"
     },
     {
       "from": "file:./moc/agent/REVIEW_PROTOCOL.md",

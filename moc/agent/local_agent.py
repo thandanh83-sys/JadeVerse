@@ -45,6 +45,7 @@ from .language_development import VietnameseAlphabetTutor
 from .vietnamese_writing import VietnameseWritingEngine
 from .speech_development import SpeechDevelopmentEngine
 from .repository_reflection import RepositoryReflectionEngine
+from .system_graph import MocSystemGraph
 
 
 def normalize(text: str) -> str:
@@ -2159,6 +2160,16 @@ class MocLocalAgent:
         ingestion = self.store.ingest_repository(root)
         reflection = RepositoryReflectionEngine(self.store.db).reflect()
         return {"ingestion": ingestion, "reflection": reflection}
+
+    def rebuild_system_graph(self, root: str | Path = ".") -> dict[str, Any]:
+        """Build Mộc's repository/data/capability graph outside Store v1.2."""
+        return MocSystemGraph(self.store.db).rebuild(root)
+
+    def system_graph_summary(self) -> dict[str, Any]:
+        return MocSystemGraph(self.store.db).summary()
+
+    def export_system_graph(self, destination: str | Path, kind: str = "all") -> dict[str, Any]:
+        return MocSystemGraph(self.store.db).export(destination, kind)
 
     def invoke_tool(
         self, tool_name: str, arguments: dict[str, Any], impact: str = "read"
