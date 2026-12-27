@@ -31,6 +31,7 @@ MOJIBAKE_SIGNATURES = (
     "Ã¹", "Ãº", "Ã½", "Ä‘", "Äƒ", "Æ¡", "Æ°", "áº", "á»",
     "â€™", "â€œ", "â€", "â€“", "â€”", "Â ",
 )
+HIGH_CONFIDENCE_MOJIBAKE_SIGNATURES = ("Ä‘", "Äƒ", "Æ¡", "Æ°", "áº", "á»", "â€", "Â ")
 
 # Conservative, common spelling candidates. Suggestions are never applied
 # automatically because quoted text, names and context can change interpretation.
@@ -212,7 +213,10 @@ class VietnameseWritingEngine:
             })
 
         fatal = any(issue["severity"] == "error" for issue in issues)
-        review_required = bool(mojibake_hits) and len(mojibake_hits) >= 2
+        review_required = (
+            any(marker in normalized for marker in HIGH_CONFIDENCE_MOJIBAKE_SIGNATURES)
+            or len(mojibake_hits) >= 2
+        )
         status = (
             "invalid" if fatal
             else "review_required" if review_required

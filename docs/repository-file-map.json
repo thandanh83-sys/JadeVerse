@@ -29,7 +29,7 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 741,
+    "fileCount": 742,
     "directoryCount": 107,
     "referenceEdgeCount": 2243,
     "unresolvedStaticReferenceCount": 0,
@@ -45,7 +45,7 @@
       "native-model-runtime": 11,
       "root-or-configuration": 66,
       "styles": 6,
-      "tests": 120
+      "tests": 121
     },
     "filesByMocRole": {
       "application-organ": 6,
@@ -67,10 +67,10 @@
       "shared-capability-semantics": 1,
       "system-configuration": 64,
       "system-maintenance": 14,
-      "verification": 120,
+      "verification": 121,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 741
+    "filesWithMocFootprint": 742
   },
   "directories": [
     {
@@ -8843,8 +8843,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 44957,
-      "sha256": "6c52c9656a88e1853b3334c107ca5417c80d46b75414eb4f161c8c4e0b3e5ab5"
+      "bytes": 46285,
+      "sha256": "1fb030c69d1fbf8fc5b656457d7358417016fd56fa4b588e8da14f1af2669462"
     },
     {
       "id": "file:./moc/agent/brain.py",
@@ -11239,6 +11239,20 @@
       "format": "py",
       "bytes": 7952,
       "sha256": "79b6d948ac3058f797bcc5d43b111942bbaf6b79f4bccd42d1b0b5202f0bf84c"
+    },
+    {
+      "id": "file:./tests/test_moc_vietnamese_writing.py",
+      "path": "./tests/test_moc_vietnamese_writing.py",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 6988,
+      "sha256": "85e818f75b4d60a4747c531d1599599070616ef45c81066a8577f5e392e232e6"
     },
     {
       "id": "file:./tests/test_normalize_all.py",
