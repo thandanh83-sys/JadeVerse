@@ -364,10 +364,12 @@ export class MocGraph3D {
         floor.rotation.x = -Math.PI / 2;
         floor.position.y = -0.035;
         floor.receiveShadow = true;
+        this.floor = floor;
         this.scene.add(floor);
         const floorRing = new THREE.Mesh(new THREE.RingGeometry(2.05, 2.08, 96), new THREE.MeshBasicMaterial({ color: '#70d6c2', transparent: true, opacity: 0.28, side: THREE.DoubleSide }));
         floorRing.rotation.x = -Math.PI / 2;
         floorRing.position.y = -0.025;
+        this.floorRing = floorRing;
         this.scene.add(floorRing);
 
         this.nodeMaterial = new THREE.MeshStandardMaterial({ color: '#ffffff', metalness: 0.4, roughness: 0.24, emissive: '#152f30', emissiveIntensity: 0.2 });
@@ -447,15 +449,16 @@ export class MocGraph3D {
                 -((event.clientY - rect.top) / rect.height) * 2 + 1);
             this.raycaster.setFromCamera(this.pointer, this.camera);
             const nodeHit = this.nodeInstances ? this.raycaster.intersectObject(this.nodeInstances, false)[0] : null;
+            const bodyHits = this.mode === 'moc' ? this.raycaster.intersectObject(this.avatar, true) : [];
+            const bodyHit = bodyHits.find(hit => hit.object.userData.bodyPart);
+            if (bodyHit && (!nodeHit || bodyHit.distance <= nodeHit.distance + 0.015)) {
+                const part = bodyHit.object.userData.bodyPart;
+                this.onSelection({ type: 'body_part', id: 'body:' + part.name, label: part.name, summary: part.description, properties: { part: part.name } });
+                return;
+            }
             if (nodeHit && Number.isInteger(nodeHit.instanceId)) {
                 this.select(this.graphNodes[nodeHit.instanceId]);
                 return;
-            }
-            const bodyHits = this.raycaster.intersectObject(this.avatar, true);
-            const bodyHit = bodyHits.find(hit => hit.object.userData.bodyPart);
-            if (bodyHit) {
-                const part = bodyHit.object.userData.bodyPart;
-                this.onSelection({ type: 'body_part', id: 'body:' + part.name, label: part.name, summary: part.description, properties: { part: part.name } });
             }
         });
         this.canvas.addEventListener('pointerleave', () => {
@@ -498,6 +501,11 @@ export class MocGraph3D {
             this.selectedLines = null;
         }
         this.selectionGlow.visible = false;
+        const showMocBody = mode === 'moc';
+        this.avatar.visible = showMocBody;
+        this.rings.visible = showMocBody;
+        this.floor.visible = showMocBody;
+        this.floorRing.visible = showMocBody;
         const layout = layoutGraph(graph, mode);
         this.graphNodes = layout.nodes;
         this.nodeById = layout.byId;
