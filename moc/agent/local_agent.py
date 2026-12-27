@@ -2196,6 +2196,39 @@ class MocLocalAgent:
             include_unverified=include_unverified,
         )
 
+    def cognitive_graph_expand_from_store_ids(
+        self, record_ids: list[str], *, max_hops: int = 2,
+    ) -> dict[str, Any]:
+        """Anchor graph context to canonical literary record IDs selected by Store."""
+        if not self._cognitive_graph_ready:
+            self.rebuild_cognitive_graph()
+        seeds = [
+            "literary:record:" + str(record_id).strip()
+            for record_id in record_ids
+            if isinstance(record_id, str) and record_id.strip()
+        ]
+        return self.cognitive_graph.expand_from_seed_ids(
+            seeds, max_hops=max_hops, include_unverified=False,
+            max_nodes=80, domains=["literature"],
+        )
+
+    def cognitive_graph_expand_from_curriculum_ids(
+        self, unit_ids: list[str], domains: list[str], *, max_hops: int = 2,
+    ) -> dict[str, Any]:
+        """Anchor educational graph context to exact curriculum unit IDs."""
+        if not self._cognitive_graph_ready:
+            self.rebuild_cognitive_graph()
+        seeds = [
+            f"curriculum:{domain}:unit:{unit_id}"
+            for domain in domains
+            for unit_id in unit_ids
+            if isinstance(unit_id, str) and unit_id.strip()
+        ]
+        return self.cognitive_graph.expand_from_seed_ids(
+            seeds, max_hops=max_hops, include_unverified=False,
+            max_nodes=80,
+        )
+
     def export_cognitive_graph(self, destination: str | Path) -> dict[str, Any]:
         return self.cognitive_graph.export(str(destination))
 
@@ -2351,6 +2384,9 @@ class MocLocalAgent:
         graph_activation = self.cognitive_graph_retrieve(
             query, limit=5, max_hops=2, domains=graph_domains,
         )
+        store_graph_activation = self.cognitive_graph_expand_from_curriculum_ids(
+            ids, graph_domains, max_hops=2,
+        )
         cognitive_graph_trace = {
             "version": graph_activation.get("version"),
             "status": graph_activation.get("status"),
@@ -2360,6 +2396,17 @@ class MocLocalAgent:
                 item.get("node_id") for item in graph_activation.get("nodes", [])
             ],
             "activated_edge_count": len(graph_activation.get("edges", [])),
+            "store_seed_activation": {
+                "status": store_graph_activation.get("status"),
+                "seed_ids": store_graph_activation.get("seeds", []),
+                "missing_seed_ids": store_graph_activation.get("missing_seed_ids", []),
+                "activated_node_ids": [
+                    item.get("node_id") for item in store_graph_activation.get("nodes", [])
+                ],
+                "activated_edge_count": len(store_graph_activation.get("edges", [])),
+                "ranking_authority": "education_knowledge_router",
+                "role": "exact_curriculum_id_graph_context_only",
+            },
             "unverified_edges_included": False,
             "role": "curriculum_attention_context_not_external_fact_verification",
         }
@@ -2874,6 +2921,11 @@ class MocLocalAgent:
                 query, intent, records,
                 response_style=self.store.get_preference("response_style", "balanced"),
             )
+            # Store v1.2 chooses and ranks evidence. The graph only expands exact
+            # canonical IDs after selection; it cannot add evidence or change scores.
+            store_graph_activation = self.cognitive_graph_expand_from_store_ids(
+                list(result.evidence_ids), max_hops=2,
+            )
             accepted_ids = set(result.evidence_ids)
             result.evidence_sources = [
                 _evidence_source_ref(record)
@@ -2936,6 +2988,18 @@ class MocLocalAgent:
                     "graph_status": retrieval.get("graph_status"),
                     "graph_message": retrieval.get("graph_message"),
                     "diagnostics": retrieval.get("diagnostics", {}),
+                    "store_graph_activation": {
+                        "status": store_graph_activation.get("status"),
+                        "seed_ids": store_graph_activation.get("seeds", []),
+                        "missing_seed_ids": store_graph_activation.get("missing_seed_ids", []),
+                        "activated_node_ids": [
+                            item.get("node_id")
+                            for item in store_graph_activation.get("nodes", [])
+                        ],
+                        "activated_edge_count": len(store_graph_activation.get("edges", [])),
+                        "ranking_authority": "store_v1.2",
+                        "role": "post_retrieval_graph_context_only_not_evidence",
+                    },
                     "literary_matches": [
                         {
                             "canonical_id": hit.get("canonical_id"),
