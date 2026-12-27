@@ -42,6 +42,121 @@ COMMON_SPELLING_CANDIDATES = (
     ("xắp xếp", "sắp xếp"),
 )
 
+
+WRITING_LESSONS = (
+    {
+        "id": "alphabet-and-letter-distinction",
+        "title": "Bảng chữ cái và chữ đ",
+        "rules": [
+            "Tiếng Việt dùng 29 chữ cái cơ bản.",
+            "Các chữ có dấu phụ gồm ă, â, ê, ô, ơ, ư; đ là một chữ cái riêng.",
+            "Không thay đ bằng d và không xóa dấu trong văn bản hiển thị.",
+        ],
+        "examples": ["a, ă, â", "d và đ", "e và ê", "o, ô và ơ", "u và ư"],
+        "practice": "Phân loại các chữ cái tiếng Việt có dấu phụ và giải thích vì sao đ khác d.",
+        "check": "Chữ đ có thể được thay bằng chữ d mà vẫn giữ nguyên chính tả không?",
+        "answer": "Không. Đ và d là hai chữ cái khác nhau.",
+    },
+    {
+        "id": "six-tones-and-diacritics",
+        "title": "Sáu thanh điệu và dấu thanh",
+        "rules": [
+            "Tiếng Việt có sáu thanh: ngang, sắc, huyền, hỏi, ngã, nặng.",
+            "Thanh ngang không có dấu; năm thanh còn lại có dấu riêng.",
+            "Dấu phụ tạo chữ ă, â, ê, ô, ơ, ư khác với dấu thanh.",
+            "Không tự chuyển vị trí dấu thanh khi chưa có quy tắc và nguồn kiểm chứng.",
+        ],
+        "examples": ["ma, má, mà, mả, mã, mạ", "a, ă, â", "o, ô, ơ"],
+        "practice": "Nêu tên sáu thanh và phân biệt dấu phụ của chữ cái với dấu thanh.",
+        "check": "Thanh ngang được viết bằng dấu nào?",
+        "answer": "Thanh ngang không có dấu thanh.",
+    },
+    {
+        "id": "syllable-structure",
+        "title": "Cấu tạo tiếng tiếng Việt",
+        "rules": [
+            "Một tiếng thường được phân tích theo âm đầu, vần và thanh điệu.",
+            "Không đồng nhất một tiếng với một từ; từ có thể gồm một hoặc nhiều tiếng.",
+            "Giữ đúng phần vần và dấu thanh; không tự thêm hoặc bỏ chữ.",
+        ],
+        "examples": ["tiếng: t + iếng + sắc", "Việt: v + iêt + nặng", "học: h + oc + nặng"],
+        "practice": "Phân tích âm đầu, vần và thanh của các tiếng ba, mẹ, tiếng.",
+        "check": "Một tiếng tiếng Việt thường được phân tích thành những thành phần nào?",
+        "answer": "Âm đầu, vần và thanh điệu; một số tiếng không có âm đầu.",
+    },
+    {
+        "id": "consonant-spelling-patterns",
+        "title": "Tổ hợp phụ âm và quy tắc chính tả",
+        "rules": [
+            "Ghi nhớ các tổ hợp như ch, gh, gi, kh, ng, ngh, nh, ph, qu, th, tr.",
+            "Một số quy tắc phân bố: k thường đứng trước e, ê, i; gh trước e, ê, i; ngh trước e, ê, i.",
+            "Các cặp ch/tr, s/x, d/gi/r có thể gần nhau trong phát âm vùng miền; phải dựa vào từ đúng và từ điển, không đoán theo âm nghe được.",
+            "Không tự sửa tên riêng, từ cổ hoặc trích dẫn nếu chưa kiểm tra nguồn.",
+        ],
+        "examples": ["kể, kê, kim", "ghế, ghi", "nghe, nghỉ", "chân và trân; sửa và sữa"],
+        "practice": "Tìm từ điển để kiểm tra các từ có ch/tr, s/x và d/gi/r; ghi lại từ và nguồn.",
+        "check": "Có thể luôn phân biệt ch/tr chỉ bằng phát âm của mọi vùng miền không?",
+        "answer": "Không. Cần học chính tả của từng từ và kiểm tra từ điển đáng tin cậy.",
+    },
+    {
+        "id": "syllable-spacing-and-word-boundaries",
+        "title": "Khoảng trắng và ranh giới từ",
+        "rules": [
+            "Chữ Quốc ngữ thường đặt khoảng trắng giữa các tiếng.",
+            "Một từ có thể gồm nhiều tiếng viết cách nhau, ví dụ học sinh và sinh viên.",
+            "Không tự ghép mọi tiếng thành một chuỗi hoặc tách từ theo cảm tính.",
+        ],
+        "examples": ["học sinh", "sinh viên", "đất nước", "bảo vệ môi trường"],
+        "practice": "Phân biệt tiếng, từ và cụm từ trong bốn ví dụ đã cho.",
+        "check": "Có phải mỗi khoảng trắng luôn tương ứng với ranh giới giữa hai từ không?",
+        "answer": "Không. Trong tiếng Việt, khoảng trắng thường phân cách tiếng; một từ có thể gồm nhiều tiếng.",
+    },
+    {
+        "id": "capitalization-and-punctuation",
+        "title": "Viết hoa và dấu câu",
+        "rules": [
+            "Viết hoa chữ cái đầu câu và tên riêng theo quy tắc phù hợp.",
+            "Dùng dấu chấm, phẩy, chấm hỏi, chấm than và hai chấm đúng chức năng.",
+            "Không đặt khoảng trắng trước dấu câu; thường đặt một khoảng trắng sau dấu câu khi câu tiếp tục.",
+            "Giữ nguyên định dạng có chủ đích trong thơ, trích dẫn và mã nguồn.",
+        ],
+        "examples": ["Hôm nay trời đẹp.", "Bạn đã đọc sách chưa?", "Lan, Minh và An."],
+        "practice": "Sửa khoảng trắng trước dấu câu và viết hoa đầu câu trong một đoạn văn ngắn.",
+        "check": "Có đặt khoảng trắng trước dấu phẩy trong câu thông thường không?",
+        "answer": "Không.",
+    },
+    {
+        "id": "unicode-nfc-and-utf8",
+        "title": "Unicode NFC và UTF-8",
+        "rules": [
+            "Một chữ có dấu có thể được lưu dưới dạng ký tự dựng sẵn hoặc ký tự nền cộng dấu kết hợp.",
+            "Chuẩn hóa NFC giúp các chuỗi tương đương có dạng mã thống nhất.",
+            "Dùng UTF-8 khi đọc và ghi tệp; giải mã nghiêm ngặt để phát hiện byte không hợp lệ.",
+            "Không dùng NFKC để thay thế NFC cho văn bản tiếng Việt thông thường vì chuẩn hóa tương thích có thể làm mất phân biệt.",
+            "Không tự giải mã mojibake bằng cách đoán bảng mã; phải kiểm tra tệp nguồn.",
+        ],
+        "examples": ["Tiếng Việt", "Đặng Thị Ánh", "ă â ê ô ơ ư"],
+        "practice": "Chuẩn hóa một chuỗi có dấu kết hợp về NFC rồi kiểm tra vòng mã hóa UTF-8.",
+        "check": "Dạng chuẩn hóa được dùng cho văn bản tiếng Việt hiển thị trong Mộc là gì?",
+        "answer": "Unicode NFC.",
+    },
+    {
+        "id": "proofreading-and-source-check",
+        "title": "Quy trình soát lỗi trước khi xuất bản",
+        "rules": [
+            "Kiểm tra đủ dấu phụ, dấu thanh, chữ đ và viết hoa tên riêng.",
+            "Kiểm tra chính tả từng từ bằng từ điển đáng tin cậy khi có nghi vấn.",
+            "Đối chiếu tên riêng, tác phẩm cổ và trích dẫn với nguồn gốc.",
+            "Phân biệt lỗi Unicode, lỗi gõ, lỗi chính tả, lỗi ngữ pháp và cách diễn đạt.",
+            "Không tự sửa từ chưa biết, tên riêng hoặc dị bản khi chưa đủ dữ liệu.",
+        ],
+        "examples": ["chẩn đoán (không phải chuẩn đoán)", "sáp nhập (không phải sát nhập)", "sản xuất (không phải sản suất)"],
+        "practice": "Soát một đoạn văn theo danh sách kiểm tra và ghi rõ các điểm chưa xác minh.",
+        "check": "Khi Mộc không biết một tên riêng hoặc từ cổ, cần làm gì?",
+        "answer": "Giữ nguyên, đánh dấu cần kiểm chứng và tra nguồn đáng tin cậy; không tự đoán.",
+    },
+)
+
 _PUNCTUATION_SPACE = re.compile(r"[ \t]+([,.;:!?])")
 _REPEATED_HORIZONTAL_SPACE = re.compile(r"[ \t]{2,}")
 _WORD = re.compile(r"\w+", re.UNICODE)
@@ -69,6 +184,7 @@ class VietnameseWritingEngine:
             "version": self.version,
             "alphabet": list(VIETNAMESE_ALPHABET),
             "alphabet_count": len(VIETNAMESE_ALPHABET),
+            "lesson_count": len(WRITING_LESSONS),
             "tone_names": list(TONE_NAMES),
             "canonical_unicode_form": "NFC",
             "text_encoding": "UTF-8",
@@ -90,6 +206,16 @@ class VietnameseWritingEngine:
             ],
             "retrieval_boundary": "The existing accent-folded search normalizer is retrieval-only and must never be used to render answers.",
         }
+
+    def lessons(self) -> list[dict[str, Any]]:
+        return json.loads(json.dumps(WRITING_LESSONS, ensure_ascii=False))
+
+    def lesson(self, lesson_id: str) -> dict[str, Any]:
+        key = str(lesson_id or "").strip()
+        for lesson in WRITING_LESSONS:
+            if lesson["id"] == key:
+                return json.loads(json.dumps(lesson, ensure_ascii=False))
+        raise ValueError("MOC_VI_WRITING_LESSON_UNKNOWN")
 
     @staticmethod
     def _mojibake_hits(text: str) -> list[str]:
