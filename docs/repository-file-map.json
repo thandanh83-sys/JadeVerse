@@ -8843,8 +8843,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 46285,
-      "sha256": "1fb030c69d1fbf8fc5b656457d7358417016fd56fa4b588e8da14f1af2669462"
+      "bytes": 47075,
+      "sha256": "75e1172a70c728ee1971a775160f33d6e236f34888ee1edc7bb03e8bb5d82f28"
     },
     {
       "id": "file:./moc/agent/brain.py",
@@ -9039,8 +9039,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 132551,
-      "sha256": "719433e0e4e9650ac155d44299d6cc42c7c8f996b30354b38acba1053f9a96b9"
+      "bytes": 132798,
+      "sha256": "7434bdbd9705f5a4d9398ed0cd99df8d9c7e31e2cc3cfd9a25a12d8afd770a1f"
     },
     {
       "id": "file:./moc/agent/lower_secondary_curriculum.py",
@@ -9417,8 +9417,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 11539,
-      "sha256": "b01ff28f9cb2c0b4440488b439a631015a1d720a0b4c8982bb1477f3e1648b3e"
+      "bytes": 20021,
+      "sha256": "126f9fa3f34315fd9d5a655db82ca309fef237157c1097757a3c5dc7df62b908"
     },
     {
       "id": "file:./moc/knowledge/README.md",
