@@ -67,12 +67,20 @@ def _poly(node: ast.AST, var: str = "x") -> list[Fraction]:
     raise ValueError("unsupported polynomial syntax")
 
 
+def _normalise_polynomial_syntax(expression: str) -> str:
+    """Accept conventional implicit multiplication such as 5x and 2(x+1)."""
+    value = str(expression or "").strip().replace("^", "**")
+    value = re.sub(r"(?<=\d)\s*(?=[A-Za-z(])", "*", value)
+    value = re.sub(r"(?<=[A-Za-z)])\s*(?=\()", "*", value)
+    return value
+
+
 def solve_quadratic(equation: str) -> dict[str, Any]:
     if equation.count("=") != 1 or len(equation) > 512:
         raise ValueError("equation must contain exactly one equals sign")
     left, right = equation.split("=")
-    a = _poly(ast.parse(left, mode="eval"))
-    b = _poly(ast.parse(right, mode="eval"))
+    a = _poly(ast.parse(_normalise_polynomial_syntax(left), mode="eval"))
+    b = _poly(ast.parse(_normalise_polynomial_syntax(right), mode="eval"))
     c = [(a[i] if i < len(a) else 0) - (b[i] if i < len(b) else 0) for i in range(3)]
     c0, c1, c2 = c
     if c2 == 0:
@@ -257,7 +265,7 @@ def dispatch_domain(query: str) -> dict[str, Any] | None:
         m=re.search(r"(?:diện tích hình chữ nhật|rectangle area)\s*[:：]?\s*(\d+(?:/\d+)?)\s*[x×, ]\s*(\d+(?:/\d+)?)",q)
         if m:
             return {"version":VERSION,"status":"completed","domain":"geometry","solver":"rectangle_area","query":raw,"result":solve_geometry("rectangle_area",list(m.groups()))}
-        m=re.search(r"(?:cân bằng|balance)\s+(?:phương trình hóa học\s*)?[:：]?\s*(.+->.+)",q)
+        m=re.search(r"(?:cân bằng|balance)\s+(?:phương trình hóa học\s*)?[:：]?\s*(.+->.+)",raw,flags=re.IGNORECASE)
         if m:
             return {"version":VERSION,"status":"completed","domain":"chemistry","solver":"stoichiometric_balancer","query":raw,"result":balance_chemical_equation(m.group(1).replace(" ",""))}
         m=re.search(r"(?:sin|cos|tan)\s*\(?\s*(\d+)\s*°?\s*\)?",q)
