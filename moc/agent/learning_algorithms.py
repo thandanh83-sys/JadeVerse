@@ -106,8 +106,8 @@ def ranking_metrics(relevance_by_query, ranked_by_query, *, k=10):
         relevant = {doc_id for doc_id, grade in grades.items() if float(grade) > 0}
         hits = [doc_id for doc_id in ranking if doc_id in relevant]
         precisions.append(len(hits) / k)
-        reciprocal_ranks.append(1.0 / (next((i for i, doc in enumerate(ranking, 1)
-                                              if doc in relevant), k + 1)))
+        first_hit = next((i for i, doc in enumerate(ranking, 1) if doc in relevant), None)
+        reciprocal_ranks.append(1.0 / first_hit if first_hit else 0.0)
         if relevant:
             recalls.append(len(hits) / len(relevant))
             hit_count, precision_sum = 0, 0.0
