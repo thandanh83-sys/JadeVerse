@@ -9669,8 +9669,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 31567,
-      "sha256": "8c46374e6d8d41b99100608a66807e9f0337f0f052ca86f08a6b39fed45fed9d"
+      "bytes": 32315,
+      "sha256": "6c62baff098d6323f3032675b56f853c9914d53cd3163bc8d521ff715ed1fd25"
     },
     {
       "id": "file:./moc/agent/text_algorithms.py",
