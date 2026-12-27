@@ -325,7 +325,6 @@ export class MocGraph3D {
         this.room = new RoomEnvironment(this.renderer);
         this.environmentTarget = this.pmrem.fromScene(this.room);
         this.scene.environment = this.environmentTarget.texture;
-        this.room.dispose();
 
         this.scene.add(new THREE.HemisphereLight('#c9fff3', '#07171b', 1.45));
         const keyLight = new THREE.DirectionalLight('#d9fff5', 3.2);
