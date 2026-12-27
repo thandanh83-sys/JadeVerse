@@ -246,6 +246,7 @@ class AgentResult:
         "derived_count": 0,
         "unmapped_count": 0,
     })
+    evidence_assessment: dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         """Return the full local audit record; do not use for public responses."""
@@ -272,6 +273,16 @@ class AgentResult:
                 url for url in self.source_urls
                 if isinstance(url, str) and url.startswith("https://")
             ],
+            "evidence_assessment": {
+                key: self.evidence_assessment[key]
+                for key in (
+                    "version", "tier", "label", "Q_verify", "C", "evidence_coverage",
+                    "claim_support_coverage", "selected_evidence_count", "factual_claim_count",
+                    "unmapped_claim_count", "source_conflict_count", "unverified_authorship_record_count", "reason_codes",
+                    "calibration", "semantic_entailment",
+                )
+                if key in self.evidence_assessment
+            } if isinstance(self.evidence_assessment, dict) and self.evidence_assessment else None,
         }
 
 
@@ -2502,7 +2513,25 @@ class MocLocalAgent:
         reflection = Metacognition.reflect(
             result.answer, result.evidence_ids, evidence_records,
             cognitive_evidence_state, evidence_validation, claim_validation, source_conflicts,
+            semantic_frame,
         )
+        final_answer, response_action = Metacognition.apply_response_policy(
+            result.answer, reflection, semantic_frame, result.intent
+        )
+        if final_answer != result.answer:
+            result.answer = final_answer
+            result.claim_evidence_contract = _build_claim_evidence_contract(
+                result.answer, evidence_records
+            )
+            # Re-audit the displayed response, but never self-upgrade the
+            # decision made against the original candidate answer.
+            claim_validation = audit_claim_evidence_contract(
+                result.claim_evidence_contract, evidence_records
+            )
+            validation_bundle["claims"] = claim_validation
+            reflection["final_output_claim_validation_status"] = claim_validation.get("status")
+        reflection["response_action"] = response_action
+        result.evidence_assessment = dict(reflection.get("confidence_assessment") or {})
         validation_bundle["metacognition"] = reflection
         developmental_cognition = DevelopmentalCognitionEngine.run(
             query=original_query, intent=result.intent, perception=perception_frame,

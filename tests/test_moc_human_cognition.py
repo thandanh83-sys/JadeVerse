@@ -1,7 +1,7 @@
 import sqlite3
 import unittest
 from moc.agent.human_cognition import (
-    CognitiveCycle, ControlledLearner, CuriosityEngine, DiscourseManager,
+    AmbiguityDetector, CognitiveCycle, ControlledLearner, CuriosityEngine, DiscourseManager,
     MemoryModel, Metacognition, NaturalLanguageEngine, PerceptionEngine,
     SelfModel, SemanticUnderstanding,
 )
@@ -109,5 +109,159 @@ class HumanCognitionTests(unittest.TestCase):
         self.assertEqual(len(report["stages"]),8)
         self.assertIn("reflect",report["loop"])
         self.assertEqual(report["decision"],"compose_from_validated_evidence")
+
+    def test_ambiguity_detector_requires_one_unique_context_candidate(self):
+        unresolved=AmbiguityDetector.assess("Phân tích tác phẩm này")
+        self.assertEqual(unresolved["status"],"detected")
+        self.assertEqual(unresolved["reason"],"no_candidate")
+
+        resolved=AmbiguityDetector.assess(
+            "Phân tích tác phẩm này",context_entities=[
+                {"id":"work-a","name":"Tác phẩm A","type":"work"}
+            ]
+        )
+        self.assertEqual(resolved["status"],"clear")
+        self.assertEqual(resolved["resolution_source"],"conversation_memory")
+
+        ambiguous=AmbiguityDetector.assess(
+            "Phân tích tác phẩm này",context_entities=[
+                {"id":"work-a","name":"Tác phẩm A","type":"work"},
+                {"id":"work-b","name":"Tác phẩm B","type":"work"},
+            ]
+        )
+        self.assertEqual(ambiguous["status"],"detected")
+        self.assertEqual(ambiguous["candidate_count"],2)
+
+    def test_ambiguity_detector_never_downgrades_a_detected_input(self):
+        result=AmbiguityDetector.assess(
+            "Phân tích tác phẩm này",
+            context_entities=[{"id":"work-a","name":"Tác phẩm A","type":"work"}],
+            declared_status="detected",
+        )
+        self.assertEqual(result["status"],"detected")
+        self.assertEqual(result["reason"],"preclassified_detected")
+
+    def test_episodic_summary_contains_metadata_only(self):
+        snapshot=MemoryModel.snapshot(self.store)
+        summary=snapshot["episodic_summary"]
+        self.assertEqual(summary["focus_entities"],["Tác phẩm A"])
+        self.assertEqual(summary["recent_intents"],["analysis"])
+        self.assertIn("Tác phẩm A",summary["summary_text"])
+        self.assertEqual(summary["source"],"conversation_metadata_only")
+        self.assertFalse(summary["eligible_as_literary_evidence"])
+
+    def test_metacognition_assigns_verified_sources_only_after_all_structural_gates(self):
+        row={
+            "id":"works/a.json#work-a","body":"Dòng văn bản đã xác minh.",
+            "raw_json":'{"_moc_source_path":"works/a.json","_moc_source_id":"work-a","_moc_repo_path":"data/works/a.json","verificationStatus":"verified","authorshipStatus":"verified","contentReferenceStatus":"verified","textStatus":"complete","rightsStatus":"public_domain"}',
+        }
+        result=Metacognition.reflect(
+            "Một kết luận có căn cứ.",[row["id"]],[row],
+            {"status":"structurally_ready"},
+            {"status":"valid","valid":True,"errors":[]},
+            {"status":"valid","valid":True,"errors":[],"factual_claim_count":1,
+             "mapped_factual_claim_count":1,"unmapped_claim_count":0,"claim_support_coverage":1.0},
+            {"conflict_count":0,"conflicts":[]},
+        )
+        assessment=result["confidence_assessment"]
+        self.assertEqual(assessment["tier"],"verified_sources")
+        self.assertEqual(assessment["Q_verify"],1.0)
+        self.assertEqual(assessment["C"],1.0)
+        self.assertEqual(assessment["claim_support_coverage"],1.0)
+        self.assertEqual(assessment["semantic_entailment"],"not_proven")
+
+    def test_metacognition_qualifies_unverified_or_incomplete_sources(self):
+        row={
+            "id":"works/a.json#work-a","body":"Một phần văn bản.",
+            "raw_json":'{"_moc_source_path":"works/a.json","_moc_source_id":"work-a","_moc_repo_path":"data/works/a.json","verificationStatus":"unverified","contentReferenceStatus":"incomplete","textStatus":"incomplete","rightsStatus":"public_domain"}',
+        }
+        result=Metacognition.reflect(
+            "Một kết luận cần đối chiếu.",[row["id"]],[row],
+            {"status":"structurally_ready"},
+            {"status":"valid","valid":True,"errors":[]},
+            {"status":"valid","valid":True,"errors":[],"factual_claim_count":1,
+             "mapped_factual_claim_count":1,"unmapped_claim_count":0,"claim_support_coverage":1.0},
+            {"conflict_count":0,"conflicts":[]},
+        )
+        self.assertEqual(result["confidence_assessment"]["tier"],"qualified_review")
+        self.assertIn("source_verification_incomplete",result["confidence_assessment"]["reason_codes"])
+        self.assertIn("content_completeness_not_confirmed",result["confidence_assessment"]["reason_codes"])
+
+    def test_metacognition_abstains_on_ambiguous_subject(self):
+        row={
+            "id":"works/a.json#work-a","body":"Dòng văn bản.",
+            "raw_json":'{"_moc_source_path":"works/a.json","_moc_source_id":"work-a","_moc_repo_path":"data/works/a.json","verificationStatus":"verified","contentReferenceStatus":"verified","textStatus":"complete","rightsStatus":"public_domain"}',
+        }
+        result=Metacognition.reflect(
+            "Một kết luận.",[row["id"]],[row],
+            {"status":"structurally_ready"},
+            {"status":"valid","valid":True,"errors":[]},
+            {"status":"valid","valid":True,"errors":[],"factual_claim_count":0,
+             "mapped_factual_claim_count":0,"unmapped_claim_count":0,"claim_support_coverage":None},
+            {"conflict_count":0,"conflicts":[]},
+            {"ambiguity_status":"detected","reference_resolution":"unresolved"},
+        )
+        self.assertEqual(result["confidence_assessment"]["tier"],"insufficient_evidence")
+        answer,action=Metacognition.apply_response_policy(
+            "Draft",result,{"ambiguity_status":"detected","reference_resolution":"unresolved"},"analysis"
+        )
+        self.assertEqual(action,"ask_clarifying_question")
+        self.assertIn("nêu rõ nhan đề hoặc tác giả",answer)
+
+    def test_author_question_requires_explicit_authorship_verification(self):
+        row={
+            "id":"works/a.json#work-a","body":"Dòng văn bản đã xác minh.",
+            "raw_json":'{"_moc_source_path":"works/a.json","_moc_source_id":"work-a","_moc_repo_path":"data/works/a.json","verificationStatus":"verified","contentReferenceStatus":"verified","textStatus":"complete","rightsStatus":"public_domain"}',
+        }
+        result=Metacognition.reflect(
+            "Nguồn ghi tác giả A.",[row["id"]],[row],
+            {"status":"structurally_ready"},
+            {"status":"valid","valid":True,"errors":[]},
+            {"status":"valid","valid":True,"errors":[],"factual_claim_count":1,
+             "mapped_factual_claim_count":1,"unmapped_claim_count":0,"claim_support_coverage":1.0},
+            {"conflict_count":0,"conflicts":[]},
+            {"requested_facets":["author"],"ambiguity_status":"not_evaluated"},
+        )
+        assessment=result["confidence_assessment"]
+        self.assertEqual(assessment["tier"],"qualified_review")
+        self.assertEqual(assessment["unverified_authorship_record_count"],1)
+        self.assertIn("authorship_attribution_not_verified",assessment["reason_codes"])
+
+    def test_metacognition_abstains_when_factual_claims_have_no_source_support(self):
+        row={
+            "id":"works/a.json#work-a","body":"Dòng văn bản.",
+            "raw_json":'{"_moc_source_path":"works/a.json","_moc_source_id":"work-a","_moc_repo_path":"data/works/a.json","verificationStatus":"verified","authorshipStatus":"verified","contentReferenceStatus":"verified","textStatus":"complete"}',
+        }
+        result=Metacognition.reflect(
+            "Một kết luận không có nguồn.",[row["id"]],[row],
+            {"status":"structurally_ready"},
+            {"status":"valid","valid":True,"errors":[]},
+            {"status":"valid","valid":True,"errors":[],"factual_claim_count":1,
+             "mapped_factual_claim_count":0,"unmapped_claim_count":1,"claim_support_coverage":0.0},
+            {"conflict_count":0,"conflicts":[]},
+        )
+        self.assertEqual(result["confidence_assessment"]["tier"],"insufficient_evidence")
+        answer,action=Metacognition.apply_response_policy("Kết luận nháp.",result,{}, "analysis")
+        self.assertEqual(action,"abstain")
+        self.assertNotIn("Kết luận nháp.",answer)
+
+    def test_unverified_authorship_does_not_repeat_a_candidate_author_as_fact(self):
+        row={
+            "id":"works/a.json#work-a","body":"Dòng văn bản.",
+            "raw_json":'{"_moc_source_path":"works/a.json","_moc_source_id":"work-a","_moc_repo_path":"data/works/a.json","verificationStatus":"verified","contentReferenceStatus":"verified","textStatus":"complete"}',
+        }
+        result=Metacognition.reflect(
+            "Bản ghi nêu Tác giả A.",[row["id"]],[row],
+            {"status":"structurally_ready"},
+            {"status":"valid","valid":True,"errors":[]},
+            {"status":"valid","valid":True,"errors":[],"factual_claim_count":1,
+             "mapped_factual_claim_count":1,"unmapped_claim_count":0,"claim_support_coverage":1.0},
+            {"conflict_count":0,"conflicts":[]},
+            {"requested_facets":["author"]},
+        )
+        answer,action=Metacognition.apply_response_policy("Tác giả A.",result,{"requested_facets":["author"]},"lookup")
+        self.assertEqual(action,"answer_with_caveat")
+        self.assertNotIn("Tác giả A.",answer)
+        self.assertIn("chưa được xác minh",answer)
 
 if __name__=="__main__": unittest.main()
