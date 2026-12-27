@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 756,
     "directoryCount": 107,
-    "referenceEdgeCount": 2277,
+    "referenceEdgeCount": 2279,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -6882,8 +6882,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 5023,
-      "sha256": "d50d703eceb4630bf71b04740d2e4f8b87c6bfe120d5c671492cc040b003c428"
+      "bytes": 6296,
+      "sha256": "541008b6750668cff4410f461f4eae9ce44be40bb15e74ec3df770be00f01453"
     },
     {
       "id": "file:./docs/MOC-SPACEFLIGHT-PATTERN-ADAPTATION.md",
@@ -8787,8 +8787,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 38643,
-      "sha256": "654c963645645a6a4bcb45d4a66eda81c5f48aa4abd8338cb7e01edb19cb903f"
+      "bytes": 39625,
+      "sha256": "523040136b14690aaf9f8ff8d268edf0ebdf74cfadba5efbffa98b2402e3156d"
     },
     {
       "id": "file:./moc/agent/REVIEW_PROTOCOL.md",
@@ -8857,8 +8857,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 58466,
-      "sha256": "8160474ce1edac4070b7d07c5e24d6ec877094ef08af9237cb20cd57f02db2f0"
+      "bytes": 58885,
+      "sha256": "72a637d2a6a926ee6ebe1dc19124d3678492a25c25df788d2732f99f4ff84e4e"
     },
     {
       "id": "file:./moc/agent/brain.py",
@@ -10915,8 +10915,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 4229,
-      "sha256": "dab3bb986a7c7d5d9a794e834ff5397c0be84d38abb1360867c9a97c846309da"
+      "bytes": 4776,
+      "sha256": "3f8655ff4c24386903eacd4897f1814cc7ed03760427114e20b958247b998721"
     },
     {
       "id": "file:./tests/test_moc_cognitive_core.py",
@@ -21061,6 +21061,18 @@
       "to": "file:./docs/MOC-UNIFIED-COGNITIVE-ARCHITECTURE.md",
       "relation": "markdown-link",
       "specifier": "MOC-UNIFIED-COGNITIVE-ARCHITECTURE.md"
+    },
+    {
+      "from": "file:./docs/MOC-MASTER-IMPLEMENTATION-STATUS.md",
+      "to": "file:./docs/MOC-UNIFIED-COGNITIVE-ARCHITECTURE.md",
+      "relation": "markdown-code-path",
+      "specifier": "docs/MOC-UNIFIED-COGNITIVE-ARCHITECTURE.md"
+    },
+    {
+      "from": "file:./docs/MOC-MASTER-IMPLEMENTATION-STATUS.md",
+      "to": "file:./tests/test_moc_cognitive_orchestrator.py",
+      "relation": "markdown-code-path",
+      "specifier": "tests/test_moc_cognitive_orchestrator.py"
     },
     {
       "from": "file:./docs/MOC-UNIFIED-COGNITIVE-ARCHITECTURE.md",
