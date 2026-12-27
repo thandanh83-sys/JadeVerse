@@ -2425,7 +2425,10 @@ class MocLocalAgent:
         """Return the staged curriculum inventory available to the educational router."""
         return self.cognition.education_profile()
 
-    def _ask_education(self, query: str, route: dict[str, Any]) -> AgentResult:
+    def _ask_education(
+        self, query: str, route: dict[str, Any],
+        *, body_input: dict[str, Any] | None = None,
+    ) -> AgentResult:
         """Answer from authored curriculum outlines through the deterministic cognitive loop."""
         units = [row for row in route.get("units", []) if isinstance(row, dict)]
         ids = [str(row.get("id") or "") for row in units if row.get("id")]
@@ -2438,10 +2441,10 @@ class MocLocalAgent:
             }
             else ["lifelong"]
         )
-        graph_activation = self.cognitive_graph_retrieve(
+        graph_activation = self.body.navigate(
             query, limit=5, max_hops=2, domains=graph_domains,
         )
-        store_graph_activation = self.cognitive_graph_expand_from_curriculum_ids(
+        store_graph_activation = self.body.follow_curriculum(
             ids, graph_domains, max_hops=2,
         )
         cognitive_graph_trace = {
@@ -2643,9 +2646,9 @@ class MocLocalAgent:
             "domain": route.get("domain"),
             "status": route.get("status"),
         }
-        perception = self.cognition.perceive(query)
+        perception = (body_input or self.body.sense(query))["perception"]
         memory = self.cognition.memory_snapshot(self.store)
-        plan = self.cognition.plan(query, "education_lookup", max_evidence=8)
+        plan = self.body.plan(query, "education_lookup", max_evidence=8)
         source_conflicts = {
             "version": "moc.source-conflicts.v1",
             "conflicts": [],
@@ -2791,7 +2794,7 @@ class MocLocalAgent:
             result.confidence = 0.0
 
         request_id = secrets.token_urlsafe(12)
-        attestation = self.output_attestor.issue_and_verify(
+        attestation = self.body.attest(
             result.answer,
             request_id=request_id,
             evidence_ids=result.evidence_ids,
@@ -2973,7 +2976,7 @@ class MocLocalAgent:
         elif computation_route is not None and computation_route.get("status") != "no_computation_intent":
             return self._ask_computation(original_query, computation_route, input_contract)
         elif education_route is not None:
-            return self._ask_education(original_query, education_route)
+            return self._ask_education(original_query, education_route, body_input=body_input)
         elif not self.security_policy.allows_query(query) and not self.store.has_exact_literary_match(query):
             result = AgentResult(
                 answer=LiteraryOnlyPolicy.REFUSAL,
@@ -3087,7 +3090,7 @@ class MocLocalAgent:
             )
             # Store v1.2 chooses and ranks evidence. The graph only expands exact
             # canonical IDs after selection; it cannot add evidence or change scores.
-            store_graph_activation = self.cognitive_graph_expand_from_store_ids(
+            store_graph_activation = self.body.follow_records(
                 list(result.evidence_ids), max_hops=2,
             )
             accepted_ids = set(result.evidence_ids)
