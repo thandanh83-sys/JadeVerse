@@ -1,0 +1,84 @@
+"""Data, provenance and Unicode validation primitives for Mộc ingestion."""
+from __future__ import annotations
+
+import hashlib
+import unicodedata
+from collections import Counter
+from pathlib import PurePosixPath
+from typing import Iterable, Mapping, Sequence
+
+
+def sha256_text(text: str) -> str:
+    return hashlib.sha256(str(text).encode("utf-8")).hexdigest()
+
+
+def inspect_unicode(text: str) -> dict[str, object]:
+    value = str(text)
+    replacement = value.count("\ufffd")
+    nul = value.count("\x00")
+    suspicious_controls = [
+        {"index": index, "codepoint": f"U+{ord(char):04X}"}
+        for index, char in enumerate(value)
+        if unicodedata.category(char) == "Cc" and char not in "\n\r\t"
+    ]
+    return {
+        "characters": len(value),
+        "replacement_characters": replacement,
+        "nul_characters": nul,
+        "suspicious_controls": suspicious_controls,
+        "valid_utf8_encoding": _encodable(value),
+    }
+
+
+def _encodable(text: str) -> bool:
+    try:
+        text.encode("utf-8", errors="strict")
+        return True
+    except UnicodeEncodeError:
+        return False
+
+
+def validate_relative_source_path(path: str) -> bool:
+    value = str(path).replace("\\", "/")
+    parsed = PurePosixPath(value)
+    return bool(value) and not parsed.is_absolute() and ".." not in parsed.parts and "\x00" not in value
+
+
+def audit_record_ids(records: Iterable[Mapping[str, object]]) -> dict[str, object]:
+    ids = [str(record.get("id", "")).strip() for record in records]
+    counts = Counter(ids)
+    missing = sum(not item for item in ids)
+    duplicates = sorted(item for item, count in counts.items() if item and count > 1)
+    return {
+        "record_count": len(ids),
+        "unique_nonempty_ids": len({item for item in ids if item}),
+        "missing_id_count": missing,
+        "duplicate_ids": duplicates,
+        "valid": missing == 0 and not duplicates,
+    }
+
+
+def audit_source_identity(
+    record_id: str, source_path: str, source_id: str, repository_path: str
+) -> dict[str, object]:
+    safe = validate_relative_source_path(source_path) and validate_relative_source_path(repository_path)
+    expected = f"{source_path.replace(chr(92), '/') }#{source_id}"
+    composite = record_id == expected
+    same_path = repository_path.replace("\\", "/") == f"data/{source_path.replace(chr(92), '/')}"
+    return {
+        "status": "verified" if safe and composite and same_path else "mismatch",
+        "safe_paths": safe,
+        "composite_id_match": composite,
+        "repository_path_match": same_path,
+        "expected_id": expected,
+    }
+
+
+def completeness_ratio(required_fields: Sequence[str], record: Mapping[str, object]) -> float:
+    if not required_fields:
+        return 1.0
+    present = sum(
+        record.get(field) is not None and bool(str(record.get(field)).strip())
+        for field in required_fields
+    )
+    return present / len(required_fields)
