@@ -133,6 +133,14 @@ def main() -> int:
                         help="Giới hạn miền khi truy xuất đồ thị; có thể lặp lại")
     parser.add_argument("--cognitive-graph-include-unverified", action="store_true",
                         help="Cho phép xem cạnh chưa xác minh trong kết quả kiểm tra, không coi là bằng chứng")
+    parser.add_argument("--cognitive-graph-audit", action="store_true",
+                        help="Kiểm toán provenance, trạng thái cạnh và tính toàn vẹn của mạng nhận thức")
+    parser.add_argument("--cognitive-graph-path", nargs=2, metavar=("SOURCE_ID", "TARGET_ID"),
+                        help="Truy vết đường có hướng giữa hai nút; mặc định chỉ cạnh đã xác minh")
+    parser.add_argument("--cognitive-graph-prerequisites", metavar="NODE_ID",
+                        help="Lập thứ tự tiên quyết từ các cạnh prerequisite_of đã xác minh")
+    parser.add_argument("--cognitive-graph-contradictions", action="store_true",
+                        help="Liệt kê cạnh mâu thuẫn được khai báo tường minh")
     parser.add_argument("--feedback-audit", action="store_true", help="Báo cáo vòng đời feedback, không hiển thị ghi chú")
     parser.add_argument("--source-conflict-audit", action="store_true",
                         help="Quét xung đột tác giả trên toàn bộ kho văn học; chỉ báo cáo, không tự giải quyết")
@@ -265,6 +273,9 @@ def main() -> int:
             or args.system_graph_3d_export is not None
             or args.cognitive_graph_rebuild or args.cognitive_graph_summary
             or args.cognitive_graph_export is not None or args.cognitive_graph_query is not None
+            or args.cognitive_graph_audit or args.cognitive_graph_path is not None
+            or args.cognitive_graph_prerequisites is not None
+            or args.cognitive_graph_contradictions
             or args.feedback_audit
             or args.source_conflict_audit or args.serve
         )
@@ -555,6 +566,21 @@ def main() -> int:
             print(json.dumps(agent.cognitive_graph_retrieve(
                 args.cognitive_graph_query, domains=args.cognitive_graph_domain or None,
                 include_unverified=args.cognitive_graph_include_unverified,
+            ), ensure_ascii=False, indent=2))
+        if args.cognitive_graph_audit:
+            print(json.dumps(agent.cognitive_graph_audit(), ensure_ascii=False, indent=2))
+        if args.cognitive_graph_path is not None:
+            print(json.dumps(agent.cognitive_graph_trace_path(
+                args.cognitive_graph_path[0], args.cognitive_graph_path[1],
+                include_unverified=args.cognitive_graph_include_unverified,
+            ), ensure_ascii=False, indent=2))
+        if args.cognitive_graph_prerequisites is not None:
+            print(json.dumps(agent.cognitive_graph_prerequisites(
+                args.cognitive_graph_prerequisites,
+            ), ensure_ascii=False, indent=2))
+        if args.cognitive_graph_contradictions:
+            print(json.dumps(agent.cognitive_graph_contradictions(
+                include_unverified=True,
             ), ensure_ascii=False, indent=2))
         if args.feedback_audit:
             print(json.dumps(agent.store.feedback_audit_report(), ensure_ascii=False, indent=2))
