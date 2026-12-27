@@ -29,13 +29,13 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 793,
+    "fileCount": 784,
     "directoryCount": 107,
-    "referenceEdgeCount": 2319,
+    "referenceEdgeCount": 2296,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
-      "application-code": 112,
+      "application-code": 109,
       "assets": 12,
       "automation": 13,
       "build-and-validation-tools": 15,
@@ -43,17 +43,17 @@
       "documentation": 28,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
-      "root-or-configuration": 92,
-      "styles": 7,
-      "tests": 139
+      "root-or-configuration": 90,
+      "styles": 6,
+      "tests": 136
     },
     "filesByMocRole": {
-      "application-organ": 9,
+      "application-organ": 6,
       "architectural-memory": 29,
       "capability-registry": 1,
       "central-intelligence": 1,
       "cognitive-engine": 28,
-      "experience-surface": 21,
+      "experience-surface": 20,
       "knowledge-access": 1,
       "knowledge-network": 4,
       "knowledge-substrate": 363,
@@ -65,12 +65,12 @@
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
-      "system-configuration": 90,
+      "system-configuration": 88,
       "system-maintenance": 15,
-      "verification": 139,
+      "verification": 136,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 793
+    "filesWithMocFootprint": 784
   },
   "directories": [
     {
@@ -1226,8 +1226,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 3776,
-      "sha256": "bde5f0278b89826b7de9326637e35f74f62ccd07f83476c93f5fc8ba60589fd4"
+      "bytes": 3454,
+      "sha256": "e72ef29d23e05cea660924600b5fb98e8f6387f0c577fb8ed10e6b293fe09fd5"
     },
     {
       "id": "file:./.github/workflows/deploy.yml",
@@ -1240,8 +1240,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 5307,
-      "sha256": "c9651e4fc3a8ac663ce1fa153194ed817ca47f1f472311d093518c32205d74f8"
+      "bytes": 5284,
+      "sha256": "a8a8b9a6073bfc19805f5746b70a6109be328b991ab6270990f06577d81ac4cf"
     },
     {
       "id": "file:./.github/workflows/live-browser-e2e.yml",
@@ -1324,8 +1324,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 2971,
-      "sha256": "fa408db7f51b78e45244bc35a0ac92f28fccfea9a0de06eb4c1d5d01d233ba17"
+      "bytes": 2708,
+      "sha256": "f4daa25f6b374e91ffc605bb958b853701fb7464a332093a76f221b372240a7e"
     },
     {
       "id": "file:./.gitignore",
@@ -1380,8 +1380,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 21465,
-      "sha256": "db0df2f78f37bc9c0db28a5e5cfb8da5b5c4aaa490425616db10a99aedf85f15"
+      "bytes": 21470,
+      "sha256": "91a618ef9325a759864f4cb7bcb044b7083923154249c435406eb3b3fd0687a5"
     },
     {
       "id": "file:./SECURITY.md",
@@ -1636,20 +1636,6 @@
       "sha256": "2899ee1260eacd2d3ed00c14309a4caa3d44d2444db8b7ad8346e34f6560eaf5"
     },
     {
-      "id": "file:./css/graph3d.css",
-      "path": "./css/graph3d.css",
-      "category": "styles",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "experience-surface",
-        "relation": "presentation-and-brand-surface",
-        "runtime": "presentation"
-      },
-      "format": "css",
-      "bytes": 11283,
-      "sha256": "ad313bc8cbfd181a3f86bcb1b5f7863204a011677addbae147c239eadc62bde1"
-    },
-    {
       "id": "file:./css/layouts.css",
       "path": "./css/layouts.css",
       "category": "styles",
@@ -1759,7 +1745,7 @@
       },
       "format": "json",
       "bytes": 37117,
-      "sha256": "c235066c9537d8e43500182e3fa316d2fff31006c30af723884440af51e2c65d"
+      "sha256": "67b8958757e3f951a80333005ce2ab0a2ee1e8181c1a79dcb350d5fc6b95f13a"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1842,8 +1828,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 26456,
-      "sha256": "1e527b7a3dc7650db191f8ffc1807ec3976b8d8214b3e512ddb173ee7ec31bf5"
+      "bytes": 26350,
+      "sha256": "0384564119c3835f3a2336cfb09fd855e89a369c706872ca23a358908926e5f8"
     },
     {
       "id": "file:./data/manifests/system-map.json",
@@ -6938,8 +6924,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 14800,
-      "sha256": "ec645e192a46923cce422c0d3edb612d12501f2ca8324db8eea2931903f513b2"
+      "bytes": 13431,
+      "sha256": "9ccad93cdd6affee1e38dbb8af0d88d43b8df0f983c3b28e703c7d7a04c8dcd8"
     },
     {
       "id": "file:./docs/MOC_PERSONALITY_CHARTER.md",
@@ -7195,20 +7181,6 @@
       "sha256": "0d34999e57a12f3f68c93101eabc8492be0b5655d4dc325a19a6332b6442d339"
     },
     {
-      "id": "file:./graph3d.html",
-      "path": "./graph3d.html",
-      "category": "root-or-configuration",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "system-configuration",
-        "relation": "application-packaging-or-project-governance",
-        "runtime": "configuration"
-      },
-      "format": "html",
-      "bytes": 9046,
-      "sha256": "01676d87b62a59e32637c221530aa08b5ddb283863036f8888d0b0bfb921bd53"
-    },
-    {
       "id": "file:./index.html",
       "path": "./index.html",
       "category": "root-or-configuration",
@@ -7219,8 +7191,8 @@
         "runtime": "presentation"
       },
       "format": "html",
-      "bytes": 27992,
-      "sha256": "271607c47531f12615ba41904c36b8997bec60a7d640eb85c3cd5dd64eb67a6e"
+      "bytes": 27543,
+      "sha256": "eca926fc2187dce57922e4d3f4fefafa3ca4af817d1d49281c13a9991690aef9"
     },
     {
       "id": "file:./js/ai.js",
@@ -8497,48 +8469,6 @@
       "sha256": "72dd849ca524c0703ebc819296b43dac56a8b9d813844b6a79c81e541cafea7a"
     },
     {
-      "id": "file:./js/graph3d-moc-data.js",
-      "path": "./js/graph3d-moc-data.js",
-      "category": "application-code",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "application-organ",
-        "relation": "web-interface-or-service-coordinated-by-moc",
-        "runtime": "active"
-      },
-      "format": "js",
-      "bytes": 16832,
-      "sha256": "caaf404881c7f2b0eb86bab3d36aac55ce58416a0fda4eaebb9a110a6d85c8a8"
-    },
-    {
-      "id": "file:./js/graph3d-ui.js",
-      "path": "./js/graph3d-ui.js",
-      "category": "application-code",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "application-organ",
-        "relation": "web-interface-or-service-coordinated-by-moc",
-        "runtime": "active"
-      },
-      "format": "js",
-      "bytes": 9350,
-      "sha256": "105828d5022ad912db4d70e6b0f28d470394eb20d9d17cc9c1d81933aaf031f0"
-    },
-    {
-      "id": "file:./js/graph3d.js",
-      "path": "./js/graph3d.js",
-      "category": "application-code",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "application-organ",
-        "relation": "web-interface-or-service-coordinated-by-moc",
-        "runtime": "active"
-      },
-      "format": "js",
-      "bytes": 47159,
-      "sha256": "a38865e102701c9915139f29eac61a492bd5343685c26d766cc56184f15c4669"
-    },
-    {
       "id": "file:./js/main.js",
       "path": "./js/main.js",
       "category": "application-code",
@@ -8871,8 +8801,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 44077,
-      "sha256": "56bf6c257cfafd848963df6b9e89b3c7800d11e61a9054371e45b12b73fa7982"
+      "bytes": 40521,
+      "sha256": "cfab888e5c4d83c6821bb9309375effd711789b251175108ec335cc6707842a8"
     },
     {
       "id": "file:./moc/agent/REVIEW_PROTOCOL.md",
@@ -8941,8 +8871,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 59189,
-      "sha256": "8007ef6453b3412a2c1d90d9853693ff8a71650cee59f987c87d609c1321fe68"
+      "bytes": 59562,
+      "sha256": "63f6440321ea59949fee79f8db3770dfe08ef48407c0aa8d2abfa932dce2a9e6"
     },
     {
       "id": "file:./moc/agent/algorithm_catalog.py",
@@ -8983,8 +8913,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 11354,
-      "sha256": "3f1b976feac32705ec3e3088808ebd00e01ba48599f7376c4b1476f0fe8659a6"
+      "bytes": 7149,
+      "sha256": "982a925d6031cc15396d030109011ff1e2cb0f96fc581a7a854997db4d5e96bd"
     },
     {
       "id": "file:./moc/agent/brain.py",
@@ -9319,8 +9249,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 169862,
-      "sha256": "9ed20e1ad70059ca9551c240854910b28da309fa16bad9e5d6793ad8815a7618"
+      "bytes": 169948,
+      "sha256": "85ed96af010d82c17c908dd4188fa3b1f7a4574d2b15c18f5bbc3752d27d4ac2"
     },
     {
       "id": "file:./moc/agent/lower_secondary_curriculum.py",
@@ -9739,22 +9669,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 16998,
-      "sha256": "8652ca9efefb951e0fe6d7779079ddaa18df3295b688bdecaf8a3cdf999e82af"
-    },
-    {
-      "id": "file:./moc/agent/system_graph_3d.py",
-      "path": "./moc/agent/system_graph_3d.py",
-      "category": "root-or-configuration",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "system-configuration",
-        "relation": "application-packaging-or-project-governance",
-        "runtime": "configuration"
-      },
-      "format": "py",
-      "bytes": 34520,
-      "sha256": "8e6392dcbbc0a8eb5aa29f9101fc4aecaa168cb0682fcc27ec6ef9deadacc068"
+      "bytes": 31264,
+      "sha256": "b40fc5271c75671fc109c6d93ed694e9887f71950ebc492f7254aa886b339677"
     },
     {
       "id": "file:./moc/agent/text_algorithms.py",
@@ -10089,8 +10005,8 @@
         "runtime": "configuration"
       },
       "format": "js",
-      "bytes": 31688,
-      "sha256": "fc64727af49913c7a12f4b1331e2c4cdfdd578a20e0eb075d64356853b5087a6"
+      "bytes": 31432,
+      "sha256": "99670bc270d9b384ea9b1894cbc3b8d0031ddb137ac66d2f667e15b5e02d7927"
     },
     {
       "id": "file:./tests/accordion-request-race.test.mjs",
@@ -10343,34 +10259,6 @@
       "format": "mjs",
       "bytes": 1497,
       "sha256": "7f41bcf914e29e61d5aa87cf330cb59e2376627ad7bc724a2f4e754d1c2a2c11"
-    },
-    {
-      "id": "file:./tests/graph3d-browser-smoke.mjs",
-      "path": "./tests/graph3d-browser-smoke.mjs",
-      "category": "tests",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "verification",
-        "relation": "regression-and-system-contracts",
-        "runtime": "development"
-      },
-      "format": "mjs",
-      "bytes": 7350,
-      "sha256": "b80be30669da92bff39cdbe1f8ce084a14ffd5e369acf4ff6bbb0d54a8c74d9d"
-    },
-    {
-      "id": "file:./tests/graph3d-data.test.mjs",
-      "path": "./tests/graph3d-data.test.mjs",
-      "category": "tests",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "verification",
-        "relation": "regression-and-system-contracts",
-        "runtime": "development"
-      },
-      "format": "mjs",
-      "bytes": 5615,
-      "sha256": "386ea6266e77d5ccd65bb16fd1e06f5e2b7abba90baad0e96dcc1ca52ad4866c"
     },
     {
       "id": "file:./tests/history-attribution-status.test.mjs",
@@ -11321,8 +11209,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 4273,
-      "sha256": "d1c8808198121fb09d6399c6f2812d9b8c845a9f2a24f015e0607e11fc0ee57a"
+      "bytes": 4845,
+      "sha256": "59b695180a5cf3e35f27547663b2b548ec5564d9b947ba7da9d695f4c4a7aeda"
     },
     {
       "id": "file:./tests/test_moc_brain.py",
@@ -11839,22 +11727,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 4594,
-      "sha256": "d09b1af03b6e64a81854b46433d39ad5a815019296f3e844c4217bd7b965018a"
-    },
-    {
-      "id": "file:./tests/test_moc_system_graph_3d.py",
-      "path": "./tests/test_moc_system_graph_3d.py",
-      "category": "tests",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "verification",
-        "relation": "regression-and-system-contracts",
-        "runtime": "development"
-      },
-      "format": "py",
-      "bytes": 6715,
-      "sha256": "dadecb72b5d635fed1414726a9742d4790c19c7f189d261649a2fa0f216bc843"
+      "bytes": 6491,
+      "sha256": "aa215bfbff858f97aa7a1b295f6f6b85dfdc9a186b524b2d8dd13e87489db18d"
     },
     {
       "id": "file:./tests/test_moc_tool_gateway.py",
@@ -12564,18 +12438,6 @@
     },
     {
       "from": "file:./.github/workflows/browser-e2e.yml",
-      "to": "dir:./js",
-      "relation": "workflow-path-literal",
-      "specifier": "js/graph3d*.js"
-    },
-    {
-      "from": "file:./.github/workflows/browser-e2e.yml",
-      "to": "dir:./tests",
-      "relation": "workflow-path-literal",
-      "specifier": "tests/graph3d-*.mjs"
-    },
-    {
-      "from": "file:./.github/workflows/browser-e2e.yml",
       "to": "dir:./tests",
       "relation": "workflow-path-literal",
       "specifier": "tests/test_moc_*.py"
@@ -12606,12 +12468,6 @@
     },
     {
       "from": "file:./.github/workflows/browser-e2e.yml",
-      "to": "file:./css/graph3d.css",
-      "relation": "workflow-path-literal",
-      "specifier": "css/graph3d.css"
-    },
-    {
-      "from": "file:./.github/workflows/browser-e2e.yml",
       "to": "file:./tests/agentic-rag.test.mjs",
       "relation": "workflow-path-literal",
       "specifier": "tests/agentic-rag.test.mjs"
@@ -12621,18 +12477,6 @@
       "to": "file:./tests/browser-smoke.mjs",
       "relation": "workflow-path-literal",
       "specifier": "tests/browser-smoke.mjs"
-    },
-    {
-      "from": "file:./.github/workflows/browser-e2e.yml",
-      "to": "file:./tests/graph3d-browser-smoke.mjs",
-      "relation": "workflow-path-literal",
-      "specifier": "tests/graph3d-browser-smoke.mjs"
-    },
-    {
-      "from": "file:./.github/workflows/browser-e2e.yml",
-      "to": "file:./tests/graph3d-data.test.mjs",
-      "relation": "workflow-path-literal",
-      "specifier": "tests/graph3d-data.test.mjs"
     },
     {
       "from": "file:./.github/workflows/browser-e2e.yml",
@@ -13134,12 +12978,6 @@
     },
     {
       "from": "file:./.github/workflows/validate-runtime.yml",
-      "to": "dir:./js",
-      "relation": "workflow-path-literal",
-      "specifier": "js/graph3d*.js"
-    },
-    {
-      "from": "file:./.github/workflows/validate-runtime.yml",
       "to": "dir:./js/ai/algorithms",
       "relation": "workflow-path-literal",
       "specifier": "js/ai/algorithms/**"
@@ -13173,12 +13011,6 @@
       "to": "file:./.github/workflows/validate-runtime.yml",
       "relation": "workflow-path-literal",
       "specifier": ".github/workflows/validate-runtime.yml"
-    },
-    {
-      "from": "file:./.github/workflows/validate-runtime.yml",
-      "to": "file:./css/graph3d.css",
-      "relation": "workflow-path-literal",
-      "specifier": "css/graph3d.css"
     },
     {
       "from": "file:./.github/workflows/validate-runtime.yml",
@@ -13248,12 +13080,6 @@
     },
     {
       "from": "file:./.github/workflows/validate-runtime.yml",
-      "to": "file:./tests/graph3d-data.test.mjs",
-      "relation": "workflow-path-literal",
-      "specifier": "tests/graph3d-data.test.mjs"
-    },
-    {
-      "from": "file:./.github/workflows/validate-runtime.yml",
       "to": "file:./tests/master-skill-registry.test.mjs",
       "relation": "workflow-path-literal",
       "specifier": "tests/master-skill-registry.test.mjs"
@@ -13296,21 +13122,9 @@
     },
     {
       "from": "file:./README.md",
-      "to": "file:./data/ai/claude-skills-index.json",
-      "relation": "markdown-code-path",
-      "specifier": "data/ai/claude-skills-index.json"
-    },
-    {
-      "from": "file:./README.md",
       "to": "file:./data/manifests/data-version.json",
       "relation": "markdown-code-path",
       "specifier": "data/manifests/data-version.json"
-    },
-    {
-      "from": "file:./README.md",
-      "to": "file:./js/ai/capabilities/index.js",
-      "relation": "markdown-code-path",
-      "specifier": "js/ai/capabilities/index.js"
     },
     {
       "from": "file:./README.md",
@@ -13407,12 +13221,6 @@
       "to": "file:./docs/repository-map-guide.md",
       "relation": "markdown-link",
       "specifier": "docs/repository-map-guide.md"
-    },
-    {
-      "from": "file:./README.md",
-      "to": "file:./graph3d.html",
-      "relation": "markdown-link",
-      "specifier": "./graph3d.html"
     },
     {
       "from": "file:./README.md",
@@ -22121,24 +21929,6 @@
       "specifier": "data-audit-2026-12-04.md"
     },
     {
-      "from": "file:./graph3d.html",
-      "to": "file:./css/graph3d.css",
-      "relation": "html-resource",
-      "specifier": "./css/graph3d.css"
-    },
-    {
-      "from": "file:./graph3d.html",
-      "to": "file:./index.html",
-      "relation": "html-resource",
-      "specifier": "./index.html"
-    },
-    {
-      "from": "file:./graph3d.html",
-      "to": "file:./js/graph3d.js",
-      "relation": "html-resource",
-      "specifier": "./js/graph3d.js"
-    },
-    {
       "from": "file:./index.html",
       "to": "file:./assets/apple-touch-icon.png",
       "relation": "html-resource",
@@ -22209,12 +21999,6 @@
       "to": "file:./css/variables.css",
       "relation": "html-resource",
       "specifier": "css/variables.css?v=0.0.2"
-    },
-    {
-      "from": "file:./index.html",
-      "to": "file:./graph3d.html",
-      "relation": "html-resource",
-      "specifier": "./graph3d.html"
     },
     {
       "from": "file:./index.html",
@@ -23741,24 +23525,6 @@
       "specifier": "./network/index.js"
     },
     {
-      "from": "file:./js/graph3d-moc-data.js",
-      "to": "file:./js/ai/capabilities/index.js",
-      "relation": "module-import",
-      "specifier": "./ai/capabilities/index.js"
-    },
-    {
-      "from": "file:./js/graph3d.js",
-      "to": "file:./js/graph3d-moc-data.js",
-      "relation": "module-import",
-      "specifier": "./graph3d-moc-data.js"
-    },
-    {
-      "from": "file:./js/graph3d.js",
-      "to": "file:./js/graph3d-ui.js",
-      "relation": "module-import",
-      "specifier": "./graph3d-ui.js"
-    },
-    {
       "from": "file:./js/main.js",
       "to": "file:./js/ai.js",
       "relation": "module-import",
@@ -24240,12 +24006,6 @@
     },
     {
       "from": "file:./moc/agent/README.md",
-      "to": "file:./data/ai/claude-skills-index.json",
-      "relation": "markdown-code-path",
-      "specifier": "data/ai/claude-skills-index.json"
-    },
-    {
-      "from": "file:./moc/agent/README.md",
       "to": "file:./data/manifests/system-map.json",
       "relation": "markdown-code-path",
       "specifier": "data/manifests/system-map.json"
@@ -24258,12 +24018,6 @@
     },
     {
       "from": "file:./moc/agent/README.md",
-      "to": "file:./js/ai/capabilities/index.js",
-      "relation": "markdown-code-path",
-      "specifier": "js/ai/capabilities/index.js"
-    },
-    {
-      "from": "file:./moc/agent/README.md",
       "to": "file:./js/ai/identity.js",
       "relation": "markdown-code-path",
       "specifier": "js/ai/identity.js"
@@ -24273,18 +24027,6 @@
       "to": "file:./js/ai/moc-style.js",
       "relation": "markdown-code-path",
       "specifier": "js/ai/moc-style.js"
-    },
-    {
-      "from": "file:./moc/agent/README.md",
-      "to": "file:./tests/graph3d-browser-smoke.mjs",
-      "relation": "markdown-code-path",
-      "specifier": "tests/graph3d-browser-smoke.mjs"
-    },
-    {
-      "from": "file:./moc/agent/README.md",
-      "to": "file:./tests/graph3d-data.test.mjs",
-      "relation": "markdown-code-path",
-      "specifier": "tests/graph3d-data.test.mjs"
     },
     {
       "from": "file:./moc/agent/README.md",
@@ -24399,6 +24141,12 @@
       "to": "file:./moc/agent/probabilistic_algorithms.py",
       "relation": "python-import",
       "specifier": "moc/agent/probabilistic_algorithms.py"
+    },
+    {
+      "from": "file:./moc/agent/body_system.py",
+      "to": "file:./moc/agent/system_graph.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/system_graph.py"
     },
     {
       "from": "file:./moc/agent/cognitive_algorithms.py",
@@ -24621,12 +24369,6 @@
       "to": "file:./moc/agent/system_graph.py",
       "relation": "python-import",
       "specifier": "moc/agent/system_graph.py"
-    },
-    {
-      "from": "file:./moc/agent/local_agent.py",
-      "to": "file:./moc/agent/system_graph_3d.py",
-      "relation": "python-import",
-      "specifier": "moc/agent/system_graph_3d.py"
     },
     {
       "from": "file:./moc/agent/local_agent.py",
@@ -25053,12 +24795,6 @@
       "to": "file:./js/network/dictionary-db.js",
       "relation": "module-import",
       "specifier": "../js/network/dictionary-db.js"
-    },
-    {
-      "from": "file:./tests/graph3d-data.test.mjs",
-      "to": "file:./js/graph3d-moc-data.js",
-      "relation": "module-import",
-      "specifier": "../js/graph3d-moc-data.js"
     },
     {
       "from": "file:./tests/history-attribution-status.test.mjs",
