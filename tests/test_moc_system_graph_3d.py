@@ -5,10 +5,61 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from moc.agent.system_graph_3d import export_system_graph_3d
+from moc.agent.system_graph_3d import _build_moc_intelligence_graph, export_system_graph_3d
 
 
 class SystemGraph3DTests(unittest.TestCase):
+
+    def test_intelligence_graph_uses_runtime_registry_and_skill_catalog_counts(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "data" / "ai").mkdir(parents=True)
+            (root / "js" / "ai" / "capabilities").mkdir(parents=True)
+            catalog_ids = [
+                "literary-knowledge", "literature", "poetics", "history",
+                "literary-analysis", "khuc-tan-thuong", "goi-mo",
+                "character-analysis", "comparison", "translation", "fortune",
+            ]
+            (root / "data" / "ai" / "capability-catalog.json").write_text(
+                json.dumps({"currentNgocThanhCapabilities": [
+                    {"id": item, "source": "catalog-source.js"} for item in catalog_ids
+                ]}, ensure_ascii=False), encoding="utf-8")
+            skills = [{
+                "id": f"domain/skill-{index:02d}",
+                "name": f"Skill {index:02d}",
+                "domain": "engineering",
+                "moc": {
+                    "capabilityFamily": "engineering-quality",
+                    "activationStatus": "native-implemented",
+                    "nativeImplementation": True,
+                    "nativeImplementationPath": f"js/ai/native-skills/skill-{index:02d}.js",
+                },
+            } for index in range(91)]
+            (root / "data" / "ai" / "claude-skills-index.json").write_text(
+                json.dumps({"skills": skills}, ensure_ascii=False), encoding="utf-8")
+            runtime_ids = [
+                "literature", "poetics", "analysis", "fortune", "knowledge", "history",
+                "translation", "character", "comparison", "khuc-tan-thuong", "goi-mo",
+                "programming", "math-simulator", "visualization",
+            ]
+            registry = "const moduleMap = Object.freeze({\\n" + "".join(
+                f"    '{item}': {item.title().replace('-', '')}Capability,\\n"
+                for item in runtime_ids
+            ) + "});\\n"
+            (root / "js" / "ai" / "capabilities" / "index.js").write_text(
+                registry, encoding="utf-8")
+            graph = _build_moc_intelligence_graph(root)
+            self.assertEqual(graph["status"], "complete")
+            self.assertEqual(graph["counts"]["stages"], 6)
+            self.assertEqual(graph["counts"]["capabilities"], 14)
+            self.assertEqual(graph["counts"]["catalog_capabilities"], 11)
+            self.assertEqual(graph["counts"]["skills"], 91)
+            self.assertTrue(all(
+                edge["src_id"] in {node["id"] for node in graph["nodes"]}
+                and edge["dst_id"] in {node["id"] for node in graph["nodes"]}
+                for edge in graph["edges"]
+            ))
+
     def test_exports_self_contained_html_with_graph_data_and_controls(self):
         db = sqlite3.connect(":memory:")
         db.executescript("""
