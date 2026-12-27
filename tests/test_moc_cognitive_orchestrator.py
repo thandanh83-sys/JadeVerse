@@ -153,6 +153,18 @@ class CognitiveOrchestratorTests(unittest.TestCase):
         self.assertIn("no_evidence", evidence["blockers"])
 
     def test_graph_context_and_reasoning_are_delegated(self):
+    def test_thinking_and_calculation_are_exposed_through_one_orchestrator(self):
+        from moc.agent.reasoning_algorithms import Rule
+
+        result = self.orchestrator.think_and_calculate(
+            facts=["a"], rules=[Rule("r", ("a",), "b")],
+            calculations=["6 * 7"], equations=["2*x = 10"],
+        )
+        self.assertIn("b", result["deduction"]["facts"])
+        self.assertEqual(result["calculations"][0]["exact"], "42")
+        self.assertEqual(result["equations"][0]["exact"], "5")
+
+
         retrieved = self.orchestrator.retrieve_graph("đạo hàm", limit=4, max_hops=1)
         self.assertEqual(retrieved["query"], "đạo hàm")
         self.assertEqual(retrieved["kwargs"], {"limit": 4, "max_hops": 1})
