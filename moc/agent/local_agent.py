@@ -46,6 +46,7 @@ from .vietnamese_writing import VietnameseWritingEngine
 from .speech_development import SpeechDevelopmentEngine
 from .repository_reflection import RepositoryReflectionEngine
 from .system_graph import MocSystemGraph
+from .system_graph_3d import export_system_graph_3d as _export_system_graph_3d
 
 
 def normalize(text: str) -> str:
@@ -2170,6 +2171,10 @@ class MocLocalAgent:
 
     def export_system_graph(self, destination: str | Path, kind: str = "all") -> dict[str, Any]:
         return MocSystemGraph(self.store.db).export(destination, kind)
+
+    def export_system_graph_3d(self, destination: str | Path) -> dict[str, Any]:
+        """Export the populated System Graph as a standalone interactive 3D HTML viewer."""
+        return _export_system_graph_3d(self.store.db, destination)
 
     def invoke_tool(
         self, tool_name: str, arguments: dict[str, Any], impact: str = "read"
