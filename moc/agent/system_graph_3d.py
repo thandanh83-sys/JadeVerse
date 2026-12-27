@@ -272,7 +272,7 @@ const SIM_DURATION=1050;
 
 for(const relation of relationNames){const o=document.createElement('option');o.value=relation;o.textContent=relation;$('relationFilter').append(o)}
 for(const t of typeNames){const o=document.createElement('option');o.value=t;o.textContent=t;$('typeFilter').append(o);const item=document.createElement('div');item.className='legend-item';item.innerHTML='<i class="dot"></i><span></span>';item.querySelector('.dot').style.background=COLORS[t]||'#aaa';item.querySelector('span').textContent=t;$('legend').append(item)}
-function updateStats(){$('stats').textContent=nodes.length.toLocaleString()+' nút · '+edges.length.toLocaleString()+' cạnh';$('modeFiles').textContent='Toàn bộ tệp ('+DATA.nodes.filter(n=>n.type==='file'||n.type==='data_file').length.toLocaleString()+')';$('modeMoc').textContent='Trí tuệ Mộc ('+nodes.length.toLocaleString()+')';}
+function updateStats(){$('stats').textContent=nodes.length.toLocaleString()+' nút · '+edges.length.toLocaleString()+' cạnh';$('modeFiles').textContent='Toàn bộ tệp ('+DATA.nodes.filter(n=>n.type==='file'||n.type==='data_file').length.toLocaleString()+')';$('modeMoc').textContent='Trí tuệ Mộc ('+(DATA.intelligence?.nodes?.length||0).toLocaleString()+')';}
 const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
 const radius={system:0,git_branch:105,subsystem:155,directory:245,file:315,data_file:330,capability:250,data_record:395,unresolved_reference:420,moc_stage:120,moc_capability:245,moc_skill_family:325,moc_skill:405};
 const groupIndex={system:0,git_branch:1,subsystem:2,directory:3,file:4,data_file:5,capability:6,data_record:7,unresolved_reference:8,moc_stage:0,moc_capability:1,moc_skill_family:2,moc_skill:3};
