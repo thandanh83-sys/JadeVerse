@@ -135,6 +135,10 @@ class MocCognitiveGraph:
                 nid = "typed:" + str(row["node_type"]) + ":" + str(row["node_id"])
                 add_node(nid, "typed_" + str(row["node_type"]), str(row["display_name"]),
                          domain="literature", provenance={"source": "typed_graph"})
+                if str(row["node_type"]) == "record":
+                    literary_id = "literary:record:" + str(row["node_id"])
+                    add_edge(literary_id, nid, "typed_graph_projection", status="verified",
+                             provenance={"source": "exact_record_id_match"})
             for row in self.db.execute("SELECT src_type,src_id,dst_type,dst_id,rel_type,verified,evidence_note FROM graph_edges"):
                 src = "typed:" + str(row["src_type"]) + ":" + str(row["src_id"])
                 dst = "typed:" + str(row["dst_type"]) + ":" + str(row["dst_id"])
@@ -156,6 +160,8 @@ class MocCognitiveGraph:
                          status="unknown", content=self._object(row["properties_json"]),
                          provenance={"lane": "internal_system", "source": "system_graph"},
                          digest=str(row["source_sha256"] or ""))
+                add_edge("brain:moc", nid, "indexes_internal_component", status="verified",
+                         provenance={"lane": "internal_system", "source": "system_graph"})
             for row in self.db.execute("SELECT src_id,dst_id,relation,properties_json FROM moc_system_graph_edges"):
                 add_edge("system:" + str(row["src_id"]), "system:" + str(row["dst_id"]),
                          "system_" + str(row["relation"]), status="unverified",
@@ -464,7 +470,7 @@ class MocCognitiveGraph:
             if depth >= max_hops:
                 continue
             edge_sql = "SELECT * FROM moc_cognitive_edges WHERE (src_id=? OR dst_id=?)"
-            edge_sql += " AND relation NOT IN ('contains_literary_evidence','contains_learning_unit','has_learning_stage','covers_domain','records_episode')"
+            edge_sql += " AND relation NOT IN ('contains_literary_evidence','contains_learning_unit','has_learning_stage','covers_domain','records_episode','indexes_internal_component')"
             if not include_unverified:
                 edge_sql += " AND verification_status='verified'"
             edge_sql += " ORDER BY relation,edge_id"
