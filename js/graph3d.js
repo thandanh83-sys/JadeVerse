@@ -418,10 +418,15 @@ export class MocGraph3D {
 
     bindCanvasEvents() {
         let down = null;
+        let movedSinceDown = false;
         this.canvas.addEventListener('pointerdown', event => {
             down = { x: event.clientX, y: event.clientY };
-        });
+            movedSinceDown = false;
+        }, true);
         this.canvas.addEventListener('pointermove', event => {
+            if (down && Math.hypot(event.clientX - down.x, event.clientY - down.y) > 5) {
+                movedSinceDown = true;
+            }
             const rect = this.canvas.getBoundingClientRect();
             this.pointer.set(((event.clientX - rect.left) / rect.width) * 2 - 1,
                 -((event.clientY - rect.top) / rect.height) * 2 + 1);
@@ -440,10 +445,11 @@ export class MocGraph3D {
                 this.canvas.style.cursor = 'grab';
             }
         });
-        this.canvas.addEventListener('pointerup', () => {
+        this.canvas.addEventListener('pointerup', event => {
+            const shouldSelect = !movedSinceDown;
             down = null;
-        });
-        this.canvas.addEventListener('click', event => {
+            movedSinceDown = false;
+            if (!shouldSelect) return;
             const rect = this.canvas.getBoundingClientRect();
             this.pointer.set(((event.clientX - rect.left) / rect.width) * 2 - 1,
                 -((event.clientY - rect.top) / rect.height) * 2 + 1);
@@ -453,6 +459,9 @@ export class MocGraph3D {
             const bodyHit = bodyHits.find(hit => hit.object.userData.bodyPart);
             if (bodyHit && (!nodeHit || bodyHit.distance <= nodeHit.distance + 0.015)) {
                 const part = bodyHit.object.userData.bodyPart;
+                this.selected = null;
+                this.selectionGlow.visible = false;
+                this.updateSelectedLines(null);
                 this.onSelection({ type: 'body_part', id: 'body:' + part.name, label: part.name, summary: part.description, properties: { part: part.name } });
                 return;
             }
@@ -460,7 +469,7 @@ export class MocGraph3D {
                 this.select(this.graphNodes[nodeHit.instanceId]);
                 return;
             }
-        });
+        }, true);
         this.canvas.addEventListener('pointerleave', () => {
             this.hovered = null;
             this.onHover(null);
