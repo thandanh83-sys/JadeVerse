@@ -12,6 +12,7 @@ import unicodedata
 from typing import Any
 
 from .preschool_curriculum import PreschoolCurriculumEngine
+from .primary_curriculum import PrimaryCurriculumEngine
 
 
 STAGES: tuple[dict[str, Any], ...] = (
@@ -73,6 +74,7 @@ class SpeechDevelopmentEngine:
     def __init__(self, db: sqlite3.Connection):
         self.db = db
         self.preschool_curriculum = PreschoolCurriculumEngine()
+        self.primary_curriculum = PrimaryCurriculumEngine()
         self.db.execute("""
             CREATE TABLE IF NOT EXISTS moc_speech_profile (
                 profile_id INTEGER PRIMARY KEY CHECK(profile_id = 1),
@@ -95,6 +97,26 @@ class SpeechDevelopmentEngine:
             (STAGE_IDS[0],),
         )
         self.db.commit()
+
+    def primary_profile(self) -> dict[str, Any]:
+        return self.primary_curriculum.profile()
+
+    def primary_grades(self) -> list[dict[str, Any]]:
+        return self.primary_curriculum.grades()
+
+    def primary_subjects(self, grade: int | None = None) -> list[dict[str, Any]]:
+        return self.primary_curriculum.subjects(grade=grade)
+
+    def primary_units(
+        self, grade: int | None = None, subject: str | None = None
+    ) -> list[dict[str, Any]]:
+        return self.primary_curriculum.units(grade=grade, subject=subject)
+
+    def primary_unit(self, unit_id: str) -> dict[str, Any]:
+        return self.primary_curriculum.unit(unit_id)
+
+    def check_primary_practice(self, unit_id: str, submitted: str) -> dict[str, Any]:
+        return self.primary_curriculum.check(unit_id, submitted)
 
     def preschool_profile(self) -> dict[str, Any]:
         return self.preschool_curriculum.profile()
