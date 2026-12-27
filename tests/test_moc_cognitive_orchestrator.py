@@ -31,13 +31,42 @@ class FakeProfile:
     def profile(self):
         return {"stage": "babble"}
 
-    
+
+class FakeDevelopment:
+    def report(self):
+        return {"status": "ok"}
+
+
+class FakeDevelopmental:
+    def audit(self):
+        return {"status": "ok"}
+
+    def personality(self):
+        return {"identity_id": "moc.single-childlike.v2"}
+
+    def record_cognitive_cycle(self, cycle, decision, cycles_completed):
+        return {"decision": decision, "cycles_completed": cycles_completed}
+
+    def record_turn(self, query, intent, decision, evidence_ids, turn_id=None):
+        return {"intent": intent, "turn_id": turn_id}
+
+    def research_plan(self, curiosity, evidence_ids):
+        return {"evidence_ids": list(evidence_ids)}
+
+
+class FakeEducationRouter:
+    def resolve(self, query):
+        return {"query": query}
+
+
 class CognitiveOrchestratorTests(unittest.TestCase):
     def setUp(self):
         self.orchestrator = CognitiveOrchestrator(
             graph=FakeGraph(),
             reasoner=FakeReasoner(),
-            developmental=object(),
+            developmental=FakeDevelopmental(),
+            development_ledger=FakeDevelopment(),
+            education_router=FakeEducationRouter(),
             speech=FakeProfile(),
             language_tutor=FakeProfile(),
         )
@@ -74,6 +103,15 @@ class CognitiveOrchestratorTests(unittest.TestCase):
         self.assertEqual(self.orchestrator.prerequisite_plan("unit-2")["target_id"], "unit-2")
         self.assertEqual(self.orchestrator.graph_contradictions()["conflicts"], [])
         self.assertEqual(self.orchestrator.graph_audit()["status"], "ok")
+
+    def test_development_and_education_share_the_same_dispatch_boundary(self):
+        self.assertEqual(self.orchestrator.development_snapshot()["status"], "ok")
+        self.assertEqual(self.orchestrator.developmental_audit()["status"], "ok")
+        self.assertEqual(self.orchestrator.personality_profile()["identity_id"], "moc.single-childlike.v2")
+        self.assertEqual(self.orchestrator.resolve_education("đạo hàm")["query"], "đạo hàm")
+        self.assertEqual(self.orchestrator.record_developmental_cycle({}, "reviewed", 2)["cycles_completed"], 2)
+        self.assertEqual(self.orchestrator.record_turn("q", "lookup", "ok", [], 7)["turn_id"], 7)
+        self.assertEqual(self.orchestrator.research_plan({}, ["r1"])["evidence_ids"], ["r1"])
 
     def test_brain_state_uses_shared_learning_profiles(self):
         state = self.orchestrator.brain_state(
