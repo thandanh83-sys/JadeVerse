@@ -193,12 +193,12 @@ def solve_physics(formula: str, values: dict[str, str]) -> dict[str, Any]:
 
 
 def _formula_atoms(formula: str) -> dict[str, int]:
-    tokens = re.findall(r"[A-Z][a-z]?\\d*", formula)
+    tokens = re.findall(r"[A-Z][a-z]?\d*", formula)
     if not tokens or "".join(tokens) != formula:
         raise ValueError("chemical formulas must use element symbols and integer subscripts; parentheses are not yet supported")
     atoms: dict[str, int] = {}
     for token in tokens:
-        match = re.fullmatch(r"([A-Z][a-z]?)(\\d*)", token)
+        match = re.fullmatch(r"([A-Z][a-z]?)(\d*)", token)
         assert match
         element, count = match.groups()
         atoms[element] = atoms.get(element, 0) + int(count or "1")
@@ -251,14 +251,14 @@ def dispatch_domain(query: str) -> dict[str, Any] | None:
         m=re.search(r"(?:diện tích hình chữ nhật|rectangle area)\s*[:：]?\s*(\d+(?:/\d+)?)\s*[x×, ]\s*(\d+(?:/\d+)?)",q)
         if m:
             return {"version":VERSION,"status":"completed","domain":"geometry","solver":"rectangle_area","query":raw,"result":solve_geometry("rectangle_area",list(m.groups()))}
-        m=re.search(r"(?:cân bằng|balance)\\s+(?:phương trình hóa học\\s*)?[:：]?\\s*(.+->.+)",q)
+        m=re.search(r"(?:cân bằng|balance)\s+(?:phương trình hóa học\s*)?[:：]?\s*(.+->.+)",q)
         if m:
             return {"version":VERSION,"status":"completed","domain":"chemistry","solver":"stoichiometric_balancer","query":raw,"result":balance_chemical_equation(m.group(1).replace(" ",""))}
-        m=re.search(r"(?:sin|cos|tan)\\s*\\(?\\s*(\\d+)\\s*°?\\s*\\)?",q)
+        m=re.search(r"(?:sin|cos|tan)\s*\\(?\s*(\d+)\s*°?\s*\\)?",q)
         if m:
-            fn=re.search(r"\\b(sin|cos|tan)\\b",q).group(1)
+            fn=re.search(r"\b(sin|cos|tan)\b",q).group(1)
             return {"version":VERSION,"status":"completed","domain":"trigonometry","solver":"special_angles","query":raw,"result":solve_trigonometry(fn,m.group(1))}
-        m=re.search(r"(?:tốc độ|vận tốc|speed)\\s*[:：]?\\s*(\\d+(?:/\\d+)?)\\s*(?:m|km)?\\s*(?:trong|in|/)\\s*(\\d+(?:/\\d+)?)",q)
+        m=re.search(r"(?:tốc độ|vận tốc|speed)\s*[:：]?\s*(\d+(?:/\d+)?)\s*(?:m|km)?\s*(?:trong|in|/)\s*(\d+(?:/\d+)?)",q)
         if m:
             return {"version":VERSION,"status":"completed","domain":"physics","solver":"uniform_speed","query":raw,"result":solve_physics("speed",{"distance":m.group(1),"time":m.group(2)})}
         if any(k in q for k in ("vật lý","physics","hóa học","hoa hoc","chemistry","lượng giác","trigonometry")):
