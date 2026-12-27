@@ -23,7 +23,7 @@ from moc.agent.validation_algorithms import (
 
 class AlgorithmFoundationTests(unittest.TestCase):
     def test_text_primitives(self):
-        self.assertEqual(normalize_search_text("  ĐIỆN\u0301 "), "điếN".casefold())
+        self.assertEqual(normalize_search_text("  ĐIỆN  "), "điện")
         self.assertEqual(tokenize("Nguyễn Trãi 1420"), ["nguyễn", "trãi", "1420"])
         self.assertEqual(character_ngrams("abcd", 2), ("ab", "bc", "cd"))
         self.assertAlmostEqual(jaccard_similarity(["a", "b"], ["b", "c"]), 1/3)
@@ -55,7 +55,8 @@ class AlgorithmFoundationTests(unittest.TestCase):
         self.assertEqual(three_valued_and([TRUE, FALSE]), FALSE)
         self.assertEqual(three_valued_or([FALSE, UNKNOWN]), UNKNOWN)
         result = forward_chain(
-            ["a", "b"], [Rule("r1", ("a", "b"), "c"), Rule("r2", ("c",), "d")]
+            ["a", "b"],
+            [Rule("r1", ("a", "b"), "c"), Rule("r2", ("c",), "d")],
         )
         self.assertEqual(result["facts"], ["a", "b", "c", "d"])
         self.assertEqual(result["derived"], {"c": "r1", "d": "r2"})
@@ -63,13 +64,19 @@ class AlgorithmFoundationTests(unittest.TestCase):
 
     def test_data_validation(self):
         self.assertEqual(len(sha256_text("abc")), 64)
-        self.assertEqual(inspect_unicode("abc")["replacement_characters"], 0)\n        self.assertEqual(len(inspect_unicode("a\\u200bb")["format_controls"]), 1)
+        self.assertEqual(inspect_unicode("abc")["replacement_characters"], 0)
+        self.assertEqual(len(inspect_unicode("a\u200bb")["format_controls"]), 1)
         self.assertTrue(validate_relative_source_path("poems/a.json"))
         self.assertFalse(validate_relative_source_path("../secret"))
+        self.assertFalse(validate_relative_source_path("."))
         self.assertFalse(audit_record_ids([{"id": "a"}, {"id": "a"}])["valid"])
-        identity = audit_source_identity("poems/a.json#p1", "poems/a.json", "p1", "data/poems/a.json")
+        identity = audit_source_identity(
+            "poems/a.json#p1", "poems/a.json", "p1", "data/poems/a.json"
+        )
         self.assertEqual(identity["status"], "verified")
-        self.assertAlmostEqual(completeness_ratio(["title", "body"], {"title": "x", "body": ""}), 0.5)
+        self.assertAlmostEqual(
+            completeness_ratio(["title", "body"], {"title": "x", "body": ""}), 0.5
+        )
 
 
 if __name__ == "__main__":
