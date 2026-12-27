@@ -11307,8 +11307,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 1925,
-      "sha256": "60f5323ec92289b1ae0e995857a6e8864725a3716bcb80c8db48ca7a8988047f"
+      "bytes": 2715,
+      "sha256": "ed771b9ecc5f065c175ae74b5d96a62628db3d29ed45be19dd19af7429e12ada"
     },
     {
       "id": "file:./tests/test_moc_data_integrity_audit.py",
