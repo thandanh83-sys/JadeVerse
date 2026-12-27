@@ -220,6 +220,8 @@ class MocSystemGraph:
             })
             edge("subsystem:knowledge-data", rid, "contains_record")
             source = str(item.get("sourceFile") or "")
+            if source.startswith("./"):
+                source = "file:" + source
             if source:
                 edge(rid, source, "stored_in")
         for item in data_map["edges"]:
