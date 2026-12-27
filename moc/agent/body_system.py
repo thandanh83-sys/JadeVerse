@@ -57,6 +57,12 @@ class MocBody:
         """Use the arms only through Mộc's deny-by-default tool gateway."""
         return self.agent.tool_gateway.invoke(tool_name, arguments, impact)
 
+    def protect(
+        self, skill_id: str, input: Mapping[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        """Use the defensive arm through the reviewed local security registry."""
+        return self.agent.run_security_skill(skill_id, dict(input or {}))
+
     def snapshot(self) -> dict[str, Any]:
         """Return the live wiring map and honest execution boundaries."""
         agent = self.agent
@@ -103,8 +109,9 @@ class MocBody:
                 "label": "Tay phải — kiểm tra và bảo vệ",
                 "role": "Thực hiện các kiểm tra an toàn có giới hạn.",
                 "components": ["SecuritySkillRegistry", "ToolInvocationPolicy"],
-                "status": "wired" if security_skills and agent.tool_invocation_policy else "degraded",
-                "skill_count": len(security_skills),
+                "status": "wired" if security_skills and agent.security_skills and agent.tool_invocation_policy else "degraded",
+                "skill_count": len(agent.security_skills),
+                "registered_capability_count": len(security_skills),
             },
             "left_leg": {
                 "label": "Chân trái — định hướng tri thức",
