@@ -108,15 +108,39 @@ Trong phiên tương tác:
 - `/preference response_style concise|balanced|detailed`: thay đổi mức độ cô đọng câu trả lời.
 - `/stats`: xem số bản ghi tri thức, lượt hội thoại, phản hồi và preference.
 
-Mỗi kết quả hỏi đáp có `turn_id`, `verified` và `verification_code` riêng; mã xác minh thay đổi theo từng lượt. HMAC-SHA256 ràng buộc nội dung, request ID, thời điểm, nonce và digest của danh sách bằng chứng; xác minh trước khi lưu/xuất, từ chối nội dung bị sửa, ngữ cảnh bằng chứng sai, hết hạn hoặc nonce phát lại. Yêu cầu không thuộc văn học bị từ chối. Các playbook an ninh chỉ dùng nội bộ, không mở rộng phạm vi trả lời công khai ngoài văn học. Phản hồi chỉ được lưu làm dữ liệu cải thiện, chưa tự động thay đổi luật suy luận.
+Mỗi kết quả hỏi đáp có `turn_id`, `verified` và `verification_code` riêng; mã xác minh thay đổi theo từng lượt. HMAC-SHA256 ràng buộc nội dung, request ID, thời điểm, nonce và digest của danh sách bằng chứng; xác minh trước khi lưu/xuất, từ chối nội dung bị sửa, ngữ cảnh bằng chứng sai, hết hạn hoặc nonce phát lại. Trường `verified` biểu thị tính toàn vẹn đầu ra trong phiên, không chứng minh kiến thức là đúng. Làn văn học và làn giáo dục dùng hợp đồng bằng chứng riêng; các playbook an ninh chỉ dùng nội bộ và không mở rộng phạm vi tri thức. Phản hồi chỉ được lưu làm dữ liệu cải thiện, chưa tự động thay đổi luật suy luận.
 
 Mặc định SQLite nằm tại \`~/.moc/agent-memory.sqlite3\`. Dùng \`--db\` hoặc biến môi trường \`MOC_AGENT_DB\` để đổi vị trí.
+
+## Education Knowledge — từ bập bẹ đến đại học
+
+`EducationKnowledgeRouter` định tuyến yêu cầu học tập qua các giáo trình hiện có, độc lập với Knowledge Store văn học:
+
+- Bản đồ liên tục có 11 giai đoạn (từ `babble` đến `university_year4`), 11 lĩnh vực và 121 đơn vị học tập; mỗi đơn vị có nội dung khái niệm, ví dụ/bài luyện và hướng dẫn kiểm tra theo cấu trúc của nguồn.
+- Chương trình chi tiết được tách theo mầm non, tiểu học lớp 1–5, THCS lớp 6–9, THPT lớp 10–12; đại học có 13 hướng ngành và lộ trình tham khảo bốn năm.
+- Những yêu cầu có cấp/lớp/ngành/môn rõ ràng hoặc câu hỏi học thuật khớp một lĩnh vực sẽ được chuyển vào `educational_curriculum`. Câu hỏi phân tích tác phẩm vẫn đi qua `literary_evidence`; hai làn không lấy dữ liệu của nhau làm bằng chứng.
+- Trace giáo dục đi qua perception, understanding, memory, planning, retrieval, evidence review, curiosity, metacognition, developmental cognition và BrainEngine. Đơn vị nguồn được gắn đường dẫn module cùng SHA-256 của nội dung đơn vị để kiểm tra thay đổi.
+- Mọi học liệu giáo dục hiện được ghi là đề cương do repository lưu giữ, **chưa xác minh độc lập bằng nguồn ngoài**. HMAC chỉ xác minh tính toàn vẹn đầu ra và ngữ cảnh bằng chứng; `semantic_entailment` vẫn là `not_proven`.
+
+Đây là bản đồ chương trình và các đề cương sẵn có, **không phải toàn bộ tri thức nhân loại, không phải toàn bộ sách giáo khoa/giáo trình, và không thay thế chương trình chính thức hoặc yêu cầu tín chỉ của từng trường**. Mộc không tự xác nhận người học thành thạo, không tự tăng cấp, không cấp bằng, không chẩn đoán y tế/tâm lý, và không tự biến phản hồi thành sự thật.
+
+Ví dụ:
+
+```powershell
+python -m moc.agent --once "Bài học bập bẹ và âm tiết đầu tiên"
+python -m moc.agent --once "Dạy mình về phân số, Toán lớp 5"
+python -m moc.agent --once "Ôn tập Khoa học tự nhiên lớp 8"
+python -m moc.agent --once "Bài học Hóa học lớp 11"
+python -m moc.agent --once "Học phần Đại học năm 2 Toán học"
+```
+
+Xem tình trạng và số lượng giáo trình qua `agent.education_curriculum_profile()`; kiểm thử bằng `tests/test_moc_education_knowledge_router.py`.
 
 ## Phạm vi hiện tại
 
 Bản đầu tiên hỗ trợ corpus Quốc Âm Thi Tập 254 bản ghi đã chuẩn bị. Việc nạp vào SQLite chỉ diễn ra khi chạy lệnh \`--ingest\`; commit mã nguồn không tự nạp dữ liệu vào máy local của người dùng.
 
-Bản này là agent xác định (deterministic), không phải LLM. Phần phân tích hiện thực hiện suy luận có giới hạn từ metadata, cấu trúc và dấu hiệu từ vựng trong văn bản đã nạp; chưa phải suy luận ngôn ngữ tổng quát, chưa tự xác minh sự thật bên ngoài và chưa viết sáng tạo tổng quát ngang một mô hình ngôn ngữ lớn. Khi thiếu bằng chứng, Mộc phải nói rõ.
+Bản này là agent xác định (deterministic), không phải LLM. Làn văn học thực hiện truy xuất trên corpus văn học đã nạp; làn giáo dục truy xuất các bản đồ và đề cương chương trình đã có trong repository. Hai làn không dùng dữ liệu của nhau làm bằng chứng. Hệ thống chưa phải suy luận ngôn ngữ tổng quát, chưa tự xác minh sự thật bên ngoài, chưa bao phủ mọi tri thức và chưa viết sáng tạo tổng quát ngang một mô hình ngôn ngữ lớn. Khi thiếu mục phù hợp hoặc thiếu bằng chứng, Mộc phải nói rõ.
 
 Feedback có tác động giới hạn, có kiểm toán: chỉ thay đổi điểm xếp hạng bằng Δfb bị chặn trong [-3,+3] và không ghi đè tri thức gốc. Preference `response_style` có thể điều chỉnh độ cô đọng phần phân tích. Có lệnh rollback feedback theo toàn bộ lịch sử hoặc mốc thời gian. Đây là học thích nghi có kiểm soát, không phải huấn luyện mô hình hay tự sửa mã.
 

@@ -8773,8 +8773,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 28812,
-      "sha256": "cca636f8a805dbcd092115495a79bd8fff08e2d92705161a95209ebf6f136101"
+      "bytes": 29423,
+      "sha256": "6c4485039928997fdad8a37fb2aa742c43a4cced9a81f90c1a54d884e5825785"
     },
     {
       "id": "file:./moc/agent/REVIEW_PROTOCOL.md",
@@ -8857,8 +8857,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 8872,
-      "sha256": "7de52a3466755491e9741cecb7cb8973d3c3f4ea872b5619ddba40291821c2e8"
+      "bytes": 9452,
+      "sha256": "12aad40245433b41f9ded2015a1c54029d7f32c2afedc4924cdb6891fea63891"
     },
     {
       "id": "file:./moc/agent/cognitive_core.py",
@@ -8885,8 +8885,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 27587,
-      "sha256": "9275dbc1114cccb82ba08e03249e99ca737893f26326dda4b8c8d0b16ef25017"
+      "bytes": 31349,
+      "sha256": "436912f692b1945b6ae43b4a8477f2c205faceeddb7a71c69e2088d25b1d0b90"
     },
     {
       "id": "file:./moc/agent/deterministic_algorithms.py",
@@ -8997,8 +8997,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 32997,
-      "sha256": "f0854d4bc1871ee87fc769631b70529d10134272fd803c9c063c8d59b29acacc"
+      "bytes": 33230,
+      "sha256": "2b59c926ec92315a1ddf0081cdd8b4bc12f6c83caf0134265efa0a1f99013cb8"
     },
     {
       "id": "file:./moc/agent/input_contract.py",
@@ -10901,8 +10901,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 4927,
-      "sha256": "260ddcca23ba224fbd9f9ba677e7b7b4558baf449bebba46342421dc0325cdf0"
+      "bytes": 5542,
+      "sha256": "008e6ed1cc2762038570fc00c4560c6230675544bd6356f3754fc9a9d0b414aa"
     },
     {
       "id": "file:./tests/test_moc_data_integrity_audit.py",
