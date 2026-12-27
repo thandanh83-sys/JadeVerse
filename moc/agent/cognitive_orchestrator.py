@@ -123,10 +123,6 @@ class CognitiveOrchestrator:
         return MemoryModel.snapshot(store)
 
     @staticmethod
-    def learning_audit(store: Any) -> dict[str, Any]:
-        return ControlledLearner.audit(store)
-
-    @staticmethod
     def discourse_plan(intent: str, semantic_frame: Mapping[str, Any],
                        memory: Mapping[str, Any], response_style: str) -> dict[str, Any]:
         return DiscourseManager.plan(intent, semantic_frame, memory, response_style)
