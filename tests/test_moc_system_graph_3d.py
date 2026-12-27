@@ -119,10 +119,11 @@ class SystemGraph3DTests(unittest.TestCase):
                 self.assertEqual(len(scripts), 1)
                 script_path = Path(temp) / "viewer.js"
                 script_path.write_text(scripts[0], encoding="utf-8")
-                subprocess.run(
+                syntax_check = subprocess.run(
                     ["node", "--check", str(script_path)],
-                    check=True, capture_output=True, text=True,
+                    check=False, capture_output=True, text=True,
                 )
+                self.assertEqual(syntax_check.returncode, 0, syntax_check.stderr)
         db.close()
 
 
