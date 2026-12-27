@@ -35,7 +35,12 @@ def _build_moc_intelligence_graph(repository_root: str | Path) -> dict[str, Any]
     match = re.search(r"const moduleMap = Object\.freeze\(\{(.*?)\n\}\);", registry_source, re.S)
     if not match:
         raise ValueError("Cannot parse canonical MocCapabilityMap from js/ai/capabilities/index.js")
-    capability_ids = re.findall(r"^\s*['\"]([^'\"]+)['\"]\s*:", match.group(1), re.M)
+    capability_map = dict(re.findall(r"^\s*['\"]([^'\"]+)['\"]\s*:\s*(\w+)", match.group(1), re.M))
+    capability_ids = list(capability_map)
+    imported_modules = dict(re.findall(
+        r"import\s+\{\s*(\w+)\s*\}\s+from\s+['\"](\./[^'\"]+)['\"]",
+        registry_source,
+    ))
     declared_ids = {
         str(item.get("id")) for item in catalog.get("currentNgocThanhCapabilities", [])
         if isinstance(item, dict) and item.get("id")
@@ -71,6 +76,7 @@ def _build_moc_intelligence_graph(repository_root: str | Path) -> dict[str, Any]
     for stage_id, label, key, color, sources in stages:
         add_node("stage:" + stage_id, "moc_stage", label, {
             "stage": key, "color": color, "source_paths": sources,
+            "source_checks": [{"path": path, "exists": (root / path).exists()} for path in sources],
             "status": "architecture-declared",
         })
     add_node("orchestrator:moc", "moc_orchestrator", "Mộc Orchestrator", {
@@ -99,6 +105,9 @@ def _build_moc_intelligence_graph(repository_root: str | Path) -> dict[str, Any]
                      "catalog_declared": capability_id in declared_ids,
                      "catalog_source": declaration.get("source"),
                      "registry_source": "js/ai/capabilities/index.js",
+                     "implementation_module": imported_modules.get(capability_map.get(capability_id), ""),
+                     "implementation_exists": bool(imported_modules.get(capability_map.get(capability_id))) and
+                         (registry_path.parent / imported_modules[capability_map[capability_id]].removeprefix("./")).is_file(),
                      "status": "registered-in-canonical-runtime",
                  })
         add_edge("stage:core", capability_node, "registers_capability")
@@ -132,6 +141,7 @@ def _build_moc_intelligence_graph(repository_root: str | Path) -> dict[str, Any]
             "native_implementation": bool(moc.get("nativeImplementation")),
             "runtime_execution": moc.get("runtimeExecution"),
             "native_implementation_path": native_path,
+            "native_implementation_file_exists": bool(native_path) and (root / native_path).is_file(),
             "source_path": moc.get("sourcePath") or item.get("upstreamPath"),
             "license": item.get("license"),
         })
