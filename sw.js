@@ -36,12 +36,17 @@
 // =====================================================================
 // I. KHAI BÁO PHIÊN BẢN (BẮT BUỘC ĐỔI MỖI KHI SỬA CODE)
 // =====================================================================
-const CACHE_VERSION = 'v0.0.13';
+const CACHE_VERSION = 'v0.0.14';
 const PRECACHE_CONCURRENCY = 8;
 // These browser-runtime entry points are required even if a generated manifest
 // is stale or omits a nested module. Install must fail closed if any cannot cache.
 const CRITICAL_PRECACHE_ASSETS = Object.freeze([
     './index.html',
+    './graph3d.html',
+    './css/graph3d.css',
+    './js/graph3d.js',
+    './js/graph3d-ui.js',
+    './js/graph3d-moc-data.js',
     './js/config.js',
     './js/ai.js',
     './js/main.js',
@@ -179,7 +184,9 @@ const OFFLINE_HTML = `
 const FALLBACK_ASSETS = [
     './',
     './index.html',
+    './graph3d.html',
     './manifest.json',
+    './css/graph3d.css',
 
     // ---- CSS ----
     './css/variables.css',
@@ -199,6 +206,9 @@ const FALLBACK_ASSETS = [
     './js/audit.js',
     './js/ask-dao.js',
     './js/main.js',
+    './js/graph3d.js',
+    './js/graph3d-ui.js',
+    './js/graph3d-moc-data.js',
     './js/ai.js',
 
     // ---- JS AI (Core) ----
