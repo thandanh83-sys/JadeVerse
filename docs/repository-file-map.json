@@ -29,13 +29,13 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 785,
+    "fileCount": 787,
     "directoryCount": 107,
-    "referenceEdgeCount": 2298,
+    "referenceEdgeCount": 2300,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
-      "application-code": 110,
+      "application-code": 112,
       "assets": 12,
       "automation": 13,
       "build-and-validation-tools": 15,
@@ -48,7 +48,7 @@
       "tests": 136
     },
     "filesByMocRole": {
-      "application-organ": 7,
+      "application-organ": 9,
       "architectural-memory": 29,
       "capability-registry": 1,
       "central-intelligence": 1,
@@ -70,7 +70,7 @@
       "verification": 136,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 785
+    "filesWithMocFootprint": 787
   },
   "directories": [
     {
@@ -1745,7 +1745,7 @@
       },
       "format": "json",
       "bytes": 37117,
-      "sha256": "ac463db0a0876c08f535053859c7926040927b75634603b04d0965f863df8f69"
+      "sha256": "60e124477c15f00165ce2034340079b41ce400095d8eee58c9babad9706f24cc"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1828,8 +1828,8 @@
         "runtime": "data"
       },
       "format": "json",
-      "bytes": 26382,
-      "sha256": "67f23130402c03ff0786a753930ccf0b93f73eeac06c9ed172145015330b8a1b"
+      "bytes": 26431,
+      "sha256": "89fa0ec7e059cfb53bd57e0da84e7568ea6d8a9fc32516d0c1c625164fa7d219"
     },
     {
       "id": "file:./data/manifests/system-map.json",
@@ -8481,6 +8481,34 @@
       "format": "js",
       "bytes": 16161,
       "sha256": "637dbc5cbaa0f77a4d88cdf6e6f1712d5487ee76180ad067641a64ad469534d6"
+    },
+    {
+      "id": "file:./js/graph3d-ui.js",
+      "path": "./js/graph3d-ui.js",
+      "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "application-organ",
+        "relation": "web-interface-or-service-coordinated-by-moc",
+        "runtime": "active"
+      },
+      "format": "js",
+      "bytes": 9350,
+      "sha256": "105828d5022ad912db4d70e6b0f28d470394eb20d9d17cc9c1d81933aaf031f0"
+    },
+    {
+      "id": "file:./js/graph3d.js",
+      "path": "./js/graph3d.js",
+      "category": "application-code",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "application-organ",
+        "relation": "web-interface-or-service-coordinated-by-moc",
+        "runtime": "active"
+      },
+      "format": "js",
+      "bytes": 39750,
+      "sha256": "c37a7c4b9c0eb2424dbd7e17e21b807b7f286c3b4d0803907db96ab529045bba"
     },
     {
       "id": "file:./js/main.js",
@@ -23543,6 +23571,18 @@
       "to": "file:./js/ai/capabilities/index.js",
       "relation": "module-import",
       "specifier": "./ai/capabilities/index.js"
+    },
+    {
+      "from": "file:./js/graph3d.js",
+      "to": "file:./js/graph3d-moc-data.js",
+      "relation": "module-import",
+      "specifier": "./graph3d-moc-data.js"
+    },
+    {
+      "from": "file:./js/graph3d.js",
+      "to": "file:./js/graph3d-ui.js",
+      "relation": "module-import",
+      "specifier": "./graph3d-ui.js"
     },
     {
       "from": "file:./js/main.js",
