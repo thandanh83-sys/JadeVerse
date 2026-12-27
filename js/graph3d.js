@@ -791,9 +791,11 @@ async function boot() {
             (node, x, y) => window.mocGraphUI?.showHover(node, x, y),
             state => window.mocGraphUI?.showSimulation(state)
         );
-        window.mocGraphViewer = viewer;
-        window.mocGraphUI = mountGraphUI(viewer, data);
+        const ui = mountGraphUI(viewer, data);
         viewer.setMode('files', data.files);
+        ui.setData(data);
+        window.mocGraphUI = ui;
+        window.mocGraphViewer = viewer;
         loading.hidden = true;
         document.getElementById('graph-stats').textContent =
             data.files.stats.files.toLocaleString('vi-VN') + ' tệp · ' +
@@ -801,7 +803,6 @@ async function boot() {
         document.getElementById('mode-files-count').textContent = data.files.stats.files.toLocaleString('vi-VN');
         document.getElementById('mode-moc-count').textContent =
             data.moc.stats.capabilities + ' năng lực · ' + data.moc.stats.skills + ' kỹ năng';
-        window.mocGraphUI.setData(data);
     } catch (error) {
         loading.hidden = true;
         status.hidden = false;
