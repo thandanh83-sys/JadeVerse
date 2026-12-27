@@ -160,7 +160,7 @@ class MocBody:
                 "runtime_boundary": "Browser/PWA and Python remain separate adapters; loopback bridge is explicit opt-in.",
             },
         }
-        critical = ("head", "torso", "senses", "left_arm", "left_leg", "right_leg", "hands", "skin")
+        critical = ("head", "torso", "senses", "left_arm", "right_arm", "left_leg", "right_leg", "hands", "organs", "skin")
         state = "integrated" if all(regions[name]["status"] == "wired" for name in critical) else "degraded"
         return {
             "version": self.VERSION,
