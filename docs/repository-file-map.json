@@ -29,7 +29,7 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 792,
+    "fileCount": 793,
     "directoryCount": 107,
     "referenceEdgeCount": 2319,
     "unresolvedStaticReferenceCount": 0,
@@ -45,7 +45,7 @@
       "native-model-runtime": 11,
       "root-or-configuration": 92,
       "styles": 7,
-      "tests": 138
+      "tests": 139
     },
     "filesByMocRole": {
       "application-organ": 9,
@@ -67,10 +67,10 @@
       "shared-capability-semantics": 1,
       "system-configuration": 90,
       "system-maintenance": 15,
-      "verification": 138,
+      "verification": 139,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 792
+    "filesWithMocFootprint": 793
   },
   "directories": [
     {
@@ -8941,8 +8941,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 58947,
-      "sha256": "6c7d4a4e8e411702b3f381f61a1d2badef0ee0fdae13a6ac9b041b55b784760a"
+      "bytes": 59189,
+      "sha256": "8007ef6453b3412a2c1d90d9853693ff8a71650cee59f987c87d609c1321fe68"
     },
     {
       "id": "file:./moc/agent/algorithm_catalog.py",
@@ -11309,6 +11309,20 @@
       "format": "py",
       "bytes": 10088,
       "sha256": "dfce9545c92dc31bbb7486dfa3916c88d24bfd8ae85080a524457a0d0c01124b"
+    },
+    {
+      "id": "file:./tests/test_moc_body_system.py",
+      "path": "./tests/test_moc_body_system.py",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 2959,
+      "sha256": "f207a8fa0c1f6857cadd62e4f62d39fa78ee2f3b59e0970edc5dcee8d8296e78"
     },
     {
       "id": "file:./tests/test_moc_brain.py",
