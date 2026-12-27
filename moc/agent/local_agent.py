@@ -2446,7 +2446,7 @@ class MocLocalAgent:
             }
             else ["lifelong"]
         )
-        graph_activation = self.body.navigate(
+        graph_activation = self.body.navigate_knowledge(
             query, limit=5, max_hops=2, domains=graph_domains,
         )
         store_graph_activation = self.body.follow_curriculum(
@@ -3028,7 +3028,7 @@ class MocLocalAgent:
                 input_request["retrieval_query"], intent, max_evidence=8
             )
             input_request["cognitive_plan"] = cognitive_plan
-            graph_activation = self.body.navigate(
+            graph_activation = self.body.navigate_knowledge(
                 input_request["retrieval_query"], limit=5, max_hops=2,
                 domains=["literature"],
             )

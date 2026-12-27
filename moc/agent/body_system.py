@@ -116,8 +116,9 @@ class MocBody:
         sync = self.ensure_repository_graph_current()
         graph = self.system_graph.summary()
         inventory = graph["body_inventory"]
+        source_maps_current = sync.get("status") in {"current", "rebuilt"}
         integrated = (
-            sync.get("status") in {"current", "rebuilt"}
+            source_maps_current
             and inventory["tracked_files"] > 0
             and graph["node_count"] > 0
             and graph["edge_count"] > 0
@@ -162,5 +163,5 @@ class MocBody:
                 "conversation_memory_is_not_source_evidence": True,
                 "external_ai_inference": False,
             },
-            "sync": sync,
+            "source_maps_current": source_maps_current,
         }
