@@ -131,6 +131,15 @@ class CognitiveOrchestratorTests(unittest.TestCase):
         self.assertFalse(manifest["model_weights"])
         self.assertFalse(manifest["external_inference"])
         self.assertEqual(manifest["authority"]["literary_content_and_ranking"], "store_v1.2")
+        self.assertEqual(manifest["authority"]["literary_content_and_ranking"], "current_retrieval_adapter")
+        self.assertEqual(
+            manifest["components"]["deduction_and_exact_calculation"],
+            "cognitive_algorithms.run_cognitive_pipeline",
+        )
+        self.assertIn(
+            "retrieval_adapter_is_replaceable_and_not_a_core_boundary",
+            manifest["invariants"],
+        )
         self.assertEqual(manifest["authority"]["semantic_entailment"], "not_proven")
         self.assertIn("one_dispatch_owner", manifest["invariants"])
 
