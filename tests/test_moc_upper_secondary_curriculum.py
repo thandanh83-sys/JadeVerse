@@ -66,7 +66,7 @@ class UpperSecondaryCurriculumTests(unittest.TestCase):
 
     def test_valid_study_plan_requires_four_selected_subjects_and_three_clusters(self):
         result = self.engine.validate_study_plan(
-            ["physics", "chemistry", "mathematics", "informatics"],
+            ["physics", "chemistry", "geography", "informatics"],
             ["literature", "mathematics", "physics"],
         )
         self.assertTrue(result["valid"])
