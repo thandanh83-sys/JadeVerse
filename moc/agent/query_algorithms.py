@@ -23,7 +23,7 @@ class QueryPlan:
 
 
 def extract_exact_phrases(query: str) -> tuple[str, ...]:
-    return tuple(next(group for group in match if group is not None) for match in _QUOTED.findall(str(query)))
+    return tuple(next(group for group in match if group) for match in _QUOTED.findall(str(query)))
 
 
 def classify_query_shape(query: str) -> str:
