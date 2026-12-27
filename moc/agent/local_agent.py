@@ -2158,7 +2158,8 @@ class MocLocalAgent:
         self.cognitive_reasoner = MocCognitiveReasoner(self.store.db)
         self.cognition = CognitiveOrchestrator(
             graph=self.cognitive_graph, reasoner=self.cognitive_reasoner,
-            developmental=self.developmental, speech=self.speech_development,
+            developmental=self.developmental, development_ledger=self.development,
+            education_router=self.education_router, speech=self.speech_development,
             language_tutor=self.language_tutor,
         )
         self._cognitive_graph_ready = self.cognitive_graph.summary()["node_count"] > 0
@@ -2640,7 +2641,7 @@ class MocLocalAgent:
             claim_validation=claim_validation,
             source_conflicts=source_conflicts,
         )
-        self.developmental.record_cognitive_cycle(
+        self.cognition.record_developmental_cycle(
             developmental_cognition.get("experience_signature", {}),
             developmental_cognition.get("decision", "unknown"),
             developmental_cognition.get("cycles_completed", 0),
@@ -2794,9 +2795,9 @@ class MocLocalAgent:
         perception_frame = self.cognition.perceive(original_query)
         memory_snapshot = self.cognition.memory_snapshot(self.store)
         learning_snapshot = self.cognition.learning_audit(self.store)
-        development_snapshot = self.development.report()
-        developmental_snapshot = self.developmental.audit()
-        personality_profile = self.developmental.personality()
+        development_snapshot = self.cognition.development_snapshot()
+        developmental_snapshot = self.cognition.developmental_audit()
+        personality_profile = self.cognition.personality_profile()
         semantic_frame: dict[str, Any] = {}
         discourse_plan: dict[str, Any] = {}
         curiosity_state: dict[str, Any] = {}
@@ -2805,7 +2806,7 @@ class MocLocalAgent:
         if not query:
             raise ValueError("Câu hỏi không được để trống")
         query_inspection = self.untrusted_content_scanner.inspect(query)
-        education_route = None if query_inspection.suspicious else self.education_router.resolve(query)
+        education_route = None if query_inspection.suspicious else self.cognition.resolve_education(query)
         if query_inspection.suspicious:
             self.store.record_security_event(
                 "suspicious_user_input", "user-query", query_inspection.digest,
@@ -3121,7 +3122,7 @@ class MocLocalAgent:
             reflection=reflection, evidence_validation=evidence_validation,
             claim_validation=claim_validation, source_conflicts=source_conflicts,
         )
-        self.developmental.record_cognitive_cycle(
+        self.cognition.record_developmental_cycle(
             developmental_cognition.get("experience_signature", {}),
             developmental_cognition.get("decision", "unknown"),
             developmental_cognition.get("cycles_completed", 0),
@@ -3155,7 +3156,7 @@ class MocLocalAgent:
             "developmental_system": developmental_snapshot,
             "personality_profile": personality_profile,
             "learning_state": {"language": self.language_tutor.profile(), "speech": self.speech_development.profile(), "learning_is_literary_evidence": False},
-            "research_plan": self.developmental.research_plan(curiosity_state, result.evidence_ids),
+            "research_plan": self.cognition.research_plan(curiosity_state, result.evidence_ids),
             "self_model": {**self.cognition.self_model(), "speech_profile": self.speech_development.profile()},
             "metacognition": reflection,
             "cognitive_cycle": self.cognition.cycle_trace(
@@ -3222,7 +3223,7 @@ class MocLocalAgent:
         result.attestation_contract = attestation.to_contract()
         result.verified = True
         result.turn_id = self.store.remember_turn(query, result)
-        self.developmental.record_turn(query, result.intent, reflection.get('status', 'unknown'), result.evidence_ids, result.turn_id)
+        self.cognition.record_turn(query, result.intent, reflection.get('status', 'unknown'), result.evidence_ids, result.turn_id)
         self.cognitive_graph.sync_latest_episode()
         return result
 
