@@ -197,6 +197,18 @@ class CognitiveOrchestrator:
     def self_model() -> dict[str, Any]:
         return SelfModel.describe()
 
+    def rebuild_graph(self, curriculum: Any = None) -> dict[str, Any]:
+        return self.graph.rebuild(curriculum)
+
+    def graph_snapshot_current(self) -> bool:
+        return bool(self.graph.is_store_snapshot_current())
+
+    def graph_summary(self) -> dict[str, Any]:
+        return self.graph.summary()
+
+    def export_graph(self, destination: str) -> dict[str, Any]:
+        return self.graph.export(destination)
+
     def retrieve_graph(self, query: str, **kwargs: Any) -> dict[str, Any]:
         return self.graph.retrieve_subgraph(query, **kwargs)
 
