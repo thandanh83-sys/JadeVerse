@@ -214,3 +214,24 @@ Kiểm thử CLI:
 python -m unittest discover -s tests -p "test_moc_cli.py" -v
 python -m unittest discover -s tests -p "test_moc_vietnamese_writing*.py" -v
 ```
+
+
+## System Graph — toàn bộ cấu trúc JadeVerse cho Mộc
+
+System Graph là đồ thị kiến trúc riêng, không thay thế Typed Graph văn học và không sửa `store.py v1.2-FINAL-MASTER`. Nó đọc ba nguồn đã được kiểm soát: `docs/repository-file-map.json`, `data/manifests/system-map.json` và `data/ai/capability-catalog.json`.
+
+Nút gồm: system, git_branch (snapshot nhánh đang checkout), subsystem, directory, file, data_file, capability, data_record và unresolved_reference. Cạnh gồm: contains_snapshot, has_subsystem, contains_directory, contains_file, implemented_by, static_reference, declares_capability, contains_data_file, contains_record, stored_in, data_relation và has_unresolved_reference.
+
+Các tham chiếu tĩnh và quan hệ dữ liệu được nhập đúng theo map nguồn. Các tham chiếu chưa xử lý được giữ thành nút unresolved; không tự nối, không tự xác minh và không biến metadata năng lực thành bằng chứng runtime. Đồ thị nằm trong các bảng `moc_system_graph_*`, tách khỏi `knowledge`, `relations`, `graph_nodes` và `graph_edges`.
+
+Chạy tại thư mục gốc repository:
+
+```powershell
+python -m moc.agent --system-graph-rebuild --repository-root .
+python -m moc.agent --system-graph-summary
+python -m moc.agent --system-graph-export reports/moc-system-graph.json
+python -m moc.agent --system-graph-export-nodes reports/moc-system-graph-nodes.json
+python -m moc.agent --system-graph-export-edges reports/moc-system-graph-edges.json
+```
+
+Đồ thị phản ánh snapshot của nhánh đang checkout. Bản đồ phải được cập nhật trước bằng `python tools/build_repository_map.py` và `python tools/build_data_map.py` khi cấu trúc hoặc dữ liệu thay đổi.

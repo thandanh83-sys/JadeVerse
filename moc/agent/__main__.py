@@ -109,6 +109,16 @@ def main() -> int:
                         help="Xuất danh sách cạnh Graph dạng JSON UTF-8, kèm trạng thái xác minh")
     parser.add_argument("--graph-export-unverified", type=Path,
                         help="Xuất toàn bộ cạnh Graph chưa xác minh thành JSON để duyệt thủ công; không thay đổi trạng thái cạnh")
+    parser.add_argument("--system-graph-rebuild", action="store_true",
+                        help="Dựng đồ thị toàn hệ thống từ repository-file-map, system-map và capability catalog; tách khỏi Store văn học")
+    parser.add_argument("--system-graph-summary", action="store_true",
+                        help="Thống kê đồ thị file, subsystem, năng lực và dữ liệu của Mộc")
+    parser.add_argument("--system-graph-export", type=Path,
+                        help="Xuất toàn bộ đồ thị hệ thống dạng JSON UTF-8")
+    parser.add_argument("--system-graph-export-nodes", type=Path,
+                        help="Xuất các nút đồ thị hệ thống dạng JSON UTF-8")
+    parser.add_argument("--system-graph-export-edges", type=Path,
+                        help="Xuất các cạnh đồ thị hệ thống dạng JSON UTF-8")
     parser.add_argument("--feedback-audit", action="store_true", help="Báo cáo vòng đời feedback, không hiển thị ghi chú")
     parser.add_argument("--source-conflict-audit", action="store_true",
                         help="Quét xung đột tác giả trên toàn bộ kho văn học; chỉ báo cáo, không tự giải quyết")
@@ -233,7 +243,12 @@ def main() -> int:
             or args.growth_report or args.growth_plan or args.growth_review
             or args.graph_rebuild or args.graph_summary or args.graph_audit
             or args.graph_export_nodes is not None or args.graph_export_edges is not None
-            or args.graph_export_unverified is not None or args.feedback_audit
+            or args.graph_export_unverified is not None
+            or args.system_graph_rebuild or args.system_graph_summary
+            or args.system_graph_export is not None
+            or args.system_graph_export_nodes is not None
+            or args.system_graph_export_edges is not None
+            or args.feedback_audit
             or args.source_conflict_audit or args.serve
         )
         if not explicit_action and Path(args.data_root).is_dir():
@@ -495,6 +510,20 @@ def main() -> int:
                 "review_queue_count": len(queue),
                 "policy": "read_only_export_no_automatic_verification",
             }, ensure_ascii=False, indent=2))
+        if args.system_graph_rebuild:
+            print(json.dumps(agent.rebuild_system_graph(args.repository_root),
+                             ensure_ascii=False, indent=2))
+        if args.system_graph_summary:
+            print(json.dumps(agent.system_graph_summary(), ensure_ascii=False, indent=2))
+        if args.system_graph_export is not None:
+            print(json.dumps(agent.export_system_graph(args.system_graph_export, "all"),
+                             ensure_ascii=False, indent=2))
+        if args.system_graph_export_nodes is not None:
+            print(json.dumps(agent.export_system_graph(args.system_graph_export_nodes, "nodes"),
+                             ensure_ascii=False, indent=2))
+        if args.system_graph_export_edges is not None:
+            print(json.dumps(agent.export_system_graph(args.system_graph_export_edges, "edges"),
+                             ensure_ascii=False, indent=2))
         if args.feedback_audit:
             print(json.dumps(agent.store.feedback_audit_report(), ensure_ascii=False, indent=2))
         if args.source_conflict_audit:
@@ -502,6 +531,10 @@ def main() -> int:
         if (args.reflect_repository or args.graph_rebuild or args.graph_summary or args.graph_audit
                 or args.graph_export_nodes is not None or args.graph_export_edges is not None
                 or args.graph_export_unverified is not None
+                or args.system_graph_rebuild or args.system_graph_summary
+                or args.system_graph_export is not None
+                or args.system_graph_export_nodes is not None
+                or args.system_graph_export_edges is not None
                 or args.feedback_audit or args.source_conflict_audit
                 or args.preschool_profile or args.preschool_stages or args.preschool_areas
                 or args.preschool_lessons or args.preschool_lesson or args.preschool_check
