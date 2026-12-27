@@ -82,7 +82,8 @@ test('Mộc intelligence graph keeps six stages, runtime capabilities, skill pac
         getCapabilityInfo: id => ({ name: 'Capability ' + id, description: 'Native handler ' + id, methods: { run: 'run' } }),
         catalog: { currentNgocThanhCapabilities: catalogIds.map(id => ({ id, source: 'catalog.js' })) },
         skillIndex: { skills },
-        securitySkillIds
+        securitySkillIds,
+        repositoryPaths: skills.map(item => item.moc.nativeImplementationPath)
     });
 
     assert.equal(graph.stats.stages, 6);
@@ -93,6 +94,9 @@ test('Mộc intelligence graph keeps six stages, runtime capabilities, skill pac
     assert.equal(graph.nodes.filter(node => node.type === 'moc_orchestrator').length, 1);
     assert.equal(graph.nodes.filter(node => node.type === 'moc_skill').length, 91);
     assert.equal(graph.nodes.filter(node => node.type === 'moc_security_skill').length, 6);
+    assert.ok(graph.nodes.filter(node => node.type === 'moc_skill').every(
+        node => node.properties.nativeImplementationFileExists
+    ));
     const outsideCatalog = graph.nodes.filter(node => node.type === 'moc_capability' && !node.properties.catalogDeclared);
     assert.equal(outsideCatalog.length, 3);
     assert.ok(graph.edges.some(edge => edge.from === 'capability:fortune' && edge.to === 'stage:skills'));
