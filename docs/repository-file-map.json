@@ -29,7 +29,7 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 731,
+    "fileCount": 732,
     "directoryCount": 107,
     "referenceEdgeCount": 2237,
     "unresolvedStaticReferenceCount": 0,
@@ -45,7 +45,7 @@
       "native-model-runtime": 11,
       "root-or-configuration": 62,
       "styles": 6,
-      "tests": 115
+      "tests": 116
     },
     "filesByMocRole": {
       "application-organ": 6,
@@ -67,10 +67,10 @@
       "shared-capability-semantics": 1,
       "system-configuration": 60,
       "system-maintenance": 14,
-      "verification": 115,
+      "verification": 116,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 731
+    "filesWithMocFootprint": 732
   },
   "directories": [
     {
@@ -10931,6 +10931,20 @@
       "format": "py",
       "bytes": 6533,
       "sha256": "51232c83a51b004a0cf90d852da27c2ff1851f71e9ad98ba61a517498a73be08"
+    },
+    {
+      "id": "file:./tests/test_moc_lower_secondary_curriculum.py",
+      "path": "./tests/test_moc_lower_secondary_curriculum.py",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 5084,
+      "sha256": "325398003f4013ad6d0f22d5afec7b45b0dbb863ea6aee810e38502f4068847f"
     },
     {
       "id": "file:./tests/test_moc_preschool_curriculum.py",
