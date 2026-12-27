@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 753,
     "directoryCount": 107,
-    "referenceEdgeCount": 2260,
+    "referenceEdgeCount": 2261,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -8773,8 +8773,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 34986,
-      "sha256": "141cd92e768ecd6248fe4b11184de2792760bd0f2349ce7e22902bd949624ddd"
+      "bytes": 36545,
+      "sha256": "e0e9c0d3df4ed207dc441d3ed7ff04669cd94cb95099b9c661aa418305d784d1"
     },
     {
       "id": "file:./moc/agent/REVIEW_PROTOCOL.md",
@@ -10915,8 +10915,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 7480,
-      "sha256": "9e2d5db7689e2d2b07b077006779a1dc009e5fd90ce005642b31e8edb8ac7811"
+      "bytes": 10383,
+      "sha256": "485ab6e083a970909e5b682cee88bf102e7bd20dd29d5e0239e7fd948fbf2469"
     },
     {
       "id": "file:./tests/test_moc_cognitive_reasoning.py",
@@ -23509,6 +23509,12 @@
       "to": "file:./js/ai/moc-style.js",
       "relation": "markdown-code-path",
       "specifier": "js/ai/moc-style.js"
+    },
+    {
+      "from": "file:./moc/agent/README.md",
+      "to": "file:./tests/test_moc_cognitive_graph.py",
+      "relation": "markdown-code-path",
+      "specifier": "tests/test_moc_cognitive_graph.py"
     },
     {
       "from": "file:./moc/agent/README.md",
