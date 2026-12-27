@@ -29,6 +29,7 @@ def _clean_expression(value: str) -> str:
         (r"\bcong\b", "+"),
         (r"\btru\b", "-"),
         (r"\bmu\b", "**"),
+        (r"\^", "**"),
         (r"[×·]", "*"),
         (r"÷", "/"),
         (r"−", "-"),
