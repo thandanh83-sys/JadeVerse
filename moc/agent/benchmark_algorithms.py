@@ -10,7 +10,7 @@ from .probabilistic_algorithms import _probability
 def precision_at_k(ranked: Sequence[str], relevant: set[str], k: int) -> float:
     if k <= 0:
         raise ValueError("k must be positive")
-    selected = list(ranked[:k])
+    selected = list(dict.fromkeys(ranked))[:k]
     return sum(item in relevant for item in selected) / k
 
 
@@ -19,7 +19,8 @@ def recall_at_k(ranked: Sequence[str], relevant: set[str], k: int) -> float:
         raise ValueError("k must be positive")
     if not relevant:
         return 0.0
-    return sum(item in relevant for item in ranked[:k]) / len(relevant)
+    selected = list(dict.fromkeys(ranked))[:k]
+    return sum(item in relevant for item in selected) / len(relevant)
 
 
 def reciprocal_rank(ranked: Sequence[str], relevant: set[str]) -> float:
@@ -37,7 +38,8 @@ def ndcg_at_k(ranked: Sequence[str], relevance: dict[str, float], k: int) -> flo
         if not math.isfinite(value) or value < 0:
             raise ValueError("relevance grades must be finite and non-negative")
         return (2.0 ** value - 1.0) / math.log2(index + 2)
-    dcg = sum(gain(item, index) for index, item in enumerate(ranked[:k]))
+    selected = list(dict.fromkeys(ranked))[:k]
+    dcg = sum(gain(item, index) for index, item in enumerate(selected))
     ideal = sorted((float(v) for v in relevance.values()), reverse=True)[:k]
     idcg = sum((2.0 ** value - 1.0) / math.log2(index + 2)
                for index, value in enumerate(ideal))

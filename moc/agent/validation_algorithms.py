@@ -53,6 +53,7 @@ def validate_relative_source_path(path: str) -> bool:
         bool(value)
         and value not in {".", "./"}
         and not parsed.is_absolute()
+        and not (len(value) >= 2 and value[1] == ":")
         and ".." not in parsed.parts
         and "\x00" not in value
     )
