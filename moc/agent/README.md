@@ -262,5 +262,5 @@ Tương tác: kéo nền để xoay không gian, lăn chuột để phóng to/th
 Bộ dựng 3D chỉ đọc System Graph; không sửa Store v1.2-FINAL-MASTER, không thay đổi trạng thái xác minh của Typed Graph văn học và không tự biến tham chiếu chưa xử lý thành quan hệ đã xác minh. Kiểm thử:
 
 ```powershell
-python -m unittest tests.test_moc_system_graph_3d -v
+python -m unittest discover -s tests -p "test_moc_system_graph_3d.py" -v
 ```
