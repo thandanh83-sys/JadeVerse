@@ -1632,8 +1632,8 @@
         "runtime": "presentation"
       },
       "format": "css",
-      "bytes": 24309,
-      "sha256": "b2d066525c8bdd992b803b7e31a3b1e114d3cb6aa3549fb0cd9fb281dfbf73fd"
+      "bytes": 24336,
+      "sha256": "2899ee1260eacd2d3ed00c14309a4caa3d44d2444db8b7ad8346e34f6560eaf5"
     },
     {
       "id": "file:./css/graph3d.css",

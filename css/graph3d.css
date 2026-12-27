@@ -78,7 +78,8 @@ button,a{-webkit-tap-highlight-color:transparent}
 .graph-hover strong,.graph-hover small{display:block;overflow-wrap:anywhere}
 .graph-hover strong{font-size:11px;color:#eafffb}
 .graph-hover small{margin-top:3px;color:#7ea79c;font:9px ui-monospace,SFMono-Regular,Consolas,monospace}
-.sim-dock{position:absolute;left:16px;right:16px;bottom:14px;z-index:4;padding:12px 14px 10px;border:1px solid rgba(112,214,194,.28);border-radius:13px;background:rgba(4,17,20,.91);box-shadow:0 12px 36px #0009;backdrop-filter:blur(18px)}
+.sim-dock{position:absolute;left:16px;right:16px;bottom:14px;z-index:4;padding:12px 14px 10px;border:1px solid rgba(112,214,194,.28);border-radius:13px;background:rgba(4,17,20,.91);box-shadow:0 12px 36px #0009;backdrop-filter:blur(18px);pointer-events:none}
+.sim-dock button,.sim-dock select{pointer-events:auto}
 .sim-dock-head{display:flex;align-items:center;justify-content:space-between;gap:14px}
 .sim-dock-head strong{display:block;margin-top:3px;font-size:12px}
 .dock-collapse{padding:6px 9px;font-size:10px}
