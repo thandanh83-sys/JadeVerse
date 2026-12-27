@@ -7,7 +7,7 @@
   },
   "architecture": {
     "policy": "single-orchestrator-native-capabilities",
-    "runtime": "js/ai/moc-master.js + moc/agent/local_agent.py",
+    "runtime": "moc/agent/local_agent.py",
     "capabilityRegistry": "js/ai/capabilities/index.js",
     "core": "js/runtime/moc-core.js",
     "retrieval": "js/runtime/rag-engine.js",
@@ -83,6 +83,12 @@
       "policy": "one-logical-identity-two-deterministic-execution-adapters",
       "storeAuthority": "moc/agent/store.py:v1.2-FINAL-MASTER",
       "graphAuthority": "bounded-verified-context-only"
+    },
+    "runtimeAdapters": {
+      "python": "moc/agent/local_agent.py",
+      "pythonCognitiveDispatch": "moc/agent/cognitive_orchestrator.py",
+      "browser": "js/ai/moc-master.js",
+      "browserRag": "js/runtime/rag-engine.js"
     }
   },
   "importedRegistries": {
