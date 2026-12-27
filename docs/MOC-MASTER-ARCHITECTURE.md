@@ -121,3 +121,14 @@ Recommended event names: request.accepted, retrieval.started, retrieval.complete
 - The HMAC key is process-local. The public attestation exposes a signature but omits nonce, request identifier and context digest. Durable verification requires explicit key management and verifier semantics.
 - CI emits an observational architecture audit for cyclomatic complexity, statically resolved coupling and source-pattern review. This is not full SAST/DAST, penetration testing or proof of ISO/NASA/OWASP conformity.
 - DAST against a deployed target, independent security review, session lifecycle management, complete input-contract transport and a production process supervisor remain separate deliverables.
+
+
+## 3. Unified deterministic cognitive dispatch
+
+`moc/agent/cognitive_orchestrator.py` is the single dispatch boundary for the existing deterministic cognitive components. `MocLocalAgent` remains the authenticated request/runtime boundary and delegates the central cognitive stages through this orchestrator. Specialized engines remain independently testable implementation components; they are not separate agents or model identities.
+
+The orchestrator composes perception, semantic interpretation, episodic context, planning, evidence assessment, curiosity, metacognitive review, developmental-cycle tracing, brain-state policy and typed graph reasoning. It does not duplicate retrieval scoring or evidence validation.
+
+Authority boundaries remain explicit: Store v1.2 owns literary content and ranking; the education router and curricula own the educational lane; the cognitive graph supplies bounded relationship context; conversation memory is context only. Graph activation cannot add evidence or alter Store ranking. Semantic entailment remains unproven. The orchestrator is deterministic software composition, not biological consciousness or a generative model.
+
+Regression coverage is in `tests/test_moc_cognitive_orchestrator.py`.
