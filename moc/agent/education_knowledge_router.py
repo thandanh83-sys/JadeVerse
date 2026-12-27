@@ -241,10 +241,11 @@ def _normalise_unit(
 ) -> dict[str, Any]:
     item = dict(row)
     title = str(item.get("title") or item.get("name") or item.get("id") or "Học phần")
-    concepts = item.get("concepts") or item.get("topics") or item.get("strands") or []
-    outcomes = item.get("learning_outcomes") or item.get("outcomes") or []
-    example = str(item.get("example") or "")
-    practice = str(item.get("practice") or item.get("task") or "")
+    concepts = (item.get("concepts") or item.get("topics") or item.get("strands")
+                or item.get("objectives") or item.get("objective") or item.get("learning_objective") or [])
+    outcomes = item.get("learning_outcomes") or item.get("outcomes") or item.get("developmental_goals") or []
+    example = str(item.get("example") or item.get("demonstration") or item.get("illustration") or "")
+    practice = str(item.get("practice") or item.get("task") or item.get("activity") or item.get("activities") or "")
     digest_payload = json.dumps(item, ensure_ascii=False, sort_keys=True, default=str, separators=(",", ":"))
     digest = hashlib.sha256(digest_payload.encode("utf-8")).hexdigest()
     path = MODULES[source_key]
@@ -265,8 +266,8 @@ def _normalise_unit(
         "learning_outcomes": _text_values(outcomes),
         "example": example,
         "practice": practice,
-        "check": str(item.get("check") or ""),
-        "guide": str(item.get("guide") or item.get("explanation") or ""),
+        "check": str(item.get("check") or item.get("assessment") or item.get("reflection_prompt") or ""),
+        "guide": str(item.get("guide") or item.get("explanation") or item.get("caregiver_tip") or item.get("teacher_note") or ""),
         "assessment_policy": str(item.get("assessment_policy") or "human_review_required_no_automatic_mastery"),
         "source_path": path,
         "source_url": REPOSITORY_BASE + path,
