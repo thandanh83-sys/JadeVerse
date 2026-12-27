@@ -9375,8 +9375,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 56330,
-      "sha256": "f1edde9ec0a9ed474c2daae265160592cc4e15de7351cb9c227d60e9b12fa04d"
+      "bytes": 56425,
+      "sha256": "1849c7b9e5dc8cce550e2d6e1fce68d10574e0ab75e6163aadb84ae5fd8fe2ad"
     },
     {
       "id": "file:./moc/agent/upper_secondary_curriculum.py",
@@ -11167,8 +11167,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 8039,
-      "sha256": "dc204c560bde622c5a89fdc2bccc8c6f9203fcb1ed218f537ad9600cc5904255"
+      "bytes": 8050,
+      "sha256": "e12262ae0ceddd124119a69cea499f2ba65654e7e9990b208f0b39f1f0f446e8"
     },
     {
       "id": "file:./tests/test_moc_unresolved_reference_inventory.py",
