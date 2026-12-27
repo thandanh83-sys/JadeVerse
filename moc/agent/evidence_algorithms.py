@@ -88,3 +88,83 @@ def reciprocal_rank_fusion(rankings: Sequence[Sequence[str]], *,
             seen.add(item_id)
             scores[item_id] = scores.get(item_id, 0.0) + weight / (k + rank)
     return sorted(scores.items(), key=lambda item: (-item[1], item[0]))
+
+
+def assess_evidence_coverage(
+    claim_ids: Sequence[str], evidence_by_claim: Mapping[str, Sequence[str]]
+) -> dict[str, object]:
+    """Measure structural claim-to-evidence mapping, not semantic entailment."""
+    claims = tuple(dict.fromkeys(str(item) for item in claim_ids))
+    rows = []
+    for claim_id in claims:
+        evidence_ids = tuple(dict.fromkeys(
+            str(item) for item in evidence_by_claim.get(claim_id, ()) if str(item)
+        ))
+        rows.append({
+            "claim_id": claim_id,
+            "evidence_ids": evidence_ids,
+            "status": "mapped" if evidence_ids else "unmapped",
+        })
+    covered = sum(row["status"] == "mapped" for row in rows)
+    return {
+        "claim_count": len(rows),
+        "covered_claims": covered,
+        "uncovered_claims": len(rows) - covered,
+        "coverage_ratio": covered / len(rows) if rows else 0.0,
+        "claims": rows,
+        "semantic_entailment_verified": False,
+    }
+
+
+def detect_claim_polarity_conflicts(
+    observations: Iterable[Mapping[str, str]]
+) -> dict[str, object]:
+    """Detect explicit opposing claim labels and expose source-family dependence.
+
+    Each observation must provide claim_id, evidence_id, source_family and polarity
+    ('support' or 'refute'). This reports metadata conflicts only; it does not decide
+    which source is correct.
+    """
+    unique: dict[tuple[str, str], dict[str, str]] = {}
+    for raw in observations:
+        claim_id = str(raw.get("claim_id", "")).strip()
+        evidence_id = str(raw.get("evidence_id", "")).strip()
+        source_family = str(raw.get("source_family", "")).strip()
+        polarity = str(raw.get("polarity", "")).strip().lower()
+        if not claim_id or not evidence_id or not source_family:
+            raise ValueError("claim_id, evidence_id and source_family are required")
+        if polarity not in {"support", "refute"}:
+            raise ValueError("polarity must be 'support' or 'refute'")
+        unique.setdefault((claim_id, evidence_id), {
+            "claim_id": claim_id,
+            "evidence_id": evidence_id,
+            "source_family": source_family,
+            "polarity": polarity,
+        })
+    grouped: dict[str, list[dict[str, str]]] = {}
+    for item in unique.values():
+        grouped.setdefault(item["claim_id"], []).append(item)
+    conflicts = []
+    for claim_id in sorted(grouped):
+        rows = grouped[claim_id]
+        support = sorted({row["source_family"] for row in rows if row["polarity"] == "support"})
+        refute = sorted({row["source_family"] for row in rows if row["polarity"] == "refute"})
+        if support and refute:
+            independent_pairs = [
+                (left, right) for left in support for right in refute if left != right
+            ]
+            conflicts.append({
+                "claim_id": claim_id,
+                "support_source_families": support,
+                "refute_source_families": refute,
+                "independent_source_pairs": independent_pairs,
+                "independent_conflict": bool(independent_pairs),
+                "same_family_conflict": bool(set(support) & set(refute)),
+                "evidence_ids": sorted({row["evidence_id"] for row in rows}),
+            })
+    return {
+        "conflict_count": len(conflicts),
+        "independent_conflict_count": sum(item["independent_conflict"] for item in conflicts),
+        "conflicts": conflicts,
+        "truth_decided": False,
+    }
