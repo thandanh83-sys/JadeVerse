@@ -354,7 +354,20 @@ $('exportJson').addEventListener('click',()=>download('moc-system-graph.json','a
 $('exportPng').addEventListener('click',()=>{const a=document.createElement('a');a.download='moc-system-graph.png';a.href=canvas.toDataURL('image/png');a.click()});
 $('reset').addEventListener('click',()=>{yaw=.55;pitch=-.22;zoom=1;for(const n of nodes)n.p=n.base.slice();neighborsOnly=false;showEdges=true;filteredType='';filteredRelation='';$('typeFilter').value='';$('relationFilter').value='';$('neighbors').setAttribute('aria-pressed','false');$('neighbors').textContent='Nút lân cận';$('toggleEdges').setAttribute('aria-pressed','true');$('toggleEdges').textContent='Ẩn cạnh';select(null);draw()});
 function setMode(mode){stopSimulation();activeMode=mode;nodes=mode==='moc'?(DATA.intelligence?.nodes||[]):DATA.nodes;edges=mode==='moc'?(DATA.intelligence?.edges||[]):DATA.edges;nodeById=new Map(nodes.map(n=>[n.id,n]));seedPositions(nodes);selected=null;hovered=null;filteredType='';filteredRelation='';searchTerm='';$('search').value='';$('typeFilter').value='';$('relationFilter').value='';$('modeFiles').setAttribute('aria-pressed',String(mode==='files'));$('modeMoc').setAttribute('aria-pressed',String(mode==='moc'));$('simDock').hidden=mode!=='moc';$('hint').textContent=mode==='moc'?'Đồ thị năng lực: kéo để xoay · nhấp nút để xem nguồn và trạng thái':'Kéo nền: xoay · Lăn chuột: zoom · Kéo nút: di chuyển · Nhấp nút: xem chi tiết';updateStats();select(null);draw()}
-function setScenario(){const value=$('scenario').value;const capability=value==='fortune'?'fortune':value==='analysis'?'analysis':'literary-knowledge';const runtimeCapability=value==='literary-knowledge'?'knowledge':capability;const capNode='capability:'+runtimeCapability;
+function setScenario(){
+ const value=$('scenario').value;
+ const capability=value==='fortune'?'fortune':value==='analysis'?'analysis':'literary-knowledge';
+ const runtimeCapability=value==='literary-knowledge'?'knowledge':capability;
+ const capNode='capability:'+runtimeCapability;
+ const candidates=nodes.filter(n=>n.type==='moc_skill');
+ const wanted=value==='fortune'?/poetry|creative|writing|reflection/i:value==='analysis'?/research|analysis|literature/i:/research|knowledge|search/i;
+ const skill=candidates.find(n=>wanted.test((n.id+' '+n.label+' '+(n.properties?.description||''))));
+ const family=skill?nodes.find(n=>n.id==='skill-family:'+skill.properties.capability_family):null;
+ simulationPath=['stage:input','stage:router','orchestrator:moc','stage:rag','stage:core',capNode,'stage:skills',...(family?[family.id]:[]),...(skill?[skill.id]:[]),'stage:output'].filter(id=>nodeById.has(id));
+ simulationStep=0;simulationProgress=0;
+ $('simStatus').textContent='Kịch bản minh họa · chưa chạy request thật';
+ draw();
+}
 function stopSimulation(){simulationPlaying=false;if(simulationFrame)cancelAnimationFrame(simulationFrame);simulationFrame=0;$('simPlay').textContent='▶ Chạy mô phỏng'}
 function animateSimulation(){if(!simulationPlaying)return;const elapsed=performance.now()-simulationStartedAt;simulationProgress=Math.min(1,elapsed/SIM_DURATION);if(simulationProgress>=1){simulationProgress=0;simulationStep++;if(simulationStep>=simulationPath.length-1){stopSimulation();simulationStep=simulationPath.length-1;$('simStatus').textContent='Hoàn tất mô phỏng minh họa';draw();return}simulationStartedAt=performance.now()}draw();simulationFrame=requestAnimationFrame(animateSimulation)}
 $('modeFiles').addEventListener('click',()=>setMode('files'));$('modeMoc').addEventListener('click',()=>setMode('moc'));
