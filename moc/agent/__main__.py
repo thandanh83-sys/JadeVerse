@@ -76,6 +76,14 @@ def main() -> int:
     parser.add_argument("--university-track", help="ID hướng ngành đại học")
     parser.add_argument("--university-unit", metavar="UNIT_ID", help="Hiển thị một học phần đại học")
     parser.add_argument("--university-learning-path", action="store_true", help="Tạo lộ trình tham khảo bốn năm theo một hướng ngành")
+    parser.add_argument("--lifelong-knowledge-profile", action="store_true", help="Hiển thị bản đồ kiến thức bổ sung từ bập bẹ đến hết đại học")
+    parser.add_argument("--lifelong-knowledge-stages", action="store_true", help="Liệt kê 11 giai đoạn kiến thức")
+    parser.add_argument("--lifelong-knowledge-domains", action="store_true", help="Liệt kê 11 lĩnh vực kiến thức")
+    parser.add_argument("--lifelong-knowledge-units", action="store_true", help="Liệt kê học phần bổ sung, có thể lọc theo giai đoạn/lĩnh vực")
+    parser.add_argument("--lifelong-knowledge-stage", help="ID giai đoạn kiến thức")
+    parser.add_argument("--lifelong-knowledge-domain", help="ID lĩnh vực kiến thức")
+    parser.add_argument("--lifelong-knowledge-unit", metavar="UNIT_ID", help="Hiển thị một học phần bổ sung")
+    parser.add_argument("--lifelong-knowledge-path", action="store_true", help="Tạo lộ trình theo một lĩnh vực từ bập bẹ đến đại học")
     parser.add_argument("--memory-audit", action="store_true", help="Kiểm toán bộ nhớ hội thoại local")
     parser.add_argument("--learning-audit", action="store_true", help="Kiểm toán học có kiểm soát từ feedback")
     parser.add_argument("--growth-report", action="store_true", help="Báo cáo lộ trình phát triển có người hướng dẫn duyệt")
@@ -147,6 +155,14 @@ def main() -> int:
         parser.error("--university-track chỉ dùng cùng --university-units hoặc --university-learning-path")
     if args.university_learning_path and not args.university_track:
         parser.error("--university-learning-path yêu cầu --university-track")
+    if (args.lifelong_knowledge_stage or args.lifelong_knowledge_domain) and not (
+        args.lifelong_knowledge_units or args.lifelong_knowledge_path
+    ):
+        parser.error("--lifelong-knowledge-stage/domain chỉ dùng cùng --lifelong-knowledge-units hoặc --lifelong-knowledge-path")
+    if args.lifelong_knowledge_path and not args.lifelong_knowledge_domain:
+        parser.error("--lifelong-knowledge-path yêu cầu --lifelong-knowledge-domain")
+    if args.lifelong_knowledge_path and args.lifelong_knowledge_stage:
+        parser.error("--lifelong-knowledge-path không dùng cùng --lifelong-knowledge-stage")
     if args.serve and not args.allowed_origin:
         parser.error("--serve yêu cầu ít nhất một --allowed-origin chính xác")
     if args.serve and args.host != "127.0.0.1":
@@ -194,6 +210,9 @@ def main() -> int:
             or args.upper_secondary_unit or args.upper_secondary_plan
             or args.university_profile or args.university_years or args.university_tracks
             or args.university_units or args.university_unit or args.university_learning_path
+            or args.lifelong_knowledge_profile or args.lifelong_knowledge_stages
+            or args.lifelong_knowledge_domains or args.lifelong_knowledge_units
+            or args.lifelong_knowledge_unit or args.lifelong_knowledge_path
             or args.self_model or args.memory_audit or args.learning_audit
             or args.growth_report or args.growth_plan or args.growth_review
             or args.graph_audit or args.graph_export_unverified is not None or args.feedback_audit
@@ -319,6 +338,25 @@ def main() -> int:
             print(json.dumps(agent.speech_development.university_learning_path(
                 args.university_track
             ), ensure_ascii=False, indent=2))
+        if args.lifelong_knowledge_profile:
+            print(json.dumps(agent.speech_development.lifelong_knowledge_profile(), ensure_ascii=False, indent=2))
+        if args.lifelong_knowledge_stages:
+            print(json.dumps(agent.speech_development.lifelong_knowledge_stages(), ensure_ascii=False, indent=2))
+        if args.lifelong_knowledge_domains:
+            print(json.dumps(agent.speech_development.lifelong_knowledge_domains(), ensure_ascii=False, indent=2))
+        if args.lifelong_knowledge_units:
+            print(json.dumps(agent.speech_development.lifelong_knowledge_units(
+                stage=args.lifelong_knowledge_stage,
+                domain=args.lifelong_knowledge_domain,
+            ), ensure_ascii=False, indent=2))
+        if args.lifelong_knowledge_unit:
+            print(json.dumps(agent.speech_development.lifelong_knowledge_unit(
+                args.lifelong_knowledge_unit
+            ), ensure_ascii=False, indent=2))
+        if args.lifelong_knowledge_path:
+            print(json.dumps(agent.speech_development.lifelong_knowledge_path(
+                args.lifelong_knowledge_domain
+            ), ensure_ascii=False, indent=2))
         if args.memory_audit:
             print(json.dumps(agent.memory_audit_report(), ensure_ascii=False, indent=2))
         if args.learning_audit:
@@ -370,6 +408,9 @@ def main() -> int:
                 or args.upper_secondary_unit or args.upper_secondary_plan
                 or args.university_profile or args.university_years or args.university_tracks
                 or args.university_units or args.university_unit or args.university_learning_path
+                or args.lifelong_knowledge_profile or args.lifelong_knowledge_stages
+                or args.lifelong_knowledge_domains or args.lifelong_knowledge_units
+                or args.lifelong_knowledge_unit or args.lifelong_knowledge_path
                 or args.self_model or args.memory_audit or args.learning_audit
                 or args.growth_report or args.growth_plan or args.growth_review):
             return 0

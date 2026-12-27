@@ -162,6 +162,34 @@ class SpeechDevelopmentEngine:
     def university_learning_path(self, track: str) -> dict[str, Any]:
         return self._university_engine().learning_path(track)
 
+    def _lifelong_knowledge_engine(self) -> Any:
+        engine = getattr(self, "_lifelong_knowledge_curriculum", None)
+        if engine is None:
+            from .lifelong_knowledge_curriculum import LifelongKnowledgeCurriculum
+            engine = LifelongKnowledgeCurriculum()
+            self._lifelong_knowledge_curriculum = engine
+        return engine
+
+    def lifelong_knowledge_profile(self) -> dict[str, Any]:
+        return self._lifelong_knowledge_engine().profile()
+
+    def lifelong_knowledge_stages(self) -> list[dict[str, Any]]:
+        return self._lifelong_knowledge_engine().stages()
+
+    def lifelong_knowledge_domains(self) -> list[dict[str, Any]]:
+        return self._lifelong_knowledge_engine().domains()
+
+    def lifelong_knowledge_units(
+        self, stage: str | None = None, domain: str | None = None
+    ) -> list[dict[str, Any]]:
+        return self._lifelong_knowledge_engine().units(stage=stage, domain=domain)
+
+    def lifelong_knowledge_unit(self, unit_id: str) -> dict[str, Any]:
+        return self._lifelong_knowledge_engine().unit(unit_id)
+
+    def lifelong_knowledge_path(self, domain: str) -> dict[str, Any]:
+        return self._lifelong_knowledge_engine().learning_path(domain)
+
     def lower_secondary_profile(self) -> dict[str, Any]:
         return self.lower_secondary_curriculum.profile()
 
