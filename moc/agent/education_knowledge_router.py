@@ -64,7 +64,8 @@ _LITERAL_LITERATURE_CUES = (
 _INTERNAL_IMPLEMENTATION_CUES = (
     "moc duoc lap trinh", "moc duoc xay dung", "moc duoc tao ra",
     "moc hoat dong nhu the nao", "cach moc hoat dong", "cach tao ra moc",
-    "cach lap trinh moc", "moc duoc trien khai", "moc duoc cai dat",
+    "cach lap trinh moc", "moc su dung api", "moc co su dung api",
+    "moc duoc trien khai", "moc duoc cai dat",
     "ma nguon cua moc", "source code cua moc", "api noi bo cua moc",
     "kien truc noi bo cua moc", "cau truc repository jadeverse",
     "he thong noi bo cua moc", "runtime noi bo cua moc",
