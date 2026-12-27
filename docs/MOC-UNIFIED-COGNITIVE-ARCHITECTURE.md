@@ -25,7 +25,7 @@ These are execution adapters for one logical Mộc identity, not separate person
 1. **Perception and input interpretation** — `PerceptionEngine`, `SemanticUnderstanding`, validated `moc.input.v2`.
 2. **Context and memory** — `MemoryModel`; episodic context is metadata only, never literary evidence.
 3. **Planning** — `CognitiveCore` creates a bounded, deterministic operation plan.
-4. **Deduction and computation** — `reasoning_dispatch.dispatch_computation` recognizes explicit Vietnamese/English computation cues and routes supported expressions; `cognitive_algorithms.run_cognitive_pipeline` combines explicit-rule forward chaining, exact rational arithmetic, linear-equation solving and claim-to-evidence coverage checks. Results include method/provenance fields and explicit limits; it does not infer unstated premises or prove semantic entailment.
+4. **Deduction and computation** — `MocLocalAgent.ask` checks the untrusted-input gate, then routes explicit Vietnamese/English calculation requests through `CognitiveOrchestrator.dispatch_query` and `reasoning_dispatch.dispatch_computation` before literary retrieval. Supported expressions use exact rational arithmetic or one-variable linear solving; unsupported forms abstain. This computation lane carries no literary evidence. Separately, `cognitive_algorithms.run_cognitive_pipeline` combines explicit-rule forward chaining, exact rational arithmetic, linear-equation solving and claim-to-evidence coverage checks. Results include method/provenance fields and explicit limits; it does not infer unstated premises or prove semantic entailment.
 5. **Knowledge routing** — `EducationKnowledgeRouter` selects an educational curriculum lane when applicable; otherwise the literary request follows the Store lane.
 6. **Retrieval and graph context** — Store/unified retrieval selects candidates; the typed graph supplies bounded relationship context. Graph activation cannot add evidence or change Store ranking.
 7. **Evidence validation** — source identity, provenance, rights, completeness, lane isolation, claim mapping and source-conflict checks.
@@ -105,6 +105,7 @@ The files under `moc/native/om0/` contain a separate experimental native-model a
 
 The current integration is covered by:
 - `tests/test_moc_cognitive_orchestrator.py` — unified dispatch and authority contracts;
+- `tests/test_moc_reasoning_dispatch.py` and the computation cases in `tests/test_moc_local_agent.py` — explicit intent routing, exact arithmetic, linear equations and abstention;
 - `tests/test_moc_cognitive_graph.py` and `tests/test_moc_cognitive_reasoning.py` — graph scope and reasoning;
 - the full `tests/test_moc_*.py` suite — local agent, retrieval, security, curriculum and data integrity;
 - the Mộc Local Agent GitHub Actions workflow, which also performs full repository reflection and data/graph audits.
