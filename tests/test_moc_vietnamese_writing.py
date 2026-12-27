@@ -71,6 +71,32 @@ class VietnameseWritingEngineTests(unittest.TestCase):
         self.assertIn("possible_mojibake", [issue["code"] for issue in report["issues"]])
         self.assertNotIn("Tiáº¿ng", report["output_text"])
 
+    def test_single_high_confidence_vietnamese_mojibake_signature_blocks_output(self):
+        report = self.engine.prepare_output("Tiáº¿ng")
+        self.assertTrue(report["blocked"])
+        self.assertEqual(report["status"], "review_required")
+
+    def test_eight_orthography_lessons_cover_core_writing_skills(self):
+        lessons = self.engine.lessons()
+        self.assertEqual(len(lessons), 8)
+        self.assertEqual(len({lesson["id"] for lesson in lessons}), 8)
+        for lesson in lessons:
+            with self.subTest(lesson=lesson["id"]):
+                self.assertTrue(lesson["rules"])
+                self.assertTrue(lesson["examples"])
+                self.assertTrue(lesson["practice"])
+                self.assertTrue(lesson["check"])
+                self.assertTrue(lesson["answer"])
+
+    def test_individual_lesson_lookup_returns_a_defensive_copy(self):
+        lesson = self.engine.lesson("unicode-nfc-and-utf8")
+        self.assertIn("NFC", " ".join(lesson["rules"]))
+        lesson["rules"].append("mutation")
+        fresh = self.engine.lesson("unicode-nfc-and-utf8")
+        self.assertNotIn("mutation", fresh["rules"])
+        with self.assertRaisesRegex(ValueError, "LESSON_UNKNOWN"):
+            self.engine.lesson("not-a-lesson")
+
     def test_single_ambiguous_signature_is_only_a_warning(self):
         report = self.engine.inspect("Ví dụ một dấu hiệu đơn lẻ: Ã¡")
         self.assertFalse(report["needs_manual_review"])
