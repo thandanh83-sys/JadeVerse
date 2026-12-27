@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0-draft",
+  "version": "1.1.0",
   "status": "planned_not_populated",
   "benchmark_file": "tests/fixtures/moc-retrieval-1000.jsonl",
   "target_case_count": 1000,
@@ -55,7 +55,13 @@
     "acceptance",
     "review_status",
     "reviewed_at",
-    "evidence_mode"
+    "evidence_mode",
+    "generator",
+    "reviewer",
+    "reviewer_version",
+    "review_checks",
+    "review_reason",
+    "review_attestation_sha256"
   ],
   "required_relevant_record_fields": [
     "id",
@@ -64,6 +70,19 @@
     "source_excerpt_sha256",
     "work_id"
   ],
-  "ground_truth_policy": "Human-reviewed labels only; review_status must be approved and reviewed_at must be recorded. Every relevant record must cite a repository data path and an exact source excerpt. Never generate ground truth from current retrieval output.",
-  "note": "This manifest defines the acceptance contract; it is not evidence that 1,000 reviewed cases currently exist."
+  "ground_truth_policy": "Mộc deterministic critic review only; not independent human ground truth. Generator and critic identities must differ. The critic validates schema, source path, exact excerpt hash and record binding, abstention consistency, and acceptance rule. Reject failures; never fabricate cases to reach 1,000. Never derive labels from current retrieval output.",
+  "note": "The manifest is not evidence that 1,000 Mộc-approved cases exist. Self-review is not independent ground truth.",
+  "reviewer": {
+    "id": "moc-benchmark-critic",
+    "version": "1.0.0",
+    "method": "deterministic_source_and_contract_critique",
+    "required_checks": [
+      "schema",
+      "source_path",
+      "source_excerpt_hash",
+      "source_excerpt_record_binding",
+      "abstention_consistency",
+      "acceptance_rule"
+    ]
+  }
 }
