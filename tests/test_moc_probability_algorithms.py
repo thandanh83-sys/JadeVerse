@@ -67,6 +67,14 @@ class ProbabilityAlgorithmTests(unittest.TestCase):
         self.assertEqual(conflicts["independent_conflict_count"], 1)
         self.assertFalse(conflicts["truth_decided"])
 
+    def test_conflicting_duplicate_evidence_is_rejected(self):
+        signals = [
+            LikelihoodSignal("same", 2.0, "source-a", "book-a"),
+            LikelihoodSignal("same", 3.0, "source-a", "book-a"),
+        ]
+        with self.assertRaises(ValueError):
+            fuse_likelihood_signals(0.5, signals)
+
     def test_reciprocal_rank_fusion(self):
         result = reciprocal_rank_fusion([["a", "b"], ["b", "c"]], k=1)
         self.assertEqual(result[0][0], "b")
