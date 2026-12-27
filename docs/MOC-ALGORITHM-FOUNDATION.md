@@ -11,7 +11,7 @@ Store is a data/index adapter, not the owner of Mộc's capabilities. Foundation
 | Module | Algorithms and capabilities |
 |---|---|
 | `probabilistic_algorithms.py` | Bayes update, Beta-Binomial posterior, Multinomial Naive Bayes, Platt logistic calibration |
-| `evidence_algorithms.py` | Dependence-group likelihood fusion, evidence-ID deduplication, weighted Reciprocal Rank Fusion |
+| `evidence_algorithms.py` | Dependence-group likelihood fusion, evidence-ID deduplication, weighted Reciprocal Rank Fusion, claim-evidence coverage and explicit polarity-conflict detection |
 | `uncertainty_algorithms.py` | Shannon entropy, Brier score, Wilson interval, Monte Carlo sample summaries |
 | `retrieval_algorithms.py` | Corpus-level BM25F and TF-IDF vector construction |
 | `learning_algorithms.py` | Classification metrics, deterministic train/test split, PSI drift indicator, feedback rate and calibration diagnostics |
