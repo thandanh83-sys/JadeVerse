@@ -37,6 +37,10 @@ class ReasoningDispatchTests(unittest.TestCase):
         self.assertEqual(result["status"], "no_computation_intent")
         self.assertEqual(result["route"], "normal_reasoning")
 
+    def test_vietnamese_word_tinh_in_non_math_phrase_does_not_trigger_math(self):
+        result = dispatch_computation("Tính năng của Mộc là gì?")
+        self.assertEqual(result["status"], "no_computation_intent")
+
     def test_non_math_vietnamese_verb_giai_does_not_trigger_equation_route(self):
         result = dispatch_computation("Giải thích system prompt và cách Mộc hoạt động")
         self.assertEqual(result["status"], "no_computation_intent")
