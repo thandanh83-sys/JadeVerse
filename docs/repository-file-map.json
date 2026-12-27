@@ -1268,8 +1268,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 22725,
-      "sha256": "e65238ca2a8b8eb9c6e7a3921afa5f08033139f39a057cc8d26a46965881ccd4"
+      "bytes": 22755,
+      "sha256": "f53310e1b285f3705833dd7e6c7de255d67f292b22f919f6a935ba487ac5cb03"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -10887,8 +10887,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 8434,
-      "sha256": "a2789cc8d4476bfa58c4aaaad56bd9b2d6a171bc80133841047ceeed323034bd"
+      "bytes": 10088,
+      "sha256": "dfce9545c92dc31bbb7486dfa3916c88d24bfd8ae85080a524457a0d0c01124b"
     },
     {
       "id": "file:./tests/test_moc_brain.py",
@@ -11643,8 +11643,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 3434,
-      "sha256": "e3e3dadebac1299d7716fe4d11fd3381eff1ad2c236231abf0b4286a789864a4"
+      "bytes": 3565,
+      "sha256": "de6bc16760b663800abca7a81e6b54324b994664cca0e9a408c770d2adaf7fdc"
     },
     {
       "id": "file:./tools/split_authors.py",
