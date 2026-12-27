@@ -317,13 +317,16 @@ def _normalise_unit(
 class EducationKnowledgeRouter:
     """Route explicit learning requests to staged, subject-aware curriculum data."""
 
-    def __init__(self) -> None:
-        self.lifelong = LifelongKnowledgeCurriculum()
-        self.preschool = PreschoolCurriculumEngine()
-        self.primary = PrimaryCurriculumEngine()
-        self.lower_secondary = LowerSecondaryCurriculumEngine()
-        self.upper_secondary = UpperSecondaryCurriculumEngine()
-        self.university = UniversityCurriculumEngine()
+    def __init__(self, curricula: Mapping[str, Any] | None = None) -> None:
+        shared = curricula if isinstance(curricula, Mapping) else {}
+        # LocalAgent injects the same instances used by SpeechDevelopmentEngine.
+        # Standalone construction remains supported for tests and library callers.
+        self.lifelong = shared.get("lifelong") or LifelongKnowledgeCurriculum()
+        self.preschool = shared.get("preschool") or PreschoolCurriculumEngine()
+        self.primary = shared.get("primary") or PrimaryCurriculumEngine()
+        self.lower_secondary = shared.get("lower_secondary") or LowerSecondaryCurriculumEngine()
+        self.upper_secondary = shared.get("upper_secondary") or UpperSecondaryCurriculumEngine()
+        self.university = shared.get("university") or UniversityCurriculumEngine()
         self._domain_names = {row["id"]: row["name"] for row in self.lifelong.domains()}
 
     @staticmethod
