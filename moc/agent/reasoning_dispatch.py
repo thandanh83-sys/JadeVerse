@@ -58,8 +58,10 @@ def dispatch_computation(query: str) -> dict[str, Any]:
     normalized = _normalise(raw)
 
     equation_cues = (
-        r"^\s*(?:hay\s+)?giai\s+(?:(?:phuong\s+trinh)\s*)?",
-        r"^\s*solve\s+(?:(?:the\s+)?(?:linear\s+)?equation\s*)?",
+        r"^\s*(?:hay\s+)?giai\s+phuong\s+trinh\s+",
+        r"^\s*(?:hay\s+)?giai\s+(?=[^=]{0,256}=)",
+        r"^\s*solve\s+(?:(?:the\s+)?(?:linear\s+)?equation\s+)",
+        r"^\s*solve\s+(?=[^=]{0,256}=)",
     )
     for cue in equation_cues:
         match = re.match(cue, normalized, flags=re.I)
