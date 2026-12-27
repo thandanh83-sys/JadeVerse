@@ -124,6 +124,17 @@ class MocCognitiveGraphTests(unittest.TestCase):
         rebuilt = self.graph.rebuild()
         self.assertTrue(rebuilt["store_v12_modified"] is False)
         self.assertTrue(self.graph.is_store_snapshot_current())
+        self.db.executescript("""
+            CREATE TABLE graph_nodes(node_id TEXT,node_type TEXT,display_name TEXT);
+            CREATE TABLE graph_edges(
+                src_type TEXT,src_id TEXT,dst_type TEXT,dst_id TEXT,
+                rel_type TEXT,verified INTEGER,evidence_note TEXT);
+            INSERT INTO graph_nodes VALUES('work-1','record','Tác phẩm thử');
+        """)
+        self.db.commit()
+        self.assertFalse(self.graph.is_store_snapshot_current())
+        self.graph.rebuild()
+        self.assertTrue(self.graph.is_store_snapshot_current())
 
     def test_exact_store_seed_expansion_is_verified_and_domain_scoped(self):
         self.graph.rebuild()
