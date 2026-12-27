@@ -13,6 +13,7 @@ from typing import Any
 
 from .preschool_curriculum import PreschoolCurriculumEngine
 from .primary_curriculum import PrimaryCurriculumEngine
+from .lower_secondary_curriculum import LowerSecondaryCurriculumEngine
 
 
 STAGES: tuple[dict[str, Any], ...] = (
@@ -75,6 +76,7 @@ class SpeechDevelopmentEngine:
         self.db = db
         self.preschool_curriculum = PreschoolCurriculumEngine()
         self.primary_curriculum = PrimaryCurriculumEngine()
+        self.lower_secondary_curriculum = LowerSecondaryCurriculumEngine()
         self.db.execute("""
             CREATE TABLE IF NOT EXISTS moc_speech_profile (
                 profile_id INTEGER PRIMARY KEY CHECK(profile_id = 1),
@@ -97,6 +99,32 @@ class SpeechDevelopmentEngine:
             (STAGE_IDS[0],),
         )
         self.db.commit()
+
+    def lower_secondary_profile(self) -> dict[str, Any]:
+        return self.lower_secondary_curriculum.profile()
+
+    def lower_secondary_grades(self) -> list[dict[str, Any]]:
+        return self.lower_secondary_curriculum.grades()
+
+    def lower_secondary_subjects(
+        self, grade: int | None = None, include_electives: bool = True
+    ) -> list[dict[str, Any]]:
+        return self.lower_secondary_curriculum.subjects(
+            grade=grade, include_electives=include_electives
+        )
+
+    def lower_secondary_units(
+        self, grade: int | None = None, subject: str | None = None
+    ) -> list[dict[str, Any]]:
+        return self.lower_secondary_curriculum.units(grade=grade, subject=subject)
+
+    def lower_secondary_unit(self, unit_id: str) -> dict[str, Any]:
+        return self.lower_secondary_curriculum.unit(unit_id)
+
+    def check_lower_secondary_practice(
+        self, unit_id: str, submitted: str
+    ) -> dict[str, Any]:
+        return self.lower_secondary_curriculum.check(unit_id, submitted)
 
     def primary_profile(self) -> dict[str, Any]:
         return self.primary_curriculum.profile()
