@@ -153,20 +153,20 @@ const BODY_FUNCTIONS = Object.freeze({
     left_arm: {
         label: 'Tay trái · truy xuất và đọc',
         role: 'Đọc dữ liệu cục bộ thông qua công cụ được cho phép và luồng truy xuất hợp nhất.',
-        components: ['ToolGateway', 'UnifiedRetrieval', 'Retrieval'],
-        sourcePaths: ['moc/agent/tool_gateway.py', 'moc/agent/unified_retrieval.py', 'moc/agent/retrieval.py']
+        components: ['ToolGateway', 'search_literary_corpus', 'read_literary_record'],
+        sourcePaths: ['moc/agent/tool_gateway.py', 'moc/agent/local_agent.py']
     },
     right_arm: {
         label: 'Tay phải · kiểm tra và bảo vệ',
         role: 'Áp dụng chính sách công cụ, rà soát bảo mật và từ chối thao tác không được phép.',
-        components: ['SecuritySkillRegistry', 'ToolInvocationPolicy', 'SecurityEngine'],
-        sourcePaths: ['moc/agent/security.py', 'moc/agent/tool_gateway.py']
+        components: ['SecuritySkillRegistry', 'ToolInvocationPolicy'],
+        sourcePaths: ['moc/agent/security.py', 'moc/agent/local_agent.py']
     },
     left_hand: {
         label: 'Bàn tay trái · thao tác đọc',
         role: 'Thao tác với công cụ tra cứu chỉ-đọc qua cổng quyền hạn.',
-        components: ['ToolGateway', 'search_literary_corpus', 'read_literary_record'],
-        sourcePaths: ['moc/agent/tool_gateway.py', 'moc/agent/unified_retrieval.py']
+        components: ['TextComposer', 'VietnameseWritingEngine', 'OutputAttestor'],
+        sourcePaths: ['moc/agent/language.py', 'moc/agent/vietnamese_writing.py', 'moc/agent/local_agent.py']
     },
     right_hand: {
         label: 'Bàn tay phải · biểu đạt đầu ra',
@@ -201,7 +201,7 @@ function describeBodyPart(name, description) {
     if (/mắt/.test(lower)) region = 'senses';
     else if (/đầu ngọc|mặt nạ|ấn ngọc trán|vòng miệng|đỉnh đầu|hào quang/.test(lower)) region = 'head';
     else if (/^cổ/.test(lower)) region = 'neck';
-    else if (/lòng bàn tay|ngón tay|ngón cái/.test(lower)) region = lower.includes('trái') ? 'left_hand' : 'right_hand';
+    else if (/lòng bàn tay|ngón tay|ngón cái/.test(lower)) region = 'hands';
     else if (/bắp tay|cẳng tay|khớp khuỷu|giáp vai/.test(lower)) region = lower.includes('trái') ? 'left_arm' : 'right_arm';
     else if (/đùi|đầu gối|cẳng chân|bàn chân|mũi giày/.test(lower)) region = lower.includes('trái') ? 'left_leg' : 'right_leg';
     else if (/lõi ngọc|tinh thể vai/.test(lower)) region = 'organs';
@@ -308,7 +308,7 @@ export function createMocAvatar() {
         upperPivot.name = 'Cánh tay trên ' + sideName;
         upperPivot.position.set(side * 0.43, 1.63, 0);
         upperPivot.rotation.z = side * 0.28;
-        upperPivot.userData.bodyPart = { name: 'Cánh tay ' + sideName, description: 'Cánh tay có khớp vai, khuỷu và bàn tay.' };
+        upperPivot.userData.bodyPart = describeBodyPart('Cánh tay ' + sideName, 'Cánh tay có khớp vai, khuỷu và bàn tay.');
         body.add(upperPivot);
         makeCapsuleSegment(upperPivot, 'Bắp tay ' + sideName, 0.115, 0.36, mats.jade, [0, -0.22, 0], 'Đoạn cánh tay trên.');
         const elbow = new THREE.Group();
@@ -339,7 +339,7 @@ export function createMocAvatar() {
         const hip = new THREE.Group();
         hip.name = 'Chân ' + sideName;
         hip.position.set(side * 0.19, 0.88, 0);
-        hip.userData.bodyPart = { name: 'Chân ' + sideName, description: 'Chân gồm đùi, đầu gối, cẳng chân và bàn chân.' };
+        hip.userData.bodyPart = describeBodyPart('Chân ' + sideName, 'Chân gồm đùi, đầu gối, cẳng chân và bàn chân.');
         body.add(hip);
         makeCapsuleSegment(hip, 'Đùi ' + sideName, 0.14, 0.39, mats.jade, [0, -0.22, 0], 'Đoạn đùi.');
         const knee = new THREE.Group();
