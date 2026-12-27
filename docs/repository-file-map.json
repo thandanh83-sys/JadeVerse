@@ -8773,8 +8773,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 26484,
-      "sha256": "961d7ba0ac85b8fadd133b2d41cd14c5c333a53e5a71028ceb93826a3565419c"
+      "bytes": 28812,
+      "sha256": "cca636f8a805dbcd092115495a79bd8fff08e2d92705161a95209ebf6f136101"
     },
     {
       "id": "file:./moc/agent/REVIEW_PROTOCOL.md",
@@ -8885,8 +8885,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 20940,
-      "sha256": "e3af1d5727b4637e86a0abd120c0725f4d12e661ce1bc10ce74b86c9da37f1e7"
+      "bytes": 21087,
+      "sha256": "92ffcb9090f14173e914abb3032c52c5b6b5de0da8f9c9dcd6f4693d3dd42dec"
     },
     {
       "id": "file:./moc/agent/deterministic_algorithms.py",
@@ -10887,8 +10887,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 3157,
-      "sha256": "55438eff1762b77e5793b05de682e2a7c3c73c8e551fce2ce53972f83672f16b"
+      "bytes": 3161,
+      "sha256": "c60083bf145cae23f4c4e51ed3339b32904cb8f85f124d7bd7142487a035c00a"
     },
     {
       "id": "file:./tests/test_moc_data_integrity_audit.py",

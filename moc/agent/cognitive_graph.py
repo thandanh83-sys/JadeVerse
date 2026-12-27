@@ -300,6 +300,7 @@ class MocCognitiveGraph:
             if depth >= max_hops:
                 continue
             edge_sql = "SELECT * FROM moc_cognitive_edges WHERE (src_id=? OR dst_id=?)"
+            edge_sql += " AND relation NOT IN ('contains_literary_evidence','contains_learning_unit','has_learning_stage','covers_domain')"
             if not include_unverified:
                 edge_sql += " AND verification_status='verified'"
             edge_sql += " ORDER BY relation,edge_id"
