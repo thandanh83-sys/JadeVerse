@@ -11,6 +11,8 @@ import sqlite3
 import unicodedata
 from typing import Any
 
+from .preschool_curriculum import PreschoolCurriculumEngine
+
 
 STAGES: tuple[dict[str, Any], ...] = (
     {
@@ -70,6 +72,7 @@ class SpeechDevelopmentEngine:
 
     def __init__(self, db: sqlite3.Connection):
         self.db = db
+        self.preschool_curriculum = PreschoolCurriculumEngine()
         self.db.execute("""
             CREATE TABLE IF NOT EXISTS moc_speech_profile (
                 profile_id INTEGER PRIMARY KEY CHECK(profile_id = 1),
@@ -92,6 +95,26 @@ class SpeechDevelopmentEngine:
             (STAGE_IDS[0],),
         )
         self.db.commit()
+
+    def preschool_profile(self) -> dict[str, Any]:
+        return self.preschool_curriculum.profile()
+
+    def preschool_stages(self) -> list[dict[str, Any]]:
+        return self.preschool_curriculum.stages()
+
+    def preschool_areas(self) -> list[dict[str, str]]:
+        return self.preschool_curriculum.areas()
+
+    def preschool_lessons(
+        self, stage: str | None = None, area: str | None = None
+    ) -> list[dict[str, Any]]:
+        return self.preschool_curriculum.lessons(stage=stage, area=area)
+
+    def preschool_lesson(self, lesson_id: str) -> dict[str, Any]:
+        return self.preschool_curriculum.lesson(lesson_id)
+
+    def check_preschool_practice(self, lesson_id: str, submitted: str) -> dict[str, Any]:
+        return self.preschool_curriculum.check(lesson_id, submitted)
 
     def profile(self) -> dict[str, Any]:
         row = self.db.execute(
