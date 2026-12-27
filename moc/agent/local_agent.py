@@ -3096,6 +3096,7 @@ class MocLocalAgent:
         result.verified = True
         result.turn_id = self.store.remember_turn(query, result)
         self.developmental.record_turn(query, result.intent, reflection.get('status', 'unknown'), result.evidence_ids, result.turn_id)
+        self.cognitive_graph.sync_latest_episode()
         return result
 
     def feedback(self, turn_id: int | None, rating: str, note: str = "") -> None:
