@@ -29,9 +29,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 726,
+    "fileCount": 728,
     "directoryCount": 107,
-    "referenceEdgeCount": 2234,
+    "referenceEdgeCount": 2235,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -43,9 +43,9 @@
       "documentation": 25,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
-      "root-or-configuration": 59,
+      "root-or-configuration": 60,
       "styles": 6,
-      "tests": 113
+      "tests": 114
     },
     "filesByMocRole": {
       "application-organ": 6,
@@ -65,12 +65,12 @@
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
-      "system-configuration": 57,
+      "system-configuration": 58,
       "system-maintenance": 14,
-      "verification": 113,
+      "verification": 114,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 726
+    "filesWithMocFootprint": 728
   },
   "directories": [
     {
@@ -1745,7 +1745,7 @@
       },
       "format": "json",
       "bytes": 37117,
-      "sha256": "b6039347ec341e86901d06869ef04be7436581740f7752118b95d1f7e4fc92a5"
+      "sha256": "b2227c7215d81050d34f8c71a0859692ece439d6ddd8551ba814e011f50f62c0"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1843,7 +1843,7 @@
       },
       "format": "json",
       "bytes": 640673,
-      "sha256": "aa347b08c5b528dcc1bedccf4b6e4c028643a2ff0a7e02f5370a14149a5bb4f0"
+      "sha256": "0161a9db7130910233085ff5ee922d9f6b6356307f3ab532242ed0a781cbd84a"
     },
     {
       "id": "file:./data/van/README.md",
@@ -8829,8 +8829,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 25660,
-      "sha256": "f12e1e22bf138a1507822c6aefe63bc0312609716abe48c777e051d3865cd17d"
+      "bytes": 28208,
+      "sha256": "6bf0dc37c79476d10ed8fecee686cdbd0bde7dc7bab29bd210eda95c8571f3c9"
     },
     {
       "id": "file:./moc/agent/brain.py",
@@ -9013,6 +9013,20 @@
       "format": "py",
       "bytes": 129424,
       "sha256": "17ef9096e7b853b9589cb3f697e50f15ba9bd0131681bf851af5db6b338dcfd0"
+    },
+    {
+      "id": "file:./moc/agent/preschool_curriculum.py",
+      "path": "./moc/agent/preschool_curriculum.py",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "py",
+      "bytes": 39071,
+      "sha256": "285d0d38e3a6de6324509c823ac040dd525e12bdf24f278e11b2ef78be85c763"
     },
     {
       "id": "file:./moc/agent/ranking.py",
@@ -9263,8 +9277,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 7830,
-      "sha256": "0c7d4c6aca5852f192b6d08ecc13c22f9c997999b8aa3cb14f8642aaf424998a"
+      "bytes": 8752,
+      "sha256": "cee1afd34c897f4f10ab92508e2e07f1c30e89b9af5522b96faf400179a96244"
     },
     {
       "id": "file:./moc/agent/store.py",
@@ -10889,6 +10903,20 @@
       "format": "py",
       "bytes": 6533,
       "sha256": "51232c83a51b004a0cf90d852da27c2ff1851f71e9ad98ba61a517498a73be08"
+    },
+    {
+      "id": "file:./tests/test_moc_preschool_curriculum.py",
+      "path": "./tests/test_moc_preschool_curriculum.py",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 3410,
+      "sha256": "c6099cf45dcc4f3320a54b254d0176f708c8e3a9d5361303c622daadd4cb6b0c"
     },
     {
       "id": "file:./tests/test_moc_protected_vault.py",
@@ -23323,6 +23351,12 @@
       "to": "file:./moc/agent/runtime_lifecycle.py",
       "relation": "python-import",
       "specifier": "moc/agent/runtime_lifecycle.py"
+    },
+    {
+      "from": "file:./moc/agent/speech_development.py",
+      "to": "file:./moc/agent/preschool_curriculum.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/preschool_curriculum.py"
     },
     {
       "from": "file:./moc/agent/store.py",
