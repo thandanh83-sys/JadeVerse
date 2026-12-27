@@ -10,6 +10,22 @@ Mộc có một nhân cách duy nhất trong mọi nhiệm vụ: hồn nhiên, t
 
 Hợp đồng nhân cách dùng chung được đồng bộ giữa `js/ai/identity.js`, `js/ai/moc-style.js`, `moc/agent/brain.py`, `moc/agent/human_cognition.py` và `moc/agent/developmental_system.py`. Vòng phát triển dựa trên bộ não hiện có: perception → understanding → memory → curiosity → planning → retrieval → verification → expression → reflection. Memory và phản hồi không được tự biến câu trả lời chưa kiểm chứng thành tri thức; thay đổi quy tắc lõi cần kiểm thử và phê duyệt.
 
+## Cơ thể chức năng của Mộc (không vật lý)
+
+`moc/agent/body_system.py` kết nối các thành phần hiện có thành một cơ thể phần mềm thống nhất: đầu/bộ não, thân điều phối, giác quan văn bản, hai tay công cụ, hai chân điều hướng và lập kế hoạch, bàn tay biểu đạt, các cơ quan trí nhớ/học tập và lớp bảo vệ. Đây là kiến trúc chức năng trong runtime, không phải robot, ảnh 2D/3D hay HTML.
+
+Cơ thể không tạo thêm bộ não, kho dữ liệu hoặc quyền thực thi song song:
+- `sense()`: gọi perception và bộ quét đầu vào không tin cậy.
+- `plan()`: chuyển yêu cầu qua `CognitiveCore` hiện có.
+- `navigate()`: truy xuất đồ thị với cạnh chưa xác minh bị loại mặc định.
+- `reach()`: chỉ gọi `ToolGateway`; công cụ chỉ-đọc vẫn bị giới hạn bởi policy.
+- `snapshot()`: báo cáo bộ phận nào đã được nối và ranh giới runtime.
+
+Xem bản đồ bộ phận bằng:
+```powershell
+python -m moc.agent --body-profile
+```
+
 ## Thành phần
 
 - Agent Controller: nhận một yêu cầu, phân loại ý định, lập kế hoạch truy xuất có giới hạn và gọi bộ tạo câu trả lời.
