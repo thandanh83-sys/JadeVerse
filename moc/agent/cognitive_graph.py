@@ -66,12 +66,14 @@ class MocCognitiveGraph:
     def rebuild(self, curriculum: Any = None) -> dict[str, Any]:
         nodes: dict[str, tuple[str, str, str, str | None, str, dict[str, Any], dict[str, Any], str]] = {}
         edges: dict[str, tuple[str, str, str, str, dict[str, Any]]] = {}
+        known_ids: set[str] = set()
 
         def add_node(nid: str, kind: str, label: str, *, domain: str = "general",
                      stage: str | None = None, status: str = "unknown",
                      content: Any = None, provenance: Any = None, digest: str = "") -> None:
             if not nid or not label:
                 return
+            known_ids.add(nid)
             nodes[nid] = (kind, label, domain, stage, status,
                           content if isinstance(content, dict) else {"value": content},
                           provenance if isinstance(provenance, dict) else {"source": provenance},
@@ -138,7 +140,7 @@ class MocCognitiveGraph:
                          provenance={"source": "typed_graph", "evidence_note": row["evidence_note"]})
 
         # Curriculum nodes are imported through the existing deterministic curriculum APIs.
-        curriculum_counts = self._ingest_curriculum(curriculum, add_node, add_edge) if curriculum else {}
+        curriculum_counts = self._ingest_curriculum(curriculum, add_node, add_edge, known_ids) if curriculum else {}
 
         # Repository/system architecture is a distinct internal lane, never public factual evidence.
         if self._table_exists("moc_system_graph_nodes") and self._table_exists("moc_system_graph_edges"):
@@ -175,7 +177,7 @@ class MocCognitiveGraph:
                 "nodes_by_type": self._counts("node_type"), "edges_by_relation": self._counts("relation"),
                 "curriculum": curriculum_counts, "store_v12_modified": False}
 
-    def _ingest_curriculum(self, engine: Any, add_node: Callable, add_edge: Callable) -> dict[str, int]:
+    def _ingest_curriculum(self, engine: Any, add_node: Callable, add_edge: Callable, known_ids: set[str]) -> dict[str, int]:
         groups = [
             ("preschool", "preschool_stages", "preschool_areas", "preschool_lessons", "stage", "area"),
             ("primary", None, "primary_subjects", "primary_units", "grade", "subject"),
@@ -223,20 +225,22 @@ class MocCognitiveGraph:
                          status="verified", content=dict(item),
                          provenance={"source": f"{unit_method}()", "catalog": key})
                 add_edge("brain:moc", uid, "contains_learning_unit", status="verified")
-                if stage and f"curriculum:{key}:stage:{stage}" in {n for n in ()}:
-                    pass
                 stage_id = f"curriculum:{key}:stage:{stage}"
-                if stage and stage_id in self._known_temp_nodes(add_node):
+                if stage and stage_id not in known_ids:
+                    add_node(stage_id, "learning_stage", stage, domain=key, status="verified",
+                             provenance={"source": "curriculum_unit.stage_field"})
+                    totals["stages"] += 1
+                if stage:
                     add_edge(stage_id, uid, "stage_contains_unit", status="verified")
                 domain_id = f"curriculum:{key}:domain:{domain}"
-                if domain and domain_id in self._known_temp_nodes(add_node):
+                if domain and domain_id not in known_ids:
+                    add_node(domain_id, "knowledge_domain", domain, domain=key, status="verified",
+                             provenance={"source": "curriculum_unit.domain_field"})
+                    totals["domains"] += 1
+                if domain:
                     add_edge(domain_id, uid, "domain_contains_unit", status="verified")
                 totals["units"] += 1
         return dict(totals)
-
-    def _known_temp_nodes(self, _add_node: Any) -> set[str]:
-        # Existence is checked by add_edge against the in-memory build registry.
-        return set()
 
     def _table_exists(self, name: str) -> bool:
         return self.db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (name,)).fetchone() is not None
@@ -264,7 +268,8 @@ class MocCognitiveGraph:
                 "policy": "separate_graph_provenance_required_no_automatic_truth_promotion"}
 
     def retrieve_subgraph(self, query: str, *, limit: int = 8, max_hops: int = 2,
-                          domains: Iterable[str] | None = None) -> dict[str, Any]:
+                          domains: Iterable[str] | None = None,
+                          include_unverified: bool = False) -> dict[str, Any]:
         terms = self._tokens(query)
         if not terms:
             return {"version": self.VERSION, "status": "empty_query", "seeds": [], "nodes": [], "edges": []}
@@ -291,9 +296,11 @@ class MocCognitiveGraph:
             current, depth = queue.popleft()
             if depth >= max_hops:
                 continue
-            for edge in self.db.execute(
-                "SELECT * FROM moc_cognitive_edges WHERE src_id=? OR dst_id=? ORDER BY relation,edge_id",
-                (current, current)):
+            edge_sql = "SELECT * FROM moc_cognitive_edges WHERE (src_id=? OR dst_id=?)"
+            if not include_unverified:
+                edge_sql += " AND verification_status='verified'"
+            edge_sql += " ORDER BY relation,edge_id"
+            for edge in self.db.execute(edge_sql, (current, current)):
                 other = edge["dst_id"] if edge["src_id"] == current else edge["src_id"]
                 selected_edges[edge["edge_id"]] = dict(edge)
                 if other not in visited and len(visited) < 120:
@@ -313,7 +320,8 @@ class MocCognitiveGraph:
             edges.append(edge)
         return {"version": self.VERSION, "status": "matched", "seeds": seeds,
                 "nodes": nodes, "edges": sorted(edges, key=lambda x: (x["src_id"], x["relation"], x["dst_id"])),
-                "truth_policy": "retrieval_is_not_proof; inspect node provenance and epistemic_status"}
+                "truth_policy": "retrieval_is_not_proof; inspect node provenance and epistemic_status",
+                "unverified_edges_included": bool(include_unverified)}
 
     def export(self, destination: str) -> dict[str, Any]:
         nodes = []
