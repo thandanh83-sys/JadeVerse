@@ -211,9 +211,89 @@ class MemoryModel:
 
 
 class CuriosityEngine:
-    """Create at most five research questions from gaps in observed evidence."""
-    @staticmethod
-    def explore(semantic_frame:Mapping[str,Any]|None,evidence_state:Mapping[str,Any]|None,
+    """Create bounded research questions from observable evidence gaps.
+
+    Facet checks are deliberately structural: theme and imagery are never
+    marked present/absent by keyword matching because that would imply semantic
+    understanding the deterministic runtime has not established.
+    """
+    FACET_FIELDS = {
+        "author": ("author", "author_name", "authorName", "creator", "tac_gia"),
+        "historical_context": (
+            "historical_context", "historicalContext", "historical_period",
+            "historicalPeriod", "period", "context",
+        ),
+        "form": ("form", "verse_form", "verseForm", "poetic_form", "poeticForm", "meter"),
+    }
+    FACET_LABELS = {
+        "author": "tác giả",
+        "historical_context": "bối cảnh lịch sử",
+        "form": "thể thơ hoặc hình thức",
+        "text_status": "tình trạng toàn văn",
+        "comparison": "đối tượng so sánh",
+    }
+
+    @classmethod
+    def _raw_fields(cls, record: Mapping[str, Any]) -> dict[str, Any]:
+        raw = record.get("raw_json", {})
+        if isinstance(raw, str):
+            try:
+                raw = json.loads(raw or "{}")
+            except (TypeError, ValueError, json.JSONDecodeError):
+                raw = {}
+        return {**raw, **record} if isinstance(raw, Mapping) else dict(record)
+
+    @classmethod
+    def assess_requested_facets(
+        cls, semantic_frame: Mapping[str, Any], records: Sequence[Mapping[str, Any]]
+    ) -> dict[str, dict[str, Any]]:
+        requested = semantic_frame.get("requested_facets", [])
+        if not isinstance(requested, list):
+            requested = []
+        rows = [cls._raw_fields(row) for row in records if isinstance(row, Mapping)]
+        assessment: dict[str, dict[str, Any]] = {}
+        for facet in dict.fromkeys(str(item) for item in requested):
+            if facet in cls.FACET_FIELDS:
+                keys = cls.FACET_FIELDS[facet]
+                observed = any(
+                    any(str(row.get(key) or "").strip() for key in keys)
+                    for row in rows
+                )
+                assessment[facet] = {
+                    "status": "observed" if observed else "missing_metadata",
+                    "basis": "explicit_structured_source_field",
+                }
+            elif facet == "text_status":
+                observed = any(
+                    str(row.get("body") or "").strip()
+                    or str(row.get("text_status") or row.get("textStatus") or "").strip()
+                    for row in rows
+                )
+                assessment[facet] = {
+                    "status": "observed" if observed else "missing_content_metadata",
+                    "basis": "body_or_explicit_text_status",
+                }
+            elif facet == "comparison":
+                subjects = {
+                    str(row.get("work_id") or row.get("workId") or row.get("id") or "").strip()
+                    for row in rows
+                }
+                subjects.discard("")
+                assessment[facet] = {
+                    "status": "sufficient_subject_count" if len(subjects) >= 2 else "insufficient_subject_count",
+                    "observed_subject_count": len(subjects),
+                    "required_subject_count": 2,
+                    "basis": "distinct_retrieved_record_identity",
+                }
+            else:
+                assessment[facet] = {
+                    "status": "not_semantically_assessed",
+                    "basis": "no_independent_semantic_validator",
+                }
+        return assessment
+
+    @classmethod
+    def explore(cls,semantic_frame:Mapping[str,Any]|None,evidence_state:Mapping[str,Any]|None,
                 records:Sequence[Mapping[str,Any]],source_conflicts:Mapping[str,Any]|None=None)->dict[str,Any]:
         sem=semantic_frame if isinstance(semantic_frame,Mapping) else {}
         state=evidence_state if isinstance(evidence_state,Mapping) else {}
@@ -243,14 +323,24 @@ class CuriosityEngine:
             if int(state.get("records_without_provenance",0) or 0):
                 questions.append("Cần bổ sung đường dẫn nguồn và định danh bản ghi có thể kiểm tra.")
                 gaps.append("provenance_incomplete")
+
+        facet_assessment = cls.assess_requested_facets(sem, records)
+        for facet, result in facet_assessment.items():
+            status = result.get("status")
+            if status in {"missing_metadata", "missing_content_metadata", "insufficient_subject_count"}:
+                label = cls.FACET_LABELS.get(facet, facet)
+                questions.append(f"Yêu cầu về {label} chưa đủ dữ liệu cấu trúc để đối chiếu.")
+                gaps.append(f"requested_facet_missing:{facet}")
         items=conflicts.get("conflicts")
         conflict_count=len(items) if isinstance(items,list) else int(conflicts.get("conflict_count",0) or 0)
         if conflict_count:
             questions.append("Có dấu hiệu xung đột quy thuộc; cần người duyệt đối chiếu nguồn độc lập.")
             gaps.append("source_conflict_requires_human_review")
-        return {"version":"moc.curiosity.v1","triggered":bool(gaps),
+        return {"version":"moc.curiosity.v2","triggered":bool(gaps),
                 "knowledge_gaps":list(dict.fromkeys(gaps)),
                 "research_questions":list(dict.fromkeys(questions))[:5],
+                "facet_assessment":facet_assessment,
+                "semantic_facets_are_not_auto_verified":True,
                 "autonomous_web_search":False,"may_change_source_data":False}
 
 
