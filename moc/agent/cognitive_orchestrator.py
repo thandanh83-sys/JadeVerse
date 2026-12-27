@@ -79,6 +79,14 @@ class CognitiveOrchestrator:
         return SemanticUnderstanding.interpret(input_contract)
 
     @staticmethod
+    def memory_audit(store: Any) -> dict[str, Any]:
+        return MemoryModel.audit(store)
+
+    @staticmethod
+    def learning_audit(store: Any) -> dict[str, Any]:
+        return ControlledLearner.audit(store)
+
+    @staticmethod
     def memory_snapshot(store: Any) -> dict[str, Any]:
         return MemoryModel.snapshot(store)
 
