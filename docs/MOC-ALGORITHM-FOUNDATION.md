@@ -33,20 +33,21 @@ Store is a data/index adapter, not the owner of Mộc's capabilities. Foundation
 The new `cognitive_algorithms.py` composes independent primitives in a fixed, inspectable order:
 
 1. Accept caller-supplied facts, explicit rules, claims, evidence mappings and calculation expressions.
-2. Apply bounded positive-Horn forward chaining and retain rule provenance.
+2. Apply bounded positive-Horn forward chaining; preserve the legacy primary-rule mapping while exposing every supporting rule, an ordered derivation trace, and an explicit fixed-point / resource-limit termination state.
 3. Evaluate arithmetic using exact `Fraction` values; never call `eval` or execute user code.
 4. Solve one-variable linear equations and explicitly report unique, identity or inconsistent cases.
 5. Map claims to evidence IDs and report structural coverage without asserting semantic entailment.
-6. Return stages, intermediate outputs and limitations as a machine-readable trace.
+6. Return stages, intermediate outputs and limitations as a machine-readable trace. Calculation batches and deduction facts/rules are bounded; reaching a configured deduction limit is reported as partial rather than complete.
 
-This is a deterministic reasoning-and-calculation capability, not free-form human-like thought. It does not invent premises, infer semantic truth from keyword overlap, or silently convert a numerical score into confidence in a claim.
+This is a deterministic reasoning-and-calculation capability, not free-form human-like thought. The natural-language computation dispatcher is reachable from LocalAgent for explicit arithmetic and supported equation/domain requests; the general fact/rule/evidence pipeline remains an explicit orchestrator capability and is not automatically applied to literary prose. It does not invent premises, infer semantic truth from keyword overlap, or silently convert a numerical score into confidence in a claim.
 
 ## Capability boundaries
 
 - Query planning proposes deterministic retrieval strategies; it does not claim to understand intent with statistical certainty.
 - Ranking algorithms compare candidates; their scores are not probabilities or evidence.
 - Graph algorithms describe connectivity and centrality; PageRank is not source quality or truth.
-- Symbolic reasoning only derives conclusions from explicit caller-supplied rules and preserves rule provenance.
+- Symbolic reasoning only derives conclusions from explicit caller-supplied rules. It preserves all rule provenance and never treats a resource-limited partial pass as a fixed point.
+- The exact arithmetic projection may omit a floating-point decimal when the rational result exceeds finite float range; the exact numerator/denominator remains authoritative.
 - The calculation parser accepts numeric literals and a bounded arithmetic grammar only; names, function calls, imports and arbitrary code are rejected.
 - The linear solver handles affine one-variable equations only; nonlinear systems are outside its declared scope.
 - Exact arithmetic validates the calculation over supplied inputs, not the real-world correctness or meaning of those inputs.
