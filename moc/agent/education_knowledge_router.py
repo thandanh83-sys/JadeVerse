@@ -54,6 +54,11 @@ _LEVEL_CUES = (
 _LITERAL_LITERATURE_CUES = (
     "bai tho", "tac pham", "doan tho", "cau tho", "nha tho", "tac gia",
 )
+_INTERNAL_IMPLEMENTATION_CUES = (
+    "moc duoc lap trinh", "moc duoc xay dung", "ma nguon cua moc",
+    "kien truc noi bo cua moc", "cau truc repository jadeverse",
+    "he thong noi bo cua moc", "runtime noi bo cua moc",
+)
 _STOP = {
     "va", "la", "cua", "cho", "trong", "mot", "nhung", "cac", "toi",
     "ban", "gi", "nao", "hay", "ve", "voi", "tu", "the", "nay", "do",
@@ -533,6 +538,8 @@ class EducationKnowledgeRouter:
         query = normalize_query(raw_query)
         if not query:
             return None
+        if any(_contains_phrase(query, cue) for cue in _INTERNAL_IMPLEMENTATION_CUES):
+            return None
         stage, info = self._stage(query)
         domain = self._domain(query)
         if not self._academic_signal(query, stage, domain):
@@ -543,6 +550,15 @@ class EducationKnowledgeRouter:
             domain = "language_communication"
         if domain is None and stage is None:
             return None
+        # A bare university-level request has no subject/year anchor. Do not
+        # silently substitute an arbitrary track or return unrelated courses.
+        if stage == "university" and info.get("year") is None and domain is None:
+            return {
+                "version": VERSION, "status": "no_curriculum_match",
+                "query": str(raw_query), "stage": stage, "domain": None,
+                "units": [], "route": "educational_curriculum",
+                "semantic_entailment": "not_proven",
+            }
 
         rows, source_key = self._collect(query, stage, info, domain)
         if not rows:
