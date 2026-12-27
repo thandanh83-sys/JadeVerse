@@ -558,7 +558,7 @@ def main() -> int:
             print(json.dumps(agent.export_system_graph(args.system_graph_export_edges, "edges"),
                              ensure_ascii=False, indent=2))
         if args.system_graph_3d_export is not None:
-            print(json.dumps(agent.export_system_graph_3d(args.system_graph_3d_export),
+            print(json.dumps(agent.export_system_graph_3d(args.system_graph_3d_export, args.repository_root),
                              ensure_ascii=False, indent=2))
         if args.cognitive_graph_rebuild:
             print(json.dumps(agent.rebuild_cognitive_graph(), ensure_ascii=False, indent=2))
