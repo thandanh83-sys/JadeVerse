@@ -1646,8 +1646,8 @@
         "runtime": "presentation"
       },
       "format": "css",
-      "bytes": 11176,
-      "sha256": "fbabc3ad0d12178d9cf3368805e6154c40770accfe1713722df3a3fb3e436f74"
+      "bytes": 11208,
+      "sha256": "1e421616c28e3a4601d8c0f0e30cbef5b3aadf5603581efa02d4aca67486e560"
     },
     {
       "id": "file:./css/layouts.css",
@@ -8535,8 +8535,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 40085,
-      "sha256": "8e04e6431e31a8381030338b13354983b35fc18d3218e630721b9eb0ce828858"
+      "bytes": 40479,
+      "sha256": "09b5552eb95252deb08bbce39b3688ef8a936a4560b2f5751b1acb8e69cb0437"
     },
     {
       "id": "file:./js/main.js",
