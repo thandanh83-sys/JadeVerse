@@ -11195,8 +11195,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 4776,
-      "sha256": "3f8655ff4c24386903eacd4897f1814cc7ed03760427114e20b958247b998721"
+      "bytes": 4974,
+      "sha256": "4740ad39a78ae420d63b06e79f0e55b5ca42023b7ac1281a6b3498311b5971ad"
     },
     {
       "id": "file:./tests/test_moc_cognitive_algorithms.py",
@@ -11223,8 +11223,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 2824,
-      "sha256": "46973d64c537630dbea121f0268a840e53b8efa8e39be0beabb203c651644339"
+      "bytes": 2823,
+      "sha256": "65effe67672be71903a960a8e4fce8af178f94da9eefa3d9706050daf32ba6cf"
     },
     {
       "id": "file:./tests/test_moc_cognitive_graph.py",
