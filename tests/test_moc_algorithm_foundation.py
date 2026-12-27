@@ -63,7 +63,7 @@ class AlgorithmFoundationTests(unittest.TestCase):
 
     def test_data_validation(self):
         self.assertEqual(len(sha256_text("abc")), 64)
-        self.assertEqual(inspect_unicode("abc")["replacement_characters"], 0)
+        self.assertEqual(inspect_unicode("abc")["replacement_characters"], 0)\n        self.assertEqual(len(inspect_unicode("a\\u200bb")["format_controls"]), 1)
         self.assertTrue(validate_relative_source_path("poems/a.json"))
         self.assertFalse(validate_relative_source_path("../secret"))
         self.assertFalse(audit_record_ids([{"id": "a"}, {"id": "a"}])["valid"])
