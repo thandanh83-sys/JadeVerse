@@ -2153,7 +2153,7 @@ class MocLocalAgent:
         # Educational curriculum is a distinct evidence lane; never reuse literary Store v1.2.
         self.education_router = EducationKnowledgeRouter()
         self.cognitive_graph = MocCognitiveGraph(self.store.db)
-        self.cognitive_graph.rebuild(self.speech_development)
+        self._cognitive_graph_ready = self.cognitive_graph.summary()["node_count"] > 0
         self.security_policy = LiteraryOnlyPolicy()
         self.output_attestor = OutputAttestor()
         self.security_skill_registry = SecuritySkillRegistry(attestor=self.output_attestor)
@@ -2176,7 +2176,9 @@ class MocLocalAgent:
 
     def rebuild_cognitive_graph(self) -> dict[str, Any]:
         """Build the cross-domain symbolic brain graph from existing local sources."""
-        return self.cognitive_graph.rebuild(self.speech_development)
+        report = self.cognitive_graph.rebuild(self.speech_development)
+        self._cognitive_graph_ready = True
+        return report
 
     def cognitive_graph_summary(self) -> dict[str, Any]:
         return self.cognitive_graph.summary()
@@ -2185,6 +2187,8 @@ class MocLocalAgent:
                                  max_hops: int = 2,
                                  domains: list[str] | None = None,
                                  include_unverified: bool = False) -> dict[str, Any]:
+        if not self._cognitive_graph_ready:
+            self.rebuild_cognitive_graph()
         return self.cognitive_graph.retrieve_subgraph(
             query, limit=limit, max_hops=max_hops, domains=domains,
             include_unverified=include_unverified,
@@ -2689,7 +2693,8 @@ class MocLocalAgent:
             query, result.intent, reflection.get("status", "unknown"),
             result.evidence_ids, result.turn_id,
         )
-        self.cognitive_graph.sync_latest_episode()
+        if self._cognitive_graph_ready:
+            self.cognitive_graph.sync_latest_episode()
         return result
 
     def ask(
