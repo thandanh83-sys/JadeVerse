@@ -198,7 +198,8 @@ function describeBodyPart(name, description) {
     const value = String(name || '');
     const lower = value.toLocaleLowerCase('vi');
     let region = 'torso';
-    if (/mắt|đầu ngọc|mặt nạ|ấn ngọc trán|vòng miệng|đỉnh đầu|hào quang/.test(lower)) region = 'head';
+    if (/mắt/.test(lower)) region = 'senses';
+    else if (/đầu ngọc|mặt nạ|ấn ngọc trán|vòng miệng|đỉnh đầu|hào quang/.test(lower)) region = 'head';
     else if (/^cổ/.test(lower)) region = 'neck';
     else if (/lòng bàn tay|ngón tay|ngón cái/.test(lower)) region = lower.includes('trái') ? 'left_hand' : 'right_hand';
     else if (/bắp tay|cẳng tay|khớp khuỷu|giáp vai/.test(lower)) region = lower.includes('trái') ? 'left_arm' : 'right_arm';
@@ -572,7 +573,7 @@ export class MocGraph3D {
                 this.selectionGlow.visible = false;
                 this.updateSelectedLines(null);
                 this.lastPick.phase = 'body-part-selected';
-                this.onSelection({ type: 'body_part', id: 'body:' + part.name, label: part.name, summary: part.description, properties: { part: part.name } });
+                this.onSelection({ type: 'body_part', id: 'body:' + part.name, label: part.name, summary: part.description, properties: { ...part } });
                 return;
             }
             if (shouldSelect && nodeHit && Number.isInteger(nodeHit.instanceId)) {
