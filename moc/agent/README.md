@@ -10,22 +10,30 @@ Mộc có một nhân cách duy nhất trong mọi nhiệm vụ: hồn nhiên, t
 
 Hợp đồng nhân cách dùng chung được đồng bộ giữa `js/ai/identity.js`, `js/ai/moc-style.js`, `moc/agent/brain.py`, `moc/agent/human_cognition.py` và `moc/agent/developmental_system.py`. Vòng phát triển dựa trên bộ não hiện có: perception → understanding → memory → curiosity → planning → retrieval → verification → expression → reflection. Memory và phản hồi không được tự biến câu trả lời chưa kiểm chứng thành tri thức; thay đổi quy tắc lõi cần kiểm thử và phê duyệt.
 
-## Cơ thể chức năng của Mộc (không vật lý)
+## Cơ thể Repository của Mộc
 
-`moc/agent/body_system.py` kết nối các thành phần hiện có thành một cơ thể phần mềm thống nhất: đầu/bộ não, thân điều phối, giác quan văn bản, hai tay công cụ, hai chân điều hướng và lập kế hoạch, bàn tay biểu đạt, các cơ quan trí nhớ/học tập và lớp bảo vệ. Đây là kiến trúc chức năng trong runtime, không phải robot, ảnh 2D/3D hay HTML.
+Cơ thể Mộc chính là toàn bộ repository JadeVerse được chuyển thành topology có thể truy vấn và điều hướng. Mỗi file Git-tracked là một nút thành phần; các thư mục, subsystem, vai trò mocFootprint, dependency và quan hệ dữ liệu tạo thành các kết nối. Không dựng cơ thể người, avatar, HTML hay renderer trực quan.
 
-Cơ thể không tạo thêm bộ não, kho dữ liệu hoặc quyền thực thi song song:
-- `sense()`: gọi perception và bộ quét đầu vào không tin cậy.
-- `plan()`: chuyển yêu cầu qua `CognitiveCore` hiện có.
-- `navigate()`, `follow_records()`, `follow_curriculum()`: đi theo đồ thị từ kết quả và ID chuẩn xác; cạnh chưa xác minh bị loại.
-- `reach()`, `protect()`: gọi ToolGateway và SecuritySkillRegistry theo policy deny-by-default.
-- `attest()`: xác thực tính toàn vẹn đầu ra qua HMAC, không xác nhận sự thật của nội dung.
-- `snapshot()`: báo cáo bộ phận nào đã được nối và ranh giới runtime.
+moc/agent/system_graph.py là nền tảng topology. Nó đọc docs/repository-file-map.json, data/manifests/system-map.json và capability catalog; mỗi đường dẫn, quan hệ và mã hash được giữ cùng nguồn. Các runtime entrypoint được nối tới file thực tế trong repository.
 
-Xem bản đồ bộ phận bằng:
+moc/agent/body_system.py là adapter điều phối topology với các năng lực hiện có:
+- snapshot(): kiểm kê toàn bộ file và vai trò cấu thành cơ thể.
+- navigate(): tìm thành phần theo query, rồi lập các đường đi thật từ runtime entrypoint qua dependency đã khai báo.
+- navigate_knowledge(): dùng riêng Cognitive Graph cho quan hệ tri thức.
+- plan(), sense(), reach(), protect() và attest(): tiếp tục dùng planner, perception, ToolGateway, SecuritySkillRegistry và OutputAttestor hiện có.
+
+Bộ điều hướng dùng các quan hệ có nguồn như starts_at, static_reference, data_relation, implemented_by và stored_in, có trọng số và giới hạn số bước. Quan hệ tĩnh không chứng minh mã đã chạy; cạnh chưa xử lý không được đi qua. System Graph không thực thi file, không ghi vào Store văn học và không tự cấp quyền thao tác.
+
+Kiểm tra và sử dụng:
 ```powershell
+python -m moc.agent --system-graph-rebuild --repository-root .
 python -m moc.agent --body-profile
+python -m moc.agent --system-graph-route "body_system.py"
+python -m unittest discover -s tests -p "test_moc_body_system.py" -v
+python -m unittest discover -s tests -p "test_moc_system_graph.py" -v
 ```
+
+Trạng thái integrated chỉ có nghĩa là file trong manifest đã được biểu diễn và topology có quan hệ để định tuyến; không khẳng định Mộc đã hiểu ngữ nghĩa hoàn toàn mọi file hoặc tất cả mã nguồn đều đang hoạt động.
 
 ## Thành phần
 
@@ -327,53 +335,13 @@ Chạy tại thư mục gốc repository:
 ```powershell
 python -m moc.agent --system-graph-rebuild --repository-root .
 python -m moc.agent --system-graph-summary
+python -m moc.agent --system-graph-route "body_system.py"
 python -m moc.agent --system-graph-export reports/moc-system-graph.json
 python -m moc.agent --system-graph-export-nodes reports/moc-system-graph-nodes.json
 python -m moc.agent --system-graph-export-edges reports/moc-system-graph-edges.json
 ```
 
 Đồ thị phản ánh snapshot của nhánh đang checkout. Bản đồ phải được cập nhật trước bằng `python tools/build_repository_map.py` và `python tools/build_data_map.py` khi cấu trúc hoặc dữ liệu thay đổi.
-
-
-## Website Graph3D — Three.js và avatar Mộc
-
-Trang `/graph3d.html` là trình xem tương tác trên website, tách biệt với lệnh Python xuất HTML snapshot ngoại tuyến ở phần dưới. Nó sử dụng một WebGL renderer để chuyển giữa đồ thị toàn bộ tệp và đồ thị Trí tuệ Mộc; dữ liệu đến từ repository file map, system map, capability catalog, Claude Skills index và runtime capability registry.
-
-Avatar Mộc là mô hình hình học 3D do mã nguồn dựng trực tiếp, có đầu, cổ, thân, hai tay, bàn tay/ngón tay, hai chân, khớp và bàn chân. Các mesh mang metadata để inspector nhận diện từng bộ phận. Bộ mô phỏng photon là tuyến DAG minh họa, không nhận là log runtime.
-
-Three.js r188 được pin trong import map từ jsDelivr; vì vậy lần tải thư viện đầu tiên cần kết nối mạng. Phần dữ liệu và module ứng dụng được phục vụ từ cùng repository. Kiểm thử dữ liệu: `tests/graph3d-data.test.mjs`; kiểm thử trình duyệt: `tests/graph3d-browser-smoke.mjs`.
-
-## Công cụ phụ: System Graph 3D — không phải bộ não Mộc
-
-Đây chỉ là công cụ quan sát snapshot System Graph cho người bảo trì, không phải kiến trúc nhận thức và không tham gia suy luận của Mộc. Bộ não đồ thị thực tế nằm trong `cognitive_graph.py`; không cần xuất HTML 3D để Mộc vận hành. Nếu không cần công cụ quan sát, có thể bỏ qua toàn bộ lệnh ở mục này. Trang dùng tọa độ 3 chiều, phép chiếu phối cảnh và Canvas của trình duyệt; không tải thư viện/CDN, không cần API hoặc kết nối mạng. Thanh điều khiển có: tìm nút, lọc loại nút, lọc loại cạnh, phóng to/thu nhỏ, chỉ hiện nút lân cận, bật/tắt cạnh, tập trung nút đang chọn, bỏ chọn, xuất toàn bộ snapshot JSON, lưu ảnh PNG và đặt lại trạng thái. Các thao tác chỉ thay đổi góc nhìn/lọc của bản snapshot, không sửa dữ liệu SQLite hoặc trạng thái xác minh.
-
-Bản mở rộng có hai chế độ trong cùng một HTML/Canvas: **Toàn bộ tệp** đọc System Graph SQLite; **Trí tuệ Mộc** dựng riêng từ `data/ai/capability-catalog.json`, `data/ai/claude-skills-index.json` và registry thực thi `js/ai/capabilities/index.js`. Số liệu lấy từ nguồn tại thời điểm export: sáu stage được khai báo cho luồng trực quan, 14 capability lấy từ moduleMap runtime, 91 skill packages lấy từ index và sáu defensive security skills được liệt kê trong `moc/agent/security_skills/` (tổng 97 nút skill). Catalog hiện chỉ khai báo 11 capability; vì vậy metadata catalog và registry runtime được giữ thành hai nguồn riêng, không ép chúng thành cùng một danh sách.
-
-Trình mô phỏng có ba kịch bản mẫu, Play/Pause/Step và photon trail trên cạnh. Đây là **mô phỏng kiến trúc minh họa**, không phải telemetry hay replay của một request runtime thật. Giao diện hiện vẫn dùng Canvas 2D với tọa độ 3D và phép chiếu phối cảnh để giữ chế độ ngoại tuyến, không CDN; chưa phải renderer Three.js/PBR và chưa tạo route website `/graph3d.html`.
-
-Tạo bản đồ nguồn và nạp đồ thị trước:
-
-```powershell
-python tools/build_repository_map.py
-python tools/build_data_map.py
-python -m moc.agent --system-graph-rebuild --repository-root .
-python -m moc.agent --system-graph-summary
-```
-
-Xuất và mở giao diện:
-
-```powershell
-python -m moc.agent --system-graph-3d-export reports/moc-system-graph-3d.html
-Start-Process reports/moc-system-graph-3d.html
-```
-
-Tương tác: kéo nền để xoay không gian, lăn chuột để phóng to/thu nhỏ, kéo nút để bố trí lại, nhấp nút để xem metadata/provenance và số cạnh vào/ra, tìm kiếm theo tên/ID và lọc theo loại nút. Nút và cạnh được lấy trực tiếp từ hai bảng `moc_system_graph_nodes` và `moc_system_graph_edges`; tệp HTML là snapshot tại thời điểm xuất. Chạy lại lệnh export sau khi rebuild để cập nhật giao diện.
-
-Bộ dựng 3D chỉ đọc System Graph; không sửa Store v1.2-FINAL-MASTER, không thay đổi trạng thái xác minh của Typed Graph văn học và không tự biến tham chiếu chưa xử lý thành quan hệ đã xác minh. Kiểm thử:
-
-```powershell
-python -m unittest discover -s tests -p "test_moc_system_graph_3d.py" -v
-```
 
 
 ## Bộ điều phối nhận thức thống nhất

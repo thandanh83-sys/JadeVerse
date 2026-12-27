@@ -113,15 +113,19 @@ def main() -> int:
     parser.add_argument("--system-graph-rebuild", action="store_true",
                         help="Dựng đồ thị toàn hệ thống từ repository-file-map, system-map và capability catalog; tách khỏi Store văn học")
     parser.add_argument("--system-graph-summary", action="store_true",
-                        help="Thống kê đồ thị file, subsystem, năng lực và dữ liệu của Mộc")
+                        help="Thống kê toàn bộ cấu trúc cơ thể repository của Mộc")
+    parser.add_argument("--system-graph-route", metavar="QUERY",
+                        help="Tìm thành phần liên quan và lập đường đi từ runtime Mộc")
+    parser.add_argument("--system-graph-start", default="agent:local-runtime",
+                        help="ID nút bắt đầu định tuyến, mặc định agent:local-runtime")
+    parser.add_argument("--system-graph-max-hops", type=int, default=8,
+                        help="Giới hạn số cạnh trên đường đi, tối đa 32")
     parser.add_argument("--system-graph-export", type=Path,
                         help="Xuất toàn bộ đồ thị hệ thống dạng JSON UTF-8")
     parser.add_argument("--system-graph-export-nodes", type=Path,
                         help="Xuất các nút đồ thị hệ thống dạng JSON UTF-8")
     parser.add_argument("--system-graph-export-edges", type=Path,
                         help="Xuất các cạnh đồ thị hệ thống dạng JSON UTF-8")
-    parser.add_argument("--system-graph-3d-export", type=Path,
-                        help="Xuất trình khám phá đồ thị hệ thống 3D dạng HTML độc lập, chạy ngoại tuyến")
     parser.add_argument("--cognitive-orchestrator-manifest", action="store_true",
                         help="Hiển thị sơ đồ điều phối nhận thức thống nhất và các ranh giới thẩm quyền")
     parser.add_argument("--cognitive-graph-rebuild", action="store_true",
@@ -270,10 +274,10 @@ def main() -> int:
             or args.graph_export_nodes is not None or args.graph_export_edges is not None
             or args.graph_export_unverified is not None
             or args.system_graph_rebuild or args.system_graph_summary
+            or args.system_graph_route is not None
             or args.system_graph_export is not None
             or args.system_graph_export_nodes is not None
             or args.system_graph_export_edges is not None
-            or args.system_graph_3d_export is not None
             or args.cognitive_orchestrator_manifest
             or args.cognitive_graph_rebuild or args.cognitive_graph_summary
             or args.cognitive_graph_export is not None or args.cognitive_graph_query is not None
@@ -551,6 +555,12 @@ def main() -> int:
                              ensure_ascii=False, indent=2))
         if args.system_graph_summary:
             print(json.dumps(agent.system_graph_summary(), ensure_ascii=False, indent=2))
+        if args.system_graph_route is not None:
+            print(json.dumps(agent.system_graph_route(
+                args.system_graph_route,
+                start_id=args.system_graph_start,
+                max_hops=args.system_graph_max_hops,
+            ), ensure_ascii=False, indent=2))
         if args.system_graph_export is not None:
             print(json.dumps(agent.export_system_graph(args.system_graph_export, "all"),
                              ensure_ascii=False, indent=2))
@@ -559,9 +569,6 @@ def main() -> int:
                              ensure_ascii=False, indent=2))
         if args.system_graph_export_edges is not None:
             print(json.dumps(agent.export_system_graph(args.system_graph_export_edges, "edges"),
-                             ensure_ascii=False, indent=2))
-        if args.system_graph_3d_export is not None:
-            print(json.dumps(agent.export_system_graph_3d(args.system_graph_3d_export, args.repository_root),
                              ensure_ascii=False, indent=2))
         if args.cognitive_graph_rebuild:
             print(json.dumps(agent.rebuild_cognitive_graph(), ensure_ascii=False, indent=2))

@@ -63,6 +63,7 @@ class MocSystemGraphTests(unittest.TestCase):
             self.assertEqual(report["repository_files"], 2)
             self.assertEqual(report["repository_references"], 1)
             self.assertEqual(report["data_records"], 1)
+            self.assertEqual(report["runtime_entrypoints"], 1)
             summary = graph.summary()
             self.assertGreaterEqual(summary["nodes_by_type"]["file"], 2)
             self.assertEqual(summary["nodes_by_type"]["data_record"], 1)
@@ -70,6 +71,46 @@ class MocSystemGraphTests(unittest.TestCase):
             self.assertGreaterEqual(summary["nodes_by_type"]["capability"], 2)
             self.assertEqual(summary["policy"],
                              "separate_system_graph_read_only_for_literary_retrieval")
+            self.assertEqual(summary["body_inventory"]["tracked_files"], 2)
+
+    def test_route_finder_uses_real_entrypoint_and_declared_dependency_edges(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self._fixture(root)
+            db = sqlite3.connect(":memory:")
+            graph = MocSystemGraph(db)
+            graph.rebuild(root)
+            route = graph.find_path(
+                "agent:local-runtime", "file:./data/van/works.json", max_hops=4
+            )
+            self.assertEqual(route["status"], "found", route)
+            self.assertEqual(route["hop_count"], 2)
+            self.assertEqual(route["nodes"][0]["id"], "agent:local-runtime")
+            self.assertTrue(any(
+                step["relation"] == "static_reference" for step in route["steps"]
+            ))
+            self.assertFalse(route["execution_claim"])
+            db.close()
+
+    def test_query_route_planner_returns_only_existing_component_paths(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self._fixture(root)
+            db = sqlite3.connect(":memory:")
+            graph = MocSystemGraph(db)
+            graph.rebuild(root)
+            result = graph.plan_route(
+                "works.json", start_id="agent:local-runtime", max_hops=4
+            )
+            self.assertEqual(result["status"], "routes_found", result)
+            self.assertEqual(
+                result["routes"][0]["route"]["target_id"],
+                "file:./data/van/works.json",
+            )
+            self.assertTrue(result["route_policy"]["only_declared_repository_relations"])
+            missing = graph.plan_route("qzxv739204", start_id="agent:local-runtime")
+            self.assertEqual(missing["status"], "no_match")
+            db.close()
 
     def test_export_is_utf8_json_and_keeps_edge_provenance(self):
         with tempfile.TemporaryDirectory() as temp:

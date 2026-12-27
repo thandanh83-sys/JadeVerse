@@ -8,9 +8,12 @@ It never executes repository content or promotes unresolved references.
 from __future__ import annotations
 
 import hashlib
+import heapq
 import json
+import re
 import sqlite3
 import subprocess
+import unicodedata
 from collections import Counter
 from pathlib import Path
 from typing import Any
@@ -240,6 +243,34 @@ class MocSystemGraph:
             node(uid, "unresolved_reference", str(item.get("source") or uid), item)
             edge("system:jadeverse", uid, "has_unresolved_reference")
 
+
+        # Runtime entrypoints anchor navigation in real repository files.
+        # They are map nodes only; the graph never executes indexed source.
+        runtime_specs = [
+            ("agent:local-runtime", "Mộc Python Local Runtime", "moc/agent/local_agent.py", "python"),
+        ]
+        browser_entry = str(
+            (file_map.get("mocSystem") or {}).get("singleOrchestrator")
+            or "./js/ai/moc-master.js"
+        ).replace("\\", "/")
+        browser_entry = browser_entry.removeprefix("./").lstrip("/")
+        runtime_specs.append((
+            "agent:browser-runtime", "Mộc Browser Runtime", browser_entry, "browser"
+        ))
+        entrypoint_count = 0
+        for runtime_id, label, path, runtime in runtime_specs:
+            file_id = "file:./" + path
+            if file_id not in nodes:
+                continue
+            node(runtime_id, "runtime_entrypoint", label, {
+                "runtime": runtime, "entry_file": path,
+                "source": "repository-file-map",
+            })
+            edge(runtime_id, file_id, "starts_at", {
+                "entry_file": path, "runtime": runtime,
+            })
+            entrypoint_count += 1
+
         with self.db:
             self.db.execute("DELETE FROM moc_system_graph_edges")
             self.db.execute("DELETE FROM moc_system_graph_nodes")
@@ -263,6 +294,7 @@ class MocSystemGraph:
                 "capability_catalog_sha256": catalog_sha,
                 "repository_file_count": str(len(file_map["files"])),
                 "data_record_count": str(len(data_map["records"])),
+                "runtime_entrypoint_count": str(entrypoint_count),
             }
             self.db.executemany(
                 "INSERT OR REPLACE INTO moc_system_graph_meta(key,value) VALUES(?,?)",
@@ -275,9 +307,280 @@ class MocSystemGraph:
             "repository_references": len(file_map["references"]),
             "data_files": len(data_map["files"]),
             "data_records": len(data_map["records"]),
+            "runtime_entrypoints": entrypoint_count,
             "data_edges": len(data_map["edges"]),
             "unresolved_data_references": len(data_map.get("unresolvedReferences", [])),
             "file_map_sha256": file_map_sha, "data_map_sha256": data_map_sha,
+        }
+
+
+    @staticmethod
+    def _search_tokens(value: str) -> set[str]:
+        text = str(value or "").casefold().replace("đ", "d")
+        text = unicodedata.normalize("NFD", text)
+        text = "".join(ch for ch in text if unicodedata.category(ch) != "Mn")
+        return set(re.findall(r"[a-z0-9]{2,}", text))
+
+    def ensure_current(self, repository_root: str | Path = ".") -> dict[str, Any]:
+        """Rebuild the body topology only when its canonical source maps changed."""
+        root = Path(repository_root).expanduser().resolve()
+        file_map_path = root / self.FILE_MAP
+        data_map_path = root / self.DATA_MAP
+        catalog_path = root / self.CAPABILITY_CATALOG
+        missing = [
+            str(path.relative_to(root))
+            for path in (file_map_path, data_map_path) if not path.is_file()
+        ]
+        if missing:
+            return {"status": "missing_sources", "missing_sources": missing}
+        current = {
+            "file_map_sha256": hashlib.sha256(file_map_path.read_bytes()).hexdigest(),
+            "data_map_sha256": hashlib.sha256(data_map_path.read_bytes()).hexdigest(),
+            "capability_catalog_sha256": (
+                hashlib.sha256(catalog_path.read_bytes()).hexdigest()
+                if catalog_path.is_file() else ""
+            ),
+        }
+        metadata = {
+            row["key"]: row["value"]
+            for row in self.db.execute("SELECT key,value FROM moc_system_graph_meta")
+        }
+        node_count = self.db.execute(
+            "SELECT COUNT(*) FROM moc_system_graph_nodes"
+        ).fetchone()[0]
+        if node_count and all(metadata.get(key, "") == value for key, value in current.items()):
+            return {"status": "current", "node_count": node_count}
+        report = self.rebuild(root)
+        return {"status": "rebuilt", **report}
+
+    def body_inventory(self) -> dict[str, Any]:
+        """Summarize every mapped repository file by its declared Mộc footprint."""
+        roles: Counter[str] = Counter()
+        categories: Counter[str] = Counter()
+        runtimes: Counter[str] = Counter()
+        missing_role = 0
+        rows = self.db.execute(
+            "SELECT properties_json FROM moc_system_graph_nodes WHERE node_type='file'"
+        ).fetchall()
+        for row in rows:
+            properties = json.loads(row["properties_json"] or "{}")
+            footprint = properties.get("mocFootprint")
+            footprint = footprint if isinstance(footprint, dict) else {}
+            role = str(footprint.get("role") or "").strip()
+            category = str(properties.get("category") or "unknown")
+            runtime = str(footprint.get("runtime") or "unspecified")
+            if role:
+                roles[role] += 1
+            else:
+                missing_role += 1
+            categories[category] += 1
+            runtimes[runtime] += 1
+        return {
+            "tracked_files": len(rows),
+            "files_without_declared_role": missing_role,
+            "files_by_role": dict(sorted(roles.items())),
+            "files_by_category": dict(sorted(categories.items())),
+            "files_by_runtime": dict(sorted(runtimes.items())),
+            "unresolved_reference_nodes": self.db.execute(
+                "SELECT COUNT(*) FROM moc_system_graph_nodes WHERE node_type='unresolved_reference'"
+            ).fetchone()[0],
+        }
+
+    def search_components(self, query: str, limit: int = 8) -> dict[str, Any]:
+        """Find repository components by path, label and declared structural role."""
+        clean = str(query or "").strip()
+        query_tokens = self._search_tokens(clean)
+        if not query_tokens:
+            return {"status": "empty_query", "matches": []}
+        safe_limit = max(1, min(int(limit), 30))
+        rows = self.db.execute(
+            """SELECT node_id,node_type,label,properties_json
+               FROM moc_system_graph_nodes
+               WHERE node_type IN ('file','data_file','data_record','capability')
+               ORDER BY node_type,node_id"""
+        ).fetchall()
+        matches = []
+        for row in rows:
+            properties = json.loads(row["properties_json"] or "{}")
+            footprint = properties.get("mocFootprint")
+            footprint = footprint if isinstance(footprint, dict) else {}
+            searchable = " ".join(str(value) for value in (
+                row["node_id"], row["label"], properties.get("path", ""),
+                properties.get("category", ""), properties.get("format", ""),
+                footprint.get("role", ""), footprint.get("relation", ""),
+                footprint.get("runtime", ""),
+            ))
+            candidate_tokens = self._search_tokens(searchable)
+            overlap = query_tokens & candidate_tokens
+            if not overlap:
+                continue
+            coverage = len(overlap) / len(query_tokens)
+            label_text = str(row["label"] or "").casefold().replace("\\", "/")
+            query_text = clean.casefold().replace("\\", "/")
+            phrase_bonus = 1.0 if query_text and query_text in label_text else 0.0
+            score = coverage + phrase_bonus + (0.15 if row["node_type"] == "file" else 0.0)
+            matches.append({
+                "node_id": row["node_id"], "node_type": row["node_type"],
+                "label": row["label"], "path": properties.get("path"),
+                "role": footprint.get("role"), "category": properties.get("category"),
+                "score": round(score, 6), "matched_terms": sorted(overlap),
+            })
+        matches.sort(key=lambda item: (-item["score"], item["node_type"], item["node_id"]))
+        return {"status": "matched" if matches else "no_match",
+                "query": clean, "matches": matches[:safe_limit]}
+
+    def find_path(
+        self, source_id: str, target_id: str, *, max_hops: int = 8,
+    ) -> dict[str, Any]:
+        """Find a bounded, provenance-carrying route through declared dependencies."""
+        source = str(source_id or "").strip()
+        target = str(target_id or "").strip()
+        safe_hops = max(0, min(int(max_hops), 32))
+        selected = self.db.execute(
+            """SELECT node_id,node_type,label FROM moc_system_graph_nodes
+               WHERE node_id IN (?,?)""", (source, target)
+        ).fetchall()
+        selected_by_id = {row["node_id"]: row for row in selected}
+        missing = [node_id for node_id in (source, target) if node_id not in selected_by_id]
+        if missing:
+            return {"status": "missing_node", "missing_node_ids": missing,
+                    "source_id": source, "target_id": target}
+        if source == target:
+            node = selected_by_id[source]
+            return {"status": "found", "source_id": source, "target_id": target,
+                    "hop_count": 0, "cost": 0.0,
+                    "nodes": [{"id": source, "type": node["node_type"], "label": node["label"]}],
+                    "steps": [], "route_semantics": "repository_structure_not_execution_trace",
+                    "execution_claim": False}
+
+        costs = {
+            "starts_at": 0.2,
+            "static_reference": 1.0,
+            "data_relation": 1.2,
+            "implemented_by": 1.3,
+            "stored_in": 1.4,
+        }
+        reversible = {"static_reference", "data_relation", "implemented_by", "stored_in"}
+        adjacency: dict[str, list[tuple[str, str, float, dict[str, Any], bool]]] = {}
+        edges = self.db.execute(
+            """SELECT src_id,dst_id,relation,properties_json
+               FROM moc_system_graph_edges ORDER BY src_id,relation,dst_id"""
+        ).fetchall()
+        for edge in edges:
+            relation = str(edge["relation"])
+            if relation not in costs:
+                continue
+            properties = json.loads(edge["properties_json"] or "{}")
+            weight = costs[relation]
+            adjacency.setdefault(edge["src_id"], []).append(
+                (edge["dst_id"], relation, weight, properties, False)
+            )
+            if relation in reversible:
+                adjacency.setdefault(edge["dst_id"], []).append(
+                    (edge["src_id"], relation, weight * 1.15, properties, True)
+                )
+
+        queue: list[tuple[float, int, str]] = [(0.0, 0, source)]
+        best: dict[str, tuple[float, int]] = {source: (0.0, 0)}
+        previous: dict[str, tuple[str, dict[str, Any]]] = {}
+        while queue:
+            cost, hops, current = heapq.heappop(queue)
+            if (cost, hops) != best.get(current):
+                continue
+            if current == target:
+                break
+            if hops >= safe_hops:
+                continue
+            for next_id, relation, weight, properties, reverse in adjacency.get(current, []):
+                candidate = (cost + weight, hops + 1)
+                if candidate < best.get(next_id, (float("inf"), 10**9)):
+                    best[next_id] = candidate
+                    previous[next_id] = (current, {
+                        "relation": relation, "direction": "reverse" if reverse else "forward",
+                        "weight": weight, "provenance": properties,
+                    })
+                    heapq.heappush(queue, (candidate[0], candidate[1], next_id))
+
+        if target not in best:
+            return {
+                "status": "unreachable", "source_id": source, "target_id": target,
+                "max_hops": safe_hops,
+                "reason": "No route exists within the accepted repository dependency relations and hop bound.",
+                "route_semantics": "repository_structure_not_execution_trace",
+            }
+
+        reverse_nodes = [target]
+        reverse_steps = []
+        cursor = target
+        while cursor != source:
+            parent, step = previous[cursor]
+            reverse_steps.append({"from": parent, "to": cursor, **step})
+            reverse_nodes.append(parent)
+            cursor = parent
+        path_ids = list(reversed(reverse_nodes))
+        steps = list(reversed(reverse_steps))
+        placeholders = ",".join("?" for _ in path_ids)
+        node_rows = self.db.execute(
+            f"""SELECT node_id,node_type,label FROM moc_system_graph_nodes
+                WHERE node_id IN ({placeholders})""", path_ids
+        ).fetchall()
+        node_by_id = {row["node_id"]: row for row in node_rows}
+        return {
+            "status": "found", "source_id": source, "target_id": target,
+            "hop_count": len(steps), "cost": round(best[target][0], 6),
+            "nodes": [{"id": node_id, "type": node_by_id[node_id]["node_type"],
+                       "label": node_by_id[node_id]["label"]} for node_id in path_ids],
+            "steps": steps,
+            "route_semantics": "repository_structure_not_execution_trace",
+            "execution_claim": False,
+        }
+
+    def plan_route(
+        self, query: str, *, start_id: str = "agent:local-runtime",
+        target_id: str | None = None, max_hops: int = 8,
+        limit: int = 8,
+    ) -> dict[str, Any]:
+        """Resolve a task to repository nodes, then rank routes that actually exist."""
+        if target_id:
+            candidates = [{
+                "node_id": str(target_id), "node_type": "explicit_target",
+                "label": str(target_id), "score": 1.0,
+            }]
+            search = {"status": "explicit_target", "matches": candidates}
+        else:
+            search = self.search_components(query, limit=limit)
+            candidates = search["matches"]
+        if search["status"] in {"empty_query", "no_match"}:
+            return {
+                "status": search["status"], "query": str(query or ""),
+                "start_id": start_id, "matched_components": [],
+                "routes": [], "unreachable_components": [],
+            }
+        routes = []
+        unreachable = []
+        for candidate in candidates:
+            route = self.find_path(start_id, candidate["node_id"], max_hops=max_hops)
+            item = {"component": candidate, "route": route}
+            if route["status"] == "found":
+                routes.append(item)
+            else:
+                unreachable.append(item)
+        routes.sort(key=lambda item: (
+            item["route"]["cost"], -item["component"].get("score", 0),
+            item["component"]["node_id"],
+        ))
+        return {
+            "status": "routes_found" if routes else "no_route_found",
+            "query": str(query or ""), "start_id": start_id,
+            "matched_components": candidates,
+            "routes": routes,
+            "unreachable_components": unreachable,
+            "route_policy": {
+                "only_declared_repository_relations": True,
+                "unresolved_references_used": False,
+                "unverified_edges_promoted": False,
+                "repository_structure_is_not_execution_trace": True,
+            },
         }
 
     def summary(self) -> dict[str, Any]:
@@ -297,6 +600,7 @@ class MocSystemGraph:
             "nodes_by_type": {row["node_type"]: row["n"] for row in nodes},
             "edges_by_relation": {row["relation"]: row["n"] for row in edges},
             "metadata": meta,
+            "body_inventory": self.body_inventory(),
             "policy": "separate_system_graph_read_only_for_literary_retrieval",
         }
 

@@ -1,31 +1,36 @@
-"""Functional, non-physical embodiment for Mộc.
+"""Repository-defined software body and navigation adapter for Mộc.
 
-MocBody is a thin coordination adapter over existing cognitive, retrieval,
-security, memory and output components. It does not duplicate those systems,
-create a second brain, or grant arbitrary execution privileges.
+Every tracked repository file is a component node. Directories, declared roles,
+subsystems, data records and source-mapped relationships form the body's topology.
+This module coordinates existing engines; it does not create a second brain/store,
+execute indexed source files, or build a visual avatar.
 """
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any, Mapping
+
+from .system_graph import MocSystemGraph
 
 
 class MocBody:
-    """Expose Mộc's existing runtime as one coordinated functional body."""
+    """Expose the complete repository topology as Mộc's operational body."""
 
-    VERSION = "moc.functional-body.v1"
-    PHYSICAL_BODY = False
-    RENDERED_AVATAR = False
-    HTML_BODY = False
+    VERSION = "moc.repository-body.v2"
 
-    def __init__(self, agent: Any) -> None:
+    def __init__(
+        self, agent: Any, system_graph: MocSystemGraph | None = None,
+        repository_root: str | Path = ".",
+    ) -> None:
         self.agent = agent
+        self.system_graph = system_graph or MocSystemGraph(agent.store.db)
+        self.repository_root = Path(repository_root).expanduser().resolve()
 
-    @staticmethod
-    def _wired(*values: Any) -> bool:
-        return all(value is not None for value in values)
+    def ensure_repository_graph_current(self) -> dict[str, Any]:
+        return self.system_graph.ensure_current(self.repository_root)
 
     def sense(self, query: str) -> dict[str, Any]:
-        """Use existing perception and untrusted-input inspection as the senses."""
+        """Use existing text perception and untrusted-input inspection."""
         return {
             "perception": self.agent.cognition.perceive(query),
             "security": self.agent.untrusted_content_scanner.inspect(query),
@@ -33,16 +38,30 @@ class MocBody:
         }
 
     def plan(self, query: str, intent: str, max_evidence: int = 8) -> dict[str, Any]:
-        """Coordinate the legs through the canonical bounded planner."""
+        """Delegate task decomposition to the existing deterministic planner."""
         return self.agent.cognition.plan(
             query, intent, max_evidence=max_evidence
         )
 
     def navigate(
+        self, query: str, *, start_id: str = "agent:local-runtime",
+        target_id: str | None = None, limit: int = 8, max_hops: int = 8,
+    ) -> dict[str, Any]:
+        """Find real dependency paths through the whole repository body."""
+        sync = self.ensure_repository_graph_current()
+        if sync.get("status") == "missing_sources":
+            return {"status": "missing_sources", **sync, "routes": []}
+        return self.system_graph.plan_route(
+            query, start_id=start_id, target_id=target_id,
+            max_hops=max(0, min(int(max_hops), 32)),
+            limit=max(1, min(int(limit), 30)),
+        )
+
+    def navigate_knowledge(
         self, query: str, *, limit: int = 8, max_hops: int = 2,
         domains: list[str] | None = None,
     ) -> dict[str, Any]:
-        """Navigate verified knowledge relationships without promoting them to evidence."""
+        """Use the separate cognitive knowledge graph for domain relationships."""
         safe_limit = max(1, min(int(limit), 8))
         safe_hops = max(0, min(int(max_hops), 8))
         return self.agent.cognitive_graph_retrieve(
@@ -50,23 +69,9 @@ class MocBody:
             domains=domains, include_unverified=False,
         )
 
-    def reach(
-        self, tool_name: str, arguments: Mapping[str, Any],
-        impact: str = "read",
-    ) -> dict[str, Any]:
-        """Use the arms only through Mộc's deny-by-default tool gateway."""
-        return self.agent.tool_gateway.invoke(tool_name, arguments, impact)
-
-    def protect(
-        self, skill_id: str, input: Mapping[str, Any] | None = None,
-    ) -> dict[str, Any]:
-        """Use the defensive arm through the reviewed local security registry."""
-        return self.agent.run_security_skill(skill_id, dict(input or {}))
-
     def follow_records(
         self, record_ids: list[str], *, max_hops: int = 2,
     ) -> dict[str, Any]:
-        """Follow graph context from exact Store-selected record IDs."""
         return self.agent.cognitive_graph_expand_from_store_ids(
             list(record_ids), max_hops=max(0, min(int(max_hops), 8))
         )
@@ -74,10 +79,22 @@ class MocBody:
     def follow_curriculum(
         self, unit_ids: list[str], domains: list[str], *, max_hops: int = 2,
     ) -> dict[str, Any]:
-        """Follow graph context from exact curriculum unit IDs."""
         return self.agent.cognitive_graph_expand_from_curriculum_ids(
             list(unit_ids), list(domains), max_hops=max(0, min(int(max_hops), 8))
         )
+
+    def reach(
+        self, tool_name: str, arguments: Mapping[str, Any],
+        impact: str = "read",
+    ) -> dict[str, Any]:
+        """Use only the existing deny-by-default tool gateway."""
+        return self.agent.tool_gateway.invoke(tool_name, arguments, impact)
+
+    def protect(
+        self, skill_id: str, input: Mapping[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        """Run only registered local defensive checks."""
+        return self.agent.run_security_skill(skill_id, dict(input or {}))
 
     def attest(
         self, answer: str, *, request_id: str,
@@ -85,7 +102,7 @@ class MocBody:
         evidence_sources: list[dict[str, Any]] | tuple[dict[str, Any], ...] = (),
         claim_evidence_contract: dict[str, Any] | None = None,
     ) -> Any:
-        """Use the hands/output layer to attest integrity, not factual truth."""
+        """Attest output integrity; this does not prove semantic truth."""
         return self.agent.output_attestor.issue_and_verify(
             answer,
             request_id=request_id,
@@ -95,131 +112,55 @@ class MocBody:
         )
 
     def snapshot(self) -> dict[str, Any]:
-        """Return the live wiring map and honest execution boundaries."""
-        agent = self.agent
-        gateway_tools = agent.tool_gateway.list_tools()
-        security_skills = agent.security_skill_registry.list_capabilities()
-        graph_methods = (
-            getattr(agent, "cognitive_graph_retrieve", None),
-            getattr(agent, "cognitive_graph_expand_from_store_ids", None),
-            getattr(agent.cognition, "graph_audit", None),
+        """Describe the actual repository-wide body and its live topology."""
+        sync = self.ensure_repository_graph_current()
+        graph = self.system_graph.summary()
+        inventory = graph["body_inventory"]
+        integrated = (
+            sync.get("status") in {"current", "rebuilt"}
+            and inventory["tracked_files"] > 0
+            and graph["node_count"] > 0
+            and graph["edge_count"] > 0
         )
-        regions = {
-            "head": {
-                "label": "Đầu và não",
-                "role": "Điều phối nhận thức, suy luận, quyết định và tự kiểm tra.",
-                "components": [
-                    "CognitiveOrchestrator", "BrainEngine", "CognitiveCore",
-                    "MocCognitiveReasoner", "MocBody.plan",
-                ],
-                "status": "wired" if self._wired(agent.cognition, agent.cognitive_reasoner) else "degraded",
-            },
-            "torso": {
-                "label": "Thân và trục trung tâm",
-                "role": "Giữ vòng đời yêu cầu, trạng thái phiên và phối hợp các cơ quan.",
-                "components": ["MocLocalAgent", "LocalStore", "CognitiveOrchestrator"],
-                "status": "wired" if self._wired(agent.store, agent.cognition) else "degraded",
-            },
-            "senses": {
-                "label": "Hệ giác quan và tiếp nhận",
-                "role": "Nhận đầu vào, nhận diện tín hiệu ngôn ngữ và kiểm tra nội dung không tin cậy.",
-                "components": ["PerceptionEngine", "IntentEngine", "UntrustedContentScanner", "InputContract", "MocBody.sense"],
-                "status": "wired" if self._wired(agent.untrusted_content_scanner) else "degraded",
-                "modalities": ["text"],
-                "unsupported_modalities": ["image", "audio", "video"],
-            },
-            "left_arm": {
-                "label": "Tay trái — truy xuất và đọc",
-                "role": "Đọc dữ liệu cục bộ thông qua công cụ được cho phép.",
-                "components": ["ToolGateway", "MocBody.reach", "search_literary_corpus", "read_literary_record"],
-                "status": "wired" if gateway_tools else "degraded",
-                "allowed_impacts": sorted({str(item.get("impact")) for item in gateway_tools}),
-                "tool_count": len(gateway_tools),
-            },
-            "right_arm": {
-                "label": "Tay phải — kiểm tra và bảo vệ",
-                "role": "Thực hiện các kiểm tra an toàn có giới hạn.",
-                "components": ["SecuritySkillRegistry", "ToolInvocationPolicy", "MocBody.protect"],
-                "status": "wired" if security_skills and agent.security_skills and agent.tool_invocation_policy else "degraded",
-                "skill_count": len(agent.security_skills),
-                "registered_capability_count": len(security_skills),
-            },
-            "left_leg": {
-                "label": "Chân trái — định hướng tri thức",
-                "role": "Đi theo quan hệ đồ thị đã xác minh và đúng phạm vi.",
-                "components": ["MocCognitiveGraph", "MocCognitiveReasoner", "MocBody.navigate", "MocBody.follow_records", "MocBody.follow_curriculum"],
-                "status": "wired" if all(callable(item) for item in graph_methods) else "degraded",
-                "unverified_edges_traversed": False,
-            },
-            "right_leg": {
-                "label": "Chân phải — lập kế hoạch và tiến trình",
-                "role": "Chia yêu cầu thành các thao tác có giới hạn, theo đúng miền dữ liệu.",
-                "components": ["CognitiveCore.plan", "EducationKnowledgeRouter"],
-                "status": "wired" if self._wired(agent.cognition, agent.education_router) else "degraded",
-            },
-            "hands": {
-                "label": "Hai bàn tay — biểu đạt và bàn giao",
-                "role": "Soạn câu trả lời, bảo toàn chữ viết và xác thực tính toàn vẹn đầu ra.",
-                "components": ["TextComposer", "VietnameseWritingEngine", "OutputAttestor", "MocBody.attest"],
-                "status": "wired" if self._wired(agent.vietnamese_writer, agent.output_attestor) else "degraded",
-            },
-            "organs": {
-                "label": "Các cơ quan bên trong",
-                "role": "Duy trì trí nhớ, tri thức giáo dục, học tập và tiến trình phát triển.",
-                "components": [
-                    "MemoryModel", "DevelopmentLedger", "DevelopmentalSystem",
-                    "EducationKnowledgeRouter", "SpeechDevelopmentEngine",
-                    "VietnameseAlphabetTutor",
-                ],
-                "status": "wired" if self._wired(
-                    agent.store, agent.development, agent.developmental,
-                    agent.education_router, agent.speech_development,
-                    agent.language_tutor,
-                ) else "degraded",
-                "conversation_memory_is_evidence": False,
-            },
-            "skin": {
-                "label": "Lớp bảo vệ",
-                "role": "Áp dụng chính sách truy vấn, quyền văn bản, kiểm tra nguồn và cổng công cụ.",
-                "components": [
-                    "LiteraryOnlyPolicy", "rights_policy", "evidence_validation",
-                    "UntrustedContentScanner",
-                ],
-                "status": "wired" if self._wired(
-                    agent.security_policy, agent.untrusted_content_scanner,
-                    agent.tool_invocation_policy,
-                ) else "degraded",
-            },
-            "nervous_system": {
-                "label": "Hệ thần kinh và truyền tín hiệu",
-                "role": "Chuyển hợp đồng đầu vào, bằng chứng, trạng thái và kết quả giữa các tầng.",
-                "components": ["moc.input.v2", "moc.evidence.v2", "moc.attestation.v1"],
-                "status": "shared_contracts",
-                "runtime_boundary": "Browser/PWA and Python remain separate adapters; loopback bridge is explicit opt-in.",
-            },
-        }
-        critical = ("head", "torso", "senses", "left_arm", "right_arm", "left_leg", "right_leg", "hands", "organs", "skin")
-        state = "integrated" if all(regions[name]["status"] == "wired" for name in critical) else "degraded"
         return {
             "version": self.VERSION,
-            "kind": "functional_software_body",
-            "state": state,
-            "physical_body": self.PHYSICAL_BODY,
-            "rendered_avatar": self.RENDERED_AVATAR,
-            "html_body": self.HTML_BODY,
-            "brain_is_central_controller": True,
-            "regions": regions,
-            "coordination_loop": [
-                "sense", "interpret", "remember_context", "plan", "navigate",
-                "retrieve", "verify", "reach", "protect", "express", "attest", "reflect",
-            ],
-            "safety_boundaries": {
-                "tool_access_is_gateway_only": True,
-                "arbitrary_shell_or_code_execution": False,
-                "arbitrary_filesystem_write": False,
-                "external_ai_inference": False,
-                "unverified_graph_edges_as_evidence": False,
-                "conversation_memory_as_literary_evidence": False,
-                "semantic_entailment_claimed": False,
+            "kind": "repository_defined_software_body",
+            "state": "integrated" if integrated else "incomplete",
+            "source_of_file_identity": "docs/repository-file-map.json",
+            "source_of_data_relationships": "data/manifests/system-map.json",
+            "source_of_capability_declarations": "data/ai/capability-catalog.json",
+            "body_unit": "one node per tracked repository file",
+            "repository": inventory,
+            "topology": {
+                "node_count": graph["node_count"],
+                "edge_count": graph["edge_count"],
+                "nodes_by_type": graph["nodes_by_type"],
+                "edges_by_relation": graph["edges_by_relation"],
+                "runtime_entrypoint_count": int(
+                    graph["metadata"].get("runtime_entrypoint_count", "0")
+                ),
             },
+            "navigation": {
+                "available": integrated,
+                "search": "MocSystemGraph.search_components",
+                "path_finder": "MocSystemGraph.find_path",
+                "planner": "MocSystemGraph.plan_route",
+                "bounded_max_hops": 32,
+                "default_start": "agent:local-runtime",
+            },
+            "coordination": [
+                "receive_input", "interpret", "plan", "locate_components",
+                "trace_declared_dependencies", "select_route",
+                "execute_via_existing_gateways", "verify", "compose", "attest", "reflect",
+            ],
+            "boundaries": {
+                "graph_is_read_only_for_source_files": True,
+                "indexed_source_is_never_executed_by_navigation": True,
+                "repository_relations_are_not_execution_telemetry": True,
+                "unresolved_references_are_not_traversed": True,
+                "knowledge_store_and_system_graph_are_separate": True,
+                "conversation_memory_is_not_source_evidence": True,
+                "external_ai_inference": False,
+            },
+            "sync": sync,
         }

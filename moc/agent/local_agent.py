@@ -44,7 +44,6 @@ from .cognitive_graph import MocCognitiveGraph
 from .cognitive_reasoning import MocCognitiveReasoner
 from .cognitive_orchestrator import CognitiveOrchestrator
 from .body_system import MocBody
-from .system_graph_3d import export_system_graph_3d as _export_system_graph_3d
 
 
 def normalize(text: str) -> str:
@@ -2212,8 +2211,9 @@ class MocLocalAgent:
         self.untrusted_content_scanner = UntrustedContentScanner()
         self.tool_invocation_policy = ToolInvocationPolicy()
         self.tool_gateway = ToolGateway(self, self.tool_invocation_policy)
-        # One functional body coordinates existing organs; it owns no duplicate brain or store.
-        self.body = MocBody(self)
+        # One repository-wide graph is the body's topology and route substrate.
+        self.system_graph = MocSystemGraph(self.store.db)
+        self.body = MocBody(self, self.system_graph)
 
     def reflect_repository(self, root: str | Path = ".") -> dict[str, Any]:
         """Index the tracked repository, then reflect over every indexed file."""
@@ -2223,7 +2223,7 @@ class MocLocalAgent:
 
     def rebuild_system_graph(self, root: str | Path = ".") -> dict[str, Any]:
         """Build Mộc's repository/data/capability graph outside Store v1.2."""
-        report = MocSystemGraph(self.store.db).rebuild(root)
+        report = self.system_graph.rebuild(root)
         report["cognitive_graph"] = self.rebuild_cognitive_graph()
         return report
 
@@ -2315,16 +2315,21 @@ class MocLocalAgent:
         return self.cognition.manifest()
 
     def system_graph_summary(self) -> dict[str, Any]:
-        return MocSystemGraph(self.store.db).summary()
+        self.body.ensure_repository_graph_current()
+        return self.system_graph.summary()
+
+    def system_graph_route(
+        self, query: str, *, start_id: str = "agent:local-runtime",
+        target_id: str | None = None, max_hops: int = 8, limit: int = 8,
+    ) -> dict[str, Any]:
+        return self.body.navigate(
+            query, start_id=start_id, target_id=target_id,
+            max_hops=max_hops, limit=limit,
+        )
 
     def export_system_graph(self, destination: str | Path, kind: str = "all") -> dict[str, Any]:
-        return MocSystemGraph(self.store.db).export(destination, kind)
-
-    def export_system_graph_3d(
-        self, destination: str | Path, repository_root: str | Path = "."
-    ) -> dict[str, Any]:
-        """Export the populated System Graph and catalog-backed Mộc intelligence view."""
-        return _export_system_graph_3d(self.store.db, destination, repository_root)
+        self.body.ensure_repository_graph_current()
+        return self.system_graph.export(destination, kind)
 
     def invoke_tool(
         self, tool_name: str, arguments: dict[str, Any], impact: str = "read"

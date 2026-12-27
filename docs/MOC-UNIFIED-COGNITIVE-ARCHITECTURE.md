@@ -35,26 +35,15 @@ These are execution adapters for one logical Mộc identity, not separate person
 
 The specialized modules remain independently testable. They are implementation components, not separate agents, model identities or independent answer generators.
 
-## 2A. Functional software body
+## 2A. Repository-defined software body
 
-The Python runtime now exposes a non-physical functional body through `moc/agent/body_system.py`. `MocBody` is a thin coordination adapter over existing organs; it is not a second brain, a 2D/3D avatar, HTML UI, or a physical robot.
+Mộc's body is the complete JadeVerse repository topology, not a human-shaped collection of software metaphors. Every Git-tracked file represented by docs/repository-file-map.json is a component node. Directory/subsystem membership, mocFootprint roles, declared source references, data records and capability declarations connect those components.
 
-| Region | Existing runtime components | Actual responsibility |
-|---|---|---|
-| Head | `BrainEngine`, `CognitiveOrchestrator`, `CognitiveCore`, `MocCognitiveReasoner` | Central cognition, planning policy and evidence-bounded decisions |
-| Torso | `MocLocalAgent`, `LocalStore`, `CognitiveOrchestrator` | Request coordination, persistence and subsystem integration |
-| Senses | `PerceptionEngine`, `IntentEngine`, `UntrustedContentScanner`, input contract | Receive and classify text input; inspect untrusted content |
-| Left/right arms | `ToolGateway`, `SecuritySkillRegistry`, `ToolInvocationPolicy` | Read approved local records and run bounded defensive checks; no arbitrary shell or write access |
-| Left/right legs | `CognitiveCore.plan`, `MocCognitiveGraph`, `MocCognitiveReasoner`, `EducationKnowledgeRouter` | Navigate verified knowledge relationships and move through bounded task plans |
-| Hands | `TextComposer`, `VietnameseWritingEngine`, `OutputAttestor` | Compose, normalize and attest output |
-| Organs | `MemoryModel`, `DevelopmentLedger`, `DevelopmentalSystem`, curricula and language engines | Maintain episodic context, learning progress and separate educational knowledge |
-| Skin | rights policy, evidence validation and security policy | Enforce source, rights, evidence-lane and tool boundaries |
-| Nervous system | versioned input/evidence/attestation contracts and local bridge | Carry typed signals between stages; Browser/PWA and Python remain separate execution adapters |
+MocSystemGraph builds and persists this topology in its own moc_system_graph_* tables. It is separate from Store v1.2 and from the literary MocCognitiveGraph. MocBody coordinates the repository topology with existing cognition, retrieval, security and output services; it does not create a second brain or data store.
 
-The body is active in the Python request path: `sense()` performs perception and untrusted-input inspection; `plan()` uses the canonical bounded planner; `navigate()`, `follow_records()` and `follow_curriculum()` route verified-only graph navigation; `reach()` routes every tool call through the deny-by-default gateway; `protect()` routes defensive checks through the reviewed security registry; `attest()` routes output-integrity checks through the existing HMAC attestor. `MocLocalAgent.ask()` remains the single answer pipeline. The body report exposes live wiring through `body_report()` and `python -m moc.agent --body-profile`.
+The route engine performs lexical component resolution, then bounded weighted path search over source-backed relations (starts_at, static_reference, data_relation, implemented_by, stored_in). Every returned step retains the relation and provenance metadata. Unresolved references are excluded. A route describes repository structure/dependency, not confirmed runtime execution or semantic understanding.
 
-The current body supports text-only sensing and local software actions. Image/audio/video perception, physical movement, independent browser/Python process unification and unrestricted side effects are not implemented. A reported `integrated` state means the listed Python organs are wired; it does not claim biological embodiment or cross-runtime process unity.
-
+The Local Agent exposes body_report(), --body-profile and --system-graph-route QUERY. --system-graph-rebuild refreshes the topology from the canonical repository and data maps. Browser/PWA and Python remain separate execution adapters; this body map does not claim that they are one process.
 
 
 ## 3. Authority and data-lane boundaries
@@ -81,7 +70,7 @@ No lane may silently promote its records into another lane. Exact IDs and proven
 
 ## 5. Graph and reasoning model
 
-The cognitive graph represents explicit entities and relations across supported domains. It is not a 3D visualization and does not imply a biological neural network.
+The cognitive graph represents explicit entities and relations across supported domains. It is a symbolic knowledge structure, not a biological neural network.
 
 - Nodes carry canonical IDs, type, domain, content metadata and provenance.
 - Edges carry relation type, direction, verification status and provenance.
