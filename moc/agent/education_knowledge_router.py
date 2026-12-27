@@ -117,7 +117,7 @@ _DOMAIN_HINTS = (
     )),
     ("society_history_civics", (
         "lich su", "dia ly", "dia li", "cong dan", "xa hoi hoc",
-        "chinh tri hoc", "phap luat", "luat hoc", "luat", "quan tri cong",
+        "chinh tri hoc", "phap luat", "luat hoc", "quan tri cong",
     )),
     ("health_wellbeing_safety", (
         "suc khoe", "dinh duong", "an toan", "tam ly hoc", "y sinh",
@@ -573,7 +573,8 @@ class EducationKnowledgeRouter:
             return None
         # A bare university-level request has no subject/year anchor. Do not
         # silently substitute an arbitrary track or return unrelated courses.
-        if stage == "university" and info.get("year") is None and domain is None:
+        if (stage == "university" and info.get("year") is None and domain is None
+                and self._university_track(query, domain) is None):
             return {
                 "version": VERSION, "status": "no_curriculum_match",
                 "query": str(raw_query), "stage": stage, "domain": None,
