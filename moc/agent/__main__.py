@@ -580,7 +580,7 @@ def main() -> int:
             ), ensure_ascii=False, indent=2))
         if args.cognitive_graph_contradictions:
             print(json.dumps(agent.cognitive_graph_contradictions(
-                include_unverified=args.cognitive_graph_include_unverified or True,
+                include_unverified=True,
             ), ensure_ascii=False, indent=2))
         if args.feedback_audit:
             print(json.dumps(agent.store.feedback_audit_report(), ensure_ascii=False, indent=2))
