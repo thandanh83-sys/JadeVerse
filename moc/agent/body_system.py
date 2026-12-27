@@ -63,6 +63,37 @@ class MocBody:
         """Use the defensive arm through the reviewed local security registry."""
         return self.agent.run_security_skill(skill_id, dict(input or {}))
 
+    def follow_records(
+        self, record_ids: list[str], *, max_hops: int = 2,
+    ) -> dict[str, Any]:
+        """Follow graph context from exact Store-selected record IDs."""
+        return self.agent.cognitive_graph_expand_from_store_ids(
+            list(record_ids), max_hops=max(0, min(int(max_hops), 8))
+        )
+
+    def follow_curriculum(
+        self, unit_ids: list[str], domains: list[str], *, max_hops: int = 2,
+    ) -> dict[str, Any]:
+        """Follow graph context from exact curriculum unit IDs."""
+        return self.agent.cognitive_graph_expand_from_curriculum_ids(
+            list(unit_ids), list(domains), max_hops=max(0, min(int(max_hops), 8))
+        )
+
+    def attest(
+        self, answer: str, *, request_id: str,
+        evidence_ids: list[str] | tuple[str, ...] = (),
+        evidence_sources: list[dict[str, Any]] | tuple[dict[str, Any], ...] = (),
+        claim_evidence_contract: dict[str, Any] | None = None,
+    ) -> Any:
+        """Use the hands/output layer to attest integrity, not factual truth."""
+        return self.agent.output_attestor.issue_and_verify(
+            answer,
+            request_id=request_id,
+            evidence_ids=evidence_ids,
+            evidence_sources=evidence_sources,
+            claim_evidence_contract=claim_evidence_contract,
+        )
+
     def snapshot(self) -> dict[str, Any]:
         """Return the live wiring map and honest execution boundaries."""
         agent = self.agent
