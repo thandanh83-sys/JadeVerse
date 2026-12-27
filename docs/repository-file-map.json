@@ -6896,8 +6896,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 6296,
-      "sha256": "541008b6750668cff4410f461f4eae9ce44be40bb15e74ec3df770be00f01453"
+      "bytes": 6930,
+      "sha256": "c3ce8a871a97f50383d012fc795b959bcd1247f8e91dfa2cd7b8cab37d1c08ca"
     },
     {
       "id": "file:./docs/MOC-SPACEFLIGHT-PATTERN-ADAPTATION.md",
@@ -6924,8 +6924,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 11648,
-      "sha256": "eab96982763a198e7a36a10b97a72bb60cd289e03da83587f8fe16badb96409b"
+      "bytes": 11891,
+      "sha256": "02065a705eb74795c6c8ea4ac33e672ef8f9379777e1203d7bed5fa5b1039c0c"
     },
     {
       "id": "file:./docs/MOC_PERSONALITY_CHARTER.md",
