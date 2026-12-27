@@ -29,9 +29,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 740,
+    "fileCount": 741,
     "directoryCount": 107,
-    "referenceEdgeCount": 2242,
+    "referenceEdgeCount": 2243,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -43,7 +43,7 @@
       "documentation": 26,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
-      "root-or-configuration": 65,
+      "root-or-configuration": 66,
       "styles": 6,
       "tests": 120
     },
@@ -65,12 +65,12 @@
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
-      "system-configuration": 63,
+      "system-configuration": 64,
       "system-maintenance": 14,
       "verification": 120,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 740
+    "filesWithMocFootprint": 741
   },
   "directories": [
     {
@@ -9039,8 +9039,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 130515,
-      "sha256": "b6583432f3c6a1688e683df11fb8c995d31891e5ce2bafb83329c40f148b75fd"
+      "bytes": 132551,
+      "sha256": "719433e0e4e9650ac155d44299d6cc42c7c8f996b30354b38acba1053f9a96b9"
     },
     {
       "id": "file:./moc/agent/lower_secondary_curriculum.py",
@@ -9405,6 +9405,20 @@
       "format": "py",
       "bytes": 44152,
       "sha256": "fd5b013f45ccd383d627707c4693cea6b6260f78454e058ad0db13a8f295de95"
+    },
+    {
+      "id": "file:./moc/agent/vietnamese_writing.py",
+      "path": "./moc/agent/vietnamese_writing.py",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "py",
+      "bytes": 11539,
+      "sha256": "b01ff28f9cb2c0b4440488b439a631015a1d720a0b4c8982bb1477f3e1648b3e"
     },
     {
       "id": "file:./moc/knowledge/README.md",
@@ -23501,6 +23515,12 @@
       "to": "file:./moc/agent/unified_retrieval.py",
       "relation": "python-import",
       "specifier": "moc/agent/unified_retrieval.py"
+    },
+    {
+      "from": "file:./moc/agent/local_agent.py",
+      "to": "file:./moc/agent/vietnamese_writing.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/vietnamese_writing.py"
     },
     {
       "from": "file:./moc/agent/ranking.py",
