@@ -29,9 +29,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 751,
+    "fileCount": 753,
     "directoryCount": 107,
-    "referenceEdgeCount": 2259,
+    "referenceEdgeCount": 2260,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -43,9 +43,9 @@
       "documentation": 26,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
-      "root-or-configuration": 70,
+      "root-or-configuration": 71,
       "styles": 6,
-      "tests": 126
+      "tests": 127
     },
     "filesByMocRole": {
       "application-organ": 6,
@@ -65,12 +65,12 @@
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
-      "system-configuration": 68,
+      "system-configuration": 69,
       "system-maintenance": 14,
-      "verification": 126,
+      "verification": 127,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 751
+    "filesWithMocFootprint": 753
   },
   "directories": [
     {
@@ -8843,8 +8843,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 56619,
-      "sha256": "1b07d778ce8e82dae3206add77041f954c4f8c056f1fe1c138c39ce5f2b2bae6"
+      "bytes": 58466,
+      "sha256": "8160474ce1edac4070b7d07c5e24d6ec877094ef08af9237cb20cd57f02db2f0"
     },
     {
       "id": "file:./moc/agent/brain.py",
@@ -8887,6 +8887,20 @@
       "format": "py",
       "bytes": 32300,
       "sha256": "994ae09f674d22fe03295009c9afac7a7edfb536126b70bc21fca2ea10ce25e4"
+    },
+    {
+      "id": "file:./moc/agent/cognitive_reasoning.py",
+      "path": "./moc/agent/cognitive_reasoning.py",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "py",
+      "bytes": 10432,
+      "sha256": "ccd218448d39a551e9aa8277e60ecb4327bd9935f64635f4c8139f19578cf2d8"
     },
     {
       "id": "file:./moc/agent/deterministic_algorithms.py",
@@ -8955,8 +8969,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 31783,
-      "sha256": "128f1896455ebf80c2678337bcdd315054acc512e26f18e4c7b33b12dbdec90a"
+      "bytes": 32103,
+      "sha256": "060b4436782c4f1094f5b1c50796b82c763ecad9bde5b2559c78d7da61477fb0"
     },
     {
       "id": "file:./moc/agent/evaluation.py",
@@ -9067,8 +9081,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 155953,
-      "sha256": "99cf22e7e668fa28d41b6e8c8dab9a0b3f04a53006d2b7a2c4a3dd05d09ed069"
+      "bytes": 157278,
+      "sha256": "81ee531b6ef3d5c1d613cca7f8bb53102eaea6c9e595381970e5bfe28de4ce32"
     },
     {
       "id": "file:./moc/agent/lower_secondary_curriculum.py",
@@ -10905,6 +10919,20 @@
       "sha256": "8a88421073da1a4dae34fa1aa82cdee1e47acd9478d907c3de2eb4c301c27683"
     },
     {
+      "id": "file:./tests/test_moc_cognitive_reasoning.py",
+      "path": "./tests/test_moc_cognitive_reasoning.py",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 3675,
+      "sha256": "9e94f79f87e419cfa78a3996893a263ca7fa4ca90494f18abce83d1fbad180c4"
+    },
+    {
       "id": "file:./tests/test_moc_data_integrity_audit.py",
       "path": "./tests/test_moc_data_integrity_audit.py",
       "category": "tests",
@@ -10985,8 +11013,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 8508,
-      "sha256": "5fb96c1df2ba9f22f3a56362be99a60b86d404f84b3d7c2209075a9b2e854652"
+      "bytes": 8593,
+      "sha256": "bd534965802e940ed9c2a2e3ceced811b48d1ea0f4e6bd49bef000ab009a386c"
     },
     {
       "id": "file:./tests/test_moc_evidence_validation.py",
@@ -23637,6 +23665,12 @@
       "to": "file:./moc/agent/cognitive_graph.py",
       "relation": "python-import",
       "specifier": "moc/agent/cognitive_graph.py"
+    },
+    {
+      "from": "file:./moc/agent/local_agent.py",
+      "to": "file:./moc/agent/cognitive_reasoning.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/cognitive_reasoning.py"
     },
     {
       "from": "file:./moc/agent/local_agent.py",
