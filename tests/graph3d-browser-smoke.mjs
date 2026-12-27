@@ -86,7 +86,7 @@ try {
             withinCanvas: point.x >= rect.left && point.x <= rect.right && point.y >= rect.top && point.y <= rect.bottom
         };
     }, footPoint);
-    assert.ok(raycastCheck.bodyHits.includes('Bàn chân trái'),
+    assert.ok(raycastCheck.bodyHits.some(hit => hit.name === 'Bàn chân trái'),
         'Body raycast missed the foot mesh: ' + JSON.stringify(raycastCheck));
     await page.evaluate(() => {
         const canvas = document.querySelector('#graph-canvas');
