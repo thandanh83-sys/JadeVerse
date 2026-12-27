@@ -440,12 +440,10 @@ export class MocGraph3D {
                 this.canvas.style.cursor = 'grab';
             }
         });
-        this.canvas.addEventListener('pointerup', event => {
-            if (!down || Math.hypot(event.clientX - down.x, event.clientY - down.y) > 5) {
-                down = null;
-                return;
-            }
+        this.canvas.addEventListener('pointerup', () => {
             down = null;
+        });
+        this.canvas.addEventListener('click', event => {
             const rect = this.canvas.getBoundingClientRect();
             this.pointer.set(((event.clientX - rect.left) / rect.width) * 2 - 1,
                 -((event.clientY - rect.top) / rect.height) * 2 + 1);
