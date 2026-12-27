@@ -29,9 +29,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 768,
-    "directoryCount": 108,
-    "referenceEdgeCount": 2292,
+    "fileCount": 762,
+    "directoryCount": 107,
+    "referenceEdgeCount": 2281,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -43,9 +43,9 @@
       "documentation": 28,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
-      "root-or-configuration": 80,
+      "root-or-configuration": 75,
       "styles": 6,
-      "tests": 130
+      "tests": 129
     },
     "filesByMocRole": {
       "application-organ": 6,
@@ -65,12 +65,12 @@
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
-      "system-configuration": 78,
+      "system-configuration": 73,
       "system-maintenance": 15,
-      "verification": 130,
+      "verification": 129,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 768
+    "filesWithMocFootprint": 762
   },
   "directories": [
     {
@@ -966,16 +966,6 @@
     {
       "id": "dir:./moc/agent",
       "path": "./moc/agent/",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "system-configuration",
-        "relation": "application-packaging-or-project-governance",
-        "runtime": "configuration"
-      }
-    },
-    {
-      "id": "dir:./moc/agent/cores",
-      "path": "./moc/agent/cores/",
       "mocFootprint": {
         "owner": "moc",
         "role": "system-configuration",
@@ -8955,76 +8945,6 @@
       "sha256": "ccd218448d39a551e9aa8277e60ecb4327bd9935f64635f4c8139f19578cf2d8"
     },
     {
-      "id": "file:./moc/agent/cores/__init__.py",
-      "path": "./moc/agent/cores/__init__.py",
-      "category": "root-or-configuration",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "system-configuration",
-        "relation": "application-packaging-or-project-governance",
-        "runtime": "configuration"
-      },
-      "format": "py",
-      "bytes": 298,
-      "sha256": "509b9142796f414403dd3c858d19aae9e6bcd017c532b38933b54fac6abffdf1"
-    },
-    {
-      "id": "file:./moc/agent/cores/contracts.py",
-      "path": "./moc/agent/cores/contracts.py",
-      "category": "root-or-configuration",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "system-configuration",
-        "relation": "application-packaging-or-project-governance",
-        "runtime": "configuration"
-      },
-      "format": "py",
-      "bytes": 1023,
-      "sha256": "487a7cb04404be40c81b4e11c3494d407d75c1fe83a86d4adcd5bc2a66c46981"
-    },
-    {
-      "id": "file:./moc/agent/cores/evidence.py",
-      "path": "./moc/agent/cores/evidence.py",
-      "category": "root-or-configuration",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "system-configuration",
-        "relation": "application-packaging-or-project-governance",
-        "runtime": "configuration"
-      },
-      "format": "py",
-      "bytes": 1751,
-      "sha256": "3a74c7fdc1f2be210b934db5e4572a50f15d952b3873027a9b848432153b57d6"
-    },
-    {
-      "id": "file:./moc/agent/cores/probabilistic.py",
-      "path": "./moc/agent/cores/probabilistic.py",
-      "category": "root-or-configuration",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "system-configuration",
-        "relation": "application-packaging-or-project-governance",
-        "runtime": "configuration"
-      },
-      "format": "py",
-      "bytes": 2526,
-      "sha256": "b1fac55966cc8ff1305b5723997ba41380003123d19e4fdaaf2ec00874760bb6"
-    },
-    {
-      "id": "file:./moc/agent/cores/uncertainty.py",
-      "path": "./moc/agent/cores/uncertainty.py",
-      "category": "root-or-configuration",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "system-configuration",
-        "relation": "application-packaging-or-project-governance",
-        "runtime": "configuration"
-      },
-      "format": "py",
-      "bytes": 1946,
-      "sha256": "20a35976b86e087837475128bb0e6c5cf35d8a362d48f22515ff7ee152f68cb2"
-    },
-    {
       "id": "file:./moc/agent/deterministic_algorithms.py",
       "path": "./moc/agent/deterministic_algorithms.py",
       "category": "root-or-configuration",
@@ -11067,20 +10987,6 @@
       "format": "py",
       "bytes": 1961,
       "sha256": "87063413665df50503104a38f40a17c146d8c9d444d69195912e1a21804354cb"
-    },
-    {
-      "id": "file:./tests/test_moc_cognitive_cores.py",
-      "path": "./tests/test_moc_cognitive_cores.py",
-      "category": "tests",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "verification",
-        "relation": "regression-and-system-contracts",
-        "runtime": "development"
-      },
-      "format": "py",
-      "bytes": 2057,
-      "sha256": "848d7f9c48991bf647e98ab9ed9b323eb4c72a20db7e9c846d74ebd65ad4f764"
     },
     {
       "id": "file:./tests/test_moc_cognitive_graph.py",
@@ -23939,72 +23845,6 @@
       "to": "file:./moc/agent/human_cognition.py",
       "relation": "python-import",
       "specifier": "moc/agent/human_cognition.py"
-    },
-    {
-      "from": "file:./moc/agent/cores/__init__.py",
-      "to": "file:./moc/agent/cores/contracts.py",
-      "relation": "python-import",
-      "specifier": "moc/agent/cores/contracts.py"
-    },
-    {
-      "from": "file:./moc/agent/cores/__init__.py",
-      "to": "file:./moc/agent/cores/evidence.py",
-      "relation": "python-import",
-      "specifier": "moc/agent/cores/evidence.py"
-    },
-    {
-      "from": "file:./moc/agent/cores/__init__.py",
-      "to": "file:./moc/agent/cores/probabilistic.py",
-      "relation": "python-import",
-      "specifier": "moc/agent/cores/probabilistic.py"
-    },
-    {
-      "from": "file:./moc/agent/cores/__init__.py",
-      "to": "file:./moc/agent/cores/uncertainty.py",
-      "relation": "python-import",
-      "specifier": "moc/agent/cores/uncertainty.py"
-    },
-    {
-      "from": "file:./moc/agent/cores/evidence.py",
-      "to": "file:./moc/agent/cores/contracts.py",
-      "relation": "python-import",
-      "specifier": "moc/agent/cores/contracts.py"
-    },
-    {
-      "from": "file:./moc/agent/cores/evidence.py",
-      "to": "file:./moc/agent/evidence_algorithms.py",
-      "relation": "python-import",
-      "specifier": "moc/agent/evidence_algorithms.py"
-    },
-    {
-      "from": "file:./moc/agent/cores/probabilistic.py",
-      "to": "file:./moc/agent/cores/contracts.py",
-      "relation": "python-import",
-      "specifier": "moc/agent/cores/contracts.py"
-    },
-    {
-      "from": "file:./moc/agent/cores/probabilistic.py",
-      "to": "file:./moc/agent/evidence_algorithms.py",
-      "relation": "python-import",
-      "specifier": "moc/agent/evidence_algorithms.py"
-    },
-    {
-      "from": "file:./moc/agent/cores/probabilistic.py",
-      "to": "file:./moc/agent/probabilistic_algorithms.py",
-      "relation": "python-import",
-      "specifier": "moc/agent/probabilistic_algorithms.py"
-    },
-    {
-      "from": "file:./moc/agent/cores/uncertainty.py",
-      "to": "file:./moc/agent/cores/contracts.py",
-      "relation": "python-import",
-      "specifier": "moc/agent/cores/contracts.py"
-    },
-    {
-      "from": "file:./moc/agent/cores/uncertainty.py",
-      "to": "file:./moc/agent/uncertainty_algorithms.py",
-      "relation": "python-import",
-      "specifier": "moc/agent/uncertainty_algorithms.py"
     },
     {
       "from": "file:./moc/agent/education_knowledge_router.py",
