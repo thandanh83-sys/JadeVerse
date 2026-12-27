@@ -44,6 +44,7 @@ from .developmental_cognition import DevelopmentalCognitionEngine
 from .language_development import VietnameseAlphabetTutor
 from .vietnamese_writing import VietnameseWritingEngine
 from .speech_development import SpeechDevelopmentEngine
+from .education_knowledge_router import EducationKnowledgeRouter
 from .repository_reflection import RepositoryReflectionEngine
 from .system_graph import MocSystemGraph
 from .cognitive_graph import MocCognitiveGraph
@@ -2149,6 +2150,8 @@ class MocLocalAgent:
         self.vietnamese_writer = VietnameseWritingEngine()
         # Mộc's own staged text-expression curriculum; separate from literary evidence.
         self.speech_development = SpeechDevelopmentEngine(self.store.db)
+        # Educational curriculum is a distinct evidence lane; never reuse literary Store v1.2.
+        self.education_router = EducationKnowledgeRouter()
         self.cognitive_graph = MocCognitiveGraph(self.store.db)
         self.cognitive_graph.rebuild(self.speech_development)
         self.security_policy = LiteraryOnlyPolicy()
@@ -2295,6 +2298,374 @@ class MocLocalAgent:
     def ingest_repository(self, repository_root: str | Path = ".") -> dict[str, int]:
         return self.store.ingest_repository(repository_root)
 
+    def education_curriculum_profile(self) -> dict[str, Any]:
+        """Return the staged curriculum inventory available to the educational router."""
+        return self.education_router.profile()
+
+    def _ask_education(self, query: str, route: dict[str, Any]) -> AgentResult:
+        """Answer from authored curriculum outlines through the deterministic cognitive loop."""
+        units = [row for row in route.get("units", []) if isinstance(row, dict)]
+        ids = [str(row.get("id") or "") for row in units if row.get("id")]
+        evidence_records: list[dict[str, Any]] = []
+        evidence_sources: list[dict[str, Any]] = []
+        source_urls: list[str] = []
+        lines: list[str] = []
+
+        if units:
+            route_stage = str(route.get("stage") or "")
+            domain_name = str(route.get("domain_name") or (units[0].get("domain_name") or "Liên ngành"))
+            lines.append("Mộc tra được nội dung trong bản đồ chương trình học nội bộ.")
+            if route_stage:
+                stage_labels = list(dict.fromkeys(
+                    str(row.get("stage_label") or route_stage) for row in units
+                ))
+                lines.append("**Giai đoạn/cấp học:** " + ", ".join(stage_labels[:4]) + ".")
+            lines.append("**Lĩnh vực:** " + domain_name + ".")
+            for index, unit in enumerate(units, 1):
+                lines.append("")
+                lines.append(f"**{index}. {str(unit.get('title') or unit.get('id') or 'Học phần')}**")
+                grade = unit.get("grade")
+                year = unit.get("year")
+                if grade is not None:
+                    lines.append(f"Lớp: {grade}.")
+                elif year is not None:
+                    lines.append(f"Năm đại học tham khảo: {year}.")
+                concepts = unit.get("concepts") or unit.get("learning_outcomes") or []
+                if concepts:
+                    lines.append("Nội dung chính:")
+                    for item in concepts[:5]:
+                        lines.append("- " + str(item))
+                if unit.get("example"):
+                    lines.append("Ví dụ trong học liệu: " + str(unit["example"]))
+                if unit.get("practice"):
+                    lines.append("Bài luyện/gợi ý vận dụng: " + str(unit["practice"]))
+                if unit.get("check"):
+                    lines.append("Câu tự kiểm tra: " + str(unit["check"]))
+                if unit.get("guide"):
+                    lines.append("Hướng dẫn trong học liệu: " + str(unit["guide"]))
+                lines.append("Chính sách đánh giá: " + str(
+                    unit.get("assessment_policy") or "cần người hướng dẫn xem xét; không tự xác nhận thành thạo"
+                ) + ".")
+                path = str(unit.get("source_path") or "")
+                if path and path not in source_urls:
+                    source_url = str(unit.get("source_url") or "")
+                    if source_url:
+                        source_urls.append(source_url)
+                body_fields = [
+                    str(unit.get("title") or ""),
+                    *[str(x) for x in concepts],
+                    str(unit.get("example") or ""),
+                    str(unit.get("practice") or ""),
+                    str(unit.get("check") or ""),
+                    str(unit.get("guide") or ""),
+                ]
+                body = "\n".join(x for x in body_fields if x.strip())
+                raw = {
+                    "referenceStatus": "unverified",
+                    "contentReferenceStatus": "curriculum_outline",
+                    "recordKind": "educational_curriculum_unit",
+                    "sourcePath": path,
+                    "unitSha256": str(unit.get("unit_sha256") or ""),
+                }
+                evidence_records.append({
+                    "id": str(unit.get("id") or ""),
+                    "title": str(unit.get("title") or ""),
+                    "body": body,
+                    "status": "unverified",
+                    "text_status": "curriculum_outline",
+                    "raw_json": json.dumps(raw, ensure_ascii=False, sort_keys=True),
+                })
+                evidence_sources.append({
+                    "record_id": str(unit.get("id") or ""),
+                    "source_store": "moc_curriculum_registry",
+                    "source_id": str(unit.get("id") or ""),
+                    "source_path": path or None,
+                    "repository_path": path or None,
+                    "source_url": str(unit.get("source_url") or "") or None,
+                    "evidence_lane": "educational_curriculum",
+                    "identity_status": "repository_source_reference",
+                    "source_status": "repository_authored_outline",
+                    "content_status": "curriculum_outline",
+                    "content_reference_status": "not_independently_verified",
+                    "content_available": bool(body.strip()),
+                    "content_verified": False,
+                    "unit_sha256": str(unit.get("unit_sha256") or ""),
+                    "source_is_external_verification": False,
+                })
+            lines.extend([
+                "",
+                "**Giới hạn kiểm chứng:** Đây là đề cương/học liệu nội bộ trong repository, không phải toàn bộ tri thức nhân loại, không thay thế sách giáo khoa hay chương trình được cơ quan/trường phê duyệt. Mộc chưa xác minh độc lập tính đúng và tính cập nhật của từng nội dung bằng nguồn bên ngoài.",
+            ])
+            answer = "\n".join(lines)
+            evidence_state = {
+                "status": "available",
+                "truth_status": "unknown",
+                "record_count": len(evidence_records),
+                "evidence_lane": "educational_curriculum",
+            }
+            evidence_validation = {
+                "version": "moc.education-evidence-validation.v1",
+                "status": "degraded",
+                "valid": True,
+                "errors": [],
+                "warnings": [{
+                    "code": "curriculum_outline_not_independently_verified",
+                    "message": "Repository presence and content digest were recorded; external correctness was not independently verified.",
+                }],
+                "semantic_entailment": "not_proven",
+            }
+            claim_rows = [{
+                "claim_id": f"curriculum-claim-{index + 1}",
+                "status": "derived_from_internal_curriculum",
+                "unit_id": row["id"],
+                "unit_sha256": row.get("unit_sha256"),
+                "source_path": row.get("source_path"),
+            } for index, row in enumerate(units)]
+            claim_validation = {
+                "version": "moc.education-claim-validation.v1",
+                "status": "valid",
+                "valid": True,
+                "errors": [],
+                "factual_claim_count": len(claim_rows),
+                "supported_claim_count": 0,
+                "derived_claim_count": len(claim_rows),
+                "mapped_factual_claim_count": len(claim_rows),
+                "unmapped_claim_count": 0,
+                "claim_support_coverage": 1.0,
+                "claims": claim_rows,
+                "note": "Mapped to internal curriculum fields only; not semantic entailment or external fact verification.",
+            }
+        else:
+            answer = (
+                "Mộc chưa tìm thấy học phần phù hợp trong bản đồ chương trình nội bộ cho yêu cầu này. "
+                "Điều đó không chứng minh chủ đề không tồn tại; chỉ có nghĩa là các mô-đun hiện có chưa cung cấp mục khớp đủ rõ."
+            )
+            evidence_state = {
+                "status": "empty",
+                "truth_status": "unknown",
+                "record_count": 0,
+                "evidence_lane": "educational_curriculum",
+            }
+            evidence_validation = {
+                "version": "moc.education-evidence-validation.v1",
+                "status": "valid",
+                "valid": True,
+                "errors": [],
+                "warnings": [],
+                "semantic_entailment": "not_proven",
+            }
+            claim_validation = {
+                "version": "moc.education-claim-validation.v1",
+                "status": "valid",
+                "valid": True,
+                "errors": [],
+                "factual_claim_count": 0,
+                "supported_claim_count": 0,
+                "derived_claim_count": 0,
+                "mapped_factual_claim_count": 0,
+                "unmapped_claim_count": 0,
+                "claim_support_coverage": None,
+                "claims": [],
+                "note": "No curriculum claim generated.",
+            }
+
+        input_request = IntentEngine.prepare(
+            query,
+            store=self.store,
+            options={"context_entities": self.store.latest_context_entities()},
+        )
+        semantic_frame = SemanticUnderstanding.interpret(
+            input_request.get("request_contract")
+        )
+        semantic_frame["education_route"] = {
+            "stage": route.get("stage"),
+            "domain": route.get("domain"),
+            "status": route.get("status"),
+        }
+        perception = PerceptionEngine.observe(query)
+        memory = MemoryModel.snapshot(self.store)
+        plan = CognitiveCore.plan(query, "education_lookup", max_evidence=8)
+        source_conflicts = {
+            "version": "moc.source-conflicts.v1",
+            "conflicts": [],
+            "conflict_count": 0,
+            "semantic_entailment": "not_proven",
+        }
+        curiosity = CuriosityEngine.explore(
+            semantic_frame, evidence_state, evidence_records, source_conflicts
+        )
+        reflection = Metacognition.reflect(
+            answer, ids, evidence_records, evidence_state,
+            evidence_validation, claim_validation, source_conflicts, semantic_frame,
+        )
+        if units:
+            assessment = reflection.get("confidence_assessment", {})
+            if isinstance(assessment, dict):
+                assessment["tier"] = "qualified_review"
+                assessment["label"] = "Đề cương nội bộ – chưa xác minh độc lập"
+                reasons = assessment.get("reason_codes", [])
+                if not isinstance(reasons, list):
+                    reasons = []
+                reasons.append("internal_curriculum_outline_not_external_fact_verification")
+                assessment["reason_codes"] = list(dict.fromkeys(reasons))
+                assessment["confidence_scope"] = "curriculum_match_and_repository_presence_only"
+            reflection["status"] = "partial_review"
+        response_action = "answer_with_curriculum_outline" if units else "abstain_no_curriculum_match"
+
+        developmental_cognition = DevelopmentalCognitionEngine.run(
+            query=query,
+            intent="education_lookup",
+            perception=perception,
+            semantic_frame=semantic_frame,
+            memory=memory,
+            records=evidence_records,
+            evidence_state=evidence_state,
+            curiosity=curiosity,
+            reflection=reflection,
+            evidence_validation=evidence_validation,
+            claim_validation=claim_validation,
+            source_conflicts=source_conflicts,
+        )
+        self.developmental.record_cognitive_cycle(
+            developmental_cognition.get("experience_signature", {}),
+            developmental_cognition.get("decision", "unknown"),
+            developmental_cognition.get("cycles_completed", 0),
+        )
+        brain_state = BrainEngine.think(
+            intent="education_lookup",
+            perception=perception,
+            semantic_frame=semantic_frame,
+            memory=memory,
+            plan=plan,
+            evidence_state=evidence_state,
+            evidence_validation=evidence_validation,
+            claim_validation=claim_validation,
+            source_conflicts=source_conflicts,
+            curiosity=curiosity,
+            reflection=reflection,
+            evidence_ids=ids,
+            speech_profile=self.speech_development.profile(),
+            language_profile=self.language_tutor.profile(),
+        )
+
+        result = AgentResult(
+            answer=answer,
+            intent="education_lookup" if units else "education_no_match",
+            evidence_ids=ids,
+            source_urls=source_urls,
+            confidence=float((reflection.get("confidence_assessment") or {}).get("Q_verify") or 0.0),
+            evidence_sources=evidence_sources,
+            evidence_contract={
+                "version": "moc.education-evidence.v1",
+                "status": "available" if units else "empty",
+                "selected_ids": ids,
+                "items": evidence_sources,
+                "evidence_lane": "educational_curriculum",
+                "external_fact_verification": False,
+                "semantic_entailment": "not_proven",
+            },
+            claim_evidence_contract={
+                "version": "moc.education-claim-evidence.v1",
+                "status": "mapped_to_internal_curriculum" if units else "empty",
+                "claims": claim_rows if units else [],
+                "validation": {
+                    "evidence": evidence_validation,
+                    "claims": claim_validation,
+                    "source_conflicts": source_conflicts,
+                    "metacognition": reflection,
+                    "semantic_entailment": "not_proven",
+                },
+                "automatic_truth_promotion": False,
+            },
+        )
+        result.evidence_assessment = dict(reflection.get("confidence_assessment") or {})
+        result.reasoning_trace = {
+            "version": "moc.education-cognitive-trace.v1",
+            "route": route,
+            "perception": perception,
+            "semantic_frame": semantic_frame,
+            "memory_context": {
+                "recent_turn_count": memory.get("recent_turn_count", 0),
+                "conversation_is_not_curriculum_evidence": True,
+            },
+            "plan": plan,
+            "retrieval": {
+                "route": "education_knowledge_router",
+                "candidate_count": len(route.get("units", [])),
+                "selected_ids": ids,
+                "evidence_lane": "educational_curriculum",
+            },
+            "evidence_validation": evidence_validation,
+            "claim_validation": claim_validation,
+            "source_conflicts": source_conflicts,
+            "curiosity": curiosity,
+            "metacognition": reflection,
+            "response_action": response_action,
+            "developmental_cognition": developmental_cognition,
+            "brain": brain_state,
+            "cognitive_cycle": CognitiveCycle.trace(
+                perception, semantic_frame, memory, plan, evidence_state,
+                curiosity, reflection, answer,
+            ),
+            "knowledge_boundary": {
+                "curriculum_outline_is_not_all_human_knowledge": True,
+                "repository_presence_is_not_external_fact_verification": True,
+                "semantic_entailment": "not_proven",
+                "automatic_mastery": False,
+                "automatic_stage_promotion": False,
+                "automatic_qualification": False,
+                "literary_store_modified": False,
+            },
+        }
+
+        writing_report = self.vietnamese_writer.prepare_output(result.answer)
+        result.answer = writing_report["output_text"]
+        result.reasoning_trace["vietnamese_text_integrity"] = {
+            "version": writing_report["version"],
+            "status": writing_report["status"],
+            "blocked": writing_report["blocked"],
+            "issue_codes": [issue["code"] for issue in writing_report["issues"]],
+        }
+        if writing_report["blocked"] or not self.security_policy.output_is_safe(result.answer):
+            result.answer = LiteraryOnlyPolicy.REFUSAL
+            result.intent = "blocked"
+            result.evidence_ids = []
+            result.source_urls = []
+            result.evidence_sources = []
+            result.evidence_contract = {
+                "version": "moc.education-evidence.v1", "status": "empty",
+                "selected_ids": [], "items": [], "evidence_lane": "educational_curriculum",
+                "external_fact_verification": False,
+            }
+            result.claim_evidence_contract = {
+                "version": "moc.education-claim-evidence.v1", "status": "empty",
+                "claims": [], "automatic_truth_promotion": False,
+            }
+            result.confidence = 0.0
+
+        request_id = secrets.token_urlsafe(12)
+        attestation = self.output_attestor.issue_and_verify(
+            result.answer,
+            request_id=request_id,
+            evidence_ids=result.evidence_ids,
+            evidence_sources=result.evidence_sources,
+            claim_evidence_contract=result.claim_evidence_contract,
+        )
+        result.verification_code = attestation.code
+        result.attestation_contract = attestation.to_contract()
+        result.verified = True
+        result.reasoning_trace["attestation_scope"] = {
+            "verified": True,
+            "meaning": "output_integrity_and_bound_context_only",
+            "knowledge_truth_verified": False,
+        }
+        result.turn_id = self.store.remember_turn(query, result)
+        self.developmental.record_turn(
+            query, result.intent, reflection.get("status", "unknown"),
+            result.evidence_ids, result.turn_id,
+        )
+        return result
+
     def ask(
         self, query: str, input_contract: dict[str, Any] | None = None
     ) -> AgentResult:
@@ -2317,6 +2688,7 @@ class MocLocalAgent:
         if not query:
             raise ValueError("Câu hỏi không được để trống")
         query_inspection = self.untrusted_content_scanner.inspect(query)
+        education_route = None if query_inspection.suspicious else self.education_router.resolve(query)
         if query_inspection.suspicious:
             self.store.record_security_event(
                 "suspicious_user_input", "user-query", query_inspection.digest,
@@ -2329,6 +2701,8 @@ class MocLocalAgent:
                 source_urls=[],
                 confidence=0.0,
             )
+        elif education_route is not None:
+            return self._ask_education(original_query, education_route)
         elif not self.security_policy.allows_query(query) and not self.store.has_exact_literary_match(query):
             result = AgentResult(
                 answer=LiteraryOnlyPolicy.REFUSAL,
