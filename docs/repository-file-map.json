@@ -8983,8 +8983,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 9864,
-      "sha256": "38c08594cb692669461713d52d857a9679fa6944af0477f03b74fd2e7fe1e5c7"
+      "bytes": 11181,
+      "sha256": "7c7ebc77d233807f18c31386a1ea6a99ec8f323599b184b7e0debdb019e48f72"
     },
     {
       "id": "file:./moc/agent/brain.py",
