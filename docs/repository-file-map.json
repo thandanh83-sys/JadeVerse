@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 784,
     "directoryCount": 107,
-    "referenceEdgeCount": 2295,
+    "referenceEdgeCount": 2297,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -8801,8 +8801,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 40463,
-      "sha256": "d648ffdb5fe2e438100a5e5d862a0e94522c166f4d9a54bd3b2234d7ae91e705"
+      "bytes": 41572,
+      "sha256": "78fb68a368940c0a5227d5db8842b840c5bb387180a6a0927b043b8a5fe68bc5"
     },
     {
       "id": "file:./moc/agent/REVIEW_PROTOCOL.md",
@@ -9669,8 +9669,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 30967,
-      "sha256": "86f1272a5bbf2d0da207e745ee64126863f781b0ad07c42556a136abbfdc4175"
+      "bytes": 30992,
+      "sha256": "90aa29614331252755c61dbf86f57d035ac3a5976eb39295962cddd5ac961ce3"
     },
     {
       "id": "file:./moc/agent/text_algorithms.py",
@@ -24006,6 +24006,12 @@
     },
     {
       "from": "file:./moc/agent/README.md",
+      "to": "file:./data/ai/claude-skills-index.json",
+      "relation": "markdown-code-path",
+      "specifier": "data/ai/claude-skills-index.json"
+    },
+    {
+      "from": "file:./moc/agent/README.md",
       "to": "file:./data/manifests/system-map.json",
       "relation": "markdown-code-path",
       "specifier": "data/manifests/system-map.json"
@@ -24015,6 +24021,12 @@
       "to": "file:./docs/repository-file-map.json",
       "relation": "markdown-code-path",
       "specifier": "docs/repository-file-map.json"
+    },
+    {
+      "from": "file:./moc/agent/README.md",
+      "to": "file:./js/ai/capabilities/index.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/ai/capabilities/index.js"
     },
     {
       "from": "file:./moc/agent/README.md",
