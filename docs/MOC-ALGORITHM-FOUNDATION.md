@@ -13,6 +13,9 @@ Store is a data/index adapter, not the architectural boundary or owner of Mộc'
 | `probabilistic_algorithms.py` | Bayes update, Beta-Binomial posterior, Multinomial Naive Bayes, Platt logistic calibration |
 | `evidence_algorithms.py` | Dependence-group likelihood fusion, evidence-ID deduplication, weighted Reciprocal Rank Fusion |
 | `uncertainty_algorithms.py` | Shannon entropy, Brier score, Wilson interval, Monte Carlo sample summaries |
+| `retrieval_algorithms.py` | Corpus-level BM25F and TF-IDF vector construction, reusing shared text primitives |
+| `learning_algorithms.py` | Classification metrics, deterministic train/test split, PSI drift indicator and feedback rate |
+| `algorithm_catalog.py` | Versioned machine-readable capability inventory and runtime constraints |
 | `text_algorithms.py` | Unicode normalization, tokenization, character n-grams, Jaccard, weighted Jaccard, cosine similarity, explicit alias expansion |
 | `query_algorithms.py` | Exact-phrase extraction, conservative query-shape classification, deterministic query plans |
 | `ranking_algorithms.py` | Min-max normalization, weighted feature scoring, Maximal Marginal Relevance, Rank-Biased Overlap |
@@ -25,6 +28,7 @@ Store is a data/index adapter, not the architectural boundary or owner of Mộc'
 | `tests/test_moc_probability_algorithms.py` | Regression tests for probability and evidence primitives |
 | `tests/test_moc_algorithm_foundation.py` | Tests for text, ranking, graph, symbolic reasoning and data validation |
 | `tests/test_moc_extended_algorithms.py` | Tests for query planning, feedback, source identity and benchmark metrics |
+| `tests/test_moc_algorithm_families.py` | Tests for BM25F, TF-IDF and learning/evaluation primitives |
 
 ## Capability boundaries
 
@@ -39,7 +43,7 @@ Store is a data/index adapter, not the architectural boundary or owner of Mộc'
 
 ## Non-negotiable safeguards
 
-- Existing Store v1.2 constants, schema, ingestion and ranking remain unchanged.
+- This algorithm-only phase does not modify Store internals. Store is treated as a legacy data/index adapter, not the architecture boundary; future replacement or migration is evaluated independently with data-integrity and regression tests.
 - Foundation modules do not import Store, SQLite, or the production agent.
 - A posterior, classifier output, centrality value, rank score or feedback signal is never promoted into evidence of truth.
 - Duplicate records and mirrored editions do not count as independent sources.
