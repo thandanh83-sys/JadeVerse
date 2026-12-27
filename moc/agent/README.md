@@ -66,6 +66,25 @@ python -m moc.agent --cognitive-graph-export reports/moc-cognitive-graph.json
 
 `--cognitive-graph-query` trả về các seed lexical và tiểu đồ thị liên kết tối đa hai bước; đây là truy xuất xác định, chưa phải suy luận tổng quát. Mỗi lượt hỏi văn học và giáo dục đều ghi dấu kích hoạt tiểu đồ thị vào reasoning trace; sau khi ghi metadata lượt hỏi, Mộc đồng bộ một nút episodic event mới từ nhật ký append-only. Nội dung câu hỏi/câu trả lời thô không được sao chép sang graph memory. `store.py v1.2-FINAL-MASTER` không bị sửa. Đồ thị nhận thức lưu ở các bảng `moc_cognitive_*` riêng trong cùng SQLite database.
 
+### Suy luận đồ thị xác định
+
+`moc/agent/cognitive_reasoning.py` bổ sung bốn phép kiểm tra có thể giải thích:
+- `trace_paths`: tìm đường có hướng giữa hai ID nút bằng BFS; mặc định chỉ đi qua cạnh `verified`, không suy ra cạnh từ độ giống từ khóa.
+- `prerequisite_plan`: sắp xếp tiên quyết theo quan hệ `prerequisite_of` đã xác minh. Quy ước bắt buộc: cạnh đi từ kiến thức tiên quyết đến kiến thức phụ thuộc.
+- `contradictions`: chỉ liệt kê cạnh khai báo tường minh bằng `contradicts`, `contradiction_of` hoặc `conflicts_with`; không tự kết luận hai nội dung mâu thuẫn.
+- `audit`: kiểm tra cạnh mồ côi, provenance trống, trạng thái cạnh ngoài tập cho phép; nút cô lập chỉ là thông tin, không tự động bị xem là lỗi.
+
+Ví dụ:
+```powershell
+python -m moc.agent --cognitive-graph-audit
+python -m moc.agent --cognitive-graph-path "concept:ID_A" "concept:ID_B"
+python -m moc.agent --cognitive-graph-path "concept:ID_A" "concept:ID_B" --cognitive-graph-include-unverified
+python -m moc.agent --cognitive-graph-prerequisites "concept:ID_TARGET"
+python -m moc.agent --cognitive-graph-contradictions
+```
+
+Các lệnh trên chỉ hoạt động trên những nút/cạnh đã có trong SQLite. Đồ thị chưa tự tạo nội dung kiến thức phổ quát, chưa tự phát hiện mọi mâu thuẫn ngữ nghĩa và chưa chứng minh được toàn bộ chương trình từ bập bẹ đến đại học đã có đủ dữ liệu. Muốn mở rộng phạm vi tri thức cần nạp các nguồn có cấu trúc, nguồn gốc và giấy phép phù hợp; không được đánh đồng số nút với độ bao phủ kiến thức.
+
 ## Speech Development — tiến trình học nói của Mộc
 
 Mộc có một chương trình luyện biểu đạt tiếng Việt theo năm giai đoạn: `babble` (bập bẹ/âm tiết đầu tiên) → `first_words` (từ đầu tiên) → `two_word_phrases` (ghép từ) → `simple_sentences` (câu ngắn) → `natural_dialogue` (hội thoại tự nhiên). Giai đoạn đầu bắt đầu với các âm tiết và từ mẫu như "a", "ba", "ma", "mẹ", "ba mẹ".
