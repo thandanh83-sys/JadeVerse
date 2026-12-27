@@ -197,7 +197,7 @@ class UpperSecondaryCurriculumEngine:
             "defense_content_safety": "civic_and_civil_safety_awareness_only_no_weapons_or_tactical_instruction",
             "local_content_policy": "use_approved_official_local_sources_never_invent_local_facts",
             "copyright_policy": "original_summaries_and_examples_no_textbook_reproduction",
-            "completeness_note": "Bản đồ mạch kiến thức cho tất cả môn bắt buộc và môn lựa chọn THPT; chưa phải toàn bộ từng tiết học, mọi bài tập, thí nghiệm hay mọi chuyên đề. Học sinh chọn 4 trong 9 môn lựa chọn và 3 cụm chuyên đề mỗi năm; lựa chọn thực tế phụ thuộc nguyện vọng và điều kiện nhà trường. Hai môn tự chọn chưa có giáo trình ngôn ngữ chi tiết vì phụ thuộc ngôn ngữ được tổ chức.",
+            "completeness_note": "Bản đồ mạch kiến thức cho tất cả môn bắt buộc và môn lựa chọn THPT; không phải toàn bộ từng tiết học, mọi bài tập, thí nghiệm hay mọi chuyên đề. Học sinh chọn 4 trong 9 môn lựa chọn và 3 cụm chuyên đề mỗi năm; lựa chọn thực tế phụ thuộc nguyện vọng và điều kiện nhà trường. Hai môn tự chọn chưa có giáo trình ngôn ngữ chi tiết vì phụ thuộc ngôn ngữ được tổ chức.",
             "sources": deepcopy(list(SOURCE_ROWS)),
         }
 

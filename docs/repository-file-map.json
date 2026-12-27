@@ -29,7 +29,7 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 735,
+    "fileCount": 736,
     "directoryCount": 107,
     "referenceEdgeCount": 2240,
     "unresolvedStaticReferenceCount": 0,
@@ -45,7 +45,7 @@
       "native-model-runtime": 11,
       "root-or-configuration": 63,
       "styles": 6,
-      "tests": 117
+      "tests": 118
     },
     "filesByMocRole": {
       "application-organ": 6,
@@ -67,10 +67,10 @@
       "shared-capability-semantics": 1,
       "system-configuration": 61,
       "system-maintenance": 14,
-      "verification": 117,
+      "verification": 118,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 735
+    "filesWithMocFootprint": 736
   },
   "directories": [
     {
@@ -6840,8 +6840,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 6061,
-      "sha256": "803588c28b5d2df4bc10e42d5e2149bf7c3dee1bf95613a9cb2c01a481fc886f"
+      "bytes": 6552,
+      "sha256": "e776f3c85e3c5b44f4cfa36d7f86f178c78d8e15ec9eb1c2e0508c0cc12a2942"
     },
     {
       "id": "file:./docs/MOC-DETERMINISTIC-ALGORITHMS.md",
@@ -8969,8 +8969,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 32427,
-      "sha256": "6c21c29bcca43ad3470f4770fd65e55c240492a92a3b2f7eb6ff0205010824ac"
+      "bytes": 32997,
+      "sha256": "f0854d4bc1871ee87fc769631b70529d10134272fd803c9c063c8d59b29acacc"
     },
     {
       "id": "file:./moc/agent/input_contract.py",
@@ -9025,8 +9025,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 131131,
-      "sha256": "3a9b3a902d6f29f856925a457eb27d3148982c237108f571294ffec7b1d75cb7"
+      "bytes": 130515,
+      "sha256": "b6583432f3c6a1688e683df11fb8c995d31891e5ce2bafb83329c40f148b75fd"
     },
     {
       "id": "file:./moc/agent/lower_secondary_curriculum.py",
@@ -10901,8 +10901,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 15110,
-      "sha256": "5123083a082c505e95a42674fa23db1c9c4f7d21a87af3cc3963dde8a9d370b4"
+      "bytes": 18979,
+      "sha256": "c4d0ac929fa00ed7c319c76c78b4b9a02a6a0548708206c71d4567e6639b6d8a"
     },
     {
       "id": "file:./tests/test_moc_input_contract_parity.py",
@@ -11155,6 +11155,20 @@
       "format": "py",
       "bytes": 1367,
       "sha256": "9789b73f1e06438ab90a4aa8574e600b71ee8a21f45fb2c5e91555e831058d5e"
+    },
+    {
+      "id": "file:./tests/test_moc_upper_secondary_curriculum.py",
+      "path": "./tests/test_moc_upper_secondary_curriculum.py",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 7954,
+      "sha256": "6669c71adad4069ff55cfda6bb8b5466d709b73c5a8cf6e4307d5ca1e94d6af6"
     },
     {
       "id": "file:./tests/test_normalize_all.py",
