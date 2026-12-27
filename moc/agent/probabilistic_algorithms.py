@@ -71,7 +71,7 @@ def beta_binomial_posterior(successes: int, failures: int, *,
 class MultinomialNaiveBayes:
     """Small text classifier with Laplace smoothing and stable log-space scores."""
 
-    TOKEN_RE = re.compile(r"[^\\W_]+", re.UNICODE)
+    TOKEN_RE = re.compile(r"[^\W_]+", re.UNICODE)
 
     def __init__(self, alpha: float = 1.0) -> None:
         self.alpha = float(alpha)
