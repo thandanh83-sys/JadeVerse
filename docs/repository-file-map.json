@@ -29,9 +29,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 790,
+    "fileCount": 791,
     "directoryCount": 107,
-    "referenceEdgeCount": 2305,
+    "referenceEdgeCount": 2318,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -45,7 +45,7 @@
       "native-model-runtime": 11,
       "root-or-configuration": 91,
       "styles": 7,
-      "tests": 137
+      "tests": 138
     },
     "filesByMocRole": {
       "application-organ": 9,
@@ -67,10 +67,10 @@
       "shared-capability-semantics": 1,
       "system-configuration": 89,
       "system-maintenance": 15,
-      "verification": 137,
+      "verification": 138,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 790
+    "filesWithMocFootprint": 791
   },
   "directories": [
     {
@@ -1226,8 +1226,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 3452,
-      "sha256": "6e9fa43d72934e3af48b1e9117439a0057c15981af9f8da1abcda27b03cce197"
+      "bytes": 3776,
+      "sha256": "bde5f0278b89826b7de9326637e35f74f62ccd07f83476c93f5fc8ba60589fd4"
     },
     {
       "id": "file:./.github/workflows/deploy.yml",
@@ -1240,8 +1240,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 5284,
-      "sha256": "a8a8b9a6073bfc19805f5746b70a6109be328b991ab6270990f06577d81ac4cf"
+      "bytes": 5307,
+      "sha256": "c9651e4fc3a8ac663ce1fa153194ed817ca47f1f472311d093518c32205d74f8"
     },
     {
       "id": "file:./.github/workflows/live-browser-e2e.yml",
@@ -1324,8 +1324,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 2708,
-      "sha256": "f4daa25f6b374e91ffc605bb958b853701fb7464a332093a76f221b372240a7e"
+      "bytes": 2971,
+      "sha256": "fa408db7f51b78e45244bc35a0ac92f28fccfea9a0de06eb4c1d5d01d233ba17"
     },
     {
       "id": "file:./.gitignore",
@@ -1380,8 +1380,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 19885,
-      "sha256": "7fbf6563c6c1158fc4f2281cdb42f322a38ccd5b4a2fc3755b276b35c15d5525"
+      "bytes": 21465,
+      "sha256": "db0df2f78f37bc9c0db28a5e5cfb8da5b5c4aaa490425616db10a99aedf85f15"
     },
     {
       "id": "file:./SECURITY.md",
@@ -7205,8 +7205,8 @@
         "runtime": "configuration"
       },
       "format": "html",
-      "bytes": 7970,
-      "sha256": "56cdbe7482a4aa13b05ea957c21f7db7a2b80c7f45aacd59a99cc974dcfd8efa"
+      "bytes": 9046,
+      "sha256": "01676d87b62a59e32637c221530aa08b5ddb283863036f8888d0b0bfb921bd53"
     },
     {
       "id": "file:./index.html",
@@ -8507,8 +8507,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 16161,
-      "sha256": "637dbc5cbaa0f77a4d88cdf6e6f1712d5487ee76180ad067641a64ad469534d6"
+      "bytes": 16765,
+      "sha256": "c7963abf075fcb31766464867c22456e9b2fdd386054218684753eaa8834e9c1"
     },
     {
       "id": "file:./js/graph3d-ui.js",
@@ -8871,8 +8871,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 41685,
-      "sha256": "31490fb9eb2f3ef68b87fe149e95b3bf451dcc99e5b3d20c51ec344e854b3b15"
+      "bytes": 42809,
+      "sha256": "faf03bb6de61a70fa698230d857b14c3d6130b5cda79b535500b1cbd0aaa55ea"
     },
     {
       "id": "file:./moc/agent/REVIEW_PROTOCOL.md",
@@ -10329,6 +10329,20 @@
       "format": "mjs",
       "bytes": 1497,
       "sha256": "7f41bcf914e29e61d5aa87cf330cb59e2376627ad7bc724a2f4e754d1c2a2c11"
+    },
+    {
+      "id": "file:./tests/graph3d-browser-smoke.mjs",
+      "path": "./tests/graph3d-browser-smoke.mjs",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "mjs",
+      "bytes": 3202,
+      "sha256": "df1d1ef3f38addda014c14c2289be269a0dbfa67a433b446bee063c49ed60ed5"
     },
     {
       "id": "file:./tests/graph3d-data.test.mjs",
@@ -12522,6 +12536,18 @@
     },
     {
       "from": "file:./.github/workflows/browser-e2e.yml",
+      "to": "dir:./js",
+      "relation": "workflow-path-literal",
+      "specifier": "js/graph3d*.js"
+    },
+    {
+      "from": "file:./.github/workflows/browser-e2e.yml",
+      "to": "dir:./tests",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/graph3d-*.mjs"
+    },
+    {
+      "from": "file:./.github/workflows/browser-e2e.yml",
       "to": "dir:./tests",
       "relation": "workflow-path-literal",
       "specifier": "tests/test_moc_*.py"
@@ -12552,6 +12578,12 @@
     },
     {
       "from": "file:./.github/workflows/browser-e2e.yml",
+      "to": "file:./css/graph3d.css",
+      "relation": "workflow-path-literal",
+      "specifier": "css/graph3d.css"
+    },
+    {
+      "from": "file:./.github/workflows/browser-e2e.yml",
       "to": "file:./tests/agentic-rag.test.mjs",
       "relation": "workflow-path-literal",
       "specifier": "tests/agentic-rag.test.mjs"
@@ -12561,6 +12593,18 @@
       "to": "file:./tests/browser-smoke.mjs",
       "relation": "workflow-path-literal",
       "specifier": "tests/browser-smoke.mjs"
+    },
+    {
+      "from": "file:./.github/workflows/browser-e2e.yml",
+      "to": "file:./tests/graph3d-browser-smoke.mjs",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/graph3d-browser-smoke.mjs"
+    },
+    {
+      "from": "file:./.github/workflows/browser-e2e.yml",
+      "to": "file:./tests/graph3d-data.test.mjs",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/graph3d-data.test.mjs"
     },
     {
       "from": "file:./.github/workflows/browser-e2e.yml",
@@ -13062,6 +13106,12 @@
     },
     {
       "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "dir:./js",
+      "relation": "workflow-path-literal",
+      "specifier": "js/graph3d*.js"
+    },
+    {
+      "from": "file:./.github/workflows/validate-runtime.yml",
       "to": "dir:./js/ai/algorithms",
       "relation": "workflow-path-literal",
       "specifier": "js/ai/algorithms/**"
@@ -13095,6 +13145,12 @@
       "to": "file:./.github/workflows/validate-runtime.yml",
       "relation": "workflow-path-literal",
       "specifier": ".github/workflows/validate-runtime.yml"
+    },
+    {
+      "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "file:./css/graph3d.css",
+      "relation": "workflow-path-literal",
+      "specifier": "css/graph3d.css"
     },
     {
       "from": "file:./.github/workflows/validate-runtime.yml",
@@ -13164,6 +13220,12 @@
     },
     {
       "from": "file:./.github/workflows/validate-runtime.yml",
+      "to": "file:./tests/graph3d-data.test.mjs",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/graph3d-data.test.mjs"
+    },
+    {
+      "from": "file:./.github/workflows/validate-runtime.yml",
       "to": "file:./tests/master-skill-registry.test.mjs",
       "relation": "workflow-path-literal",
       "specifier": "tests/master-skill-registry.test.mjs"
@@ -13206,9 +13268,21 @@
     },
     {
       "from": "file:./README.md",
+      "to": "file:./data/ai/claude-skills-index.json",
+      "relation": "markdown-code-path",
+      "specifier": "data/ai/claude-skills-index.json"
+    },
+    {
+      "from": "file:./README.md",
       "to": "file:./data/manifests/data-version.json",
       "relation": "markdown-code-path",
       "specifier": "data/manifests/data-version.json"
+    },
+    {
+      "from": "file:./README.md",
+      "to": "file:./js/ai/capabilities/index.js",
+      "relation": "markdown-code-path",
+      "specifier": "js/ai/capabilities/index.js"
     },
     {
       "from": "file:./README.md",
@@ -13305,6 +13379,12 @@
       "to": "file:./docs/repository-map-guide.md",
       "relation": "markdown-link",
       "specifier": "docs/repository-map-guide.md"
+    },
+    {
+      "from": "file:./README.md",
+      "to": "file:./graph3d.html",
+      "relation": "markdown-link",
+      "specifier": "./graph3d.html"
     },
     {
       "from": "file:./README.md",
@@ -24165,6 +24245,18 @@
       "to": "file:./js/ai/moc-style.js",
       "relation": "markdown-code-path",
       "specifier": "js/ai/moc-style.js"
+    },
+    {
+      "from": "file:./moc/agent/README.md",
+      "to": "file:./tests/graph3d-browser-smoke.mjs",
+      "relation": "markdown-code-path",
+      "specifier": "tests/graph3d-browser-smoke.mjs"
+    },
+    {
+      "from": "file:./moc/agent/README.md",
+      "to": "file:./tests/graph3d-data.test.mjs",
+      "relation": "markdown-code-path",
+      "specifier": "tests/graph3d-data.test.mjs"
     },
     {
       "from": "file:./moc/agent/README.md",
