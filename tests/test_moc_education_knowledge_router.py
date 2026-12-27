@@ -102,8 +102,11 @@ class EducationKnowledgeRouterTests(unittest.TestCase):
         self.assertIsNone(self.router.resolve("Phân tích bài thơ Đồng Chí"))
         self.assertIsNone(self.router.resolve("Cảm nhận tác phẩm Truyện Kiều"))
 
-    def test_unclassified_prompt_does_not_get_forced_into_curriculum(self):
+    def test_unclassified_and_internal_prompts_do_not_enter_curriculum(self):
         self.assertIsNone(self.router.resolve("Tôi muốn nói chuyện một chút."))
+        self.assertIsNone(self.router.resolve("Mộc được lập trình và xây dựng như thế nào?"))
+        self.assertIsNone(self.router.resolve("Mộc sử dụng API nội bộ nào để hoạt động?"))
+        self.assertIsNone(self.router.resolve("Cách tạo ra Mộc và triển khai runtime?"))
 
     def test_agent_ask_uses_separate_education_evidence_lane_and_cognitive_loop(self):
         result = self.agent.ask("Dạy mình về phân số, Toán lớp 5")
