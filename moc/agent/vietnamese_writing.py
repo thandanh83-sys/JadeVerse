@@ -296,7 +296,7 @@ class VietnameseWritingEngine:
 
         mojibake_hits = self._mojibake_hits(normalized)
         if mojibake_hits:
-            severity = "error" if len(mojibake_hits) >= 2 else "warning"
+            severity = "warning"
             issues.append({
                 "code": "possible_mojibake",
                 "severity": severity,
