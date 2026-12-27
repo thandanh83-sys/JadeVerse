@@ -260,7 +260,7 @@ def dispatch_domain(query: str) -> dict[str, Any] | None:
         m=re.search(r"(?:cân bằng|balance)\s+(?:phương trình hóa học\s*)?[:：]?\s*(.+->.+)",q)
         if m:
             return {"version":VERSION,"status":"completed","domain":"chemistry","solver":"stoichiometric_balancer","query":raw,"result":balance_chemical_equation(m.group(1).replace(" ",""))}
-        m=re.search(r"(?:sin|cos|tan)\s*\\(?\s*(\d+)\s*°?\s*\\)?",q)
+        m=re.search(r"(?:sin|cos|tan)\s*\(?\s*(\d+)\s*°?\s*\)?",q)
         if m:
             fn=re.search(r"\b(sin|cos|tan)\b",q).group(1)
             return {"version":VERSION,"status":"completed","domain":"trigonometry","solver":"special_angles","query":raw,"result":solve_trigonometry(fn,m.group(1))}
