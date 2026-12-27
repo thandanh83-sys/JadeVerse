@@ -345,3 +345,19 @@ Bộ dựng 3D chỉ đọc System Graph; không sửa Store v1.2-FINAL-MASTER, 
 ```powershell
 python -m unittest discover -s tests -p "test_moc_system_graph_3d.py" -v
 ```
+
+
+## Bộ điều phối nhận thức thống nhất
+
+`moc/agent/cognitive_orchestrator.py` là điểm điều phối duy nhất cho các bước nhận thức xác định: perception, semantic interpretation, episodic memory, planning, evidence assessment, curiosity, metacognitive review, developmental cycle, brain-state policy và graph reasoning. `MocLocalAgent` giữ vai trò ingress/runtime; các engine chuyên biệt vẫn là implementation component, không còn được gọi rải rác trực tiếp ở những điểm điều phối chính.
+
+- `CognitiveCore` lập kế hoạch và đánh giá cấu trúc bằng chứng; không thay Store.
+- `BrainEngine` tổng hợp trạng thái và quyết định phản hồi; không phải mô hình sinh.
+- `HumanCognition` cung cấp các phép quan sát, diễn giải, memory context, curiosity và metacognition.
+- `DevelopmentalCognitionEngine` tạo trace chu kỳ phát triển có giới hạn; `DevelopmentalSystem` lưu sự kiện có kiểm soát.
+- `MocCognitiveGraph` cung cấp ngữ cảnh quan hệ; `MocCognitiveReasoner` truy vết đường đi, prerequisite, contradiction và audit.
+- Curriculum và speech/language engines tiếp tục là nguồn học tập riêng; chúng không được biến thành bằng chứng văn học.
+
+Quyền hạn vẫn tách biệt: Store v1.2 là thẩm quyền nội dung/xếp hạng văn học; EducationKnowledgeRouter và curriculum quản lý làn giáo dục; graph chỉ cung cấp ngữ cảnh/cạnh đã xác minh; hội thoại chỉ là ngữ cảnh. Không có LLM ngoài, model weights, GPU hoặc semantic entailment được tuyên bố.
+
+Kiểm thử: `tests/test_moc_cognitive_orchestrator.py`.
