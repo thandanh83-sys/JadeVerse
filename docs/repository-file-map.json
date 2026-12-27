@@ -8871,8 +8871,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 58925,
-      "sha256": "c5b11652c55b72bd83a1397833b7277c49d127eecefeea201b4b254559217b46"
+      "bytes": 58947,
+      "sha256": "6c7d4a4e8e411702b3f381f61a1d2badef0ee0fdae13a6ac9b041b55b784760a"
     },
     {
       "id": "file:./moc/agent/algorithm_catalog.py",
@@ -9235,8 +9235,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 169343,
-      "sha256": "7c7a9deef7c201ed339bd96eeafe1ae7fad9076800f831d312ff168b523fd8a4"
+      "bytes": 169409,
+      "sha256": "ca9fddd513ab1bb3d1dc414041ca23089d0b2b0e7c83d063c4acccfa6fde0109"
     },
     {
       "id": "file:./moc/agent/lower_secondary_curriculum.py",
@@ -9669,8 +9669,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 30942,
-      "sha256": "904e0617f65eca453a8da83d2080edcc73576f1fbb9f4146673ad10621de85ef"
+      "bytes": 30967,
+      "sha256": "86f1272a5bbf2d0da207e745ee64126863f781b0ad07c42556a136abbfdc4175"
     },
     {
       "id": "file:./moc/agent/text_algorithms.py",
