@@ -151,6 +151,91 @@ def integrate_polynomial(expression: str) -> dict[str, Any]:
             "scope":"polynomials of degree at most two"}
 
 
+def solve_trigonometry(function: str, degrees: str) -> dict[str, Any]:
+    angle = Fraction(degrees)
+    if angle.denominator != 1 or angle < 0 or angle > 360:
+        raise ValueError("angle must be an integer degree from 0 to 360")
+    table = {
+        0: ("0", "1"), 30: ("1/2", "sqrt(3)/2"),
+        45: ("sqrt(2)/2", "sqrt(2)/2"), 60: ("sqrt(3)/2", "1/2"),
+        90: ("1", "0"), 180: ("0", "-1"), 270: ("-1", "0"), 360: ("0", "1"),
+    }
+    n = int(angle)
+    if n not in table:
+        raise ValueError("only standard exact angles 0, 30, 45, 60, 90, 180, 270, 360 are supported")
+    sin_value, cos_value = table[n]
+    key = function.casefold()
+    values = {"sin": sin_value, "cos": cos_value}
+    if key == "tan":
+        if cos_value == "0":
+            raise ValueError("tangent is undefined at this angle")
+        return {"status":"completed","function":"tan","degrees":n,"exact":"sin/cos","method":"exact_special_angle"}
+    if key not in values:
+        raise ValueError("function must be sin, cos, or tan")
+    return {"status":"completed","function":key,"degrees":n,"exact":values[key],"method":"exact_special_angle"}
+
+
+def solve_physics(formula: str, values: dict[str, str]) -> dict[str, Any]:
+    """Small explicit formula set; units are not inferred."""
+    key = formula.casefold()
+    if key == "speed":
+        distance, time = Fraction(values["distance"]), Fraction(values["time"])
+        if time <= 0: raise ValueError("time must be positive")
+        return {"status":"completed","quantity":"speed","value":_out(distance/time),"formula":"v=s/t","unit":"distance-unit per time-unit"}
+    if key == "ohm_voltage":
+        current, resistance = Fraction(values["current"]), Fraction(values["resistance"])
+        return {"status":"completed","quantity":"voltage","value":_out(current*resistance),"formula":"V=I*R","unit":"volt if SI inputs are used"}
+    if key == "ohm_current":
+        voltage, resistance = Fraction(values["voltage"]), Fraction(values["resistance"])
+        if resistance == 0: raise ValueError("resistance cannot be zero")
+        return {"status":"completed","quantity":"current","value":_out(voltage/resistance),"formula":"I=V/R","unit":"ampere if SI inputs are used"}
+    raise ValueError("supported physics formulas: speed, Ohm voltage, Ohm current")
+
+
+def _formula_atoms(formula: str) -> dict[str, int]:
+    tokens = re.findall(r"[A-Z][a-z]?\\d*", formula)
+    if not tokens or "".join(tokens) != formula:
+        raise ValueError("chemical formulas must use element symbols and integer subscripts; parentheses are not yet supported")
+    atoms: dict[str, int] = {}
+    for token in tokens:
+        match = re.fullmatch(r"([A-Z][a-z]?)(\\d*)", token)
+        assert match
+        element, count = match.groups()
+        atoms[element] = atoms.get(element, 0) + int(count or "1")
+    return atoms
+
+
+def balance_chemical_equation(equation: str) -> dict[str, Any]:
+    import itertools
+    if equation.count("->") != 1:
+        raise ValueError("equation must use one -> separator")
+    left, right = equation.split("->")
+    reactants = [x.strip() for x in left.split("+")]
+    products = [x.strip() for x in right.split("+")]
+    formulas = reactants + products
+    if not 2 <= len(formulas) <= 4 or any(not x for x in formulas):
+        raise ValueError("balancing supports two to four compounds")
+    parsed = [_formula_atoms(x) for x in formulas]
+    elements = sorted(set().union(*(x.keys() for x in parsed)))
+    best = None
+    # Bounded exhaustive integer search; no external chemistry database is used.
+    for coeffs in itertools.product(range(1, 9), repeat=len(formulas)-1):
+        candidate = (1,) + coeffs
+        if any(sum(candidate[i]*parsed[i].get(el,0)*(1 if i < len(reactants) else -1)
+                   for i in range(len(formulas))) != 0 for el in elements):
+            continue
+        gcd = math.gcd(*candidate)
+        normalized = tuple(x//gcd for x in candidate)
+        if best is None or (sum(normalized), normalized) < (sum(best), best):
+            best = normalized
+    if best is None:
+        return {"status":"no_solution_in_search_bound","search_bound":"coefficients 1..8"}
+    return {"status":"balanced","equation":" + ".join(f"{best[i]}{formulas[i]}" for i in range(len(reactants))) +
+            " -> " + " + ".join(f"{best[i+len(reactants)]}{formulas[i+len(reactants)]}" for i in range(len(products))),
+            "coefficients":list(best),"elements_checked":elements,"method":"bounded_integer_stoichiometric_search"}
+
+
+
 def dispatch_domain(query: str) -> dict[str, Any] | None:
     raw=str(query or "").strip()
     q=raw.casefold()
@@ -167,6 +252,16 @@ def dispatch_domain(query: str) -> dict[str, Any] | None:
         m=re.search(r"(?:diện tích hình chữ nhật|rectangle area)\s*[:：]?\s*(\d+(?:/\d+)?)\s*[x×, ]\s*(\d+(?:/\d+)?)",q)
         if m:
             return {"version":VERSION,"status":"completed","domain":"geometry","solver":"rectangle_area","query":raw,"result":solve_geometry("rectangle_area",list(m.groups()))}
+        m=re.search(r"(?:cân bằng|balance)\\s+(?:phương trình hóa học\\s*)?[:：]?\\s*(.+->.+)",q)
+        if m:
+            return {"version":VERSION,"status":"completed","domain":"chemistry","solver":"stoichiometric_balancer","query":raw,"result":balance_chemical_equation(m.group(1).replace(" ",""))}
+        m=re.search(r"(?:sin|cos|tan)\\s*\\(?\\s*(\\d+)\\s*°?\\s*\\)?",q)
+        if m:
+            fn=re.search(r"\\b(sin|cos|tan)\\b",q).group(1)
+            return {"version":VERSION,"status":"completed","domain":"trigonometry","solver":"special_angles","query":raw,"result":solve_trigonometry(fn,m.group(1))}
+        m=re.search(r"(?:tốc độ|vận tốc|speed)\\s*[:：]?\\s*(\\d+(?:/\\d+)?)\\s*(?:m|km)?\\s*(?:trong|in|/)\\s*(\\d+(?:/\\d+)?)",q)
+        if m:
+            return {"version":VERSION,"status":"completed","domain":"physics","solver":"uniform_speed","query":raw,"result":solve_physics("speed",{"distance":m.group(1),"time":m.group(2)})}
         if any(k in q for k in ("vật lý","physics","hóa học","hoa hoc","chemistry","lượng giác","trigonometry")):
             return {"version":VERSION,"status":"unsupported","domain":"physics_chemistry_trigonometry","query":raw,
                     "reason":"Domain detected, but this problem form is not yet implemented in the deterministic solver registry."}
@@ -180,5 +275,5 @@ SOLVER_REGISTRY = {
     "algebra.linear_system_2x2": solve_linear_system,
     "geometry.area": solve_geometry,
     "calculus.polynomial_derivative": differentiate_polynomial,
-    "calculus.polynomial_antiderivative": integrate_polynomial,
+    "calculus.polynomial_antiderivative": integrate_polynomial,\n    "trigonometry.special_angles": solve_trigonometry,\n    "physics.formula_set": solve_physics,\n    "chemistry.stoichiometric_balancer": balance_chemical_equation,
 }
