@@ -68,6 +68,14 @@ def main() -> int:
     parser.add_argument("--upper-secondary-plan", action="store_true", help="Kiểm tra tổ hợp 4 môn lựa chọn và 3 cụm chuyên đề")
     parser.add_argument("--upper-secondary-selected-subject", action="append", default=[], help="ID môn lựa chọn; dùng lặp lại đúng 4 lần")
     parser.add_argument("--upper-secondary-special-study-subject", action="append", default=[], help="ID môn có cụm chuyên đề; dùng lặp lại đúng 3 lần, mỗi môn khác nhau")
+    parser.add_argument("--university-profile", action="store_true", help="Hiển thị hồ sơ bản đồ đại học bốn năm")
+    parser.add_argument("--university-years", action="store_true", help="Liệt kê bốn giai đoạn học đại học")
+    parser.add_argument("--university-tracks", action="store_true", help="Liệt kê 13 hướng ngành đại diện")
+    parser.add_argument("--university-units", action="store_true", help="Liệt kê học phần đại học; có thể lọc theo năm/hướng ngành")
+    parser.add_argument("--university-year", type=int, choices=(1, 2, 3, 4), help="Lọc theo năm đại học 1–4")
+    parser.add_argument("--university-track", help="ID hướng ngành đại học")
+    parser.add_argument("--university-unit", metavar="UNIT_ID", help="Hiển thị một học phần đại học")
+    parser.add_argument("--university-learning-path", action="store_true", help="Tạo lộ trình tham khảo bốn năm theo một hướng ngành")
     parser.add_argument("--memory-audit", action="store_true", help="Kiểm toán bộ nhớ hội thoại local")
     parser.add_argument("--learning-audit", action="store_true", help="Kiểm toán học có kiểm soát từ feedback")
     parser.add_argument("--growth-report", action="store_true", help="Báo cáo lộ trình phát triển có người hướng dẫn duyệt")
@@ -133,6 +141,12 @@ def main() -> int:
             parser.error("--upper-secondary-plan yêu cầu đúng 3 --upper-secondary-special-study-subject")
     elif args.upper_secondary_selected_subject or args.upper_secondary_special_study_subject:
         parser.error("Các lựa chọn môn/chuyên đề chỉ dùng cùng --upper-secondary-plan")
+    if args.university_year is not None and not args.university_units:
+        parser.error("--university-year chỉ dùng cùng --university-units")
+    if args.university_track and not (args.university_units or args.university_learning_path):
+        parser.error("--university-track chỉ dùng cùng --university-units hoặc --university-learning-path")
+    if args.university_learning_path and not args.university_track:
+        parser.error("--university-learning-path yêu cầu --university-track")
     if args.serve and not args.allowed_origin:
         parser.error("--serve yêu cầu ít nhất một --allowed-origin chính xác")
     if args.serve and args.host != "127.0.0.1":
@@ -178,6 +192,8 @@ def main() -> int:
             or args.upper_secondary_profile or args.upper_secondary_grades
             or args.upper_secondary_subjects or args.upper_secondary_units
             or args.upper_secondary_unit or args.upper_secondary_plan
+            or args.university_profile or args.university_years or args.university_tracks
+            or args.university_units or args.university_unit or args.university_learning_path
             or args.self_model or args.memory_audit or args.learning_audit
             or args.growth_report or args.growth_plan or args.growth_review
             or args.graph_audit or args.graph_export_unverified is not None or args.feedback_audit
@@ -285,6 +301,24 @@ def main() -> int:
                 args.upper_secondary_selected_subject,
                 args.upper_secondary_special_study_subject,
             ), ensure_ascii=False, indent=2))
+        if args.university_profile:
+            print(json.dumps(agent.speech_development.university_profile(), ensure_ascii=False, indent=2))
+        if args.university_years:
+            print(json.dumps(agent.speech_development.university_years(), ensure_ascii=False, indent=2))
+        if args.university_tracks:
+            print(json.dumps(agent.speech_development.university_tracks(), ensure_ascii=False, indent=2))
+        if args.university_units:
+            print(json.dumps(agent.speech_development.university_units(
+                year=args.university_year, track=args.university_track
+            ), ensure_ascii=False, indent=2))
+        if args.university_unit:
+            print(json.dumps(agent.speech_development.university_unit(
+                args.university_unit
+            ), ensure_ascii=False, indent=2))
+        if args.university_learning_path:
+            print(json.dumps(agent.speech_development.university_learning_path(
+                args.university_track
+            ), ensure_ascii=False, indent=2))
         if args.memory_audit:
             print(json.dumps(agent.memory_audit_report(), ensure_ascii=False, indent=2))
         if args.learning_audit:
@@ -334,6 +368,8 @@ def main() -> int:
                 or args.upper_secondary_profile or args.upper_secondary_grades
                 or args.upper_secondary_subjects or args.upper_secondary_units
                 or args.upper_secondary_unit or args.upper_secondary_plan
+                or args.university_profile or args.university_years or args.university_tracks
+                or args.university_units or args.university_unit or args.university_learning_path
                 or args.self_model or args.memory_audit or args.learning_audit
                 or args.growth_report or args.growth_plan or args.growth_review):
             return 0
