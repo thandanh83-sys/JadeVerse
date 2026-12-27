@@ -74,6 +74,7 @@ Store và Cognitive Graph dùng chung kết nối SQLite của `LocalStore`, nh�
 - Sau khi Store chọn evidence IDs, Mộc ánh xạ chính xác thành `literary:record:<canonical_id>` rồi mở rộng các cạnh đã xác minh trong miền literature. Kết quả chỉ được ghi vào reasoning trace, không thêm tài liệu vào evidence pack, không đổi thứ hạng và không tự nâng mức xác minh.
 - Nhánh giáo dục làm tương tự với ID học phần `curriculum:<catalog>:unit:<id>`; miền mở rộng bị giới hạn theo cấp học/lĩnh vực đã định tuyến.
 - ID không tồn tại được trả về trong `missing_seed_ids`; không ghép bằng tên gần giống. Cạnh chưa xác minh và nút ngoài miền bị loại mặc định.
+- Cognitive Graph lưu fingerprint của các bản ghi `knowledge` và Typed Graph (`graph_nodes`, `graph_edges`). Trước khi truy xuất/mở rộng, Mộc đối chiếu fingerprint; nếu Store thay đổi, graph được dựng lại từ dữ liệu chuẩn. `summary` công bố `store_snapshot_current` và số bản ghi Store đã lập chỉ mục.
 
 API nội bộ `expand_from_seed_ids` nhận ID nút chính xác. Kiểm thử ranh giới Store–Graph nằm trong `tests/test_moc_cognitive_graph.py`. Không sửa `moc/agent/store.py` và không thay đổi công thức Store v1.2.
 
