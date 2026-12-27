@@ -46,6 +46,7 @@ from .vietnamese_writing import VietnameseWritingEngine
 from .speech_development import SpeechDevelopmentEngine
 from .repository_reflection import RepositoryReflectionEngine
 from .system_graph import MocSystemGraph
+from .cognitive_graph import MocCognitiveGraph
 from .system_graph_3d import export_system_graph_3d as _export_system_graph_3d
 
 
@@ -2165,6 +2166,25 @@ class MocLocalAgent:
     def rebuild_system_graph(self, root: str | Path = ".") -> dict[str, Any]:
         """Build Mộc's repository/data/capability graph outside Store v1.2."""
         return MocSystemGraph(self.store.db).rebuild(root)
+
+    def rebuild_cognitive_graph(self) -> dict[str, Any]:
+        """Build the cross-domain symbolic brain graph from existing local sources."""
+        return MocCognitiveGraph(self.store.db).rebuild(self.speech_development)
+
+    def cognitive_graph_summary(self) -> dict[str, Any]:
+        return MocCognitiveGraph(self.store.db).summary()
+
+    def cognitive_graph_retrieve(self, query: str, *, limit: int = 8,
+                                 max_hops: int = 2,
+                                 domains: list[str] | None = None,
+                                 include_unverified: bool = False) -> dict[str, Any]:
+        return MocCognitiveGraph(self.store.db).retrieve_subgraph(
+            query, limit=limit, max_hops=max_hops, domains=domains,
+            include_unverified=include_unverified,
+        )
+
+    def export_cognitive_graph(self, destination: str | Path) -> dict[str, Any]:
+        return MocCognitiveGraph(self.store.db).export(str(destination))
 
     def system_graph_summary(self) -> dict[str, Any]:
         return MocSystemGraph(self.store.db).summary()
