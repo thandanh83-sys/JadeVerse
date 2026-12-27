@@ -20,7 +20,6 @@ from html import unescape
 from pathlib import Path
 from typing import Any
 
-from .cognitive_core import CognitiveCore
 from .security import (LiteraryOnlyPolicy, OutputAttestor, SecuritySkillRegistry,
                        ToolInvocationPolicy, UntrustedContentScanner)
 from .store import (
@@ -32,15 +31,9 @@ from .tool_gateway import ToolGateway
 from .evidence_validation import audit_claim_evidence_contract, audit_evidence_contract_v2, detect_source_conflicts
 from .rights import classify_record_rights, permits_full_text_output, protected_source_text_leaks
 from .input_contract import InputContractError, validate_input_contract
-from .human_cognition import (
-    CognitiveCycle, ControlledLearner, CuriosityEngine, DiscourseManager,
-    MemoryModel, Metacognition, NaturalLanguageEngine, PerceptionEngine,
-    SelfModel, SemanticUnderstanding,
-)
+from .human_cognition import NaturalLanguageEngine
 from .development import DevelopmentLedger
 from .developmental_system import DevelopmentalSystem
-from .brain import BrainEngine
-from .developmental_cognition import DevelopmentalCognitionEngine
 from .language_development import VietnameseAlphabetTutor
 from .vietnamese_writing import VietnameseWritingEngine
 from .speech_development import SpeechDevelopmentEngine
