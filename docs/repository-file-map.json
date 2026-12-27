@@ -8927,8 +8927,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 10078,
-      "sha256": "54056156a1d661db6e6f8437105459d389d1d07affe17235269d62a70849dcba"
+      "bytes": 10892,
+      "sha256": "c3d92189390d60cea8d67281560e86ef68ceade84ef6f6e690032da9219c3a4e"
     },
     {
       "id": "file:./moc/agent/cognitive_core.py",
@@ -9361,8 +9361,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 6706,
-      "sha256": "116181e47af1ffd1f52be55f6662387390a1248dac62b9e0587eeb9474754636"
+      "bytes": 6573,
+      "sha256": "0c22eca88b965e3775bc26e0a2b571a5c0f2ade984fb8716eaa2160b45e1bc3d"
     },
     {
       "id": "file:./moc/agent/reasoning_dispatch.py",
@@ -11237,8 +11237,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 4231,
-      "sha256": "3549a6c1acd12a78462f20f85756b7a2f42a94afa182d82c789dee85776b6548"
+      "bytes": 4995,
+      "sha256": "3b03c6c4defc5b6ee70fb296705fa0cba08956593921f1bc2d103bacda7a77b1"
     },
     {
       "id": "file:./tests/test_moc_cognitive_core.py",
@@ -11727,8 +11727,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 2636,
-      "sha256": "016029eb685f18f6621eb8cb5e9631871e8b5c3baedf3336820729054a772415"
+      "bytes": 5412,
+      "sha256": "c634c94d112f5e53bb0815bbc1e6fa6a90f4ac59776964503eba481fdb83be7f"
     },
     {
       "id": "file:./tests/test_moc_tool_gateway.py",
