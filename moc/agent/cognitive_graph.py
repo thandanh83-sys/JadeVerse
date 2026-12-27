@@ -198,7 +198,7 @@ class MocCognitiveGraph:
             units = getattr(engine, unit_method)()
             for item in stages:
                 if not isinstance(item, Mapping): continue
-                ident = self._first(item, "id", "stage_id", "year_id", "grade_id")
+                ident = self._first(item, "id", "stage_id", "year_id", "grade_id", "year", "grade", "stage")
                 label = self._first(item, "name", "title", "label", "id") or ident
                 if ident:
                     add_node(f"curriculum:{key}:stage:{ident}", "learning_stage", label,
