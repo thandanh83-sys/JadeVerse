@@ -170,6 +170,17 @@ class SpeechDevelopmentEngine:
             self._lifelong_knowledge_curriculum = engine
         return engine
 
+    def curriculum_engines(self) -> dict[str, Any]:
+        """Expose the shared curriculum instances to the unified education router."""
+        return {
+            "lifelong": self._lifelong_knowledge_engine(),
+            "preschool": self.preschool_curriculum,
+            "primary": self.primary_curriculum,
+            "lower_secondary": self.lower_secondary_curriculum,
+            "upper_secondary": self._upper_secondary_engine(),
+            "university": self._university_engine(),
+        }
+
     def lifelong_knowledge_profile(self) -> dict[str, Any]:
         return self._lifelong_knowledge_engine().profile()
 
