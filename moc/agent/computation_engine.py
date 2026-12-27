@@ -280,5 +280,8 @@ SOLVER_REGISTRY = {
     "algebra.linear_system_2x2": solve_linear_system,
     "geometry.area": solve_geometry,
     "calculus.polynomial_derivative": differentiate_polynomial,
-    "calculus.polynomial_antiderivative": integrate_polynomial,\n    "trigonometry.special_angles": solve_trigonometry,\n    "physics.formula_set": solve_physics,\n    "chemistry.stoichiometric_balancer": balance_chemical_equation,
+    "calculus.polynomial_antiderivative": integrate_polynomial,
+    "trigonometry.special_angles": solve_trigonometry,
+    "physics.formula_set": solve_physics,
+    "chemistry.stoichiometric_balancer": balance_chemical_equation,
 }
