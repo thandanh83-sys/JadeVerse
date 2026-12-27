@@ -29,9 +29,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 732,
+    "fileCount": 734,
     "directoryCount": 107,
-    "referenceEdgeCount": 2237,
+    "referenceEdgeCount": 2239,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -40,16 +40,16 @@
       "automation": 13,
       "build-and-validation-tools": 14,
       "data": 363,
-      "documentation": 25,
+      "documentation": 26,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
       "root-or-configuration": 62,
       "styles": 6,
-      "tests": 116
+      "tests": 117
     },
     "filesByMocRole": {
       "application-organ": 6,
-      "architectural-memory": 26,
+      "architectural-memory": 27,
       "capability-registry": 1,
       "central-intelligence": 1,
       "cognitive-engine": 28,
@@ -67,10 +67,10 @@
       "shared-capability-semantics": 1,
       "system-configuration": 60,
       "system-maintenance": 14,
-      "verification": 116,
+      "verification": 117,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 732
+    "filesWithMocFootprint": 734
   },
   "directories": [
     {
@@ -6830,6 +6830,20 @@
       "sha256": "6cf81b1f98b438c7104e4143932f4c6f9b5c5290add99f6aed4e9908d7effae3"
     },
     {
+      "id": "file:./docs/MOC-CONFIDENCE-AND-COGNITIVE-GATES.md",
+      "path": "./docs/MOC-CONFIDENCE-AND-COGNITIVE-GATES.md",
+      "category": "documentation",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "architectural-memory",
+        "relation": "system-contracts-and-maintainer-guidance",
+        "runtime": "documentation"
+      },
+      "format": "md",
+      "bytes": 6061,
+      "sha256": "803588c28b5d2df4bc10e42d5e2149bf7c3dee1bf95613a9cb2c01a481fc886f"
+    },
+    {
       "id": "file:./docs/MOC-DETERMINISTIC-ALGORITHMS.md",
       "path": "./docs/MOC-DETERMINISTIC-ALGORITHMS.md",
       "category": "documentation",
@@ -8843,8 +8857,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 7959,
-      "sha256": "cbd9ea01eaff83e0964d7c2cf742db4e4d0b87a17d57af451c88694d4bcd186e"
+      "bytes": 8872,
+      "sha256": "7de52a3466755491e9741cecb7cb8973d3c3f4ea872b5619ddba40291821c2e8"
     },
     {
       "id": "file:./moc/agent/cognitive_core.py",
@@ -8941,8 +8955,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 14987,
-      "sha256": "cfa9ec1b5b7881a0504b7e5f77ac929d80f2c9749fac3c0995518caebb67a355"
+      "bytes": 15780,
+      "sha256": "e1121f7076d6c83902993a0ad4ca570ac5615a59910e9ebc94c87f0d9c964078"
     },
     {
       "id": "file:./moc/agent/human_cognition.py",
@@ -8955,8 +8969,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 18211,
-      "sha256": "39a603d133b18b9f9383c4d829646160f9a1e6e39c0ba8c2bbf54ec34052dfcd"
+      "bytes": 32427,
+      "sha256": "6c21c29bcca43ad3470f4770fd65e55c240492a92a3b2f7eb6ff0205010824ac"
     },
     {
       "id": "file:./moc/agent/input_contract.py",
@@ -9011,8 +9025,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 129424,
-      "sha256": "17ef9096e7b853b9589cb3f697e50f15ba9bd0131681bf851af5db6b338dcfd0"
+      "bytes": 131131,
+      "sha256": "3a9b3a902d6f29f856925a457eb27d3148982c237108f571294ffec7b1d75cb7"
     },
     {
       "id": "file:./moc/agent/lower_secondary_curriculum.py",
@@ -10733,8 +10747,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 3462,
-      "sha256": "84cba44a578db1d1a2116218a850ac119e03a9a058832f277df9f1d5f6ce05be"
+      "bytes": 4350,
+      "sha256": "d58ca3912efe61890e48d9c73364fdbb64ab83a9a304ebfbabea4a3b1b429298"
     },
     {
       "id": "file:./tests/test_moc_cli.py",
@@ -10845,8 +10859,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 7635,
-      "sha256": "13e0993855b5a4305db9098c16e203ea8da03ec53091f1a24096c7a170820d91"
+      "bytes": 8549,
+      "sha256": "df506a22f9ed7758961dcaaaafcc62d4aa387797e81f14138d51b2c505dfdf34"
     },
     {
       "id": "file:./tests/test_moc_graph_review_contract.py",
@@ -10873,8 +10887,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 5863,
-      "sha256": "302336bd8f3d0502f7d72353db0024caa619333ca94b6a5d6ada69697ec49e42"
+      "bytes": 15110,
+      "sha256": "5123083a082c505e95a42674fa23db1c9c4f7d21a87af3cc3963dde8a9d370b4"
     },
     {
       "id": "file:./tests/test_moc_input_contract_parity.py",
@@ -11113,6 +11127,20 @@
       "format": "py",
       "bytes": 71681,
       "sha256": "8447296bcfcab04170ddbd989d0b4fa35639fe4560218183bc6fd0e1edf8ebce"
+    },
+    {
+      "id": "file:./tests/test_moc_unresolved_reference_inventory.py",
+      "path": "./tests/test_moc_unresolved_reference_inventory.py",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 1367,
+      "sha256": "9789b73f1e06438ab90a4aa8574e600b71ee8a21f45fb2c5e91555e831058d5e"
     },
     {
       "id": "file:./tests/test_normalize_all.py",
@@ -20703,6 +20731,12 @@
       "specifier": "tests/native-workflow-toolkit.test.mjs"
     },
     {
+      "from": "file:./docs/MOC-CONFIDENCE-AND-COGNITIVE-GATES.md",
+      "to": "file:./data/manifests/system-map.json",
+      "relation": "markdown-code-path",
+      "specifier": "data/manifests/system-map.json"
+    },
+    {
       "from": "file:./docs/MOC_SKILL_OWNERSHIP_AND_DEDUP_AUDIT.md",
       "to": "dir:./data/van/tac-pham/danh-gia",
       "relation": "markdown-code-path",
@@ -23269,6 +23303,12 @@
       "to": "file:./moc/agent/server.py",
       "relation": "python-import",
       "specifier": "moc/agent/server.py"
+    },
+    {
+      "from": "file:./moc/agent/human_cognition.py",
+      "to": "file:./moc/agent/store.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/store.py"
     },
     {
       "from": "file:./moc/agent/local_agent.py",
