@@ -14,7 +14,7 @@ from typing import Any
 
 try:
     from validate_moc_benchmark import (
-    REVIEWER_ID, REVIEWER_VERSION, REVIEW_CHECKS,
+        REVIEWER_ID, REVIEWER_VERSION, REVIEW_CHECKS,
         review_digest, validate_benchmark_rows,
     )
 except ModuleNotFoundError:
