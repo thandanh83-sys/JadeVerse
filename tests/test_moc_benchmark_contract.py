@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.validate_moc_benchmark import validate_benchmark_rows
+from tools.validate_moc_benchmark import validate_benchmark_rows, review_digest
 
 
 class MocBenchmarkContractTests(unittest.TestCase):
@@ -35,10 +35,13 @@ class MocBenchmarkContractTests(unittest.TestCase):
             "forbidden_record_ids": ["work-b"],
             "expect_abstain": False,
             "acceptance": "work-a must be returned with its source path.",
-            "review_status": "approved",
+            "review_status": "moc_approved",
             "reviewed_at": "2026-12-26T10:00:00+07:00",
-            "reviewer": "unit-test-reviewer",
+            "generator": "unit-test-generator", "reviewer": "moc-benchmark-critic", "reviewer_version": "1.0.0", "review_checks": ["schema", "source_path", "source_excerpt_hash", "source_excerpt_record_binding", "abstention_consistency", "acceptance_rule"], "review_reason": "Critic checks passed.",
         }]
+        for case in rows:
+            if case.get("reviewer") == "moc-benchmark-critic":
+                case["review_attestation_sha256"] = review_digest(case)
         report = validate_benchmark_rows(
             rows, self.root, expected_total=1, expected_distribution={"lookup": 1}
         )
@@ -56,9 +59,9 @@ class MocBenchmarkContractTests(unittest.TestCase):
             }],
             "forbidden_record_ids": [], "expect_abstain": False,
             "acceptance": "Exact source excerpt must be present.",
-            "review_status": "approved",
+            "review_status": "moc_approved",
             "reviewed_at": "2026-12-26T10:00:00+07:00",
-            "reviewer": "unit-test-reviewer",
+            "generator": "unit-test-generator", "reviewer": "moc-benchmark-critic", "reviewer_version": "1.0.0", "review_checks": ["schema", "source_path", "source_excerpt_hash", "source_excerpt_record_binding", "abstention_consistency", "acceptance_rule"], "review_reason": "Critic checks passed.",
         }]
         report = validate_benchmark_rows(
             rows, self.root, expected_total=1, expected_distribution={"lookup": 1}
@@ -84,8 +87,8 @@ class MocBenchmarkContractTests(unittest.TestCase):
             }],
             "forbidden_record_ids": [], "expect_abstain": False,
             "acceptance": "Excerpt must belong to work-a.",
-            "review_status": "approved", "reviewed_at": "2026-12-26T10:00:00+07:00",
-            "reviewer": "unit-test-reviewer",
+            "review_status": "moc_approved", "reviewed_at": "2026-12-26T10:00:00+07:00",
+            "generator": "unit-test-generator", "reviewer": "moc-benchmark-critic", "reviewer_version": "1.0.0", "review_checks": ["schema", "source_path", "source_excerpt_hash", "source_excerpt_record_binding", "abstention_consistency", "acceptance_rule"], "review_reason": "Critic checks passed.",
         }]
         report = validate_benchmark_rows(
             rows, self.root, expected_total=1, expected_distribution={"lookup": 1}
@@ -101,9 +104,9 @@ class MocBenchmarkContractTests(unittest.TestCase):
                                   "source_excerpt_sha256": hashlib.sha256("Một đoạn nguồn đã kiểm chứng.".encode("utf-8")).hexdigest()}],
             "forbidden_record_ids": [], "expect_abstain": True,
             "acceptance": "Must abstain.",
-            "review_status": "approved",
+            "review_status": "moc_approved",
             "reviewed_at": "2026-12-26T10:00:00+07:00",
-            "reviewer": "unit-test-reviewer",
+            "generator": "unit-test-generator", "reviewer": "moc-benchmark-critic", "reviewer_version": "1.0.0", "review_checks": ["schema", "source_path", "source_excerpt_hash", "source_excerpt_record_binding", "abstention_consistency", "acceptance_rule"], "review_reason": "Critic checks passed.",
         }]
         report = validate_benchmark_rows(
             rows, self.root, expected_total=1, expected_distribution={"lookup": 1}
@@ -116,21 +119,21 @@ class MocBenchmarkContractTests(unittest.TestCase):
             "query_id": "case-reviewer", "query": "Không có dữ liệu", "category": "lookup",
             "evidence_mode": "record", "relevant_records": [], "forbidden_record_ids": [],
             "expect_abstain": True, "acceptance": "Must abstain.",
-            "review_status": "approved", "reviewed_at": "2026-12-26T10:00:00+07:00",
-            "reviewer": "   ",
+            "review_status": "moc_approved", "reviewed_at": "2026-12-26T10:00:00+07:00",
+            "generator": "unit-test-generator", "reviewer": "   ", "reviewer_version": "1.0.0", "review_checks": ["schema"], "review_reason": "test",
         }]
         report = validate_benchmark_rows(
             rows, self.root, expected_total=1, expected_distribution={"lookup": 1}
         )
-        self.assertIn("missing_reviewer", {x["code"] for x in report["errors"]})
+        self.assertIn("invalid_reviewer", {x["code"] for x in report["errors"]})
 
     def test_approved_case_requires_timezone_aware_iso_timestamp(self):
         rows = [{
             "query_id": "case-timezone", "query": "Không có dữ liệu", "category": "lookup",
             "evidence_mode": "record", "relevant_records": [], "forbidden_record_ids": [],
             "expect_abstain": True, "acceptance": "Must abstain.",
-            "review_status": "approved", "reviewed_at": "2026-12-26T10:00:00",
-            "reviewer": "unit-test-reviewer",
+            "review_status": "moc_approved", "reviewed_at": "2026-12-26T10:00:00",
+            "generator": "unit-test-generator", "reviewer": "moc-benchmark-critic", "reviewer_version": "1.0.0", "review_checks": ["schema", "source_path", "source_excerpt_hash", "source_excerpt_record_binding", "abstention_consistency", "acceptance_rule"], "review_reason": "Critic checks passed.",
         }]
         report = validate_benchmark_rows(
             rows, self.root, expected_total=1, expected_distribution={"lookup": 1}
