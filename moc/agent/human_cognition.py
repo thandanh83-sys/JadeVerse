@@ -243,6 +243,16 @@ class CuriosityEngine:
                 raw = {}
         return {**raw, **record} if isinstance(raw, Mapping) else dict(record)
 
+    @staticmethod
+    def _has_explicit_value(value: Any) -> bool:
+        if value is None or isinstance(value, (dict, list, tuple, set)):
+            return False
+        normalized = _norm(value)
+        return bool(normalized) and normalized not in {
+            "unknown", "unverified", "not known", "n a", "na", "none",
+            "null", "chua ro", "khong ro", "dang cap nhat",
+        }
+
     @classmethod
     def assess_requested_facets(
         cls, semantic_frame: Mapping[str, Any], records: Sequence[Mapping[str, Any]]
@@ -256,7 +266,7 @@ class CuriosityEngine:
             if facet in cls.FACET_FIELDS:
                 keys = cls.FACET_FIELDS[facet]
                 observed = any(
-                    any(str(row.get(key) or "").strip() for key in keys)
+                    any(cls._has_explicit_value(row.get(key)) for key in keys)
                     for row in rows
                 )
                 assessment[facet] = {
@@ -264,18 +274,26 @@ class CuriosityEngine:
                     "basis": "explicit_structured_source_field",
                 }
             elif facet == "text_status":
-                observed = any(
-                    str(row.get("body") or "").strip()
-                    or str(row.get("text_status") or row.get("textStatus") or "").strip()
+                explicit_status = any(
+                    cls._has_explicit_value(row.get("text_status") or row.get("textStatus"))
                     for row in rows
                 )
+                body_present = any(str(row.get("body") or "").strip() for row in rows)
+                status = (
+                    "observed" if explicit_status else
+                    "status_unstated_body_present" if body_present else
+                    "missing_content_and_status_metadata"
+                )
                 assessment[facet] = {
-                    "status": "observed" if observed else "missing_content_metadata",
-                    "basis": "body_or_explicit_text_status",
+                    "status": status,
+                    "basis": "explicit_text_status_field" if explicit_status else "body_presence_does_not_prove_completeness",
                 }
             elif facet == "comparison":
                 subjects = {
-                    str(row.get("work_id") or row.get("workId") or row.get("id") or "").strip()
+                    str(
+                        row.get("work_id") or row.get("workId")
+                        or row.get("canonical_work_id") or row.get("canonicalWorkId") or ""
+                    ).strip()
                     for row in rows
                 }
                 subjects.discard("")
@@ -283,7 +301,7 @@ class CuriosityEngine:
                     "status": "sufficient_subject_count" if len(subjects) >= 2 else "insufficient_subject_count",
                     "observed_subject_count": len(subjects),
                     "required_subject_count": 2,
-                    "basis": "distinct_retrieved_record_identity",
+                    "basis": "distinct_canonical_work_identity_only",
                 }
             else:
                 assessment[facet] = {
@@ -327,7 +345,7 @@ class CuriosityEngine:
         facet_assessment = cls.assess_requested_facets(sem, records)
         for facet, result in facet_assessment.items():
             status = result.get("status")
-            if status in {"missing_metadata", "missing_content_metadata", "insufficient_subject_count"}:
+            if status in {"missing_metadata", "status_unstated_body_present", "missing_content_and_status_metadata", "insufficient_subject_count"}:
                 label = cls.FACET_LABELS.get(facet, facet)
                 questions.append(f"Yêu cầu về {label} chưa đủ dữ liệu cấu trúc để đối chiếu.")
                 gaps.append(f"requested_facet_missing:{facet}")
