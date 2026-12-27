@@ -574,6 +574,112 @@ class MocCognitiveGraph:
                 "truth_policy": "retrieval_is_not_proof; inspect node provenance and epistemic_status",
                 "unverified_edges_included": bool(include_unverified)}
 
+    def expand_from_seed_ids(
+        self, seed_ids: Iterable[str], *, max_hops: int = 2,
+        include_unverified: bool = False, max_nodes: int = 80,
+        domains: Iterable[str] | None = None,
+    ) -> dict[str, Any]:
+        """Expand an exact, caller-supplied set of canonical graph node IDs.
+
+        Store remains the authority for lexical retrieval and ranking. This
+        method only projects those exact hits into the graph and returns
+        provenance-bearing context; it never scores or replaces Store hits.
+        """
+        requested = list(dict.fromkeys(
+            str(value).strip() for value in seed_ids
+            if isinstance(value, str) and value.strip()
+        ))
+        max_hops = max(0, min(int(max_hops), 4))
+        max_nodes = max(1, min(int(max_nodes), 120))
+        allowed = set(domains or ())
+        existing: list[str] = []
+        missing: list[str] = []
+        for node_id in requested:
+            row = self.db.execute(
+                "SELECT domain FROM moc_cognitive_nodes WHERE node_id=?",
+                (node_id,),
+            ).fetchone()
+            if row is None or (allowed and row["domain"] not in allowed):
+                missing.append(node_id)
+            else:
+                existing.append(node_id)
+        if not existing:
+            return {
+                "version": self.VERSION,
+                "status": "no_seed_nodes",
+                "requested_seed_ids": requested,
+                "seeds": [],
+                "missing_seed_ids": missing,
+                "nodes": [],
+                "edges": [],
+                "ranking_authority": "store_v1.2",
+                "role": "graph_context_only_not_evidence_or_relevance_score",
+            }
+
+        visited = set(existing)
+        queue = deque((node_id, 0) for node_id in existing)
+        selected_edges: dict[int, dict[str, Any]] = {}
+        structural_relations = (
+            "contains_literary_evidence", "contains_learning_unit",
+            "has_learning_stage", "covers_domain", "records_episode",
+            "indexes_internal_component",
+        )
+        while queue and len(visited) < max_nodes:
+            current, depth = queue.popleft()
+            if depth >= max_hops:
+                continue
+            sql = (
+                "SELECT * FROM moc_cognitive_edges "
+                "WHERE (src_id=? OR dst_id=?)"
+            )
+            params: list[Any] = [current, current]
+            if structural_relations:
+                placeholders = ",".join("?" for _ in structural_relations)
+                sql += f" AND relation NOT IN ({placeholders})"
+                params.extend(structural_relations)
+            if not include_unverified:
+                sql += " AND verification_status='verified'"
+            sql += " ORDER BY relation,edge_id"
+            for row in self.db.execute(sql, params):
+                edge = dict(row)
+                other = edge["dst_id"] if edge["src_id"] == current else edge["src_id"]
+                selected_edges[int(edge["edge_id"])] = edge
+                if other not in visited and len(visited) < max_nodes:
+                    visited.add(other)
+                    queue.append((other, depth + 1))
+
+        nodes = []
+        for node_id in sorted(visited):
+            row = self.db.execute(
+                "SELECT * FROM moc_cognitive_nodes WHERE node_id=?", (node_id,)
+            ).fetchone()
+            if row is None:
+                continue
+            item = dict(row)
+            item["content"] = self._object(item.pop("content_json"))
+            item["provenance"] = self._object(item.pop("provenance_json"))
+            nodes.append(item)
+        edges = []
+        for edge in selected_edges.values():
+            edge["provenance"] = self._object(edge.pop("provenance_json"))
+            edges.append(edge)
+        return {
+            "version": self.VERSION,
+            "status": "matched",
+            "requested_seed_ids": requested,
+            "seeds": existing,
+            "missing_seed_ids": missing,
+            "nodes": nodes,
+            "edges": sorted(
+                edges, key=lambda item: (
+                    item["src_id"], item["relation"], item["dst_id"], item["edge_id"]
+                )
+            ),
+            "unverified_edges_included": bool(include_unverified),
+            "ranking_authority": "store_v1.2",
+            "role": "graph_context_only_not_evidence_or_relevance_score",
+        }
+
     def export(self, destination: str) -> dict[str, Any]:
         nodes = []
         for row in self.db.execute("SELECT * FROM moc_cognitive_nodes ORDER BY domain,node_type,node_id"):
