@@ -46,8 +46,9 @@ Hợp đồng nhân cách dùng chung được đồng bộ giữa `js/ai/identi
 `moc/agent/cognitive_graph.py` là lớp đồ thị tri thức dùng nội bộ cho bộ não ký hiệu của Mộc; không phải trình xem HTML 3D và không thay thế Store v1.2. Đồ thị có nhiều nhánh giao nhau, nút có kiểu/domain/stage/trạng thái nhận thức/nội dung/provenance/hash nguồn; cạnh có quan hệ, trạng thái xác minh và nguồn tạo lập.
 
 Các lane được giữ riêng:
+- Episodic memory: chỉ nhập metadata đã rút gọn từ nhật ký append-only `moc_life_events`; lưu hash truy vấn, intent, quyết định và ID bằng chứng, không lưu câu hỏi/câu trả lời thô. Hash-chain được kiểm tra khi dựng đồ thị; mỗi lượt mới được đồng bộ thành một nút sự kiện.
 - Literary evidence: bản ghi từ bảng `knowledge` và Typed Graph hiện có; cạnh văn học giữ nguyên cờ verified/unverified.
-- Learning curriculum: các giai đoạn, miền/môn và học phần được đọc qua API giáo trình mầm non, tiểu học, THCS, THPT, đại học và lifelong knowledge.
+- Learning curriculum: các giai đoạn, miền/môn và học phần được đọc qua API giáo trình mầm non, tiểu học, THCS, THPT, đại học và lifelong knowledge. Các trường có cấu trúc như `concepts`, `topics`, `learning_outcomes`, `example`, `practice`, `task` và câu hỏi kiểm tra được tách thành nút typed; khái niệm trùng tên sau chuẩn hóa được nối dùng chung giữa các học phần.
 - Internal system: file, subsystem, capability và data record từ System Graph; luôn gắn domain `internal_system`, không được coi là bằng chứng văn học hay sự kiện công khai.
 
 Mộc không tự tạo tri thức từ câu trả lời. Trạng thái truy xuất không phải bằng chứng đúng-sai; cạnh chưa xác minh bị loại khỏi traversal mặc định. Có thể bật `--cognitive-graph-include-unverified` để kiểm tra cạnh đó, nhưng kết quả vẫn phải được xem là chưa xác minh. Mọi nút/quan hệ đều giữ provenance; nội dung hội thoại và phản hồi không được tự động đưa vào đồ thị tri thức.

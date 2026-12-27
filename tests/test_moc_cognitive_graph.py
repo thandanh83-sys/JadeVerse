@@ -16,7 +16,11 @@ class CurriculumFixture:
 
     def preschool_lessons(self):
         return [{"id": "lesson-1", "title": "Âm tiết đầu tiên",
-                 "stage": "stage-1", "area": "language"}]
+                 "stage": "stage-1", "area": "language",
+                 "concepts": ["Mẫu âm tiết", "Nhận diện ký tự"],
+                 "learning_outcomes": ["Nhận biết mẫu lặp"],
+                 "example": "a – ba – ma",
+                 "practice": "Nhóm chuỗi theo mẫu"}]
 
 
 class MocCognitiveGraphTests(unittest.TestCase):
@@ -42,6 +46,10 @@ class MocCognitiveGraphTests(unittest.TestCase):
         self.assertGreaterEqual(report["node_count"], 6)
         self.assertIn("learning_unit", report["nodes_by_type"])
         self.assertIn("literary_record", report["nodes_by_type"])
+        self.assertIn("concept", report["nodes_by_type"])
+        self.assertIn("learning_outcome", report["nodes_by_type"])
+        self.assertIn("example", report["nodes_by_type"])
+        self.assertIn("learning_activity", report["nodes_by_type"])
         unit = self.db.execute(
             "SELECT node_id,epistemic_status,provenance_json FROM moc_cognitive_nodes "
             "WHERE node_id='curriculum:preschool:unit:lesson-1'"
@@ -52,6 +60,8 @@ class MocCognitiveGraphTests(unittest.TestCase):
             "SELECT relation FROM moc_cognitive_edges")}
         self.assertIn("stage_contains_unit", relations)
         self.assertIn("domain_contains_unit", relations)
+        self.assertIn("unit_covers_concept", relations)
+        self.assertIn("unit_declares_outcome", relations)
         self.assertFalse(report["store_v12_modified"])
 
     def test_unverified_authorship_edge_is_not_traversed_by_default(self):
