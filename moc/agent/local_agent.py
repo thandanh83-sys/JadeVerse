@@ -2269,6 +2269,13 @@ class MocLocalAgent:
             target_stage, reviewer=reviewer, note=note, approved=approved
         )
 
+    def rebuild_retrieval_indexes(self) -> dict[str, int]:
+        """Rebuild the existing Store v1.2 lexical and typed indexes in place."""
+        fts_records = self.store.index.rebuild_fts_index()
+        relation_edges = self.store.index.rebuild_relations_from_corpus()
+        self.rebuild_cognitive_graph()
+        return {"fts_records": fts_records, "relation_edges": relation_edges}
+
     def unified_search(self, query: str) -> dict[str, Any]:
         """Federated retrieval with strict evidence-lane separation."""
         return self.store.unified_search(query)
