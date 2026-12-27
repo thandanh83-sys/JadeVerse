@@ -44,5 +44,61 @@ class CognitiveAlgorithmTests(unittest.TestCase):
         self.assertFalse(result["evidence_coverage"]["semantic_entailment_verified"])
 
 
+    def test_forward_chain_preserves_legacy_mapping_and_all_provenance(self):
+        from moc.agent.reasoning_algorithms import forward_chain
+
+        result = forward_chain(
+            ["a", "b"],
+            [
+                Rule("r1", ("a",), "c"),
+                Rule("r2", ("b",), "c"),
+            ],
+        )
+        self.assertEqual(result["derived"], {"c": "r1"})
+        self.assertEqual(result["derivation_sources"], {"c": ["r1", "r2"]})
+        self.assertEqual(len(result["trace"]), 2)
+        self.assertTrue(result["complete"])
+
+    def test_forward_chain_reports_resource_limit_instead_of_claiming_completion(self):
+        from moc.agent.reasoning_algorithms import forward_chain
+
+        result = forward_chain(
+            ["a"],
+            [
+                Rule("z_derive_b", ("a",), "b"),
+                Rule("a_derive_c", ("b",), "c"),
+            ],
+            max_rounds=1,
+        )
+        self.assertEqual(result["termination"], "max_rounds_reached")
+        self.assertFalse(result["complete"])
+        self.assertIn("b", result["facts"])
+        self.assertNotIn("c", result["facts"])
+
+    def test_forward_chain_rejects_duplicate_rule_ids_and_invalid_limits(self):
+        from moc.agent.reasoning_algorithms import forward_chain
+
+        with self.assertRaises(ValueError):
+            forward_chain(
+                ["a"],
+                [Rule("same", ("a",), "b"), Rule("same", ("a",), "c")],
+            )
+        with self.assertRaises(ValueError):
+            forward_chain(["a"], [], max_facts=0)
+
+    def test_large_exact_result_does_not_overflow_decimal_projection(self):
+        result = evaluate_expression("9" * 512)
+        self.assertIsNone(result["decimal"])
+        self.assertFalse(result["decimal_available"])
+        self.assertTrue(result["exact"].startswith("9"))
+
+    def test_linear_solver_accepts_selected_variable_and_rejects_other_names(self):
+        self.assertEqual(
+            solve_linear_equation("3*y - 2 = 10", variable="y")["exact"], "4"
+        )
+        with self.assertRaises(ValueError):
+            solve_linear_equation("x + y = 5")
+
+
 if __name__ == "__main__":
     unittest.main()
