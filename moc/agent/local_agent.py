@@ -2673,6 +2673,7 @@ class MocLocalAgent:
         result.evidence_assessment = dict(reflection.get("confidence_assessment") or {})
         result.reasoning_trace = {
             "version": "moc.education-cognitive-trace.v1",
+            "cognitive_orchestrator": self.cognition.manifest(),
             "route": route,
             "perception": perception,
             "semantic_frame": semantic_frame,
