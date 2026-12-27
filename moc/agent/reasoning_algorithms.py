@@ -8,6 +8,9 @@ from typing import Iterable, Mapping, Sequence
 UNKNOWN = "unknown"
 TRUE = "true"
 FALSE = "false"
+_MAX_RULES = 10000
+_MAX_FACT_LENGTH = 2048
+_MAX_PREREQUISITES = 256
 
 
 def three_valued_and(values: Iterable[str]) -> str:
@@ -36,6 +39,8 @@ class Rule:
 
 
 def _validate_rules(rules: Sequence[Rule]) -> tuple[Rule, ...]:
+    if len(rules) > _MAX_RULES:
+        raise ValueError(f"rule set exceeds {_MAX_RULES} rules")
     validated = []
     seen_ids = set()
     for rule in rules:
@@ -45,14 +50,18 @@ def _validate_rules(rules: Sequence[Rule]) -> tuple[Rule, ...]:
         produces = rule.produces.strip() if isinstance(rule.produces, str) else ""
         if not rule_id or not produces:
             raise ValueError("rule_id and produces must be non-empty strings")
+        if len(rule_id) > _MAX_FACT_LENGTH or len(produces) > _MAX_FACT_LENGTH:
+            raise ValueError("rule identifiers and conclusions exceed the length limit")
         if rule_id in seen_ids:
             raise ValueError("rule_id values must be unique")
         seen_ids.add(rule_id)
         if not isinstance(rule.requires, (tuple, list)):
             raise TypeError("rule requires must be a tuple or list of fact strings")
+        if len(rule.requires) > _MAX_PREREQUISITES:
+            raise ValueError("rule has too many prerequisites")
         requires = tuple(item.strip() if isinstance(item, str) else "" for item in rule.requires)
-        if any(not item for item in requires):
-            raise ValueError("rule prerequisites must be non-empty strings")
+        if any(not item or len(item) > _MAX_FACT_LENGTH for item in requires):
+            raise ValueError("rule prerequisites must be non-empty bounded strings")
         validated.append(Rule(rule_id, tuple(dict.fromkeys(requires)), produces))
     return tuple(sorted(validated, key=lambda item: item.rule_id))
 
@@ -74,10 +83,11 @@ def forward_chain(
     if isinstance(max_facts, bool) or not isinstance(max_facts, int) or max_facts <= 0:
         raise ValueError("max_facts must be a positive integer")
 
+    initial_items = list(initial_facts)
     facts = set()
-    for item in initial_facts:
-        if not isinstance(item, str) or not item.strip():
-            raise ValueError("initial facts must be non-empty strings")
+    for item in initial_items:
+        if not isinstance(item, str) or not item.strip() or len(item.strip()) > _MAX_FACT_LENGTH:
+            raise ValueError("initial facts must be non-empty bounded strings")
         facts.add(item.strip())
     if len(facts) > max_facts:
         raise ValueError("initial facts exceed max_facts")
@@ -121,7 +131,7 @@ def forward_chain(
 
     return {
         "facts": sorted(facts),
-        "initial_facts": sorted(set(item.strip() for item in initial_facts)),
+        "initial_facts": sorted({item.strip() for item in initial_items}),
         "derived": {
             fact: sorted(rule_ids)
             for fact, rule_ids in sorted(derivations.items())
