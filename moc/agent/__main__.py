@@ -121,6 +121,8 @@ def main() -> int:
                         help="Xuất các cạnh đồ thị hệ thống dạng JSON UTF-8")
     parser.add_argument("--system-graph-3d-export", type=Path,
                         help="Xuất trình khám phá đồ thị hệ thống 3D dạng HTML độc lập, chạy ngoại tuyến")
+    parser.add_argument("--cognitive-orchestrator-manifest", action="store_true",
+                        help="Hiển thị sơ đồ điều phối nhận thức thống nhất và các ranh giới thẩm quyền")
     parser.add_argument("--cognitive-graph-rebuild", action="store_true",
                         help="Dựng lại mạng nhận thức đa miền từ Store, Typed Graph, giáo trình và System Graph")
     parser.add_argument("--cognitive-graph-summary", action="store_true",
@@ -271,6 +273,7 @@ def main() -> int:
             or args.system_graph_export_nodes is not None
             or args.system_graph_export_edges is not None
             or args.system_graph_3d_export is not None
+            or args.cognitive_orchestrator_manifest
             or args.cognitive_graph_rebuild or args.cognitive_graph_summary
             or args.cognitive_graph_export is not None or args.cognitive_graph_query is not None
             or args.cognitive_graph_audit or args.cognitive_graph_path is not None
@@ -300,6 +303,8 @@ def main() -> int:
             print(json.dumps(agent.stats(), ensure_ascii=False, indent=2))
         if args.self_model:
             print(json.dumps(agent.self_model_report(), ensure_ascii=False, indent=2))
+        if args.cognitive_orchestrator_manifest:
+            print(json.dumps(agent.cognitive_orchestrator_manifest(), ensure_ascii=False, indent=2))
         if args.vietnamese_writing_profile:
             print(json.dumps(agent.vietnamese_writing_profile(), ensure_ascii=False, indent=2))
         if args.vietnamese_writing_review is not None:
