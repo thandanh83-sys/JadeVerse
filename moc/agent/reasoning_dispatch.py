@@ -107,6 +107,10 @@ def dispatch_computation(query: str) -> dict[str, Any]:
         match = re.match(cue, normalized, flags=re.I)
         if match:
             expression = _clean_expression(normalized[match.end():])
+            # Do not mistake ordinary Vietnamese phrases such as "tính năng"
+            # for arithmetic. Arithmetic must begin with an explicit numeric term.
+            if not re.match(r"^[0-9(+-]", expression):
+                continue
             try:
                 result = evaluate_expression(expression)
                 return {
