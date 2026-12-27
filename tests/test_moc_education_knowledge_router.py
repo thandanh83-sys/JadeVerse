@@ -17,6 +17,15 @@ class EducationKnowledgeRouterTests(unittest.TestCase):
         self.agent.close()
         self.temp.cleanup()
 
+    def test_router_and_speech_development_share_curriculum_instances(self):
+        shared = self.agent.speech_development.curriculum_engines()
+        self.assertIs(self.router.lifelong, shared["lifelong"])
+        self.assertIs(self.router.preschool, shared["preschool"])
+        self.assertIs(self.router.primary, shared["primary"])
+        self.assertIs(self.router.lower_secondary, shared["lower_secondary"])
+        self.assertIs(self.router.upper_secondary, shared["upper_secondary"])
+        self.assertIs(self.router.university, shared["university"])
+
     def test_inventory_connects_babble_to_university_and_all_domains(self):
         profile = self.router.profile()
         self.assertEqual(profile["stage_count"], 11)
