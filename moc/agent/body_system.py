@@ -38,10 +38,16 @@ class MocBody:
         }
 
     def plan(self, query: str, intent: str, max_evidence: int = 8) -> dict[str, Any]:
-        """Delegate task decomposition to the existing deterministic planner."""
-        return self.agent.cognition.plan(
+        """Combine deterministic task decomposition with repository route awareness."""
+        plan = self.agent.cognition.plan(
             query, intent, max_evidence=max_evidence
         )
+        # Navigation is an architecture hint only: it never executes files and
+        # never changes Store ranking or evidence acceptance.
+        plan["repository_navigation"] = self.navigate(
+            query, limit=4, max_hops=6
+        )
+        return plan
 
     def navigate(
         self, query: str, *, start_id: str = "agent:local-runtime",
