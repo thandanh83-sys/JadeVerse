@@ -21,7 +21,7 @@ try {
     await page.waitForFunction(() => {
         const loading = document.querySelector('#graph-loading');
         const error = document.querySelector('#graph-error');
-        return Boolean(window.mocGraphViewer) || Boolean(error && !error.hidden) || Boolean(loading && loading.hidden);
+        return (Boolean(window.mocGraphViewer) && Boolean(window.mocGraphUI)) || Boolean(error && !error.hidden);
     }, null, { timeout: 90000 });
 
     const startupError = await page.locator('#graph-error').textContent();
