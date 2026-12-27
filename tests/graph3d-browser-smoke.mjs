@@ -72,16 +72,35 @@ try {
         const bodyHits = viewer.raycaster.intersectObject(viewer.avatar, true)
             .filter(hit => hit.object.userData?.bodyPart)
             .slice(0, 8)
-            .map(hit => hit.object.userData.bodyPart.name);
+            .map(hit => ({ name: hit.object.userData.bodyPart.name, distance: hit.distance }));
         const nodeHits = viewer.nodeInstances
-            ? viewer.raycaster.intersectObject(viewer.nodeInstances, false).slice(0, 4).map(hit => viewer.graphNodes[hit.instanceId]?.id)
+            ? viewer.raycaster.intersectObject(viewer.nodeInstances, false).slice(0, 4).map(hit => ({
+                id: viewer.graphNodes[hit.instanceId]?.id, distance: hit.distance
+            }))
             : [];
-        return { bodyHits, nodeHits };
+        const target = document.elementFromPoint(point.x, point.y);
+        return {
+            bodyHits, nodeHits,
+            target: target ? { id: target.id, className: String(target.className || ''), tagName: target.tagName } : null,
+            avatarVisible: viewer.avatar.visible,
+            withinCanvas: point.x >= rect.left && point.x <= rect.right && point.y >= rect.top && point.y <= rect.bottom
+        };
     }, footPoint);
     assert.ok(raycastCheck.bodyHits.includes('Bàn chân trái'),
         'Body raycast missed the foot mesh: ' + JSON.stringify(raycastCheck));
+    await page.evaluate(() => {
+        const canvas = document.querySelector('#graph-canvas');
+        window.__graph3dTestPointerEvents = [];
+        canvas.addEventListener('pointerdown', event => window.__graph3dTestPointerEvents.push({ type: 'down', x: event.clientX, y: event.clientY }));
+        canvas.addEventListener('pointerup', event => window.__graph3dTestPointerEvents.push({ type: 'up', x: event.clientX, y: event.clientY }));
+    });
     await page.mouse.click(footPoint.x, footPoint.y);
-    await page.waitForFunction(() => document.querySelector('#detail-title')?.textContent === 'Bàn chân trái', null, { timeout: 5000 });
+    await page.waitForFunction(() => document.querySelector('#detail-title')?.textContent === 'Bàn chân trái', null, { timeout: 5000 }).catch(async error => {
+        const events = await page.evaluate(() => window.__graph3dTestPointerEvents || []);
+        const detail = await page.locator('#detail-title').textContent();
+        error.message += ' | body click diagnostics: ' + JSON.stringify({ raycastCheck, footPoint, events, detail });
+        throw error;
+    });
 
     await page.locator('#scenario-select').selectOption('analysis');
     await page.locator('#simulation-play').click();
