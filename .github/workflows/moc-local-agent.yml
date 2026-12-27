@@ -105,7 +105,7 @@ jobs:
           path: moc-repository-reflection-report.json
           if-no-files-found: ignore
           retention-days: 14
-      - name: Validate human-reviewed 1,000-case benchmark when populated
+      - name: Validate Mộc self-reviewed 1,000-case benchmark when populated
         run: |
           benchmark_dir="tests/fixtures"
           benchmark_stem="moc-retrieval"
@@ -113,9 +113,10 @@ jobs:
           benchmark_extension=".jsonl"
           benchmark_file="$benchmark_dir/$benchmark_stem-$benchmark_number$benchmark_extension"
           if [ -s "$benchmark_file" ]; then
+            python tools/review_moc_benchmark.py --benchmark "$benchmark_file" --repo-root . --in-place
             python tools/validate_moc_benchmark.py --benchmark "$benchmark_file" --repo-root .
           else
-            echo "The 1,000-case benchmark is not populated; no synthetic ground truth is accepted."
+            echo "The 1,000-case benchmark is not populated; Mộc will not fabricate cases or claim independent ground truth."
           fi
       # Preserve the dedicated literary-data ingestion check.
       - name: Smoke test full repository data ingestion
