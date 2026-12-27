@@ -29,9 +29,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 748,
+    "fileCount": 749,
     "directoryCount": 107,
-    "referenceEdgeCount": 2249,
+    "referenceEdgeCount": 2250,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -45,7 +45,7 @@
       "native-model-runtime": 11,
       "root-or-configuration": 69,
       "styles": 6,
-      "tests": 124
+      "tests": 125
     },
     "filesByMocRole": {
       "application-organ": 6,
@@ -67,10 +67,10 @@
       "shared-capability-semantics": 1,
       "system-configuration": 67,
       "system-maintenance": 14,
-      "verification": 124,
+      "verification": 125,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 748
+    "filesWithMocFootprint": 749
   },
   "directories": [
     {
@@ -8843,8 +8843,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 54525,
-      "sha256": "104f90c26c73f688624a05fc5a511e3266c35b78b8f8c211abc6977643c52bea"
+      "bytes": 56600,
+      "sha256": "2f9e35e38c9f851d4a5e192dd5bab52a932ec03df57fd55b006ac7184cba462b"
     },
     {
       "id": "file:./moc/agent/brain.py",
@@ -9053,8 +9053,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 133657,
-      "sha256": "f90d3c32b5267faaec45a2b74a834baf8764151abcb264138cd1ef50b9193191"
+      "bytes": 134673,
+      "sha256": "95ec1f2947e14559e2b7945ae9d0fd330dc949bed3fcfe5d569800cde7562c87"
     },
     {
       "id": "file:./moc/agent/lower_secondary_curriculum.py",
@@ -10875,6 +10875,20 @@
       "format": "py",
       "bytes": 1961,
       "sha256": "87063413665df50503104a38f40a17c146d8c9d444d69195912e1a21804354cb"
+    },
+    {
+      "id": "file:./tests/test_moc_cognitive_graph.py",
+      "path": "./tests/test_moc_cognitive_graph.py",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 3157,
+      "sha256": "55438eff1762b77e5793b05de682e2a7c3c73c8e551fce2ce53972f83672f16b"
     },
     {
       "id": "file:./tests/test_moc_data_integrity_audit.py",
@@ -23541,6 +23555,12 @@
       "to": "file:./moc/agent/cognitive_core.py",
       "relation": "python-import",
       "specifier": "moc/agent/cognitive_core.py"
+    },
+    {
+      "from": "file:./moc/agent/local_agent.py",
+      "to": "file:./moc/agent/cognitive_graph.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/cognitive_graph.py"
     },
     {
       "from": "file:./moc/agent/local_agent.py",
