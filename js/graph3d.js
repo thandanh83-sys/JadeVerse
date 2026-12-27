@@ -162,14 +162,8 @@ const BODY_FUNCTIONS = Object.freeze({
         components: ['SecuritySkillRegistry', 'ToolInvocationPolicy'],
         sourcePaths: ['moc/agent/security.py', 'moc/agent/local_agent.py']
     },
-    left_hand: {
-        label: 'Bàn tay trái · thao tác đọc',
-        role: 'Thao tác với công cụ tra cứu chỉ-đọc qua cổng quyền hạn.',
-        components: ['TextComposer', 'VietnameseWritingEngine', 'OutputAttestor'],
-        sourcePaths: ['moc/agent/language.py', 'moc/agent/vietnamese_writing.py', 'moc/agent/local_agent.py']
-    },
-    right_hand: {
-        label: 'Bàn tay phải · biểu đạt đầu ra',
+    hands: {
+        label: 'Hai bàn tay · biểu đạt và bàn giao',
         role: 'Chuẩn hóa văn bản tiếng Việt, trình bày câu trả lời và gắn xác thực đầu ra.',
         components: ['TextComposer', 'VietnameseWritingEngine', 'OutputAttestor'],
         sourcePaths: ['moc/agent/language.py', 'moc/agent/vietnamese_writing.py', 'moc/agent/local_agent.py']
