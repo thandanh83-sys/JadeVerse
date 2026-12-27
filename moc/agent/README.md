@@ -41,6 +41,30 @@ Hợp đồng nhân cách dùng chung được đồng bộ giữa `js/ai/identi
 - Feedback Store: good/bad tạo Δfb = 3*tanh(clamp(good-bad,-20,20)/5), cộng ngoài E_rel và S_non_exact. Feedback chỉ đổi xếp hạng, không sửa corpus hay văn bản gốc; UNIQUE(turn_id,record_id), audit và rollback.
 - Security Skill (`moc/agent/security.py`) kết hợp 6 playbook phòng thủ nội bộ trong `moc/agent/security_skills/`: phát hiện prompt injection gián tiếp, bảo vệ ranh giới gọi công cụ, quản lý bí mật, gia cố CI/CD và chuỗi cung ứng, xác minh đầu ra/nhật ký, ứng phó sự cố. Registry chỉ đọc Markdown, kiểm tra cấu trúc và không thực thi nội dung skill. Bộ quét đánh dấu đầu vào đáng ngờ và cách ly bản ghi truy xuất có dấu hiệu chỉ dẫn chèn; sự kiện chỉ lưu digest/nguồn/quyết định, không lưu payload. Tool policy mặc định từ chối, chỉ cho phép hai thao tác tra cứu chỉ-đọc được liệt kê.
 
+## Cognitive Graph — mạng nhận thức đa miền của Mộc
+
+`moc/agent/cognitive_graph.py` là lớp đồ thị tri thức dùng nội bộ cho bộ não ký hiệu của Mộc; không phải trình xem HTML 3D và không thay thế Store v1.2. Đồ thị có nhiều nhánh giao nhau, nút có kiểu/domain/stage/trạng thái nhận thức/nội dung/provenance/hash nguồn; cạnh có quan hệ, trạng thái xác minh và nguồn tạo lập.
+
+Các lane được giữ riêng:
+- Literary evidence: bản ghi từ bảng `knowledge` và Typed Graph hiện có; cạnh văn học giữ nguyên cờ verified/unverified.
+- Learning curriculum: các giai đoạn, miền/môn và học phần được đọc qua API giáo trình mầm non, tiểu học, THCS, THPT, đại học và lifelong knowledge.
+- Internal system: file, subsystem, capability và data record từ System Graph; luôn gắn domain `internal_system`, không được coi là bằng chứng văn học hay sự kiện công khai.
+
+Mộc không tự tạo tri thức từ câu trả lời. Trạng thái truy xuất không phải bằng chứng đúng-sai; cạnh chưa xác minh bị loại khỏi traversal mặc định. Có thể bật `--cognitive-graph-include-unverified` để kiểm tra cạnh đó, nhưng kết quả vẫn phải được xem là chưa xác minh. Mọi nút/quan hệ đều giữ provenance; nội dung hội thoại và phản hồi không được tự động đưa vào đồ thị tri thức.
+
+Dựng đồ thị sau khi đồng bộ nguồn:
+```powershell
+python -m moc.agent --ingest-all --data-root data
+python -m moc.agent --graph-rebuild
+python -m moc.agent --system-graph-rebuild --repository-root .
+python -m moc.agent --cognitive-graph-rebuild
+python -m moc.agent --cognitive-graph-summary
+python -m moc.agent --cognitive-graph-query "đạo hàm" --cognitive-graph-domain lifelong
+python -m moc.agent --cognitive-graph-export reports/moc-cognitive-graph.json
+```
+
+`--cognitive-graph-query` trả về các seed lexical và tiểu đồ thị liên kết tối đa hai bước; đây là truy xuất xác định, chưa phải suy luận tổng quát. `store.py v1.2-FINAL-MASTER` không bị sửa. Đồ thị nhận thức lưu ở các bảng `moc_cognitive_*` riêng trong cùng SQLite database.
+
 ## Speech Development — tiến trình học nói của Mộc
 
 Mộc có một chương trình luyện biểu đạt tiếng Việt theo năm giai đoạn: `babble` (bập bẹ/âm tiết đầu tiên) → `first_words` (từ đầu tiên) → `two_word_phrases` (ghép từ) → `simple_sentences` (câu ngắn) → `natural_dialogue` (hội thoại tự nhiên). Giai đoạn đầu bắt đầu với các âm tiết và từ mẫu như "a", "ba", "ma", "mẹ", "ba mẹ".
