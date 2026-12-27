@@ -14,17 +14,24 @@ def sha256_text(text: str) -> str:
 
 def inspect_unicode(text: str) -> dict[str, object]:
     value = str(text)
-    replacement = value.count("\ufffd")
-    nul = value.count("\x00")
     suspicious_controls = [
         {"index": index, "codepoint": f"U+{ord(char):04X}"}
         for index, char in enumerate(value)
         if unicodedata.category(char) == "Cc" and char not in "\n\r\t"
     ]
+    format_controls = [
+        {
+            "index": index,
+            "codepoint": f"U+{ord(char):04X}",
+            "name": unicodedata.name(char, "UNKNOWN"),
+        }
+        for index, char in enumerate(value)
+        if unicodedata.category(char) == "Cf"
+    ]
     return {
         "characters": len(value),
-        "replacement_characters": replacement,
-        "nul_characters": nul,
+        "replacement_characters": value.count("\ufffd"),
+        "nul_characters": value.count("\x00"),
         "suspicious_controls": suspicious_controls,
         "format_controls": format_controls,
         "valid_utf8_encoding": _encodable(value),
@@ -42,7 +49,13 @@ def _encodable(text: str) -> bool:
 def validate_relative_source_path(path: str) -> bool:
     value = str(path).replace("\\", "/")
     parsed = PurePosixPath(value)
-    return bool(value) and not parsed.is_absolute() and ".." not in parsed.parts and "\x00" not in value
+    return (
+        bool(value)
+        and value not in {".", "./"}
+        and not parsed.is_absolute()
+        and ".." not in parsed.parts
+        and "\x00" not in value
+    )
 
 
 def audit_record_ids(records: Iterable[Mapping[str, object]]) -> dict[str, object]:
@@ -62,10 +75,15 @@ def audit_record_ids(records: Iterable[Mapping[str, object]]) -> dict[str, objec
 def audit_source_identity(
     record_id: str, source_path: str, source_id: str, repository_path: str
 ) -> dict[str, object]:
-    safe = validate_relative_source_path(source_path) and validate_relative_source_path(repository_path)
-    expected = f"{source_path.replace(chr(92), '/') }#{source_id}"
-    composite = record_id == expected
-    same_path = repository_path.replace("\\", "/") == f"data/{source_path.replace(chr(92), '/')}"
+    normalized_source = str(source_path).replace("\\", "/")
+    normalized_repo = str(repository_path).replace("\\", "/")
+    safe = (
+        validate_relative_source_path(normalized_source)
+        and validate_relative_source_path(normalized_repo)
+    )
+    expected = f"{normalized_source}#{source_id}"
+    composite = str(record_id) == expected
+    same_path = normalized_repo == f"data/{normalized_source}"
     return {
         "status": "verified" if safe and composite and same_path else "mismatch",
         "safe_paths": safe,
@@ -75,7 +93,9 @@ def audit_source_identity(
     }
 
 
-def completeness_ratio(required_fields: Sequence[str], record: Mapping[str, object]) -> float:
+def completeness_ratio(
+    required_fields: Sequence[str], record: Mapping[str, object]
+) -> float:
     if not required_fields:
         return 1.0
     present = sum(
