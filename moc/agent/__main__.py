@@ -121,6 +121,18 @@ def main() -> int:
                         help="Xuất các cạnh đồ thị hệ thống dạng JSON UTF-8")
     parser.add_argument("--system-graph-3d-export", type=Path,
                         help="Xuất trình khám phá đồ thị hệ thống 3D dạng HTML độc lập, chạy ngoại tuyến")
+    parser.add_argument("--cognitive-graph-rebuild", action="store_true",
+                        help="Dựng lại mạng nhận thức đa miền từ Store, Typed Graph, giáo trình và System Graph")
+    parser.add_argument("--cognitive-graph-summary", action="store_true",
+                        help="Thống kê bộ não đồ thị đa miền của Mộc")
+    parser.add_argument("--cognitive-graph-export", type=Path,
+                        help="Xuất mạng nhận thức đa miền thành JSON UTF-8")
+    parser.add_argument("--cognitive-graph-query", metavar="TEXT",
+                        help="Truy xuất tiểu đồ thị liên quan; mặc định chỉ đi qua cạnh đã xác minh")
+    parser.add_argument("--cognitive-graph-domain", action="append", default=[],
+                        help="Giới hạn miền khi truy xuất đồ thị; có thể lặp lại")
+    parser.add_argument("--cognitive-graph-include-unverified", action="store_true",
+                        help="Cho phép xem cạnh chưa xác minh trong kết quả kiểm tra, không coi là bằng chứng")
     parser.add_argument("--feedback-audit", action="store_true", help="Báo cáo vòng đời feedback, không hiển thị ghi chú")
     parser.add_argument("--source-conflict-audit", action="store_true",
                         help="Quét xung đột tác giả trên toàn bộ kho văn học; chỉ báo cáo, không tự giải quyết")
@@ -251,6 +263,8 @@ def main() -> int:
             or args.system_graph_export_nodes is not None
             or args.system_graph_export_edges is not None
             or args.system_graph_3d_export is not None
+            or args.cognitive_graph_rebuild or args.cognitive_graph_summary
+            or args.cognitive_graph_export is not None or args.cognitive_graph_query is not None
             or args.feedback_audit
             or args.source_conflict_audit or args.serve
         )
@@ -530,6 +544,18 @@ def main() -> int:
         if args.system_graph_3d_export is not None:
             print(json.dumps(agent.export_system_graph_3d(args.system_graph_3d_export),
                              ensure_ascii=False, indent=2))
+        if args.cognitive_graph_rebuild:
+            print(json.dumps(agent.rebuild_cognitive_graph(), ensure_ascii=False, indent=2))
+        if args.cognitive_graph_summary:
+            print(json.dumps(agent.cognitive_graph_summary(), ensure_ascii=False, indent=2))
+        if args.cognitive_graph_export is not None:
+            print(json.dumps(agent.export_cognitive_graph(args.cognitive_graph_export),
+                             ensure_ascii=False, indent=2))
+        if args.cognitive_graph_query is not None:
+            print(json.dumps(agent.cognitive_graph_retrieve(
+                args.cognitive_graph_query, domains=args.cognitive_graph_domain or None,
+                include_unverified=args.cognitive_graph_include_unverified,
+            ), ensure_ascii=False, indent=2))
         if args.feedback_audit:
             print(json.dumps(agent.store.feedback_audit_report(), ensure_ascii=False, indent=2))
         if args.source_conflict_audit:
