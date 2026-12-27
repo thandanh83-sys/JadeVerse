@@ -2226,7 +2226,7 @@ class MocLocalAgent:
         ]
         return self.cognitive_graph.expand_from_seed_ids(
             seeds, max_hops=max_hops, include_unverified=False,
-            max_nodes=80,
+            max_nodes=80, domains=domains,
         )
 
     def export_cognitive_graph(self, destination: str | Path) -> dict[str, Any]:
