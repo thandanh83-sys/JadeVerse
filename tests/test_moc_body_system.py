@@ -65,6 +65,11 @@ class MocRepositoryBodyTests(unittest.TestCase):
         self.assertTrue(sensed["raw_input_is_not_evidence"])
         plan = self.agent.body.plan("phân tích bài thơ", "analysis")
         self.assertEqual(plan["mode"], "deterministic_bounded_reasoning")
+        navigation = plan["repository_navigation"]
+        self.assertEqual(navigation["start_id"], "agent:local-runtime")
+        self.assertIn(navigation["status"], {
+            "routes_found", "no_route_found", "no_match", "missing_sources",
+        })
 
     def test_tool_access_remains_deny_by_default_and_gateway_bound(self):
         denied = self.agent.body.reach("shell", {"command": "anything"})
