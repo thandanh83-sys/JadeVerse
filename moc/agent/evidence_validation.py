@@ -95,10 +95,14 @@ def audit_claim_evidence_contract(contract: Mapping[str,Any], records: list[Mapp
     by_id={str(r.get("id") or ""):r for r in records}
     claims=contract.get("claims",[]) if isinstance(contract,Mapping) else []
     claims=claims if isinstance(claims,list) else []
+    status_counts={"supported":0,"derived":0,"non_factual":0,"unmapped":0}
     for claim in claims:
         if not isinstance(claim,Mapping):
             errors.append({"code":"invalid_claim","message":"Claim must be an object."}); continue
-        status=claim.get("status"); supports=claim.get("supports",[])
+        status=claim.get("status")
+        if status in status_counts:
+            status_counts[status]+=1
+        supports=claim.get("supports",[])
         supports=supports if isinstance(supports,list) else []
         if status not in {"supported","derived","non_factual","unmapped"}:
             errors.append({"code":"invalid_claim_status","message":"Unknown claim status."})
@@ -141,8 +145,17 @@ def audit_claim_evidence_contract(contract: Mapping[str,Any], records: list[Mapp
                 if support.get("transformation") not in _ALLOWED_TRANSFORMS or not fields:
                     errors.append({"code":"invalid_derived_support","message":f"Invalid deterministic derivation for {rid}."})
             else: errors.append({"code":"invalid_support_kind","message":"Unknown support kind."})
-    return {"version":"moc.claim-validation.v1","status":"invalid" if errors else "valid","valid":not errors,
-            "errors":errors,"checked_claims":len(claims),"semantic_entailment":"not_proven"}
+    factual_count=status_counts["supported"]+status_counts["derived"]+status_counts["unmapped"]
+    mapped_count=status_counts["supported"]+status_counts["derived"]
+    coverage=round(mapped_count/factual_count,6) if factual_count else None
+    return {
+        "version":"moc.claim-validation.v1","status":"invalid" if errors else "valid","valid":not errors,
+        "errors":errors,"checked_claims":len(claims),"claim_status_counts":status_counts,
+        "supported_claim_count":status_counts["supported"],"derived_claim_count":status_counts["derived"],
+        "non_factual_claim_count":status_counts["non_factual"],"unmapped_claim_count":status_counts["unmapped"],
+        "factual_claim_count":factual_count,"mapped_factual_claim_count":mapped_count,
+        "claim_support_coverage":coverage,"semantic_entailment":"not_proven",
+    }
 
 def detect_source_conflicts(records: list[Mapping[str,Any]]) -> dict[str,Any]:
     groups=defaultdict(list)

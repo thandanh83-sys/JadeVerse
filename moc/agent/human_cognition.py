@@ -5,10 +5,13 @@ creates literary evidence, mutates source text, or approves Graph relationships.
 """
 from __future__ import annotations
 import hashlib
+import json
 import re
 import sqlite3
 import unicodedata
 from typing import Any, Mapping, Sequence
+
+from .store import completeness_quality, verification_quality
 
 
 def _norm(value: Any) -> str:
@@ -41,10 +44,81 @@ class PerceptionEngine:
         }
 
 
+class AmbiguityDetector:
+    """Deterministic reference-resolution gate over explicit and episodic entities."""
+    _PATTERNS = (
+        ("work", re.compile(r"\b(tac pham nay|bai tho nay|van ban nay|tac pham do|bai tho do)\b")),
+        ("author", re.compile(r"\b(tac gia nay|ong ay|ba ay)\b")),
+        ("generic", re.compile(r"\b(no|nguoi ay|nhan vat nay)\b")),
+    )
+    _WORK_TYPES = {"work", "poem", "literary work", "record", "poetry work", "poetry collection"}
+    _AUTHOR_TYPES = {"author", "tac gia"}
+
+    @classmethod
+    def assess(cls, query: str, entities=None, context_entities=None,
+               declared_status: str = "not_evaluated") -> dict[str, Any]:
+        """Resolve a reference only when exactly one typed candidate remains."""
+        normalized = _norm(query)
+        reference_kind = next((kind for kind, pattern in cls._PATTERNS
+                               if pattern.search(normalized)), None)
+        declared = str(declared_status or "not_evaluated")
+        if declared not in {"clear", "detected", "not_evaluated"}:
+            declared = "not_evaluated"
+        if reference_kind is None:
+            status = "detected" if declared == "detected" else declared
+            return {
+                "version": "moc.ambiguity-audit.v1", "status": status,
+                "reference_present": False, "reference_kind": None,
+                "candidate_count": 0, "resolution_source": None,
+                "reason": "preclassified_detected" if status == "detected" else "no_reference_present",
+            }
+
+        candidates: dict[tuple[str, str], set[str]] = {}
+        for source_name, collection in (("explicit_entity", entities),
+                                        ("conversation_memory", context_entities)):
+            if not isinstance(collection, (list, tuple)):
+                continue
+            for item in collection:
+                if not isinstance(item, Mapping):
+                    continue
+                entity_type = _norm(item.get("type"))
+                if reference_kind == "work" and entity_type and entity_type not in cls._WORK_TYPES:
+                    continue
+                if reference_kind == "author" and entity_type and entity_type not in cls._AUTHOR_TYPES:
+                    continue
+                entity_id = str(item.get("id") or "").strip()
+                entity_name = _norm(item.get("name"))
+                if not entity_id and not entity_name:
+                    continue
+                key = (entity_id.casefold() or entity_name, reference_kind)
+                candidates.setdefault(key, set()).add(source_name)
+
+        if declared == "detected":
+            status, reason = "detected", "preclassified_detected"
+        elif len(candidates) == 1:
+            status, reason = "clear", "single_unique_candidate"
+        else:
+            status = "detected"
+            reason = "no_candidate" if not candidates else "multiple_candidates"
+
+        sources = set().union(*candidates.values()) if candidates else set()
+        resolution_source = (
+            "conversation_memory" if "conversation_memory" in sources
+            else "explicit_entity" if "explicit_entity" in sources
+            else None
+        )
+        return {
+            "version": "moc.ambiguity-audit.v1", "status": status,
+            "reference_present": True, "reference_kind": reference_kind,
+            "candidate_count": len(candidates), "resolution_source": resolution_source,
+            "reason": reason,
+        }
+
+
 class SemanticUnderstanding:
     """Bounded semantic frame derived from the canonical input contract."""
     FACETS={
-        "author":("tac gia","quy thuoc"),
+        "author":("tac gia","quy thuoc","cua ai","ai viet","ai sang tac","tac gia cua"),
         "historical_context":("boi canh","lich su","thoi dai"),
         "form":("the tho","hinh thuc","ket cau","nhip dieu","van"),
         "imagery":("hinh anh","bieu tuong","an du","tu ngu"),
@@ -61,10 +135,16 @@ class SemanticUnderstanding:
         context=s.get("context_entities") if isinstance(s.get("context_entities"),list) else []
         clean=[{"id":e.get("id"),"name":e.get("name"),"type":e.get("type")}
                for e in entities+context if isinstance(e,Mapping)][:64]
-        ref=bool(re.search(r"\b(tac pham nay|bai tho nay|van ban nay|tac pham do|bai tho do|no|ong ay|ba ay)\b",q))
-        ambiguity=str(s.get("ambiguity_status") or "not_evaluated")
-        resolution=("resolved_from_conversation_memory" if ref and context and ambiguity!="detected"
-                    else "unresolved" if ref else "not_applicable")
+        declared_ambiguity=str(s.get("ambiguity_status") or "not_evaluated")
+        ambiguity_audit=AmbiguityDetector.assess(raw,entities,context,declared_ambiguity)
+        ref=bool(ambiguity_audit["reference_present"])
+        ambiguity=str(ambiguity_audit["status"])
+        if ref and ambiguity!="detected" and ambiguity_audit.get("resolution_source")=="conversation_memory":
+            resolution="resolved_from_conversation_memory"
+        elif ref and ambiguity!="detected" and ambiguity_audit.get("resolution_source")=="explicit_entity":
+            resolution="resolved_from_explicit_entity"
+        else:
+            resolution="unresolved" if ref else "not_applicable"
         intent=str(s.get("intent") or "search")
         speech={"analyze":"request_analysis","analysis":"request_analysis","summary":"request_summary",
                 "compare":"request_comparison","comparison":"request_comparison","list":"request_list",
@@ -72,7 +152,7 @@ class SemanticUnderstanding:
         return {
             "version":"moc.semantic-frame.v1","speech_act":speech,"intent":intent,
             "subject":str(s.get("subject_query") or s.get("retrieval_query") or "").strip(),
-            "ambiguity_status":ambiguity,"entities":clean,"entity_count":len(clean),
+            "ambiguity_status":ambiguity,"ambiguity_audit":ambiguity_audit,"entities":clean,"entity_count":len(clean),
             "reference_present":ref,"reference_resolution":resolution,
             "requested_facets":[k for k,v in cls.FACETS.items() if any(x in q for x in v)],
             "semantic_scope":"bounded_by_input_contract_and_explicit_lexical_cues",
@@ -88,11 +168,32 @@ class MemoryModel:
             entities=store.latest_context_entities(limit=5)
         except (AttributeError,sqlite3.Error,TypeError,ValueError):
             turns,entities=[],[]
+        recent_intents=[str(x.get("intent") or "") for x in turns if isinstance(x,Mapping) and x.get("intent")]
+        focus_entities=[]
+        for item in entities:
+            if not isinstance(item,Mapping):
+                continue
+            name=str(item.get("name") or "").strip()
+            if name and name not in focus_entities:
+                focus_entities.append(name)
+        summary_parts=[]
+        if focus_entities:
+            summary_parts.append("đối tượng gần đây: "+", ".join(focus_entities[:5]))
+        if recent_intents:
+            summary_parts.append("thao tác gần đây: "+", ".join(recent_intents[:5]))
+        episodic_summary={
+            "summary_text":"; ".join(summary_parts),
+            "focus_entities":focus_entities[:5],
+            "recent_intents":recent_intents[:5],
+            "source":"conversation_metadata_only",
+            "eligible_as_literary_evidence":False,
+        }
         return {
             "version":"moc.memory-context.v1","storage":"local_sqlite_persistent",
             "recent_turn_count":len(turns),
-            "recent_intents":[str(x.get("intent") or "") for x in turns],
+            "recent_intents":recent_intents,
             "active_entities":entities,"reference_context_available":bool(entities),
+            "episodic_summary":episodic_summary,
             "memory_is_literary_evidence":False,"answers_reused_as_facts":False,
         }
     @staticmethod
@@ -207,35 +308,196 @@ class ControlledLearner:
 
 
 class Metacognition:
-    """Check structural support; semantic truth remains unproven."""
+    """Assess source structure and choose a conservative response tier; never prove semantics."""
     @staticmethod
     def reflect(answer:str,evidence_ids:Sequence[str],records:Sequence[Mapping[str,Any]],
                 evidence_state:Mapping[str,Any]|None,evidence_validation:Mapping[str,Any]|None,
-                claim_validation:Mapping[str,Any]|None,source_conflicts:Mapping[str,Any]|None)->dict[str,Any]:
-        allowed={str(r.get("id")) for r in records if isinstance(r,Mapping) and r.get("id")}
-        selected=[str(x) for x in evidence_ids]; unknown=[x for x in selected if x not in allowed]
+                claim_validation:Mapping[str,Any]|None,source_conflicts:Mapping[str,Any]|None,
+                semantic_frame:Mapping[str,Any]|None=None)->dict[str,Any]:
+        allowed={str(r.get("id")):r for r in records if isinstance(r,Mapping) and r.get("id")}
+        selected=[str(x) for x in evidence_ids]
+        unknown=[x for x in selected if x not in allowed]
+        selected_records=[allowed[x] for x in dict.fromkeys(selected) if x in allowed]
         ev=evidence_validation if isinstance(evidence_validation,Mapping) else {}
         claims=claim_validation if isinstance(claim_validation,Mapping) else {}
         state=evidence_state if isinstance(evidence_state,Mapping) else {}
         conflicts=source_conflicts if isinstance(source_conflicts,Mapping) else {}
-        items=conflicts.get("conflicts")
-        conflict_count=len(items) if isinstance(items,list) else int(conflicts.get("conflict_count",0) or 0)
-        unmapped=int(claims.get("unmapped_count",0) or 0)
-        if unknown or ev.get("status")=="invalid": status="blocked"
-        elif not selected or state.get("status")=="empty": status="abstain"
-        elif conflict_count: status="human_review_required"
-        elif unmapped or claims.get("status")=="partial": status="partial_review"
-        else: status="structural_checks_passed"
+        semantic=semantic_frame if isinstance(semantic_frame,Mapping) else {}
+        conflict_items=conflicts.get("conflicts")
+        conflict_count=len(conflict_items) if isinstance(conflict_items,list) else int(conflicts.get("conflict_count",0) or 0)
+
+        unmapped=int(claims.get("unmapped_claim_count",claims.get("unmapped_count",0)) or 0)
+        supported=int(claims.get("supported_claim_count",claims.get("supported_count",0)) or 0)
+        derived=int(claims.get("derived_claim_count",claims.get("derived_count",0)) or 0)
+        factual_count=int(claims.get("factual_claim_count",supported+derived+unmapped) or 0)
+        mapped_count=int(claims.get("mapped_factual_claim_count",supported+derived) or 0)
+        claim_coverage=claims.get("claim_support_coverage")
+        if not isinstance(claim_coverage,(int,float)):
+            claim_coverage=(mapped_count/factual_count) if factual_count else None
+        claim_coverage=round(float(claim_coverage),6) if claim_coverage is not None else None
+
+        q_values=[verification_quality(record) for record in selected_records]
+        c_values=[completeness_quality(record) for record in selected_records]
+        q_verify=round(sum(q_values)/len(q_values),6) if q_values else None
+        completeness=round(sum(c_values)/len(c_values),6) if c_values else None
+        evidence_coverage=round(len(selected_records)/len(selected),6) if selected else 0.0
+        evidence_status=str(ev.get("status") or "not_checked")
+        claim_status=str(claims.get("status") or "not_checked")
+        evidence_valid=(evidence_status=="valid" and ev.get("valid",True) is not False)
+        claims_valid=(claim_status not in {"invalid","not_checked"} and claims.get("valid",True) is not False)
+        ambiguity_blocked=(
+            str(semantic.get("ambiguity_status") or "")=="detected"
+            or str(semantic.get("reference_resolution") or "")=="unresolved"
+        )
+
+        author_requested="author" in semantic.get("requested_facets",[])
+        unverified_authorship=[]
+        if author_requested:
+            for record in selected_records:
+                raw=record.get("raw_json",{})
+                if isinstance(raw,str):
+                    try:
+                        raw=json.loads(raw or "{}")
+                    except (TypeError,ValueError,json.JSONDecodeError):
+                        raw={}
+                if not isinstance(raw,Mapping):
+                    raw={}
+                author_status=str(
+                    raw.get("authorshipStatus") or raw.get("attributionStatus")
+                    or record.get("authorship_status") or ""
+                ).strip().lower()
+                if not (author_status=="verified" or author_status.startswith("verified_")):
+                    unverified_authorship.append(str(record.get("id") or ""))
+
+        reason_codes=[]
+        if not selected:
+            reason_codes.append("no_selected_evidence")
+        if unknown or evidence_coverage<1.0:
+            reason_codes.append("evidence_id_not_resolved")
+        if not evidence_valid:
+            reason_codes.append("source_identity_or_evidence_contract_not_verified")
+        if not claims_valid:
+            reason_codes.append("claim_contract_invalid_or_unchecked")
+        if ambiguity_blocked:
+            reason_codes.append("subject_ambiguity_unresolved")
+        if q_verify is not None and q_verify<1.0:
+            reason_codes.append("source_verification_incomplete")
+        if completeness is not None and completeness<1.0:
+            reason_codes.append("content_completeness_not_confirmed")
+        if conflict_count:
+            reason_codes.append("source_or_attribution_conflict")
+        if unverified_authorship:
+            reason_codes.append("authorship_attribution_not_verified")
+        if unmapped:
+            reason_codes.append("some_factual_claims_unmapped")
+        if factual_count and (claim_coverage is None or claim_coverage<1.0):
+            reason_codes.append("claim_support_coverage_incomplete")
+
+        hard_block=(
+            not selected or bool(unknown) or evidence_coverage<1.0
+            or not evidence_valid or not claims_valid or ambiguity_blocked
+            or bool(unmapped) or (factual_count and claim_coverage is not None and claim_coverage<1.0)
+            or state.get("status")=="empty" or not str(answer or "").strip()
+        )
+        qualified=(
+            (q_verify is not None and q_verify<1.0)
+            or (completeness is not None and completeness<1.0)
+            or bool(conflict_count) or bool(unverified_authorship)
+        )
+        if hard_block:
+            tier,label="insufficient_evidence","Chưa đủ bằng chứng"
+        elif qualified:
+            tier,label="qualified_review","Cần đối chiếu dị bản/quy thuộc"
+        else:
+            tier,label="verified_sources","Đã xác minh nguồn"
+
+        if unknown or evidence_status=="invalid":
+            status="blocked"
+        elif not selected or state.get("status")=="empty":
+            status="abstain"
+        elif conflict_count:
+            status="human_review_required"
+        elif unmapped or claims.get("status")=="partial":
+            status="partial_review"
+        else:
+            status="structural_checks_passed"
+
+        assessment={
+            "version":"moc.confidence-assessment.v1","tier":tier,"label":label,
+            "Q_verify":q_verify,"C":completeness,
+            "evidence_coverage":evidence_coverage,
+            "claim_support_coverage":claim_coverage,
+            "selected_evidence_count":len(selected_records),
+            "factual_claim_count":factual_count,"unmapped_claim_count":unmapped,
+            "source_conflict_count":conflict_count,
+            "unverified_authorship_record_count":len(unverified_authorship),
+            "reason_codes":list(dict.fromkeys(reason_codes)),
+            "calibration":"structural_not_semantic","semantic_entailment":"not_proven",
+        }
         return {
-            "version":"moc.metacognition.v1","status":status,
+            "version":"moc.metacognition.v2","status":status,
             "answer_present":bool(str(answer or "").strip()),"selected_evidence_count":len(selected),
             "unmatched_evidence_ids":unknown,"unmapped_claim_count":unmapped,
             "source_conflict_count":conflict_count,
-            "evidence_contract_status":ev.get("status","not_checked"),
-            "claim_contract_status":claims.get("status","not_checked"),
+            "evidence_contract_status":evidence_status,"claim_contract_status":claim_status,
+            "confidence_assessment":assessment,
             "semantic_entailment":"not_proven","confidence_calibration":"structural_only_not_semantic",
             "self_consistency_is_not_truth":True,
         }
+
+    @staticmethod
+    def apply_response_policy(answer:str,reflection:Mapping[str,Any]|None,
+                              semantic_frame:Mapping[str,Any]|None=None,
+                              intent:str="lookup")->tuple[str,str]:
+        """Attach a visible status or abstain; safety refusals remain untouched."""
+        original=str(answer or "").strip()
+        if intent=="blocked":
+            return original,"blocked"
+        report=reflection if isinstance(reflection,Mapping) else {}
+        assessment=report.get("confidence_assessment",{})
+        assessment=assessment if isinstance(assessment,Mapping) else {}
+        tier=str(assessment.get("tier") or "")
+        semantic=semantic_frame if isinstance(semantic_frame,Mapping) else {}
+        label=str(assessment.get("label") or "Chưa đủ bằng chứng")
+        if tier=="insufficient_evidence":
+            if (semantic.get("ambiguity_status")=="detected"
+                    or semantic.get("reference_resolution")=="unresolved"):
+                body="Mộc chưa xác định được đối tượng cần tra cứu. Bạn hãy nêu rõ nhan đề hoặc tác giả."
+                note="Nhận định của Mộc: cần làm rõ đối tượng trước khi truy xuất và kết luận."
+                action="ask_clarifying_question"
+            else:
+                body="Nhận định của Mộc: chưa đủ bằng chứng có thể kiểm chứng từ kho hiện tại; Mộc không suy đoán hoặc tự phục dựng phần văn bản thiếu."
+                note=""
+                action="abstain"
+            return (body+"\n\n**Mức độ kiểm chứng: "+label+".**"+("\n"+note if note else "")),action
+        if tier=="qualified_review":
+            reasons=assessment.get("reason_codes",[])
+            if "authorship_attribution_not_verified" in reasons:
+                body="Trạng thái quy thuộc tác giả của bản ghi chưa được xác minh. Mộc không thể khẳng định tên tác giả từ bản ghi này; cần đối chiếu nguồn sơ cấp hoặc hồ sơ dị bản."
+                return (
+                    body+"\\n\\n**Mức độ kiểm chứng: "+label+".**",
+                    "answer_with_caveat",
+                )
+            notes=[]
+            if any(x in reasons for x in (
+                "source_verification_incomplete","source_or_attribution_conflict",
+                "authorship_attribution_not_verified",
+            )):
+                notes.append("quy thuộc tác giả hoặc trạng thái xác minh nguồn")
+            if "content_completeness_not_confirmed" in reasons:
+                notes.append("tình trạng toàn văn và dị bản")
+            if any(x in reasons for x in ("some_factual_claims_unmapped","claim_support_coverage_incomplete")):
+                notes.append("một số nhận định chưa có điểm tựa nguồn trực tiếp")
+            suffix=("; cần đối chiếu "+", ".join(notes)) if notes else ""
+            note="Nhận định của Mộc: bằng chứng hiện có còn giới hạn"+suffix+"; chưa nên xem mọi kết luận là chắc chắn."
+            action="answer_with_caveat"
+        elif tier=="verified_sources":
+            note="Nhận định của Mộc: định danh và cấu trúc nguồn đã qua kiểm tra; điều này không tự chứng minh ngữ nghĩa của mọi diễn giải."
+            action="answer_with_citations"
+        else:
+            return original,"not_assessed"
+        prefix=(original+"\n\n") if original else ""
+        return prefix+"**Mức độ kiểm chứng: "+label+".**\n"+note,action
 
 
 class SelfModel:

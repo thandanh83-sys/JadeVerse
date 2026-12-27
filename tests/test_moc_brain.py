@@ -64,5 +64,21 @@ class BrainEngineTests(unittest.TestCase):
         self.assertIn("curiosity", [stage["stage"] for stage in result["stages"]])
 
 
+    def test_three_tier_confidence_controls_response_action(self):
+        qualified=self.call(reflection={
+            "status":"partial_review",
+            "confidence_assessment":{"tier":"qualified_review","label":"Cần đối chiếu dị bản/quy thuộc"},
+        })
+        self.assertEqual(qualified["state"]["posture"],"qualified")
+        self.assertEqual(qualified["state"]["next_action"],"answer_with_caveat")
+        self.assertEqual(qualified["state"]["confidence_tier"],"qualified_review")
+
+        insufficient=self.call(reflection={
+            "status":"abstain",
+            "confidence_assessment":{"tier":"insufficient_evidence","label":"Chưa đủ bằng chứng"},
+        })
+        self.assertEqual(insufficient["state"]["posture"],"insufficient_evidence")
+        self.assertEqual(insufficient["state"]["next_action"],"ask_clarifying_question_or_abstain")
+
 if __name__ == "__main__":
     unittest.main()

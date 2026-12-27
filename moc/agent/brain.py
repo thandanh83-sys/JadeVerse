@@ -86,15 +86,29 @@ class BrainEngine:
         gaps = curious.get("knowledge_gaps", [])
         gaps = [str(x) for x in gaps if isinstance(x, str)][:cls.MAX_RESEARCH_GAPS] if isinstance(gaps, list) else []
 
+        confidence = review.get("confidence_assessment", {})
+        confidence = confidence if isinstance(confidence, Mapping) else {}
+        confidence_tier = str(confidence.get("tier") or "not_assessed")
+        confidence_label = str(confidence.get("label") or "Chưa đánh giá")
+
         if str(intent) == "blocked":
             posture = "blocked"
             next_action = "refuse"
-        elif not ids:
-            posture = "insufficient_evidence"
-            next_action = "request_or_retrieve_more_evidence"
         elif evidence_errors or claim_errors:
             posture = "validation_failed"
             next_action = "withhold_unvalidated_claims"
+        elif confidence_tier == "insufficient_evidence":
+            posture = "insufficient_evidence"
+            next_action = "ask_clarifying_question_or_abstain"
+        elif confidence_tier == "qualified_review":
+            posture = "qualified"
+            next_action = "answer_with_caveat"
+        elif confidence_tier == "verified_sources":
+            posture = "evidence_bounded"
+            next_action = "answer_with_citations"
+        elif not ids:
+            posture = "insufficient_evidence"
+            next_action = "request_or_retrieve_more_evidence"
         elif conflict_count:
             posture = "qualified"
             next_action = "surface_source_conflicts"
@@ -123,7 +137,8 @@ class BrainEngine:
             {"stage": "language_development", "status": "complete",
              "alphabet_letters": int(language.get("total_letters", 0) or 0),
              "modality": str(language.get("modality", "unknown"))[:40]},
-            {"stage": "response_policy", "status": "complete", "posture": posture},
+            {"stage": "response_policy", "status": "complete", "posture": posture,
+             "confidence_tier": confidence_tier, "next_action": next_action},
         ]
         return {
             "version": cls.VERSION,
@@ -142,6 +157,8 @@ class BrainEngine:
                 "evidence_count": len(ids),
                 "knowledge_gap_count": len(gaps),
                 "source_conflict_count": conflict_count,
+                "confidence_tier": confidence_tier,
+                "confidence_label": confidence_label,
                 "evidence_validation_error_count": len(evidence_errors),
                 "claim_validation_error_count": len(claim_errors),
                 "alphabet_letter_count": int(language.get("total_letters", 0) or 0),

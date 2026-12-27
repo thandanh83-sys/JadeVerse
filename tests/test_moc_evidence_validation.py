@@ -78,4 +78,26 @@ class EvidenceValidationTests(unittest.TestCase):
   a=record(path="van/tac-pham/van-ban/a.json",author="Tác giả A")
   b=record(path="van/tac-pham/van-ban/b.json",author="Tác giả B")
   r=detect_source_conflicts([a,b]); self.assertEqual(r["status"],"no_conflict_detected")
+ def test_claim_validation_reports_factual_coverage_counts(self):
+  item=record()
+  contract={
+   "version":"moc.claim-evidence.v1",
+   "claims":[
+    {"claim_id":"c1","status":"supported","supports":[{
+     "record_id":item["id"],"source_path":"van/tac-pham/van-ban/thi-ca/a.json",
+     "fields":["title"],"support_kind":"exact_source",
+    }]},
+    {"claim_id":"c2","status":"unmapped","supports":[]},
+    {"claim_id":"c3","status":"non_factual","supports":[]},
+   ],
+  }
+  result=audit_claim_evidence_contract(contract,[item])
+  self.assertTrue(result["valid"],result["errors"])
+  self.assertEqual(result["supported_claim_count"],1)
+  self.assertEqual(result["unmapped_claim_count"],1)
+  self.assertEqual(result["non_factual_claim_count"],1)
+  self.assertEqual(result["factual_claim_count"],2)
+  self.assertEqual(result["mapped_factual_claim_count"],1)
+  self.assertEqual(result["claim_support_coverage"],0.5)
+
 if __name__=="__main__": unittest.main()
