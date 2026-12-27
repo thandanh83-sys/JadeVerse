@@ -8983,8 +8983,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 9472,
-      "sha256": "25e6d06641dc48dc05cb2fa1d5868ac7b3039012f462319913dc028ee1646002"
+      "bytes": 9495,
+      "sha256": "2ddae89e210d1e8dd37787ac7614ed9d3f08b1362dd685c926c559d2edf048e3"
     },
     {
       "id": "file:./moc/agent/brain.py",
@@ -11321,8 +11321,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 2959,
-      "sha256": "f207a8fa0c1f6857cadd62e4f62d39fa78ee2f3b59e0970edc5dcee8d8296e78"
+      "bytes": 2949,
+      "sha256": "ea9e0853a9d1118c98bb2e643b31ce7093535e277b80afaa0de0fbc2d6714900"
     },
     {
       "id": "file:./tests/test_moc_brain.py",
