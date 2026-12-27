@@ -1,47 +1,45 @@
-# Mộc Algorithm Foundation — Phase 1
+# Mộc Algorithm Foundation
 
-## Purpose
+## Objective
+Build and validate algorithmic capabilities before promoting stable groups into
+independent cognitive cores. These are primitives, not cores, and are not wired
+into production answer generation in this phase.
 
-This phase adds a reusable algorithm library before promoting algorithms into
-independent Mộc cores. The library is dependency-free and does not alter the
-current Store schema, Store ranking, ingestion path, or production orchestrator.
+## Algorithm families
+| Module | Capabilities |
+|---|---|
+| probabilistic_algorithms.py | Bayesian update, Beta-Binomial posterior, Multinomial Naive Bayes, Platt logistic calibration |
+| evidence_algorithms.py | Dependence-aware likelihood fusion, evidence-ID deduplication, weighted Reciprocal Rank Fusion |
+| uncertainty_algorithms.py | Shannon entropy, Brier score, Wilson interval, explicit Monte Carlo draw summaries |
+| retrieval_algorithms.py | Vietnamese Unicode tokenization, BM25F, TF-IDF, cosine, Jaccard, character n-grams, Levenshtein |
+| graph_algorithms.py | Bounded BFS, shortest path, connected components, PageRank |
+| reasoning_algorithms.py | Three-valued logic, explicit Horn-rule forward chaining, claim-evidence mapping |
+| learning_algorithms.py | Classification metrics, expected calibration error, deterministic split, PSI, feedback rates |
+| deterministic_algorithms.py | Existing search, range-query, string, bit, exact combinatorial and indexing utilities |
 
-## Added algorithm families
+## Capability boundaries
+- BM25F and TF-IDF are lexical algorithms, not semantic understanding.
+- PageRank measures graph structure, never evidence truth or source reliability.
+- Forward chaining derives only from explicit facts and rules supplied by a caller.
+- Claim-evidence mapping checks linkage, not semantic entailment.
+- Likelihood fusion requires canonical evidence IDs and dependence groups; it retains the strongest signal per declared group.
+- Naive Bayes and Platt outputs are estimates. Calibration requires calibration data and independent held-out evaluation.
+- ECE, Brier score and classification metrics evaluate supplied predictions against supplied labels; they do not validate label quality.
+- Group related works, editions, duplicate sources and author variants before splitting to avoid benchmark leakage.
+- PSI is a drift indicator for bounded [0,1] scores, not proof that drift is harmful.
+- No algorithm autonomously creates or approves literary facts.
 
-| Module | Algorithms / capabilities | Output contract |
-|---|---|---|
-| `probabilistic_algorithms.py` | Bayes update, Beta-Binomial posterior, Multinomial Naive Bayes, Platt logistic calibration | Explicit probability estimates and model parameters |
-| `evidence_algorithms.py` | Dependence-group likelihood fusion, evidence-ID deduplication, weighted Reciprocal Rank Fusion | Auditable selected evidence IDs and rank scores |
-| `uncertainty_algorithms.py` | Binary entropy, Brier score, Wilson interval, Monte Carlo sample summary | Uncertainty and evaluation statistics |
-| `test_moc_probability_algorithms.py` | Boundary, normalization, determinism and regression checks | Executable test contract |
+## Engineering constraints
+Python standard library only. No LLM, external inference API, GPU or pretrained weights.
+Algorithms must be deterministic for identical inputs. Future integrations must retain
+evidence identifiers, model/config versions and data provenance.
 
-## Epistemic and statistical safeguards
-
-- A Bayesian posterior is conditional on the supplied prior and likelihoods; it does
-  not verify the evidence or establish semantic entailment.
-- Correlated observations must share a declared `dependence_group`. Fusion selects
-  the strongest absolute log-likelihood-ratio signal per group rather than multiplying
-  all correlated signals.
-- Evidence IDs are deduplicated. The caller must provide canonical source-family and
-  dependence-group identifiers; this library does not infer source independence.
-- Naive Bayes probabilities are model outputs, not calibrated truth probabilities.
-- Platt calibration must be fitted on labelled calibration data and evaluated on a
-  separate held-out set. The code does not claim calibration merely because fitting
-  completed.
-- Monte Carlo summaries consume explicit caller-provided draws; no hidden randomness
-  or automatic simulation assumptions are introduced.
-- No algorithm writes facts into the knowledge corpus.
-
-## Promotion path
-
-1. Keep these algorithms as isolated, tested primitives.
-2. Add capability contracts, input validation, provenance and benchmark measurements.
-3. Group stable capabilities into Probabilistic, Evidence, Uncertainty and Ranking cores.
-4. Integrate the cores through Cognitive Orchestrator only after compatibility and
-   regression tests pass.
-
-## Runtime constraints
-
-Python standard library only; no LLM, external inference API, GPU, or learned weights
-are required by these primitives. Logistic calibration parameters are fitted from
-explicit labels and must be versioned with their dataset and evaluation report.
+## Promotion gates
+1. Unit tests and static checks pass.
+2. Complexity and performance are measured on representative corpus sizes.
+3. Calibration and ranking are evaluated on separate, leakage-controlled datasets.
+4. Provenance, versioning, audit and failure behavior are specified.
+5. Stable primitives may then be grouped into Probabilistic, Retrieval, Graph,
+   Reasoning, Evidence, Uncertainty and Learning/Evaluation cores.
+6. Core integration requires explicit contracts and regression tests; it must not
+   silently rewrite source records or reinterpret graph centrality as truth.
