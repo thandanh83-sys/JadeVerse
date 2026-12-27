@@ -41,6 +41,49 @@ class MocAuditCliTests(unittest.TestCase):
         self.assertEqual(report["node_count"], 0)
         self.assertEqual(result.stderr, "")
 
+    def test_graph_summary_is_machine_readable_and_non_interactive(self):
+        result, report = self._run_audit("--graph-summary")
+        self.assertEqual(report["version"], "moc.graph-summary.v1")
+        self.assertEqual(report["node_count"], 0)
+        self.assertEqual(report["edge_count"], 0)
+        self.assertEqual(report["policy"], "read_only_summary_no_graph_mutation")
+        self.assertEqual(result.stderr, "")
+
+    def test_graph_rebuild_is_explicit_and_non_interactive(self):
+        result, report = self._run_audit("--graph-rebuild")
+        self.assertEqual(report, {"fts_records": 0, "relation_edges": 0})
+        self.assertEqual(result.stderr, "")
+
+    def test_graph_export_nodes_writes_utf8_machine_readable_file(self):
+        with tempfile.TemporaryDirectory(prefix="moc-graph-export-") as directory:
+            database = Path(directory) / "graph.sqlite3"
+            destination = Path(directory) / "nested" / "nodes.json"
+            result = subprocess.run(
+                [sys.executable, "-m", "moc.agent", "--db", str(database),
+                 "--graph-export-nodes", str(destination)],
+                cwd=REPOSITORY_ROOT, capture_output=True, text=True, timeout=30, check=False,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            report = json.loads(destination.read_text(encoding="utf-8"))
+            self.assertEqual(report["version"], "moc.graph-nodes.v1")
+            self.assertEqual(report["node_count"], 0)
+            self.assertEqual(report["items"], [])
+
+    def test_graph_export_edges_preserves_verification_field(self):
+        with tempfile.TemporaryDirectory(prefix="moc-graph-export-") as directory:
+            database = Path(directory) / "graph.sqlite3"
+            destination = Path(directory) / "edges.json"
+            result = subprocess.run(
+                [sys.executable, "-m", "moc.agent", "--db", str(database),
+                 "--graph-export-edges", str(destination)],
+                cwd=REPOSITORY_ROOT, capture_output=True, text=True, timeout=30, check=False,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            report = json.loads(destination.read_text(encoding="utf-8"))
+            self.assertEqual(report["version"], "moc.graph-edges.v1")
+            self.assertEqual(report["edge_count"], 0)
+            self.assertEqual(report["items"], [])
+
     def test_feedback_audit_is_machine_readable_and_non_interactive(self):
         result, report = self._run_audit("--feedback-audit")
         self.assertTrue(report["ok"])

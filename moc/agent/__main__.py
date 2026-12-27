@@ -98,7 +98,15 @@ def main() -> int:
     parser.add_argument("--growth-reviewer", default="mentor", help="Nhãn người duyệt tại máy local; không phải xác thực danh tính")
     parser.add_argument("--growth-note", help="Lý do duyệt/từ chối, 8–500 ký tự; chỉ lưu SHA-256")
     parser.add_argument("--growth-evidence", action="append", default=[], help="Tham chiếu HTTPS URL, Git SHA hoặc đường dẫn kiểm thử trong repo; có thể lặp")
+    parser.add_argument("--graph-rebuild", action="store_true",
+                        help="Xây dựng lại FTS và Typed Graph từ Knowledge Store hiện có")
+    parser.add_argument("--graph-summary", action="store_true",
+                        help="Hiển thị thống kê nút, cạnh và trạng thái xác minh của Typed Graph")
     parser.add_argument("--graph-audit", action="store_true", help="Kiểm tra tính toàn vẹn Graph đã nạp")
+    parser.add_argument("--graph-export-nodes", type=Path,
+                        help="Xuất danh sách nút Graph dạng JSON UTF-8")
+    parser.add_argument("--graph-export-edges", type=Path,
+                        help="Xuất danh sách cạnh Graph dạng JSON UTF-8, kèm trạng thái xác minh")
     parser.add_argument("--graph-export-unverified", type=Path,
                         help="Xuất toàn bộ cạnh Graph chưa xác minh thành JSON để duyệt thủ công; không thay đổi trạng thái cạnh")
     parser.add_argument("--feedback-audit", action="store_true", help="Báo cáo vòng đời feedback, không hiển thị ghi chú")
@@ -223,7 +231,9 @@ def main() -> int:
             or args.vietnamese_writing_lessons or args.vietnamese_writing_lesson
             or args.memory_audit or args.learning_audit
             or args.growth_report or args.growth_plan or args.growth_review
-            or args.graph_audit or args.graph_export_unverified is not None or args.feedback_audit
+            or args.graph_rebuild or args.graph_summary or args.graph_audit
+            or args.graph_export_nodes is not None or args.graph_export_edges is not None
+            or args.graph_export_unverified is not None or args.feedback_audit
             or args.source_conflict_audit or args.serve
         )
         if not explicit_action and Path(args.data_root).is_dir():
@@ -394,8 +404,79 @@ def main() -> int:
                 args.growth_review, args.growth_decision, reviewer=args.growth_reviewer,
                 note=args.growth_note, evidence_refs=args.growth_evidence,
             ), ensure_ascii=False, indent=2))
+        if args.graph_rebuild:
+            print(json.dumps(agent.rebuild_retrieval_indexes(), ensure_ascii=False, indent=2))
+        if args.graph_summary:
+            conn = agent.store.index.conn
+            node_counts = {
+                str(row["node_type"]): int(row["count"])
+                for row in conn.execute(
+                    "SELECT node_type,COUNT(*) AS count FROM graph_nodes GROUP BY node_type ORDER BY node_type"
+                ).fetchall()
+            }
+            edge_counts = {
+                str(row["rel_type"]): int(row["count"])
+                for row in conn.execute(
+                    "SELECT rel_type,COUNT(*) AS count FROM graph_edges GROUP BY rel_type ORDER BY rel_type"
+                ).fetchall()
+            }
+            verification_counts = {
+                ("verified" if int(row["verified"]) else "unverified"): int(row["count"])
+                for row in conn.execute(
+                    "SELECT verified,COUNT(*) AS count FROM graph_edges GROUP BY verified ORDER BY verified"
+                ).fetchall()
+            }
+            print(json.dumps({
+                "version": "moc.graph-summary.v1",
+                "node_count": sum(node_counts.values()),
+                "edge_count": sum(edge_counts.values()),
+                "nodes_by_type": node_counts,
+                "edges_by_relationship": edge_counts,
+                "edges_by_verification": verification_counts,
+                "policy": "read_only_summary_no_graph_mutation",
+            }, ensure_ascii=False, indent=2))
         if args.graph_audit:
             print(json.dumps(agent.store.index.graph_integrity_report(), ensure_ascii=False, indent=2))
+        if args.graph_export_nodes is not None:
+            rows = agent.store.index.conn.execute(
+                "SELECT node_id,node_type,display_name FROM graph_nodes ORDER BY node_type,node_id"
+            ).fetchall()
+            destination = args.graph_export_nodes.expanduser()
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            payload = {
+                "version": "moc.graph-nodes.v1",
+                "node_count": len(rows),
+                "policy": "read_only_export",
+                "items": [dict(row) for row in rows],
+            }
+            destination.write_text(
+                json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8"
+            )
+            print(json.dumps({
+                "path": str(destination), "node_count": len(rows),
+                "version": payload["version"], "encoding": "UTF-8",
+            }, ensure_ascii=False, indent=2))
+        if args.graph_export_edges is not None:
+            rows = agent.store.index.conn.execute(
+                """SELECT edge_id,src_type,src_id,dst_type,dst_id,rel_type,
+                          weight,evidence_note,verified
+                   FROM graph_edges ORDER BY src_id,rel_type,dst_id,edge_id"""
+            ).fetchall()
+            destination = args.graph_export_edges.expanduser()
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            payload = {
+                "version": "moc.graph-edges.v1",
+                "edge_count": len(rows),
+                "policy": "read_only_export_verified_flag_preserved",
+                "items": [dict(row) for row in rows],
+            }
+            destination.write_text(
+                json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8"
+            )
+            print(json.dumps({
+                "path": str(destination), "edge_count": len(rows),
+                "version": payload["version"], "encoding": "UTF-8",
+            }, ensure_ascii=False, indent=2))
         if args.graph_export_unverified is not None:
             queue = agent.store.index.unverified_edges_review_queue()
             destination = args.graph_export_unverified.expanduser()
@@ -418,7 +499,9 @@ def main() -> int:
             print(json.dumps(agent.store.feedback_audit_report(), ensure_ascii=False, indent=2))
         if args.source_conflict_audit:
             print(json.dumps(agent.store.source_conflict_audit_report(), ensure_ascii=False, indent=2))
-        if (args.reflect_repository or args.graph_audit or args.graph_export_unverified is not None
+        if (args.reflect_repository or args.graph_rebuild or args.graph_summary or args.graph_audit
+                or args.graph_export_nodes is not None or args.graph_export_edges is not None
+                or args.graph_export_unverified is not None
                 or args.feedback_audit or args.source_conflict_audit
                 or args.preschool_profile or args.preschool_stages or args.preschool_areas
                 or args.preschool_lessons or args.preschool_lesson or args.preschool_check
@@ -579,7 +662,7 @@ def main() -> int:
         if args.once is not None:
             print(json.dumps(agent.ask(args.once).to_public_dict(), ensure_ascii=False, indent=2))
             return 0
-        if not args.ingest and not args.ingest_all and not args.ingest_repository and not args.stats and not args.self_model and not args.vietnamese_writing_profile and args.vietnamese_writing_review is None and args.vietnamese_writing_prepare is None and not args.vietnamese_writing_lessons and not args.vietnamese_writing_lesson and not args.memory_audit and not args.learning_audit and not args.growth_report and not args.growth_plan and not args.growth_review:
+        if not args.ingest and not args.ingest_all and not args.ingest_repository and not args.stats and not args.self_model and not args.vietnamese_writing_profile and args.vietnamese_writing_review is None and args.vietnamese_writing_prepare is None and not args.vietnamese_writing_lessons and not args.vietnamese_writing_lesson and not args.memory_audit and not args.learning_audit and not args.growth_report and not args.growth_plan and not args.growth_review and not args.graph_rebuild and not args.graph_summary and not args.graph_audit and args.graph_export_nodes is None and args.graph_export_edges is None and args.graph_export_unverified is None:
             print("Mộc Local Agent — nhập câu hỏi; /exit để thoát.")
             for line in sys.stdin:
                 query = line.strip()

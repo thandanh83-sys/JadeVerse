@@ -182,3 +182,35 @@ A human operator can record a review after personally checking its result:
 
 Replace the milestone, evidence reference and review note with the actual verified values. The command records the decision; it does not execute tests or authenticate the reviewer's identity. A rejected milestone remains visible and can be reviewed again with new evidence.
 Interactive commands: \`/growth\` and \`/growth-plan\`.
+
+
+## Typed Graph operator controls
+
+Các thao tác Graph được cung cấp dưới dạng lệnh CLI rõ ràng. Mọi lệnh export chỉ đọc; không tự xác minh hoặc nâng cấp cạnh:
+
+```powershell
+# Đồng bộ lại FTS và dựng lại Typed Graph từ Knowledge Store
+python -m moc.agent --graph-rebuild
+
+# Thống kê nút, quan hệ và trạng thái xác minh
+python -m moc.agent --graph-summary
+
+# Kiểm tra cấu trúc, endpoint, loại quan hệ và provenance
+python -m moc.agent --graph-audit
+
+# Xuất riêng nút và toàn bộ cạnh
+python -m moc.agent --graph-export-nodes reports/graph-nodes.json
+python -m moc.agent --graph-export-edges reports/graph-edges.json
+
+# Xuất hàng đợi cạnh chưa xác minh để con người duyệt
+python -m moc.agent --graph-export-unverified reports/graph-review-queue.json
+```
+
+Các file export dùng UTF-8 và JSON `ensure_ascii=False`. Export cạnh giữ nguyên trường `verified`; export hàng đợi review không gán sẵn quyết định. Việc kiểm duyệt bằng chứng tiếp tục qua `tools/validate_moc_graph_review.py`; xác nhận hợp lệ của ledger không tự thay đổi trạng thái Graph. `--graph-rebuild` chỉ tái tạo chỉ mục và quan hệ từ dữ liệu đã có, không tự thêm sự thật mới.
+
+Kiểm thử CLI:
+
+```powershell
+python -m unittest discover -s tests -p "test_moc_cli.py" -v
+python -m unittest discover -s tests -p "test_moc_vietnamese_writing*.py" -v
+```
