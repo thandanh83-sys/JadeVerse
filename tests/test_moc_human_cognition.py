@@ -67,6 +67,59 @@ class HumanCognitionTests(unittest.TestCase):
         self.assertFalse(result["may_change_source_data"])
         self.assertTrue(result["research_questions"])
 
+    def test_curiosity_detects_requested_structural_facets_missing_from_sources(self):
+        result = CuriosityEngine.explore(
+            {"requested_facets": ["author", "historical_context", "theme"]},
+            {"status": "structurally_ready"},
+            [{"id": "work-1", "body": "Nội dung văn bản."}],
+        )
+        self.assertEqual(result["version"], "moc.curiosity.v2")
+        self.assertEqual(result["facet_assessment"]["author"]["status"], "missing_metadata")
+        self.assertEqual(
+            result["facet_assessment"]["historical_context"]["status"],
+            "missing_metadata",
+        )
+        self.assertEqual(
+            result["facet_assessment"]["theme"]["status"],
+            "not_semantically_assessed",
+        )
+        self.assertIn("requested_facet_missing:author", result["knowledge_gaps"])
+        self.assertIn("requested_facet_missing:historical_context", result["knowledge_gaps"])
+        self.assertTrue(result["semantic_facets_are_not_auto_verified"])
+
+    def test_curiosity_reads_explicit_source_metadata_without_inventing_semantics(self):
+        result = CuriosityEngine.explore(
+            {"requested_facets": ["author", "form", "text_status"]},
+            {"status": "structurally_ready"},
+            [{
+                "id": "work-1", "body": "Toàn văn.",
+                "raw_json": '{"authorName":"Nguyễn Trãi","verseForm":"lục bát","textStatus":"complete"}',
+            }],
+        )
+        self.assertEqual(result["facet_assessment"]["author"]["status"], "observed")
+        self.assertEqual(result["facet_assessment"]["form"]["status"], "observed")
+        self.assertEqual(result["facet_assessment"]["text_status"]["status"], "observed")
+        self.assertNotIn("requested_facet_missing:author", result["knowledge_gaps"])
+        self.assertNotIn("requested_facet_missing:form", result["knowledge_gaps"])
+
+    def test_curiosity_requires_two_distinct_records_for_comparison(self):
+        one = CuriosityEngine.explore(
+            {"requested_facets": ["comparison"]}, {"status": "ready"},
+            [{"id": "work-1"}, {"id": "work-1"}],
+        )
+        self.assertEqual(
+            one["facet_assessment"]["comparison"]["status"],
+            "insufficient_subject_count",
+        )
+        two = CuriosityEngine.explore(
+            {"requested_facets": ["comparison"]}, {"status": "ready"},
+            [{"id": "work-1"}, {"id": "work-2"}],
+        )
+        self.assertEqual(
+            two["facet_assessment"]["comparison"]["status"],
+            "sufficient_subject_count",
+        )
+
     def test_metacognition_blocks_unknown_evidence_and_never_claims_truth(self):
         result=Metacognition.reflect("Answer",["missing"],[{"id":"work-1"}],
           {"status":"structurally_ready"},{"status":"valid"},
