@@ -64,6 +64,30 @@ class MocCognitiveGraphTests(unittest.TestCase):
         self.assertIn("unit_declares_outcome", relations)
         self.assertFalse(report["store_v12_modified"])
 
+    def test_typed_graph_record_is_bridged_by_exact_canonical_id(self):
+        self.db.executescript("""
+            CREATE TABLE graph_nodes(node_id TEXT,node_type TEXT,display_name TEXT);
+            CREATE TABLE graph_edges(
+                src_type TEXT,src_id TEXT,dst_type TEXT,dst_id TEXT,
+                rel_type TEXT,verified INTEGER,evidence_note TEXT);
+            INSERT INTO graph_nodes VALUES('work-1','record','Tác phẩm thử');
+            INSERT INTO graph_nodes VALUES('author-1','author','Tác giả thử');
+            INSERT INTO graph_edges VALUES('record','work-1','author','author-1','written_by',1,'source-backed');
+        """)
+        self.graph.rebuild()
+        edge = self.db.execute(
+            "SELECT verification_status FROM moc_cognitive_edges "
+            "WHERE src_id='literary:record:work-1' "
+            "AND dst_id='typed:record:work-1' AND relation='typed_graph_projection'"
+        ).fetchone()
+        self.assertIsNotNone(edge)
+        self.assertEqual(edge["verification_status"], "verified")
+        copied = self.db.execute(
+            "SELECT verification_status FROM moc_cognitive_edges "
+            "WHERE relation='literary_written_by'"
+        ).fetchone()
+        self.assertEqual(copied["verification_status"], "verified")
+
     def test_unverified_authorship_edge_is_not_traversed_by_default(self):
         self.graph.rebuild()
         default = self.graph.retrieve_subgraph("Tác giả thử", domains=["literature"])
