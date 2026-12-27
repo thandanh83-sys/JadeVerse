@@ -93,6 +93,11 @@ class EducationKnowledgeRouterTests(unittest.TestCase):
             "not_proven",
         )
         self.assertIn("brain", result.reasoning_trace)
+        self.assertIn("cognitive_graph_activation", result.reasoning_trace)
+        self.assertEqual(
+            result.reasoning_trace["cognitive_graph_activation"]["domains"],
+            ["primary", "lifelong"],
+        )
         self.assertIn("developmental_cognition", result.reasoning_trace)
         self.assertIn("metacognition", result.reasoning_trace)
         self.assertFalse(result.reasoning_trace["attestation_scope"]["knowledge_truth_verified"])
