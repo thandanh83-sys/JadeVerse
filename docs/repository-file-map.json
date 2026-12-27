@@ -29,9 +29,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 757,
+    "fileCount": 762,
     "directoryCount": 107,
-    "referenceEdgeCount": 2279,
+    "referenceEdgeCount": 2281,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -40,16 +40,16 @@
       "automation": 13,
       "build-and-validation-tools": 15,
       "data": 363,
-      "documentation": 27,
+      "documentation": 28,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
-      "root-or-configuration": 72,
+      "root-or-configuration": 75,
       "styles": 6,
-      "tests": 128
+      "tests": 129
     },
     "filesByMocRole": {
       "application-organ": 6,
-      "architectural-memory": 28,
+      "architectural-memory": 29,
       "capability-registry": 1,
       "central-intelligence": 1,
       "cognitive-engine": 28,
@@ -65,12 +65,12 @@
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
-      "system-configuration": 70,
+      "system-configuration": 73,
       "system-maintenance": 15,
-      "verification": 128,
+      "verification": 129,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 757
+    "filesWithMocFootprint": 762
   },
   "directories": [
     {
@@ -6830,6 +6830,20 @@
       "sha256": "6cf81b1f98b438c7104e4143932f4c6f9b5c5290add99f6aed4e9908d7effae3"
     },
     {
+      "id": "file:./docs/MOC-ALGORITHM-FOUNDATION.md",
+      "path": "./docs/MOC-ALGORITHM-FOUNDATION.md",
+      "category": "documentation",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "architectural-memory",
+        "relation": "system-contracts-and-maintainer-guidance",
+        "runtime": "documentation"
+      },
+      "format": "md",
+      "bytes": 2667,
+      "sha256": "19e1f7a16a743e0eaa989406fd8aeae2ec778fc2aa04160d0fa83c209875f0ca"
+    },
+    {
       "id": "file:./docs/MOC-CONFIDENCE-AND-COGNITIVE-GATES.md",
       "path": "./docs/MOC-CONFIDENCE-AND-COGNITIVE-GATES.md",
       "category": "documentation",
@@ -9015,6 +9029,20 @@
       "sha256": "bbf5774efd51a3819ca7ff5364fd4601f98b4e8c7febe7f6f0c8ed0a8f2a76c3"
     },
     {
+      "id": "file:./moc/agent/evidence_algorithms.py",
+      "path": "./moc/agent/evidence_algorithms.py",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "py",
+      "bytes": 3813,
+      "sha256": "8d39f86e0a277c687dbf606e877c7f291fe2a77003330a7d1def2d972af99880"
+    },
+    {
       "id": "file:./moc/agent/evidence_validation.py",
       "path": "./moc/agent/evidence_validation.py",
       "category": "root-or-configuration",
@@ -9153,6 +9181,20 @@
       "format": "py",
       "bytes": 54842,
       "sha256": "2b6775b51099f6e10284c1415b24d30f6c432d3d64ad681ac32435baf1e78987"
+    },
+    {
+      "id": "file:./moc/agent/probabilistic_algorithms.py",
+      "path": "./moc/agent/probabilistic_algorithms.py",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "py",
+      "bytes": 8021,
+      "sha256": "6c54e23fe7737157216cf8919b60e1ba7a269267c4db22b4825d8e9b224cd7e3"
     },
     {
       "id": "file:./moc/agent/ranking.py",
@@ -9461,6 +9503,20 @@
       "format": "py",
       "bytes": 10755,
       "sha256": "fec56d168cc3022ea8b2c0a94d249c2d8f0cc68d0cfd0a7f6dda32606c2c410d"
+    },
+    {
+      "id": "file:./moc/agent/uncertainty_algorithms.py",
+      "path": "./moc/agent/uncertainty_algorithms.py",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "py",
+      "bytes": 3310,
+      "sha256": "f34f7d5e5928dd60e247879acc2a59b85c1190282c98acfdc07a0950a8f18d17"
     },
     {
       "id": "file:./moc/agent/unified_retrieval.py",
@@ -11211,6 +11267,20 @@
       "format": "py",
       "bytes": 4291,
       "sha256": "a01bcc053e454973f8e02c3ca3e220cdf72811b34b192d48134f4ef8802e5eec"
+    },
+    {
+      "id": "file:./tests/test_moc_probability_algorithms.py",
+      "path": "./tests/test_moc_probability_algorithms.py",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 3187,
+      "sha256": "0552b217737271359435aaa83e6bdc6c0f6e6d162fb129dc179417510b8a4472"
     },
     {
       "id": "file:./tests/test_moc_protected_vault.py",
@@ -23813,6 +23883,12 @@
       "specifier": "moc/agent/upper_secondary_curriculum.py"
     },
     {
+      "from": "file:./moc/agent/evidence_algorithms.py",
+      "to": "file:./moc/agent/probabilistic_algorithms.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/probabilistic_algorithms.py"
+    },
+    {
       "from": "file:./moc/agent/human_cognition.py",
       "to": "file:./moc/agent/store.py",
       "relation": "python-import",
@@ -24027,6 +24103,12 @@
       "to": "file:./moc/agent/security.py",
       "relation": "python-import",
       "specifier": "moc/agent/security.py"
+    },
+    {
+      "from": "file:./moc/agent/uncertainty_algorithms.py",
+      "to": "file:./moc/agent/probabilistic_algorithms.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/probabilistic_algorithms.py"
     },
     {
       "from": "file:./moc/agent/unified_retrieval.py",
