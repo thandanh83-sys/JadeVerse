@@ -2194,6 +2194,12 @@ class MocLocalAgent:
     def language_check_letter(self, letter: str, learner_answer: str) -> dict[str, Any]:
         return self.language_tutor.check_letter(letter, learner_answer)
 
+    def vietnamese_writing_lessons(self) -> list[dict[str, Any]]:
+        return self.vietnamese_writer.lessons()
+
+    def vietnamese_writing_lesson(self, lesson_id: str) -> dict[str, Any]:
+        return self.vietnamese_writer.lesson(lesson_id)
+
     def vietnamese_writing_profile(self) -> dict[str, Any]:
         return self.vietnamese_writer.profile()
 
