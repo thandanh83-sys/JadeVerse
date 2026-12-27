@@ -40,7 +40,9 @@ class MocAuditCliTests(unittest.TestCase):
         self.assertEqual(report["mode"], "single_deterministic_orchestrator")
         self.assertFalse(report["model_weights"])
         self.assertFalse(report["external_inference"])
-        self.assertEqual(report["authority"]["literary_content_and_ranking"], "store_v1.2")
+        self.assertEqual(report["authority"]["literary_content_and_ranking"], "current_retrieval_adapter")
+        self.assertIn("deduction_and_exact_calculation", report["components"])
+        self.assertIn("retrieval_adapter_is_replaceable_and_not_a_core_boundary", report["invariants"])
         self.assertEqual(result.stderr, "")
 
     def test_graph_audit_is_machine_readable_and_non_interactive(self):
