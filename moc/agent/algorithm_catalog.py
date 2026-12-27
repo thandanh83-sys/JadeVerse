@@ -1,7 +1,7 @@
 """Versioned machine-readable inventory of Mộc's pre-core algorithm capabilities."""
 from __future__ import annotations
 
-ALGORITHM_CATALOG_VERSION = "moc.algorithm-foundation.v2.3"
+ALGORITHM_CATALOG_VERSION = "moc.algorithm-foundation.v2.4"
 RUNTIME_REQUIREMENTS = {
     "python": "3.10+",
     "dependencies": "standard-library-only",
@@ -35,6 +35,8 @@ CAPABILITIES = (
     {"id":"graph.pagerank","module":"graph_algorithms","stage":"primitive"},
     {"id":"reasoning.three_valued_logic","module":"reasoning_algorithms","stage":"primitive"},
     {"id":"reasoning.forward_chaining","module":"reasoning_algorithms","stage":"primitive"},
+    {"id":"reasoning.multi_rule_provenance","module":"reasoning_algorithms","stage":"primitive"},
+    {"id":"reasoning.bounded_completion_status","module":"reasoning_algorithms","stage":"primitive"},
     {"id":"reasoning.claim_evidence_mapping","module":"reasoning_algorithms","stage":"primitive"},
     {"id":"thinking.explicit_deduction_pipeline","module":"cognitive_algorithms","stage":"composition"},
     {"id":"thinking.claim_evidence_audit","module":"cognitive_algorithms","stage":"composition"},
