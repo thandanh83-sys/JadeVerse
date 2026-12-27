@@ -29,6 +29,15 @@ def main() -> int:
                         help="Thư mục repository gốc, mặc định: .")
     parser.add_argument("--stats", action="store_true", help="Hiển thị thống kê local")
     parser.add_argument("--self-model", action="store_true", help="Hiển thị mô hình năng lực/giới hạn của Mộc")
+    parser.add_argument("--preschool-profile", action="store_true", help="Hiển thị hồ sơ giáo trình mầm non")
+    parser.add_argument("--preschool-stages", action="store_true", help="Liệt kê sáu giai đoạn học")
+    parser.add_argument("--preschool-areas", action="store_true", help="Liệt kê sáu lĩnh vực phát triển")
+    parser.add_argument("--preschool-lessons", action="store_true", help="Liệt kê bài học, có thể lọc theo giai đoạn/lĩnh vực")
+    parser.add_argument("--preschool-stage", help="Lọc bài học theo ID giai đoạn")
+    parser.add_argument("--preschool-area", help="Lọc bài học theo ID lĩnh vực")
+    parser.add_argument("--preschool-lesson", metavar="LESSON_ID", help="Hiển thị một bài học")
+    parser.add_argument("--preschool-check", nargs=2, metavar=("LESSON_ID", "ANSWER"),
+                        help="Kiểm tra câu trả lời văn bản cho một bài học")
     parser.add_argument("--memory-audit", action="store_true", help="Kiểm toán bộ nhớ hội thoại local")
     parser.add_argument("--learning-audit", action="store_true", help="Kiểm toán học có kiểm soát từ feedback")
     parser.add_argument("--growth-report", action="store_true", help="Báo cáo lộ trình phát triển có người hướng dẫn duyệt")
@@ -65,6 +74,8 @@ def main() -> int:
         parser.error("--growth-decision/--growth-note/--growth-evidence chỉ dùng cùng --growth-review")
     if args.growth_review and (args.growth_report or args.growth_plan or args.serve or args.once is not None):
         parser.error("--growth-review không dùng đồng thời với chế độ report/plan/serve/once")
+    if (args.preschool_stage or args.preschool_area) and not args.preschool_lessons:
+        parser.error("--preschool-stage/--preschool-area chỉ dùng cùng --preschool-lessons")
     if args.serve and not args.allowed_origin:
         parser.error("--serve yêu cầu ít nhất một --allowed-origin chính xác")
     if args.serve and args.host != "127.0.0.1":
@@ -100,6 +111,8 @@ def main() -> int:
         explicit_action = (
             args.ingest or args.ingest_all or args.ingest_repository or args.reflect_repository or args.stats
             or args.evaluate_retrieval or args.evaluate_datahub_ablation
+            or args.preschool_profile or args.preschool_stages or args.preschool_areas
+            or args.preschool_lessons or args.preschool_lesson or args.preschool_check
             or args.self_model or args.memory_audit or args.learning_audit
             or args.growth_report or args.growth_plan or args.growth_review
             or args.graph_audit or args.graph_export_unverified is not None or args.feedback_audit
@@ -126,6 +139,24 @@ def main() -> int:
             print(json.dumps(agent.stats(), ensure_ascii=False, indent=2))
         if args.self_model:
             print(json.dumps(agent.self_model_report(), ensure_ascii=False, indent=2))
+        if args.preschool_profile:
+            print(json.dumps(agent.speech_development.preschool_profile(), ensure_ascii=False, indent=2))
+        if args.preschool_stages:
+            print(json.dumps(agent.speech_development.preschool_stages(), ensure_ascii=False, indent=2))
+        if args.preschool_areas:
+            print(json.dumps(agent.speech_development.preschool_areas(), ensure_ascii=False, indent=2))
+        if args.preschool_lessons:
+            print(json.dumps(agent.speech_development.preschool_lessons(
+                stage=args.preschool_stage, area=args.preschool_area
+            ), ensure_ascii=False, indent=2))
+        if args.preschool_lesson:
+            print(json.dumps(agent.speech_development.preschool_lesson(
+                args.preschool_lesson
+            ), ensure_ascii=False, indent=2))
+        if args.preschool_check:
+            print(json.dumps(agent.speech_development.check_preschool_practice(
+                args.preschool_check[0], args.preschool_check[1]
+            ), ensure_ascii=False, indent=2))
         if args.memory_audit:
             print(json.dumps(agent.memory_audit_report(), ensure_ascii=False, indent=2))
         if args.learning_audit:
@@ -165,6 +196,8 @@ def main() -> int:
             print(json.dumps(agent.store.source_conflict_audit_report(), ensure_ascii=False, indent=2))
         if (args.reflect_repository or args.graph_audit or args.graph_export_unverified is not None
                 or args.feedback_audit or args.source_conflict_audit
+                or args.preschool_profile or args.preschool_stages or args.preschool_areas
+                or args.preschool_lessons or args.preschool_lesson or args.preschool_check
                 or args.self_model or args.memory_audit or args.learning_audit
                 or args.growth_report or args.growth_plan or args.growth_review):
             return 0
