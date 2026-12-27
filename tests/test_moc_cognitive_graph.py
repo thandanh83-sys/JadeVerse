@@ -58,10 +58,10 @@ class MocCognitiveGraphTests(unittest.TestCase):
         default = self.graph.retrieve_subgraph("Tác giả thử", domains=["literature"])
         expanded = self.graph.retrieve_subgraph(
             "Tác giả thử", domains=["literature"], include_unverified=True)
-        default_ids = {n["node_id"] for n in default["nodes"]}
-        expanded_ids = {n["node_id"] for n in expanded["nodes"]}
-        self.assertNotIn("literary:record:work-1", default_ids)
-        self.assertIn("literary:record:work-1", expanded_ids)
+        default_relations = {e["relation"] for e in default["edges"]}
+        expanded_relations = {e["relation"] for e in expanded["edges"]}
+        self.assertNotIn("authored_by", default_relations)
+        self.assertIn("authored_by", expanded_relations)
 
     def test_query_empty_and_export(self):
         self.graph.rebuild(CurriculumFixture())
