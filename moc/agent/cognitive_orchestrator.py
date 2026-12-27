@@ -1,0 +1,189 @@
+"""Single deterministic orchestration boundary for Mộc's existing cognitive modules.
+
+This module composes existing engines; it does not duplicate Store scoring, create
+facts, infer semantic entailment, or claim biological consciousness.
+"""
+from __future__ import annotations
+
+from typing import Any, Mapping, Sequence
+
+from .brain import BrainEngine
+from .cognitive_core import CognitiveCore
+from .cognitive_reasoning import MocCognitiveReasoner
+from .developmental_cognition import DevelopmentalCognitionEngine
+from .human_cognition import (
+    CognitiveCycle,
+    ControlledLearner,
+    CuriosityEngine,
+    DiscourseManager,
+    MemoryModel,
+    Metacognition,
+    PerceptionEngine,
+    SelfModel,
+    SemanticUnderstanding,
+)
+
+
+class CognitiveOrchestrator:
+    """The single dispatcher for deterministic cognitive stages and graph context."""
+
+    VERSION = "moc.cognitive-orchestrator.v1"
+    MODEL_WEIGHTS = False
+    EXTERNAL_INFERENCE = False
+
+    def __init__(self, *, graph: Any, reasoner: MocCognitiveReasoner,
+                 developmental: Any, speech: Any, language_tutor: Any) -> None:
+        self.graph = graph
+        self.reasoner = reasoner
+        self.developmental = developmental
+        self.speech = speech
+        self.language_tutor = language_tutor
+
+    @staticmethod
+    def perceive(query: str) -> dict[str, Any]:
+        return PerceptionEngine.observe(query)
+
+    @staticmethod
+    def interpret(input_contract: Mapping[str, Any] | None) -> dict[str, Any]:
+        return SemanticUnderstanding.interpret(input_contract)
+
+    @staticmethod
+    def memory_snapshot(store: Any) -> dict[str, Any]:
+        return MemoryModel.snapshot(store)
+
+    @staticmethod
+    def learning_audit(store: Any) -> dict[str, Any]:
+        return ControlledLearner.audit(store)
+
+    @staticmethod
+    def discourse_plan(intent: str, semantic_frame: Mapping[str, Any],
+                       memory: Mapping[str, Any], response_style: str) -> dict[str, Any]:
+        return DiscourseManager.plan(intent, semantic_frame, memory, response_style)
+
+    @staticmethod
+    def plan(query: str, intent: str, max_evidence: int = 8) -> dict[str, Any]:
+        return CognitiveCore.plan(query, intent, max_evidence=max_evidence)
+
+    @staticmethod
+    def assess_evidence(records: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+        return CognitiveCore.assess_evidence(records)
+
+    @staticmethod
+    def explore(semantic_frame: Mapping[str, Any], evidence_state: Mapping[str, Any],
+                records: Sequence[Mapping[str, Any]],
+                source_conflicts: Mapping[str, Any] | None = None) -> dict[str, Any]:
+        return CuriosityEngine.explore(semantic_frame, evidence_state, records, source_conflicts)
+
+    @staticmethod
+    def reflect(answer: str, evidence_ids: Sequence[str],
+                records: Sequence[Mapping[str, Any]], evidence_state: Mapping[str, Any],
+                evidence_validation: Mapping[str, Any], claim_validation: Mapping[str, Any],
+                source_conflicts: Mapping[str, Any], semantic_frame: Mapping[str, Any]) -> dict[str, Any]:
+        return Metacognition.reflect(
+            answer, evidence_ids, records, evidence_state, evidence_validation,
+            claim_validation, source_conflicts, semantic_frame,
+        )
+
+    @staticmethod
+    def apply_response_policy(answer: str, reflection: Mapping[str, Any],
+                              semantic_frame: Mapping[str, Any], intent: str) -> tuple[str, str]:
+        return Metacognition.apply_response_policy(answer, reflection, semantic_frame, intent)
+
+    def developmental_cycle(self, *, query: str, intent: str,
+                            perception: Mapping[str, Any], semantic_frame: Mapping[str, Any],
+                            memory: Mapping[str, Any], records: Sequence[Mapping[str, Any]],
+                            evidence_state: Mapping[str, Any], curiosity: Mapping[str, Any],
+                            reflection: Mapping[str, Any], evidence_validation: Mapping[str, Any],
+                            claim_validation: Mapping[str, Any],
+                            source_conflicts: Mapping[str, Any]) -> dict[str, Any]:
+        return DevelopmentalCognitionEngine.run(
+            query=query, intent=intent, perception=perception, semantic_frame=semantic_frame,
+            memory=memory, records=records, evidence_state=evidence_state,
+            curiosity=curiosity, reflection=reflection,
+            evidence_validation=evidence_validation, claim_validation=claim_validation,
+            source_conflicts=source_conflicts,
+        )
+
+    def brain_state(self, *, intent: str, perception: Mapping[str, Any],
+                    semantic_frame: Mapping[str, Any], memory: Mapping[str, Any],
+                    plan: Mapping[str, Any], evidence_state: Mapping[str, Any],
+                    evidence_validation: Mapping[str, Any], claim_validation: Mapping[str, Any],
+                    source_conflicts: Mapping[str, Any], curiosity: Mapping[str, Any],
+                    reflection: Mapping[str, Any], evidence_ids: Sequence[str]) -> dict[str, Any]:
+        return BrainEngine.think(
+            intent=intent, perception=perception, semantic_frame=semantic_frame,
+            memory=memory, plan=plan, evidence_state=evidence_state,
+            evidence_validation=evidence_validation, claim_validation=claim_validation,
+            source_conflicts=source_conflicts, curiosity=curiosity, reflection=reflection,
+            evidence_ids=evidence_ids, speech_profile=self.speech.profile(),
+            language_profile=self.language_tutor.profile(),
+        )
+
+    @staticmethod
+    def cycle_trace(perception: Mapping[str, Any], semantic_frame: Mapping[str, Any],
+                    memory: Mapping[str, Any], plan: Mapping[str, Any],
+                    evidence_state: Mapping[str, Any], curiosity: Mapping[str, Any],
+                    reflection: Mapping[str, Any], answer: str) -> dict[str, Any]:
+        return CognitiveCycle.trace(
+            perception, semantic_frame, memory, plan, evidence_state,
+            curiosity, reflection, answer,
+        )
+
+    @staticmethod
+    def self_model() -> dict[str, Any]:
+        return SelfModel.describe()
+
+    def retrieve_graph(self, query: str, **kwargs: Any) -> dict[str, Any]:
+        return self.graph.retrieve_subgraph(query, **kwargs)
+
+    def expand_graph(self, seed_ids: Sequence[str], **kwargs: Any) -> dict[str, Any]:
+        return self.graph.expand_from_seed_ids(list(seed_ids), **kwargs)
+
+    def trace_paths(self, source_id: str, target_id: str, **kwargs: Any) -> dict[str, Any]:
+        return self.reasoner.trace_paths(source_id, target_id, **kwargs)
+
+    def prerequisite_plan(self, target_id: str) -> dict[str, Any]:
+        return self.reasoner.prerequisite_plan(target_id)
+
+    def graph_contradictions(self, *, include_unverified: bool = True) -> dict[str, Any]:
+        return self.reasoner.contradictions(include_unverified=include_unverified)
+
+    def graph_audit(self) -> dict[str, Any]:
+        return self.reasoner.audit()
+
+    def manifest(self) -> dict[str, Any]:
+        return {
+            "version": self.VERSION,
+            "mode": "single_deterministic_orchestrator",
+            "model_weights": self.MODEL_WEIGHTS,
+            "external_inference": self.EXTERNAL_INFERENCE,
+            "components": {
+                "input_perception": "human_cognition.PerceptionEngine",
+                "semantic_interpretation": "human_cognition.SemanticUnderstanding",
+                "episodic_memory": "human_cognition.MemoryModel",
+                "planning": "cognitive_core.CognitiveCore",
+                "retrieval_context": "cognitive_graph.MocCognitiveGraph",
+                "graph_reasoning": "cognitive_reasoning.MocCognitiveReasoner",
+                "evidence_validation": "evidence_validation",
+                "metacognition": "human_cognition.Metacognition",
+                "developmental_cycle": "developmental_cognition.DevelopmentalCognitionEngine",
+                "expression_policy": "brain.BrainEngine",
+                "learning_progress": "speech_development+language_development+curriculum",
+            },
+            "authority": {
+                "literary_content_and_ranking": "store_v1.2",
+                "educational_content": "education_knowledge_router_and_curricula",
+                "graph": "verified_context_and_explicit_relationships_only",
+                "conversation_memory": "context_only_not_evidence",
+                "semantic_entailment": "not_proven",
+            },
+            "invariants": [
+                "one_dispatch_owner",
+                "no_external_llm_or_model_weights",
+                "store_v1.2_is_unchanged_and_authoritative",
+                "graph_never_promotes_context_to_evidence",
+                "unverified_edges_are_not_traversed_by_default",
+                "learning_progress_does_not_self_approve",
+                "source_text_and_provenance_are_preserved",
+            ],
+        }
