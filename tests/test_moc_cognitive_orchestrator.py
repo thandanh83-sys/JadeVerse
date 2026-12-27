@@ -130,7 +130,6 @@ class CognitiveOrchestratorTests(unittest.TestCase):
         self.assertEqual(manifest["mode"], "single_deterministic_orchestrator")
         self.assertFalse(manifest["model_weights"])
         self.assertFalse(manifest["external_inference"])
-        self.assertEqual(manifest["authority"]["literary_content_and_ranking"], "store_v1.2")
         self.assertEqual(manifest["authority"]["literary_content_and_ranking"], "current_retrieval_adapter")
         self.assertEqual(
             manifest["components"]["deduction_and_exact_calculation"],
@@ -152,7 +151,6 @@ class CognitiveOrchestratorTests(unittest.TestCase):
         self.assertEqual(evidence["status"], "empty")
         self.assertIn("no_evidence", evidence["blockers"])
 
-    def test_graph_context_and_reasoning_are_delegated(self):
     def test_thinking_and_calculation_are_exposed_through_one_orchestrator(self):
         from moc.agent.reasoning_algorithms import Rule
 
@@ -164,7 +162,7 @@ class CognitiveOrchestratorTests(unittest.TestCase):
         self.assertEqual(result["calculations"][0]["exact"], "42")
         self.assertEqual(result["equations"][0]["exact"], "5")
 
-
+    def test_graph_context_and_reasoning_are_delegated(self):
         retrieved = self.orchestrator.retrieve_graph("đạo hàm", limit=4, max_hops=1)
         self.assertEqual(retrieved["query"], "đạo hàm")
         self.assertEqual(retrieved["kwargs"], {"limit": 4, "max_hops": 1})
