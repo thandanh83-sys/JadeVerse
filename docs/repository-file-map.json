@@ -29,9 +29,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 779,
+    "fileCount": 777,
     "directoryCount": 107,
-    "referenceEdgeCount": 2290,
+    "referenceEdgeCount": 2291,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -43,9 +43,9 @@
       "documentation": 28,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
-      "root-or-configuration": 88,
+      "root-or-configuration": 87,
       "styles": 6,
-      "tests": 133
+      "tests": 132
     },
     "filesByMocRole": {
       "application-organ": 6,
@@ -65,12 +65,12 @@
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
-      "system-configuration": 86,
+      "system-configuration": 85,
       "system-maintenance": 15,
-      "verification": 133,
+      "verification": 132,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 779
+    "filesWithMocFootprint": 777
   },
   "directories": [
     {
@@ -6840,8 +6840,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 5211,
-      "sha256": "0e11d808eb6573ac5f449f774400451be5188377b99bb0384665ccd3819c27af"
+      "bytes": 5816,
+      "sha256": "bd6e2aa3aa930c58eb95b32e746a70e592bbc941924d67e4a49e468eb461f28a"
     },
     {
       "id": "file:./docs/MOC-CONFIDENCE-AND-COGNITIVE-GATES.md",
@@ -8885,8 +8885,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 3222,
-      "sha256": "f5aa3c25daac5b392b956348d15ab65aeb49c2d67606e278e920d5fea1e060e8"
+      "bytes": 3965,
+      "sha256": "ff61d0c860d0d83e5b798b3b83ac9828ff3448e3c2286b2b9d1a281531ac8b93"
     },
     {
       "id": "file:./moc/agent/benchmark_algorithms.py",
@@ -8971,20 +8971,6 @@
       "format": "py",
       "bytes": 10432,
       "sha256": "ccd218448d39a551e9aa8277e60ecb4327bd9935f64635f4c8139f19578cf2d8"
-    },
-    {
-      "id": "file:./moc/agent/data_quality_algorithms.py",
-      "path": "./moc/agent/data_quality_algorithms.py",
-      "category": "root-or-configuration",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "system-configuration",
-        "relation": "application-packaging-or-project-governance",
-        "runtime": "configuration"
-      },
-      "format": "py",
-      "bytes": 2435,
-      "sha256": "9ee54b411cda4d4355139c38e58b5c1c502ff32f8ed23b6f7c9a156dc9a844d4"
     },
     {
       "id": "file:./moc/agent/deterministic_algorithms.py",
@@ -9081,8 +9067,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 3813,
-      "sha256": "8d39f86e0a277c687dbf606e877c7f291fe2a77003330a7d1def2d972af99880"
+      "bytes": 3866,
+      "sha256": "1b1bd3456b46d57a876aa1321a410f0a2f5b57de6c4b95a37330270ed74344d8"
     },
     {
       "id": "file:./moc/agent/evidence_validation.py",
@@ -9291,8 +9277,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 2377,
-      "sha256": "733463c21f004878198c09e50115a5f985e38a151c1338813c7fbef66df92939"
+      "bytes": 2365,
+      "sha256": "037671a011aefce86a4ecb64254e668fa618d871c806ed2296d2d680dc573362"
     },
     {
       "id": "file:./moc/agent/ranking.py",
@@ -11111,8 +11097,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 3717,
-      "sha256": "28f00f2053e41135cecc049535eb350dcb536578242ec407c816bbb02b7f3377"
+      "bytes": 1677,
+      "sha256": "b15818d4bcb29c8d573fb526a4a8d8b6702f7532d64f8b8fc1c6851d2d6f403b"
     },
     {
       "id": "file:./tests/test_moc_algorithm_foundation.py",
@@ -11253,20 +11239,6 @@
       "format": "py",
       "bytes": 5911,
       "sha256": "47aec871137badd5b8d9235b89e071ab5b52dbe9d0ba6c5ca7827a1e02c8717e"
-    },
-    {
-      "id": "file:./tests/test_moc_data_quality_algorithms.py",
-      "path": "./tests/test_moc_data_quality_algorithms.py",
-      "category": "tests",
-      "mocFootprint": {
-        "owner": "moc",
-        "role": "verification",
-        "relation": "regression-and-system-contracts",
-        "runtime": "development"
-      },
-      "format": "py",
-      "bytes": 1729,
-      "sha256": "05484cd1bae7b9ddb812ce9f24fdf82ccba535575fb88f35e0e8fc283fc47c2c"
     },
     {
       "id": "file:./tests/test_moc_deterministic_algorithms.py",
@@ -21365,6 +21337,12 @@
       "to": "file:./tests/native-workflow-toolkit.test.mjs",
       "relation": "markdown-code-path",
       "specifier": "tests/native-workflow-toolkit.test.mjs"
+    },
+    {
+      "from": "file:./docs/MOC-ALGORITHM-FOUNDATION.md",
+      "to": "file:./tests/test_moc_algorithm_families.py",
+      "relation": "markdown-code-path",
+      "specifier": "tests/test_moc_algorithm_families.py"
     },
     {
       "from": "file:./docs/MOC-ALGORITHM-FOUNDATION.md",

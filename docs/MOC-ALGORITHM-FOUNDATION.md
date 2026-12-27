@@ -2,7 +2,7 @@
 
 ## Architectural decision
 
-Build and validate a broad, reusable algorithm and capability library first. Do not promote modules into cognitive cores, wire them into the production orchestrator, or change Store v1.2 ranking until the foundation passes correctness, performance, provenance, and regression gates.
+Build and validate a broad, reusable algorithm and capability library first. Do not promote modules into cognitive cores, wire them into the production orchestrator, or connect these primitives to production answer generation until the foundation passes correctness, performance, provenance, and regression gates.
 
 Store is a data/index adapter, not the architectural boundary or owner of Mộc's capabilities. Foundation algorithms must be callable with plain Python values and must not import Store, SQLite, the local agent, or the orchestrator.
 
@@ -62,7 +62,7 @@ Store is a data/index adapter, not the architectural boundary or owner of Mộc'
 4. Performance benchmarks on representative repository corpus sizes.
 5. Independent calibration and held-out evaluation wherever statistical claims are made.
 6. Security and provenance review for source IDs, paths, duplicate source families and prompt-like text.
-7. Regression proof that Store v1.2 and the production agent behave identically while the foundation is isolated.
+7. Regression proof that the isolated foundation has no side effects on the current production agent; this is a temporary safety check, not a commitment to preserve legacy Store behavior after a separately validated migration.
 8. Capability overlap and dependency analysis to determine natural core boundaries.
 
 Only after all gates pass should stable capabilities be grouped into cognitive cores. Core design must follow measured capability boundaries, not preselected Store modules.
