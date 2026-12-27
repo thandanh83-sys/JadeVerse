@@ -64,3 +64,15 @@ A separate adaptation note maps component boundaries, typed interfaces, command 
 ## Acceptance rule
 
 A capability is not considered complete merely because a module exists. Completion requires: implementation, tests, CI success on the current main commit, contract and threat-boundary review, and a clear statement of any remaining limitation.
+
+
+## Unified cognitive dispatch — implementation update
+
+- Added `moc/agent/cognitive_orchestrator.py` as the Python cognitive dispatch boundary.
+- Routed LocalAgent perception, interpretation, memory snapshot, learning/development audits, education routing, planning, evidence assessment, curiosity, metacognition, developmental cycles, research plans, brain-state policy, graph retrieval/expansion and graph reasoning through the orchestrator.
+- Kept `DevelopmentLedger` and `DevelopmentalSystem` storage schemas separate while unifying their lifecycle interface. No historical records are merged or rewritten.
+- Added `tests/test_moc_cognitive_orchestrator.py` for authority, determinism, graph delegation, development and education dispatch.
+- Established `docs/MOC-UNIFIED-COGNITIVE-ARCHITECTURE.md` as the canonical architecture. The former model-weighted Single Intelligence document is superseded; OM-0 remains isolated research material and is not loaded by the canonical deterministic core.
+- Store v1.2 remains unchanged. Browser/PWA and Python remain separate adapters with shared contracts but no claim of one process or identical ranking engines.
+
+This update is an implementation milestone, not proof of complete knowledge coverage or semantic entailment.
