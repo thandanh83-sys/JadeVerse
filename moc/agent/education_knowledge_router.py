@@ -601,9 +601,9 @@ class EducationKnowledgeRouter:
             self._university_track(query, domain) if stage == "university" else None
         )
         ranked.sort(key=lambda item: (
+            0 if preferred_university_track and item[2].get("track") == preferred_university_track else 1,
             -item[0],
             -item[1],
-            0 if preferred_university_track and item[2].get("track") == preferred_university_track else 1,
             item[2]["id"],
         ))
         explicit_level = bool(info.get("explicit"))
