@@ -106,6 +106,12 @@ try {
         throw new Error(error.message + ' | body click diagnostics: ' + JSON.stringify({ raycastCheck, footPoint, events, detail, rendererPick }));
     });
 
+    const bodyInspector = await page.locator('#detail-meta').innerText();
+    assert.match(bodyInspector, /left_leg/);
+    assert.match(bodyInspector, /MocCognitiveGraph/);
+    assert.match(bodyInspector, /moc\\/agent\\/cognitive_graph\\.py/);
+
+
     await page.locator('#scenario-select').selectOption('analysis');
     await page.locator('#simulation-play').click();
     const simulationStart = await page.evaluate(() => ({
