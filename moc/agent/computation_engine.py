@@ -219,8 +219,7 @@ def balance_chemical_equation(equation: str) -> dict[str, Any]:
     elements = sorted(set().union(*(x.keys() for x in parsed)))
     best = None
     # Bounded exhaustive integer search; no external chemistry database is used.
-    for coeffs in itertools.product(range(1, 9), repeat=len(formulas)-1):
-        candidate = (1,) + coeffs
+    for candidate in itertools.product(range(1, 9), repeat=len(formulas)):
         if any(sum(candidate[i]*parsed[i].get(el,0)*(1 if i < len(reactants) else -1)
                    for i in range(len(formulas))) != 0 for el in elements):
             continue
