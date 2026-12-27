@@ -1646,8 +1646,8 @@
         "runtime": "presentation"
       },
       "format": "css",
-      "bytes": 11208,
-      "sha256": "1e421616c28e3a4601d8c0f0e30cbef5b3aadf5603581efa02d4aca67486e560"
+      "bytes": 11283,
+      "sha256": "ad313bc8cbfd181a3f86bcb1b5f7863204a011677addbae147c239eadc62bde1"
     },
     {
       "id": "file:./css/layouts.css",
@@ -10341,8 +10341,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 5546,
-      "sha256": "2f71d8e72dc23969d067ec1336933dcb5d136401be65a107244f15af975471b4"
+      "bytes": 6811,
+      "sha256": "f9925e44104f376f83e9bd52c348e6f81c13f6b49f26e70d4c21ab937ade587b"
     },
     {
       "id": "file:./tests/graph3d-data.test.mjs",

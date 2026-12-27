@@ -94,14 +94,15 @@ function layoutGraph(graph, mode) {
         directories.forEach((node, index) => {
             const path = node.properties.path || node.id;
             const normalizedPath = normalizePath(path);
-            const subsystem = 'subsystem:' + (normalizedPath.includes('/') ? normalizedPath.split('/')[0] : '(root)');
+            const subsystem = 'subsystem:' + (normalizedPath.includes('/') ? normalizedPath.split('/')[0] : normalizedPath || '(root)');
             const group = subsystemOrder.get(subsystem) ?? index % Math.max(1, subsystems.length);
             const angle = -Math.PI / 2 + group / Math.max(1, subsystems.length) * Math.PI * 2 + (deterministicUnit(node.id) - 0.5) * 0.85;
             node.position.copy(polarPosition(7.4 + deterministicUnit(node.id + 'r') * 1.2, angle, 1.1 + (deterministicUnit(node.id + 'y') - 0.5) * 2));
         });
         fileNodes.forEach(node => {
             const path = node.properties.path || node.id;
-            const subsystem = 'subsystem:' + String(path).split('/')[0].replace('./', '');
+            const normalizedPath = normalizePath(path);
+            const subsystem = 'subsystem:' + (normalizedPath.includes('/') ? normalizedPath.split('/')[0] : '(root)');
             const group = subsystemOrder.get(subsystem) ?? indexFallback(node.id, subsystems.length);
             const angle = -Math.PI / 2 + group / Math.max(1, subsystems.length) * Math.PI * 2 + (deterministicUnit(node.id) - 0.5) * 1.05;
             node.position.copy(polarPosition(11.5 + deterministicUnit(node.id + 'r') * 4.2, angle, 1.0 + (deterministicUnit(node.id + 'y') - 0.5) * 3.4));
