@@ -375,3 +375,6 @@ Kiểm tra sơ đồ điều phối đang chạy:
 ```powershell
 python -m moc.agent --cognitive-orchestrator-manifest
 ```
+
+
+The education router now receives the same curriculum engine instances exposed by `SpeechDevelopmentEngine.curriculum_engines()`. Speech/language practice and educational query routing therefore read the same in-memory curriculum objects instead of creating duplicate catalogues inside one LocalAgent.

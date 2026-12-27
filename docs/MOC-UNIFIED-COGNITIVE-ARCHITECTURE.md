@@ -126,3 +126,6 @@ Run the local manifest command to inspect the version, component map and authori
 ```powershell
 python -m moc.agent --cognitive-orchestrator-manifest
 ```
+
+
+Curriculum instances are shared at runtime: `SpeechDevelopmentEngine.curriculum_engines()` injects the same preschool, primary, lower-secondary, upper-secondary, university and lifelong-knowledge objects into `EducationKnowledgeRouter`. This avoids parallel in-memory copies of the same curriculum catalogues while retaining their existing module boundaries and public APIs.
