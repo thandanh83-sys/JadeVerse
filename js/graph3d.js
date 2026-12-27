@@ -93,7 +93,7 @@ function layoutGraph(graph, mode) {
         });
         directories.forEach((node, index) => {
             const path = node.properties.path || node.id;
-            const subsystem = 'subsystem:' + String(path).split('/')[0].replace('./', '');
+            const subsystem = 'subsystem:' + normalizePath(path).split('/')[0];
             const group = subsystemOrder.get(subsystem) ?? index % Math.max(1, subsystems.length);
             const angle = -Math.PI / 2 + group / Math.max(1, subsystems.length) * Math.PI * 2 + (deterministicUnit(node.id) - 0.5) * 0.85;
             node.position.copy(polarPosition(7.4 + deterministicUnit(node.id + 'r') * 1.2, angle, 1.1 + (deterministicUnit(node.id + 'y') - 0.5) * 2));
