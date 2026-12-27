@@ -8787,8 +8787,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 40054,
-      "sha256": "64787d4af66529375c17d300f62aa4d591e0d607f72e33188a1692487232c7eb"
+      "bytes": 40463,
+      "sha256": "d648ffdb5fe2e438100a5e5d862a0e94522c166f4d9a54bd3b2234d7ae91e705"
     },
     {
       "id": "file:./moc/agent/REVIEW_PROTOCOL.md",
@@ -9445,8 +9445,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 12478,
-      "sha256": "2eee7ffd6451ce47adb4ada05a10328c6e8412270798f27e022bfe0cd589d122"
+      "bytes": 15744,
+      "sha256": "c451a6c276f662a516da8e25871df5100f961a705cfbae2cb84ca01f40f49455"
     },
     {
       "id": "file:./moc/agent/tool_gateway.py",
@@ -11349,8 +11349,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 1941,
-      "sha256": "e7b048153dd2eb16858a6336a3ca179e2401eef51ff9761fc226268ef0209e88"
+      "bytes": 2406,
+      "sha256": "2e968ae112ef988aa1e3fc5b1d9c6f2a0186284740185ce10c0e086a14def269"
     },
     {
       "id": "file:./tests/test_moc_tool_gateway.py",
