@@ -2306,6 +2306,30 @@ class MocLocalAgent:
         """Answer from authored curriculum outlines through the deterministic cognitive loop."""
         units = [row for row in route.get("units", []) if isinstance(row, dict)]
         ids = [str(row.get("id") or "") for row in units if row.get("id")]
+        route_stage = str(route.get("stage") or "")
+        graph_domains = (
+            ["lifelong"] if route_stage in {"babble", "first_words", "short_phrases"}
+            else ["preschool", "lifelong"] if route_stage == "preschool"
+            else [route_stage, "lifelong"] if route_stage in {
+                "primary", "lower_secondary", "upper_secondary", "university"
+            }
+            else ["lifelong"]
+        )
+        graph_activation = self.cognitive_graph_retrieve(
+            query, limit=5, max_hops=2, domains=graph_domains,
+        )
+        cognitive_graph_trace = {
+            "version": graph_activation.get("version"),
+            "status": graph_activation.get("status"),
+            "domains": graph_domains,
+            "seed_ids": graph_activation.get("seeds", []),
+            "activated_node_ids": [
+                item.get("node_id") for item in graph_activation.get("nodes", [])
+            ],
+            "activated_edge_count": len(graph_activation.get("edges", [])),
+            "unverified_edges_included": False,
+            "role": "curriculum_attention_context_not_external_fact_verification",
+        }
         evidence_records: list[dict[str, Any]] = []
         evidence_sources: list[dict[str, Any]] = []
         source_urls: list[str] = []
@@ -2595,6 +2619,7 @@ class MocLocalAgent:
                 "selected_ids": ids,
                 "evidence_lane": "educational_curriculum",
             },
+            "cognitive_graph_activation": cognitive_graph_trace,
             "evidence_validation": evidence_validation,
             "claim_validation": claim_validation,
             "source_conflicts": source_conflicts,
@@ -2664,6 +2689,7 @@ class MocLocalAgent:
             query, result.intent, reflection.get("status", "unknown"),
             result.evidence_ids, result.turn_id,
         )
+        self.cognitive_graph.sync_latest_episode()
         return result
 
     def ask(
