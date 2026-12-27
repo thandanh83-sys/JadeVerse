@@ -28,7 +28,7 @@ const NODE_RADII = Object.freeze({
 });
 
 function normalizePath(value) {
-    return String(value || '').replace(/^\\.\\//, '').replace(/^\\//, '').replace(/\\/+$/, '');
+    return String(value || '').replace(/^\.\/|^\/+/, '').replace(/\/+$/, '');
 }
 
 function deterministicUnit(value) {
