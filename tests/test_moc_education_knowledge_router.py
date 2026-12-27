@@ -66,6 +66,32 @@ class EducationKnowledgeRouterTests(unittest.TestCase):
         self.assertTrue(any(unit["year"] == 2 for unit in route["units"]))
         self.assertTrue(any(unit["source_path"] == "moc/agent/university_curriculum.py" for unit in route["units"]))
 
+    def test_all_thirteen_university_tracks_have_explicit_routes(self):
+        cases = {
+            "Đại học ngành ngôn ngữ": "humanities_languages",
+            "Đại học ngành xã hội học": "social_sciences_psychology",
+            "Đại học ngành luật": "law_public_policy",
+            "Đại học ngành kinh tế": "business_economics",
+            "Đại học ngành thống kê": "mathematics_statistics",
+            "Đại học ngành khoa học tự nhiên": "natural_sciences",
+            "Đại học ngành AI": "computer_science_ai",
+            "Đại học ngành kỹ thuật": "engineering_technology",
+            "Đại học ngành y khoa": "health_biomedical",
+            "Đại học ngành sư phạm": "education_pedagogy",
+            "Đại học ngành nông nghiệp": "agriculture_environment",
+            "Đại học ngành nghệ thuật": "arts_media_design",
+            "Đại học ngành kiến trúc": "architecture_built_environment",
+        }
+        for query, expected_track in cases.items():
+            with self.subTest(query=query):
+                route = self.router.resolve(query)
+                self.assertIsNotNone(route)
+                self.assertEqual(route["stage"], "university")
+                self.assertTrue(route["units"])
+                self.assertTrue(any(
+                    unit.get("track") == expected_track for unit in route["units"]
+                ), route["units"])
+
     def test_explicit_subject_questions_can_use_a_domain_map(self):
         route = self.router.resolve("Giải thích đạo hàm")
         self.assertIsNotNone(route)
