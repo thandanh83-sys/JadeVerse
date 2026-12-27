@@ -136,7 +136,7 @@ def main() -> int:
     parser.add_argument("--feedback-audit", action="store_true", help="Báo cáo vòng đời feedback, không hiển thị ghi chú")
     parser.add_argument("--source-conflict-audit", action="store_true",
                         help="Quét xung đột tác giả trên toàn bộ kho văn học; chỉ báo cáo, không tự giải quyết")
-    parser.add_argument("--once", help="Xử lý một câu hỏi văn học rồi thoát")
+    parser.add_argument("--once", help="Xử lý một yêu cầu học tập hoặc văn học rồi thoát")
     parser.add_argument("--serve", action="store_true", help="Chạy API loopback cho Browser/PWA")
     parser.add_argument("--host", default="127.0.0.1", help="API chỉ hỗ trợ 127.0.0.1")
     parser.add_argument("--port", type=int, default=8765, help="Cổng loopback mặc định: 8765")
