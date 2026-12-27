@@ -17,6 +17,24 @@ class CognitiveCoreTests(unittest.TestCase):
         self.assertIn("retrieve_records", plan["operations"])
 
     def test_empty_evidence_requires_abstention(self):
+    def test_thinking_pipeline_combines_deduction_exact_math_and_evidence(self):
+        from moc.agent.reasoning_algorithms import Rule
+
+        result = CognitiveCore.think_and_calculate(
+            facts=["premise_a"],
+            rules=[Rule("derive_b", ("premise_a",), "premise_b")],
+            calculations=["(12 + 8) * 3"],
+            equations=["4*x - 2 = 14"],
+            claim_ids=["claim_supported", "claim_missing"],
+            supported_by={"claim_supported": ["source-1"]},
+        )
+        self.assertIn("premise_b", result["deduction"]["facts"])
+        self.assertEqual(result["calculations"][0]["exact"], "60")
+        self.assertEqual(result["equations"][0]["exact"], "4")
+        self.assertEqual(result["evidence_coverage"]["coverage_ratio"], 0.5)
+        self.assertFalse(result["evidence_coverage"]["semantic_entailment_verified"])
+
+
         state = CognitiveCore.assess_evidence([])
         self.assertEqual(state["status"], "empty")
         self.assertIn("no_evidence", state["blockers"])
