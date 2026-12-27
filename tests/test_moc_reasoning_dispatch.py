@@ -10,6 +10,10 @@ class ReasoningDispatchTests(unittest.TestCase):
         self.assertEqual(result["route"], "exact_arithmetic")
         self.assertEqual(result["result"]["exact"], "36")
 
+    def test_caret_power_notation_routes_to_exact_engine(self):
+        result = dispatch_computation("Tính 2^5")
+        self.assertEqual(result["result"]["exact"], "32")
+
     def test_english_arithmetic_routes_to_exact_engine(self):
         result = dispatch_computation("Calculate (1/3) + (1/6)")
         self.assertEqual(result["result"]["exact"], "1/2")
