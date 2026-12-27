@@ -8899,8 +8899,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 2650,
-      "sha256": "704ed3ffb57dfc2e39aedf3a564fe77136c1632159b0814098bbbe32714bcd8c"
+      "bytes": 2755,
+      "sha256": "2c7f7e42feb3ffc81bab471777bab406b3a7b1e64fdac128cd1db832b0e9181b"
     },
     {
       "id": "file:./moc/agent/brain.py",
@@ -9067,8 +9067,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 7329,
-      "sha256": "a56799a6d7cf7ab549663047a416e98ce7ace3398ac81f8f9e9f4c7c0b1a43ce"
+      "bytes": 7756,
+      "sha256": "7d6f9fdefc20c8b988286e34297703f93a5be64e9a903ccc753b325cd3f285ee"
     },
     {
       "id": "file:./moc/agent/evidence_validation.py",
@@ -9641,8 +9641,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 2988,
-      "sha256": "e5775e88915e6e33153b4a1b28a5fb4609133202040b0c6cf7b314737cc2073f"
+      "bytes": 3156,
+      "sha256": "dc3d95cc8ec661ce47d798a7fb59982abcddfaac583c8ab2b9fd84205f5cba31"
     },
     {
       "id": "file:./moc/agent/tool_gateway.py",
@@ -9725,8 +9725,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 3410,
-      "sha256": "2931e9110a37700f5af6ac238d80e68e6f56231f4589d2b94c9bbd2f0fd9e191"
+      "bytes": 3464,
+      "sha256": "dff6b7fdfdceb278f17ada61c289a55bb22c84e34eec29880eec5501c6db7f57"
     },
     {
       "id": "file:./moc/agent/vietnamese_writing.py",
@@ -11503,8 +11503,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 4012,
-      "sha256": "b24e69f9ac83748947df20ecf41335108fef6425fca21c3be0c350fe13d23db7"
+      "bytes": 4330,
+      "sha256": "b6a40f4ac9fcc95a72cf2ac08397fac3d3a6bdf6e5280c4b0799acda2ae047b4"
     },
     {
       "id": "file:./tests/test_moc_protected_vault.py",
