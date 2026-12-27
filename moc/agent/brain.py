@@ -61,6 +61,7 @@ class BrainEngine:
         m = cls._mapping(memory)
         pl = cls._mapping(plan)
         ev = cls._mapping(evidence_state)
+        evidence_lane = str(ev.get("evidence_lane") or "literary_evidence")
         validation = cls._mapping(evidence_validation)
         claims = cls._mapping(claim_validation)
         curious = cls._mapping(curiosity)
@@ -164,7 +165,10 @@ class BrainEngine:
                 "alphabet_letter_count": int(language.get("total_letters", 0) or 0),
             },
             "next_research_gaps": gaps,
-            "learning_state": {"language": dict(language), "speech": dict(speech), "learning_is_literary_evidence": False, "automatic_mastery": False},
+            "learning_state": {"language": dict(language), "speech": dict(speech),
+                              "evidence_lane": evidence_lane,
+                              "learning_is_literary_evidence": False,
+                              "automatic_mastery": False},
             "stages": stages,
             "safety_invariants": {
                 "conversation_is_not_literary_evidence": True,
@@ -172,7 +176,10 @@ class BrainEngine:
                 "unverified_graph_edges_are_not_evidence": True,
                 "no_automatic_source_or_graph_mutation": True,
                 "no_automatic_learning_or_code_execution": True,
-                "answer_scope_remains_literature_only": True,
+                "answer_scope_is_evidence_lane_bounded": True,
+                "answer_scope_remains_literature_only": evidence_lane != "educational_curriculum",
+                "answer_scope_remains_education_curriculum_only": evidence_lane == "educational_curriculum",
+                "educational_outline_is_not_external_fact_verification": evidence_lane != "educational_curriculum" or not bool(ev.get("external_fact_verification", False)),
                 "one_stable_personality": True,
                 "self_reference_is_moc": True,
                 "task_adaptation_does_not_create_personas": True,
