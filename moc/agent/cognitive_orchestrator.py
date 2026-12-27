@@ -267,6 +267,7 @@ class CognitiveOrchestrator:
                 "graph_reasoning": "cognitive_reasoning.MocCognitiveReasoner",
                 "evidence_validation": "evidence_validation",
                 "metacognition": "human_cognition.Metacognition",
+                "curiosity_gap_detection": "human_cognition.CuriosityEngine.assess_requested_facets",
                 "developmental_cycle": "developmental_cognition.DevelopmentalCognitionEngine",
                 "expression_policy": "brain.BrainEngine",
                 "learning_progress": "speech_development+language_development+curriculum",
