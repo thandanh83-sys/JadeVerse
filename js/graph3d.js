@@ -446,6 +446,11 @@ export class MocGraph3D {
             }
         });
         this.canvas.addEventListener('pointerup', event => {
+            this.lastPick = {
+                phase: 'pointerup-entered', mode: this.mode,
+                hasPointerDown: Boolean(down), movedSinceDown,
+                x: event.clientX, y: event.clientY
+            };
             const shouldSelect = !movedSinceDown;
             down = null;
             movedSinceDown = false;
@@ -457,15 +462,24 @@ export class MocGraph3D {
             const nodeHit = this.nodeInstances ? this.raycaster.intersectObject(this.nodeInstances, false)[0] : null;
             const bodyHits = this.mode === 'moc' ? this.raycaster.intersectObject(this.avatar, true) : [];
             const bodyHit = bodyHits.find(hit => hit.object.userData.bodyPart);
-            if (bodyHit && (!nodeHit || bodyHit.distance <= nodeHit.distance + 0.015)) {
+            this.lastPick = {
+                phase: 'pointerup-raycast', mode: this.mode, shouldSelect,
+                bodyHit: bodyHit?.object.userData.bodyPart?.name || null,
+                bodyDistance: bodyHit?.distance ?? null,
+                nodeHit: Number.isInteger(nodeHit?.instanceId) ? this.graphNodes[nodeHit.instanceId]?.id : null,
+                nodeDistance: nodeHit?.distance ?? null,
+                callbackReady: typeof this.onSelection === 'function'
+            };
+            if (shouldSelect && bodyHit && (!nodeHit || bodyHit.distance <= nodeHit.distance + 0.015)) {
                 const part = bodyHit.object.userData.bodyPart;
                 this.selected = null;
                 this.selectionGlow.visible = false;
                 this.updateSelectedLines(null);
+                this.lastPick.phase = 'body-part-selected';
                 this.onSelection({ type: 'body_part', id: 'body:' + part.name, label: part.name, summary: part.description, properties: { part: part.name } });
                 return;
             }
-            if (nodeHit && Number.isInteger(nodeHit.instanceId)) {
+            if (shouldSelect && nodeHit && Number.isInteger(nodeHit.instanceId)) {
                 this.select(this.graphNodes[nodeHit.instanceId]);
                 return;
             }
