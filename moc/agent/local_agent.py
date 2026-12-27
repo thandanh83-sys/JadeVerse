@@ -3234,36 +3234,36 @@ class MocLocalAgent:
         return self.cognition.learning_audit(self.store)
 
     def development_report(self) -> dict[str, Any]:
-        return self.development.report()
+        return self.cognition.development_snapshot()
 
     def development_learning_plan(self) -> dict[str, Any]:
-        return self.development.learning_plan()
+        return self.cognition.development_learning_plan()
 
     def review_development_milestone(
         self, milestone_id: str, decision: str, *, reviewer: str,
         note: str, evidence_refs: list[str],
     ) -> dict[str, Any]:
-        return self.development.review_milestone(
+        return self.cognition.review_development_milestone(
             milestone_id, decision, reviewer=reviewer, note=note,
             evidence_refs=evidence_refs,
         )
 
     def developmental_report(self) -> dict[str, Any]:
-        return self.developmental.audit()
+        return self.cognition.developmental_audit()
 
     def set_personality_profile(self, changes: dict[str, str], *, reviewer: str) -> dict[str, Any]:
-        return self.developmental.set_personality(changes, reviewer=reviewer)
+        return self.cognition.set_personality_profile(changes, reviewer=reviewer)
 
     def propose_learning_change(self, title: str, observation: str,
                                 tests: list[str], rollback: str) -> dict[str, Any]:
-        return self.developmental.propose_learning(title, observation, tests, rollback)
+        return self.cognition.propose_learning_change(title, observation, tests, rollback)
 
     def review_learning_change(self, proposal_id: int, decision: str, *,
                                reviewer: str, note: str) -> dict[str, Any]:
-        return self.developmental.review_learning(proposal_id, decision, reviewer=reviewer, note=note)
+        return self.cognition.review_learning_change(proposal_id, decision, reviewer=reviewer, note=note)
 
     def learning_proposals(self) -> list[dict[str, Any]]:
-        return self.developmental.learning_proposals()
+        return self.cognition.learning_proposals()
 
     def close(self) -> None:
         self.store.close()
