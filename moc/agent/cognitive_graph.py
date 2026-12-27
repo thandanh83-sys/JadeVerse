@@ -1,0 +1,335 @@
+"""Universal, provenance-aware cognitive knowledge graph for Mộc.
+
+This is a symbolic graph substrate, not a neural model or a claim of consciousness.
+It is separate from Store v1.2 and never promotes generated answers into knowledge.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import sqlite3
+from collections import Counter, deque
+from typing import Any, Callable, Iterable, Mapping
+
+
+class MocCognitiveGraph:
+    VERSION = "moc.cognitive-graph.v1"
+    VERIFIED = {"verified", "complete", "approved"}
+
+    def __init__(self, db: sqlite3.Connection):
+        self.db = db
+        self.db.row_factory = sqlite3.Row
+        self.db.executescript("""
+        CREATE TABLE IF NOT EXISTS moc_cognitive_nodes(
+          node_id TEXT PRIMARY KEY, node_type TEXT NOT NULL, label TEXT NOT NULL,
+          domain TEXT NOT NULL DEFAULT 'general', stage TEXT,
+          epistemic_status TEXT NOT NULL DEFAULT 'unknown',
+          content_json TEXT NOT NULL DEFAULT '{}',
+          provenance_json TEXT NOT NULL DEFAULT '{}',
+          source_sha256 TEXT NOT NULL DEFAULT '');
+        CREATE INDEX IF NOT EXISTS idx_moc_cognitive_nodes_type
+          ON moc_cognitive_nodes(node_type);
+        CREATE INDEX IF NOT EXISTS idx_moc_cognitive_nodes_domain
+          ON moc_cognitive_nodes(domain,stage);
+        CREATE TABLE IF NOT EXISTS moc_cognitive_edges(
+          edge_id INTEGER PRIMARY KEY AUTOINCREMENT,
+          src_id TEXT NOT NULL, dst_id TEXT NOT NULL, relation TEXT NOT NULL,
+          verification_status TEXT NOT NULL DEFAULT 'unverified',
+          provenance_json TEXT NOT NULL DEFAULT '{}', source_key TEXT NOT NULL UNIQUE);
+        CREATE INDEX IF NOT EXISTS idx_moc_cognitive_edges_src
+          ON moc_cognitive_edges(src_id,relation);
+        CREATE INDEX IF NOT EXISTS idx_moc_cognitive_edges_dst
+          ON moc_cognitive_edges(dst_id,relation);
+        CREATE TABLE IF NOT EXISTS moc_cognitive_meta(
+          key TEXT PRIMARY KEY, value TEXT NOT NULL);
+        """)
+        self.db.commit()
+
+    @staticmethod
+    def _json(value: Any) -> str:
+        return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), default=str)
+
+    @staticmethod
+    def _tokens(value: str) -> set[str]:
+        text = str(value or "").casefold().replace("đ", "d")
+        return set(re.findall(r"[a-z0-9]{2,}", text))
+
+    @staticmethod
+    def _first(item: Mapping[str, Any], *keys: str) -> str:
+        for key in keys:
+            value = item.get(key)
+            if isinstance(value, (str, int, float)) and str(value).strip():
+                return str(value).strip()
+        return ""
+
+    def rebuild(self, curriculum: Any = None) -> dict[str, Any]:
+        nodes: dict[str, tuple[str, str, str, str | None, str, dict[str, Any], dict[str, Any], str]] = {}
+        edges: dict[str, tuple[str, str, str, str, dict[str, Any]]] = {}
+
+        def add_node(nid: str, kind: str, label: str, *, domain: str = "general",
+                     stage: str | None = None, status: str = "unknown",
+                     content: Any = None, provenance: Any = None, digest: str = "") -> None:
+            if not nid or not label:
+                return
+            nodes[nid] = (kind, label, domain, stage, status,
+                          content if isinstance(content, dict) else {"value": content},
+                          provenance if isinstance(provenance, dict) else {"source": provenance},
+                          digest)
+
+        def add_edge(src: str, dst: str, relation: str, *, status: str = "unverified",
+                     provenance: Any = None) -> None:
+            if src not in nodes or dst not in nodes or src == dst:
+                return
+            props = provenance if isinstance(provenance, dict) else {"source": provenance}
+            raw = self._json([src, dst, relation, status, props])
+            key = hashlib.sha256(raw.encode("utf-8")).hexdigest()
+            edges[key] = (src, dst, relation, status, props)
+
+        add_node("brain:moc", "cognitive_root", "Mộc — mạng nhận thức", domain="system",
+                 status="verified", content={"architecture": "deterministic_symbolic_graph",
+                 "llm": False, "gpu": False, "learned_weights": False},
+                 provenance={"source": "implementation_contract"})
+
+        # Literary records remain in their own evidence lane.
+        if self._table_exists("knowledge"):
+            cols = {r["name"] for r in self.db.execute("PRAGMA table_info(knowledge)")}
+            selected = ["id", "title", "author", "body", "raw_json"]
+            selected += [c for c in ("status", "completeness", "record_kind", "sha256") if c in cols]
+            for row in self.db.execute("SELECT " + ",".join(selected) + " FROM knowledge"):
+                raw = self._object(row["raw_json"])
+                rid = str(row["id"])
+                status = str(row["status"] if "status" in row.keys() else "unknown")
+                digest = str(row["sha256"] if "sha256" in row.keys() else "")
+                add_node("literary:record:" + rid, "literary_record", str(row["title"] or rid),
+                         domain="literature", status=status,
+                         content={"record_id": rid, "author": row["author"], "body_available": bool(row["body"]),
+                                  "record_kind": row["record_kind"] if "record_kind" in row.keys() else "unknown",
+                                  "completeness": row["completeness"] if "completeness" in row.keys() else "unknown"},
+                         provenance={"lane": "literary_evidence", "raw_source": raw.get("_moc_source_path"),
+                                     "source_url": raw.get("sourceUrl") or raw.get("source_url")}, digest=digest)
+                add_edge("brain:moc", "literary:record:" + rid, "contains_literary_evidence",
+                         status="verified", provenance={"source": "knowledge_store"})
+                author = str(row["author"] or "").strip()
+                if author:
+                    aid = "literary:author:" + hashlib.sha256(author.casefold().encode()).hexdigest()[:20]
+                    add_node(aid, "author", author, domain="literature", status="unknown",
+                             provenance={"source": "knowledge.author"})
+                    add_edge("literary:record:" + rid, aid, "authored_by",
+                             status="unverified", provenance={"source": "knowledge.author"})
+                for genre in raw.get("genreIds", raw.get("genre_ids", [])) if isinstance(raw.get("genreIds", raw.get("genre_ids", [])), list) else []:
+                    gid = "literary:genre:" + str(genre)
+                    add_node(gid, "genre", str(genre), domain="literature",
+                             provenance={"source": "knowledge.raw_json"})
+                    add_edge("literary:record:" + rid, gid, "classified_as",
+                             status="unverified", provenance={"source": "knowledge.raw_json"})
+
+        # Existing verified/unverified typed graph is copied with its verification flag intact.
+        if self._table_exists("graph_nodes") and self._table_exists("graph_edges"):
+            for row in self.db.execute("SELECT node_id,node_type,display_name FROM graph_nodes"):
+                nid = "typed:" + str(row["node_type"]) + ":" + str(row["node_id"])
+                add_node(nid, "typed_" + str(row["node_type"]), str(row["display_name"]),
+                         domain="literature", provenance={"source": "typed_graph"})
+            for row in self.db.execute("SELECT src_type,src_id,dst_type,dst_id,rel_type,verified,evidence_note FROM graph_edges"):
+                src = "typed:" + str(row["src_type"]) + ":" + str(row["src_id"])
+                dst = "typed:" + str(row["dst_type"]) + ":" + str(row["dst_id"])
+                add_edge(src, dst, "literary_" + str(row["rel_type"]),
+                         status="verified" if int(row["verified"] or 0) else "unverified",
+                         provenance={"source": "typed_graph", "evidence_note": row["evidence_note"]})
+
+        # Curriculum nodes are imported through the existing deterministic curriculum APIs.
+        curriculum_counts = self._ingest_curriculum(curriculum, add_node, add_edge) if curriculum else {}
+
+        # Repository/system architecture is a distinct internal lane, never public factual evidence.
+        if self._table_exists("moc_system_graph_nodes") and self._table_exists("moc_system_graph_edges"):
+            for row in self.db.execute("SELECT node_id,node_type,label,properties_json,source_sha256 FROM moc_system_graph_nodes"):
+                nid = "system:" + str(row["node_id"])
+                add_node(nid, "system_" + str(row["node_type"]), str(row["label"]), domain="internal_system",
+                         status="unknown", content=self._object(row["properties_json"]),
+                         provenance={"lane": "internal_system", "source": "system_graph"},
+                         digest=str(row["source_sha256"] or ""))
+            for row in self.db.execute("SELECT src_id,dst_id,relation,properties_json FROM moc_system_graph_edges"):
+                add_edge("system:" + str(row["src_id"]), "system:" + str(row["dst_id"]),
+                         "system_" + str(row["relation"]), status="unverified",
+                         provenance={"lane": "internal_system", "properties": self._object(row["properties_json"])})
+
+        with self.db:
+            self.db.execute("DELETE FROM moc_cognitive_edges")
+            self.db.execute("DELETE FROM moc_cognitive_nodes")
+            self.db.executemany("""INSERT INTO moc_cognitive_nodes
+              (node_id,node_type,label,domain,stage,epistemic_status,content_json,provenance_json,source_sha256)
+              VALUES(?,?,?,?,?,?,?,?,?)""",
+              [(nid, *value[:5], self._json(value[5]), self._json(value[6]), value[7])
+               for nid, value in sorted(nodes.items())])
+            self.db.executemany("""INSERT INTO moc_cognitive_edges
+              (src_id,dst_id,relation,verification_status,provenance_json,source_key)
+              VALUES(?,?,?,?,?,?)""",
+              [(src, dst, rel, status, self._json(props), key)
+               for key, (src, dst, rel, status, props) in sorted(edges.items())])
+            meta = {"version": self.VERSION, "node_count": str(len(nodes)),
+                    "edge_count": str(len(edges)), "curriculum": self._json(curriculum_counts),
+                    "policy": "provenance_required_no_answer_to_knowledge_promotion"}
+            self.db.executemany("INSERT OR REPLACE INTO moc_cognitive_meta(key,value) VALUES(?,?)",
+                                list(meta.items()))
+        return {"version": self.VERSION, "node_count": len(nodes), "edge_count": len(edges),
+                "nodes_by_type": self._counts("node_type"), "edges_by_relation": self._counts("relation"),
+                "curriculum": curriculum_counts, "store_v12_modified": False}
+
+    def _ingest_curriculum(self, engine: Any, add_node: Callable, add_edge: Callable) -> dict[str, int]:
+        groups = [
+            ("preschool", "preschool_stages", "preschool_areas", "preschool_lessons", "stage", "area"),
+            ("primary", None, "primary_subjects", "primary_units", "grade", "subject"),
+            ("lower_secondary", None, "lower_secondary_subjects", "lower_secondary_units", "grade", "subject"),
+            ("upper_secondary", None, "upper_secondary_subjects", "upper_secondary_units", "grade", "subject"),
+            ("university", "university_years", "university_tracks", "university_units", "year", "track"),
+            ("lifelong", "lifelong_knowledge_stages", "lifelong_knowledge_domains", "lifelong_knowledge_units", "stage", "domain"),
+        ]
+        totals = Counter()
+        for key, stage_method, domain_method, unit_method, stage_field, domain_field in groups:
+            if not hasattr(engine, unit_method):
+                continue
+            stages = getattr(engine, stage_method)() if stage_method else []
+            domains = getattr(engine, domain_method)() if domain_method else []
+            units = getattr(engine, unit_method)()
+            for item in stages:
+                if not isinstance(item, Mapping): continue
+                ident = self._first(item, "id", "stage_id", "year_id", "grade_id")
+                label = self._first(item, "name", "title", "label", "id") or ident
+                if ident:
+                    add_node(f"curriculum:{key}:stage:{ident}", "learning_stage", label,
+                             domain=key, status="verified", content=dict(item),
+                             provenance={"source": f"{stage_method}()"})
+                    add_edge("brain:moc", f"curriculum:{key}:stage:{ident}", "has_learning_stage", status="verified")
+                    totals["stages"] += 1
+            for item in domains:
+                if not isinstance(item, Mapping): continue
+                ident = self._first(item, "id", "subject_id", "track_id", "area_id", "domain_id")
+                label = self._first(item, "name", "title", "label", "id") or ident
+                if ident:
+                    add_node(f"curriculum:{key}:domain:{ident}", "knowledge_domain", label,
+                             domain=key, status="verified", content=dict(item),
+                             provenance={"source": f"{domain_method}()"})
+                    add_edge("brain:moc", f"curriculum:{key}:domain:{ident}", "covers_domain", status="verified")
+                    totals["domains"] += 1
+            for item in units:
+                if not isinstance(item, Mapping): continue
+                ident = self._first(item, "id", "unit_id", "lesson_id", "code")
+                if not ident: continue
+                label = self._first(item, "title", "name", "label", "topic") or ident
+                stage = self._first(item, stage_field, stage_field + "_id", "grade", "year")
+                domain = self._first(item, domain_field, domain_field + "_id", "subject", "track", "area")
+                uid = f"curriculum:{key}:unit:{ident}"
+                add_node(uid, "learning_unit", label, domain=key, stage=stage or None,
+                         status="verified", content=dict(item),
+                         provenance={"source": f"{unit_method}()", "catalog": key})
+                add_edge("brain:moc", uid, "contains_learning_unit", status="verified")
+                if stage and f"curriculum:{key}:stage:{stage}" in {n for n in ()}:
+                    pass
+                stage_id = f"curriculum:{key}:stage:{stage}"
+                if stage and stage_id in self._known_temp_nodes(add_node):
+                    add_edge(stage_id, uid, "stage_contains_unit", status="verified")
+                domain_id = f"curriculum:{key}:domain:{domain}"
+                if domain and domain_id in self._known_temp_nodes(add_node):
+                    add_edge(domain_id, uid, "domain_contains_unit", status="verified")
+                totals["units"] += 1
+        return dict(totals)
+
+    def _known_temp_nodes(self, _add_node: Any) -> set[str]:
+        # Existence is checked by add_edge against the in-memory build registry.
+        return set()
+
+    def _table_exists(self, name: str) -> bool:
+        return self.db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (name,)).fetchone() is not None
+
+    @staticmethod
+    def _object(value: Any) -> dict[str, Any]:
+        try:
+            result = json.loads(value or "{}") if isinstance(value, str) else value
+        except (TypeError, ValueError, json.JSONDecodeError):
+            return {}
+        return result if isinstance(result, dict) else {}
+
+    def _counts(self, column: str) -> dict[str, int]:
+        if column not in {"node_type", "relation"}:
+            raise ValueError("unsupported count column")
+        table = "moc_cognitive_nodes" if column == "node_type" else "moc_cognitive_edges"
+        return {str(r[column]): int(r["n"]) for r in self.db.execute(
+            f"SELECT {column},COUNT(*) AS n FROM {table} GROUP BY {column} ORDER BY {column}")}
+
+    def summary(self) -> dict[str, Any]:
+        return {"version": self.VERSION,
+                "node_count": int(self.db.execute("SELECT COUNT(*) FROM moc_cognitive_nodes").fetchone()[0]),
+                "edge_count": int(self.db.execute("SELECT COUNT(*) FROM moc_cognitive_edges").fetchone()[0]),
+                "nodes_by_type": self._counts("node_type"), "edges_by_relation": self._counts("relation"),
+                "policy": "separate_graph_provenance_required_no_automatic_truth_promotion"}
+
+    def retrieve_subgraph(self, query: str, *, limit: int = 8, max_hops: int = 2,
+                          domains: Iterable[str] | None = None) -> dict[str, Any]:
+        terms = self._tokens(query)
+        if not terms:
+            return {"version": self.VERSION, "status": "empty_query", "seeds": [], "nodes": [], "edges": []}
+        limit = max(1, min(int(limit), 50))
+        max_hops = max(0, min(int(max_hops), 4))
+        allowed = set(domains or ())
+        scored = []
+        for row in self.db.execute("SELECT * FROM moc_cognitive_nodes"):
+            if allowed and row["domain"] not in allowed:
+                continue
+            content = self._object(row["content_json"])
+            haystack = self._tokens(row["label"] + " " + self._json(content))
+            overlap = len(terms & haystack)
+            if overlap:
+                scored.append((overlap / len(terms), overlap, row["node_id"]))
+        scored.sort(key=lambda x: (-x[0], -x[1], x[2]))
+        seeds = [x[2] for x in scored[:limit]]
+        if not seeds:
+            return {"version": self.VERSION, "status": "no_match", "seeds": [], "nodes": [], "edges": []}
+        visited = set(seeds)
+        queue = deque((seed, 0) for seed in seeds)
+        selected_edges = {}
+        while queue:
+            current, depth = queue.popleft()
+            if depth >= max_hops:
+                continue
+            for edge in self.db.execute(
+                "SELECT * FROM moc_cognitive_edges WHERE src_id=? OR dst_id=? ORDER BY relation,edge_id",
+                (current, current)):
+                other = edge["dst_id"] if edge["src_id"] == current else edge["src_id"]
+                selected_edges[edge["edge_id"]] = dict(edge)
+                if other not in visited and len(visited) < 120:
+                    visited.add(other)
+                    queue.append((other, depth + 1))
+        nodes = []
+        for nid in sorted(visited):
+            row = self.db.execute("SELECT * FROM moc_cognitive_nodes WHERE node_id=?", (nid,)).fetchone()
+            if row:
+                item = dict(row)
+                item["content"] = self._object(item.pop("content_json"))
+                item["provenance"] = self._object(item.pop("provenance_json"))
+                nodes.append(item)
+        edges = []
+        for edge in selected_edges.values():
+            edge["provenance"] = self._object(edge.pop("provenance_json"))
+            edges.append(edge)
+        return {"version": self.VERSION, "status": "matched", "seeds": seeds,
+                "nodes": nodes, "edges": sorted(edges, key=lambda x: (x["src_id"], x["relation"], x["dst_id"])),
+                "truth_policy": "retrieval_is_not_proof; inspect node provenance and epistemic_status"}
+
+    def export(self, destination: str) -> dict[str, Any]:
+        nodes = []
+        for row in self.db.execute("SELECT * FROM moc_cognitive_nodes ORDER BY domain,node_type,node_id"):
+            item = dict(row)
+            item["content"] = self._object(item.pop("content_json"))
+            item["provenance"] = self._object(item.pop("provenance_json"))
+            nodes.append(item)
+        edges = []
+        for row in self.db.execute("SELECT * FROM moc_cognitive_edges ORDER BY src_id,relation,dst_id"):
+            item = dict(row)
+            item["provenance"] = self._object(item.pop("provenance_json"))
+            edges.append(item)
+        from pathlib import Path
+        path = Path(destination)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(self._json({"version": self.VERSION, "nodes": nodes, "edges": edges}) + "\n",
+                        encoding="utf-8")
+        return {"path": str(path), "node_count": len(nodes), "edge_count": len(edges), "encoding": "UTF-8"}
