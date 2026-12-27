@@ -30,7 +30,7 @@ SUBJECTS: tuple[dict[str, Any], ...] = (
      "strands": ["bản thân", "gia đình và nhà trường", "cộng đồng", "quê hương và đất nước", "môi trường"]},
     {"id": "foreign_language_1", "name": "Ngoại ngữ 1", "grades": [1, 2, 3, 4, 5], "status": "required_with_school_language_rule",
      "strands": ["nghe", "nói", "đọc", "viết", "từ vựng và ngữ pháp giao tiếp cơ bản"],
-     "delivery_rule": "Theo Thông tư 101/2026/TT-BGDĐT: lớp chọn Tiếng Anh học bắt buộc từ lớp 1; lớp chọn ngoại ngữ khác học bắt buộc từ lớp 3, lớp 1–2 có thể học tự chọn nếu có nhu cầu và điều kiện."},
+     "delivery_rule": "Theo Thông tư 101/2026/TT-BGDĐT (hiệu lực 15/01/2027): lớp chọn Tiếng Anh học bắt buộc từ lớp 1; lớp chọn ngoại ngữ khác học bắt buộc từ lớp 3, lớp 1–2 có thể học tự chọn nếu có nhu cầu và điều kiện. Cơ sở chưa đáp ứng việc dạy Tiếng Anh từ lớp 1–2 áp dụng lộ trình chuyển tiếp riêng."},
     {"id": "natural_social_science", "name": "Tự nhiên và Xã hội", "grades": [1, 2, 3], "status": "required",
      "strands": ["con người và sức khỏe", "gia đình và trường học", "cộng đồng địa phương", "thực vật và động vật", "môi trường tự nhiên"]},
     {"id": "history_geography", "name": "Lịch sử và Địa lí", "grades": [4, 5], "status": "required",
@@ -501,18 +501,13 @@ SOURCES: tuple[dict[str, str], ...] = (
     },
     {
         "title": "Thông tư 101/2026/TT-BGDĐT – sửa đổi chương trình phổ thông",
-        "url": "https://xaydungchinhsach.chinhphu.vn/thong-tu-so-101-2026-tt-bgddt-sua-doi-bo-sung-chuong-trinh-giao-duc-pho-thong-119261207131312543.htm",
+        "url": "https://daklak.edu.vn/thong-tu-so-1012026tt-bgddt-sua-doi-bo-sung-mot-so-noi-dung-trong-chuong-trinh-giao-duc-pho-thong.html",
         "use": "Danh mục môn học tiểu học, quy định Ngoại ngữ 1 và kế hoạch giáo dục; hiệu lực 15/01/2027 theo thông tin của cơ quan giáo dục.",
     },
     {
         "title": "Thông tư 17/2025/TT-BGDĐT – điều chỉnh chương trình",
         "url": "https://baochinhphu.vn/sua-doi-mot-so-noi-dung-trong-chuong-trinh-giao-duc-pho-thong-102250916142130642.htm",
         "use": "Cập nhật nội dung Lịch sử và Địa lí liên quan đến vùng và đơn vị hành chính.",
-    },
-    {
-        "title": "Bộ chuẩn phát triển trẻ em 5 tuổi và Chương trình Giáo dục mầm non",
-        "url": "https://moet.gov.vn",
-        "use": "Định hướng liên thông và giai đoạn chuyển tiếp từ mầm non lên lớp Một; học liệu mầm non hiện có trong mô-đun preschool riêng.",
     },
 )
 
@@ -524,7 +519,7 @@ UNIT_BY_ID = {item["id"]: item for item in UNITS}
 def _normalize(value: str) -> str:
     text = unicodedata.normalize("NFC", str(value or "")).casefold().strip()
     text = re.sub(r"[.!?…,:;]+", " ", text)
-    return re.sub(r"\\s+", " ", text).strip()
+    return re.sub(r"\s+", " ", text).strip()
 
 
 class PrimaryCurriculumEngine:
