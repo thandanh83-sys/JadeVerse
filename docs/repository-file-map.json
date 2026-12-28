@@ -1278,8 +1278,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 25040,
-      "sha256": "c1051819ff697ce502ef6355034217b2483d0577ead3889beeadbd1b2226c5e9"
+      "bytes": 25092,
+      "sha256": "f003e6a0f6b43dbde2473196758440ddbe375642a820501bbd368fbc4fd4ee02"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -8811,8 +8811,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 45866,
-      "sha256": "f72c7471b4b836da1c0151a22d6b45d9b67e09cab6688a36445968dbb9012b22"
+      "bytes": 46451,
+      "sha256": "855d82d8c662a42c2ffd3621754234797a72c6323b1d1468dac25c9d22b8a4f1"
     },
     {
       "id": "file:./moc/agent/REVIEW_PROTOCOL.md",
@@ -9259,8 +9259,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 175014,
-      "sha256": "1211de33f9b0645c6360568e41f790b0be9f56d8926ee4c2e385d08c6643c9b0"
+      "bytes": 186954,
+      "sha256": "716fe480b664d32356a30652ead5aea6550ed8c48333af29edb2703e3a03c81f"
     },
     {
       "id": "file:./moc/agent/lower_secondary_curriculum.py",
@@ -11583,8 +11583,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 76412,
-      "sha256": "9439be94046d79d6c2def71c751bf799af58a12067b30f5576d915e00feaf386"
+      "bytes": 83050,
+      "sha256": "b351bcfdf9515c02e8a3f0861f606f82b97091ae6d0f1ee9551ef56aa991409a"
     },
     {
       "id": "file:./tests/test_moc_local_server.py",
