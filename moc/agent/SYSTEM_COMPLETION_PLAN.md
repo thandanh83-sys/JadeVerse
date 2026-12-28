@@ -676,3 +676,35 @@ Metrics are now aggregated according to each case's declared `evidence_mode` (`r
 - The read-only export pipeline now enumerates all 1,016 unverified Graph edges and archives endpoint/provenance details. Human semantic review and per-edge decisions remain open; keep all unverified edges excluded from factual traversal.
 - Continue stress, memory contradiction and multi-session isolation checks; the concurrent test now uses a separate SQLite connection per worker thread.
 - Do not grant Level 1/2/3 final acceptance until all gates pass on one reviewed commit.
+
+## Implementation update — 2026-12-28
+
+### Repository internal-index reconciliation
+
+- `LocalStore.ingest_repository()` now reconciles the live `internal_files` index against the canonical Git-tracked file inventory after a successful full scan. Paths removed from the tracked repository are removed from the live retrieval index; append-only historical reflection records are retained.
+- A successful empty `git ls-files` result is treated as an authoritative empty inventory. Recursive discovery is used only when Git is unavailable or the command fails, so untracked files in a valid Git checkout are not silently promoted into the repository index.
+- Indexing, stale-path pruning, and inventory-state update run under one SQLite savepoint. Unexpected failures roll the invocation back. Per-file read errors remain explicit indexed markers rather than being silently skipped.
+- A database is bound to one canonical repository root because `internal_files.path` is the unique key. A second root is rejected; use a separate SQLite database for each repository.
+- Legacy databases without root metadata are migrated conservatively: the first successful pass preserves pre-existing unscoped rows while recording the root; the next successful pass can safely prune paths absent from that root's inventory.
+- The sync result reports `stale_files_removed`, `legacy_inventory_adopted`, and a deterministic inventory SHA-256.
+- Four regression tests cover stale-file pruning, root isolation, empty Git inventories, and non-destructive legacy migration.
+
+### Verification on implementation commit
+
+- Implementation commit: `f7fe94c24ae8e8633ccd82126371fd785de41205`.
+- Mộc Local Agent workflow [52235984602](https://github.com/thandanh83-sys/JadeVerse/actions/runs/52235984602): SUCCESS. Python Mộc suite: 608 tests; defensive-skill suite: 9 tests; catalogue/data validator suite: 9 tests. JavaScript input/memory/RAG regression, Python syntax, architecture audit, full ingest, data integrity, Graph export, benchmark, paired DataHub ablation, and Nguyễn Trãi unified-retrieval smoke steps all completed successfully.
+- Same-commit Browser E2E [52235984589](https://github.com/thandanh83-sys/JadeVerse/actions/runs/52235984589), Live Browser E2E [52235984824](https://github.com/thandanh83-sys/JadeVerse/actions/runs/52235984824), Focused RAG/DataHub [52235984701](https://github.com/thandanh83-sys/JadeVerse/actions/runs/52235984701), Validate Data [52235984670](https://github.com/thandanh83-sys/JadeVerse/actions/runs/52235984670), Deploy [52235984663](https://github.com/thandanh83-sys/JadeVerse/actions/runs/52235984663), and manifest update [52235984671](https://github.com/thandanh83-sys/JadeVerse/actions/runs/52235984671) all completed successfully.
+- Full literary ingest: 363 files found, 314 read, 49 empty placeholders skipped, 944 records read/stored. Repository internal index/reflection: 786 files indexed and 786 reflected, with no unreadable files in this run.
+- Literary Graph: 1,167 nodes, 31,591 edges, 944/944 record-node coverage, zero structural violations. 1,016 edges remain unverified and were exported read-only; no edge was automatically promoted.
+- The paired 40-case DataHub diagnostic reported enabled-minus-disabled deltas: Recall@1 +0.015625, Recall@3 +0.04166667, work Recall@1 +0.07142857, work Recall@3 +0.19047619, Precision@1 +0.03125, Precision@3 +0.09375, false-positive rate −0.0703125, and mean latency −55.98016463 ms. Record Recall@1/@3 was unchanged. This remains a diagnostic fixture result, not a corpus-wide quality claim or an independently adjudicated gold benchmark.
+- Retrieval report artifact: [Mộc benchmark reports](https://github.com/thandanh83-sys/JadeVerse/actions/runs/52235984602/artifacts/18026795886). Repository reflection artifact: [reflection summary](https://github.com/thandanh83-sys/JadeVerse/actions/runs/52235984602/artifacts/18026975028).
+
+### Acceptance blockers remain open
+
+1. The 1,000-case independently human-reviewed benchmark is still unpopulated. Diagnostic fixtures do not substitute for it.
+2. All 1,016 unverified Graph edges still require independent source-backed human decisions.
+3. Feedback audit still has no real user feedback events; no live learning gain is established.
+4. Structural provenance and HMAC integrity do not prove semantic entailment. Contradictions and disputed authorship still need adjudication.
+5. The current repository index sync covers the internal code/document index; it does not destructively reconcile literary knowledge records when their source JSON files disappear. A separate, non-destructive source-record reconciliation design is still required.
+
+Do not mark final system acceptance complete until these human-evidence and source-reconciliation gates are closed on one reviewed commit.
