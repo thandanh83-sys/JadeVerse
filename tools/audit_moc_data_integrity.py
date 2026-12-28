@@ -252,15 +252,140 @@ def audit_database(db_path: str | Path, repo_root: str | Path) -> dict[str, Any]
     }
 
 
+
+def audit_source_inventory(db_path: str | Path, repo_root: str | Path) -> dict[str, Any]:
+    """Compare ingestible source-record identities with the SQLite store.
+
+    This is a read-only coverage audit. It never inserts, deletes, repairs or
+    approves records. Unsupported formats and internal manifest directories
+    are excluded using the same boundaries as LocalStore.ingest_directory().
+    """
+    root = Path(repo_root).resolve()
+    data_root = (root / "data").resolve()
+    if not data_root.is_dir():
+        raise FileNotFoundError(f"Không tìm thấy thư mục dữ liệu: {data_root}")
+
+    db = sqlite3.connect(str(db_path))
+    db.row_factory = sqlite3.Row
+    stored: set[tuple[str, str]] = set()
+    try:
+        rows = db.execute(
+            "SELECT id,raw_json FROM knowledge WHERE raw_json LIKE '%_moc_source_path%'"
+        ).fetchall()
+        for row in rows:
+            try:
+                raw = json.loads(row["raw_json"] or "{}")
+            except (TypeError, json.JSONDecodeError):
+                continue
+            if not isinstance(raw, dict):
+                continue
+            source_path = str(raw.get("_moc_source_path") or "").replace("\\\\", "/").strip()
+            source_id = str(raw.get("_moc_source_id") or "").strip()
+            repository_path = str(raw.get("_moc_repo_path") or "").replace("\\\\", "/").strip()
+            if (
+                source_path
+                and source_id
+                and repository_path == f"data/{source_path}"
+                and not Path(source_path).is_absolute()
+                and ".." not in Path(source_path).parts
+            ):
+                stored.add((source_path, source_id))
+
+        expected: set[tuple[str, str]] = set()
+        scanned_files = 0
+        skipped_internal_files = 0
+        unsupported_files = 0
+        parse_errors: list[dict[str, str]] = []
+
+        for path in sorted(item for item in data_root.rglob("*") if item.is_file()):
+            relative = path.relative_to(data_root).as_posix()
+            if (
+                relative.startswith(("ai/", "manifests/"))
+                or path.name.casefold() == "readme.md"
+            ):
+                skipped_internal_files += 1
+                continue
+            if path.name == ".gitkeep" and path.stat().st_size == 0:
+                skipped_internal_files += 1
+                continue
+            if path.suffix.lower() not in {".json", ".jsonl", ".js", ".md"}:
+                unsupported_files += 1
+                continue
+
+            try:
+                document = load_source(path)
+                items = _source_items_as_ingested(document, relative)
+                for index, item in enumerate(items, 1):
+                    if not isinstance(item, dict):
+                        raise ValueError(
+                            f"record {index} is not an object, matching ingestion's strict behavior"
+                        )
+                    source_id = str(_pick(item, "id", "slug", "key") or f"record-{index}").strip()
+                    if not source_id:
+                        source_id = f"record-{index}"
+                    expected.add((relative, source_id))
+
+                    # ingest_directory also materializes a metadata-only
+                    # collection row for explicit collection references.
+                    collection_id = str(
+                        _pick(item, "collectionId", "collection_id") or ""
+                    ).strip()
+                    collection_title = str(
+                        _pick(item, "collectionTitle", "collection_title") or ""
+                    ).strip()
+                    if collection_id and collection_title:
+                        expected.add((relative, collection_id))
+                scanned_files += 1
+            except (OSError, UnicodeError, ValueError, json.JSONDecodeError) as exc:
+                parse_errors.append({"path": relative, "error": str(exc)})
+
+    finally:
+        db.close()
+
+    missing = sorted(expected - stored)
+    stale = sorted(stored - expected)
+    return {
+        "ok": not parse_errors and not missing and not stale,
+        "read_only": True,
+        "files_scanned": scanned_files,
+        "files_skipped_internal": skipped_internal_files,
+        "unsupported_files_skipped": unsupported_files,
+        "expected_source_records": len(expected),
+        "stored_source_identities": len(stored),
+        "missing_from_store_count": len(missing),
+        "missing_from_store": [
+            {"source_path": path, "source_id": source_id}
+            for path, source_id in missing[:200]
+        ],
+        "stale_in_store_count": len(stale),
+        "stale_in_store": [
+            {"source_path": path, "source_id": source_id}
+            for path, source_id in stale[:200]
+        ],
+        "parse_error_count": len(parse_errors),
+        "parse_errors": parse_errors[:100],
+        "policy": "read-only identity coverage; no source reconstruction, record deletion or human-review promotion",
+    }
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--db", required=True, type=Path)
     parser.add_argument("--repo-root", type=Path, default=Path.cwd())
     parser.add_argument("--strict", action="store_true")
+    parser.add_argument(
+        "--source-inventory",
+        action="store_true",
+        help="also compare ingestible source-record identities with the SQLite store",
+    )
     args = parser.parse_args()
     report = audit_database(args.db, args.repo_root)
+    if args.source_inventory:
+        report["source_inventory"] = audit_source_inventory(args.db, args.repo_root)
     print(json.dumps(report, ensure_ascii=False, indent=2))
-    return 1 if args.strict and not report["ok"] else 0
+    inventory_ok = (
+        not args.source_inventory or report["source_inventory"]["ok"]
+    )
+    return 1 if args.strict and (not report["ok"] or not inventory_ok) else 0
 
 
 if __name__ == "__main__":
