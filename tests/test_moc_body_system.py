@@ -43,6 +43,16 @@ class MocRepositoryBodyTests(unittest.TestCase):
         self.assertFalse(route["execution_claim"])
         self.assertTrue(result["route_policy"]["only_declared_repository_relations"])
 
+    def test_body_navigator_refuses_to_route_through_corrupt_graph(self):
+        self.agent.store.db.execute(
+            "DELETE FROM moc_system_graph_nodes WHERE node_id='agent:local-runtime'"
+        )
+        self.agent.store.db.commit()
+        result = self.agent.body.navigate("tool_gateway.py")
+        self.assertEqual(result["status"], "graph_integrity_error")
+        self.assertFalse(result["graph_integrity"]["ok"])
+        self.assertIn("agent:local-runtime", result["graph_integrity"]["missing_required_anchors"])
+
     def test_body_search_reports_no_match_instead_of_fabricating_a_component(self):
         result = self.agent.body.navigate("qzxv739204", start_id="agent:local-runtime")
         self.assertEqual(result["status"], "no_match")
@@ -70,6 +80,15 @@ class MocRepositoryBodyTests(unittest.TestCase):
         self.assertIn(navigation["status"], {
             "routes_found", "no_route_found", "no_match", "missing_sources",
         })
+
+    def test_normal_agent_answer_keeps_body_dispatch_trace(self):
+        result = self.agent.ask("Nguyễn Trãi")
+        dispatch = result.reasoning_trace["input"]["tool_dispatch"]
+        self.assertEqual(dispatch["version"], "moc.body-dispatch.v1")
+        self.assertTrue(dispatch["registered_tool"])
+        self.assertEqual(dispatch["tool_name"], "search_literary_corpus")
+        self.assertEqual(dispatch["authorization_authority"], "ToolInvocationPolicy")
+        self.assertEqual(dispatch["gateway_result_status"], "success")
 
     def test_tool_access_remains_deny_by_default_and_gateway_bound(self):
         denied = self.agent.body.reach("shell", {"command": "anything"})
@@ -100,7 +119,7 @@ class MocRepositoryBodyTests(unittest.TestCase):
         self.assertEqual(dispatch["gateway_result_status"], "success")
         self.assertFalse(dispatch["route_is_execution_trace"])
         self.assertIn(dispatch["implementation_route_status"], {
-            "routes_found", "no_route_found", "missing_sources",
+            "routes_found", "no_route_found", "missing_sources", "graph_integrity_error",
         })
         if dispatch["implementation_route_status"] == "routes_found":
             route = dispatch["implementation_route"]
