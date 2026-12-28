@@ -1,15 +1,15 @@
-"""Validate a frozen, Mộc self-reviewed retrieval benchmark.
+"""Validate a frozen retrieval benchmark and its independent human review.
 
-The validator checks the benchmark contract and every cited source excerpt. It validates deterministic critic attestations and exact source provenance.
-Self-review is not independent ground truth.
+Mộc preflight checks schema and source provenance. It is not ground truth.
+Only an explicit, content-bound human review can pass the acceptance gate.
 """
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
-from datetime import datetime
 from collections import Counter
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -24,17 +24,77 @@ EXPECTED_DISTRIBUTION = {
     "regression_language": 50,
 }
 EXPECTED_TOTAL = 1000
-REVIEWER_ID = "moc-benchmark-critic"
-REVIEWER_VERSION = "1.0.0"
-REVIEW_CHECKS = ["schema", "source_path", "source_excerpt_hash", "source_excerpt_record_binding", "abstention_consistency", "acceptance_rule"]
+
+# These fields identify the deterministic source/structure preflight only.
+PREFLIGHTER_ID = "moc-benchmark-critic"
+PREFLIGHTER_VERSION = "1.1.0"
+PREFLIGHT_CHECKS = [
+    "schema",
+    "source_path",
+    "source_excerpt_hash",
+    "source_excerpt_record_binding",
+    "abstention_consistency",
+    "acceptance_rule",
+]
+HUMAN_REVIEW_CHECKS = [
+    "query_relevance",
+    "source_evidence",
+    "answerability",
+    "forbidden_records",
+    "acceptance_rule",
+]
+
 
 def review_payload(case: dict[str, Any]) -> dict[str, Any]:
-    return {key: case.get(key) for key in ("query_id", "query", "category", "evidence_mode", "relevant_records", "forbidden_record_ids", "expect_abstain", "acceptance", "generator")}
+    """Return the immutable benchmark payload covered by review digests."""
+    keys = (
+        "query_id",
+        "query",
+        "category",
+        "evidence_mode",
+        "relevant_records",
+        "forbidden_record_ids",
+        "expect_abstain",
+        "acceptance",
+        "generator",
+    )
+    return {key: case.get(key) for key in keys}
+
 
 def review_digest(case: dict[str, Any]) -> str:
-    encoded = json.dumps(review_payload(case), ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    """Hash the query and all labels so edits invalidate prior approvals."""
+    encoded = json.dumps(
+        review_payload(case),
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode("utf-8")
     return hashlib.sha256(encoded).hexdigest()
 
+
+def human_review_digest(case: dict[str, Any]) -> str:
+    """Bind a human review declaration to the exact benchmark payload."""
+    payload = {
+        "benchmark": review_payload(case),
+        "human_review": case.get("human_review"),
+    }
+    encoded = json.dumps(
+        payload,
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def _timestamp_has_timezone(value: Any) -> bool:
+    if not isinstance(value, str) or not value.strip():
+        return False
+    try:
+        parsed = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+    except ValueError:
+        return False
+    return parsed.tzinfo is not None and parsed.utcoffset() is not None
 
 
 def _record_contains_excerpt(document: Any, record_id: str, excerpt: str) -> bool:
@@ -53,7 +113,7 @@ def _record_contains_excerpt(document: Any, record_id: str, excerpt: str) -> boo
             return any(own_content_contains(child) for child in value)
         return isinstance(value, str) and excerpt in value
 
-    def walk(value: Any):
+    def walk(value: Any) -> bool:
         if isinstance(value, dict):
             if any(str(value.get(key) or "").strip() == record_id for key in identity_keys):
                 if own_content_contains(value, is_root=True):
@@ -65,18 +125,94 @@ def _record_contains_excerpt(document: Any, record_id: str, excerpt: str) -> boo
 
     return walk(document)
 
+
+def _validate_preflight(case: dict[str, Any], index: int, error) -> bool:
+    preflight = case.get("moc_preflight")
+    if not isinstance(preflight, dict):
+        error(index, "missing_moc_preflight", "Run Mộc's source-integrity preflight first.")
+        return False
+
+    valid = True
+    checks = (
+        (preflight.get("version") == "moc.benchmark-preflight.v1",
+         "invalid_preflight_version", "Unknown Mộc preflight version."),
+        (preflight.get("status") == "passed",
+         "preflight_not_passed", "Mộc preflight did not pass."),
+        (preflight.get("reviewer") == PREFLIGHTER_ID,
+         "invalid_preflighter", "The preflight identity is invalid."),
+        (preflight.get("reviewer_version") == PREFLIGHTER_VERSION,
+         "invalid_preflight_version", "The preflight version is invalid."),
+        (preflight.get("checks") == PREFLIGHT_CHECKS,
+         "preflight_checks_incomplete", "The required source-integrity checks are missing."),
+        (preflight.get("payload_sha256") == review_digest(case),
+         "preflight_payload_mismatch", "The benchmark payload changed after preflight."),
+        (_timestamp_has_timezone(preflight.get("preflighted_at")),
+         "invalid_preflight_timestamp", "Preflight timestamp must be ISO-8601 with timezone."),
+    )
+    for condition, code, detail in checks:
+        if not condition:
+            error(index, code, detail)
+            valid = False
+    return valid
+
+
+def _validate_human_review(case: dict[str, Any], index: int, error) -> bool:
+    human = case.get("human_review")
+    if not isinstance(human, dict):
+        error(index, "missing_human_review", "A human approval record is required.")
+        return False
+
+    valid = True
+    reviewer = str(human.get("reviewer") or "").strip()
+    generator = str(case.get("generator") or "").strip()
+    rationale = human.get("rationale")
+    checks = human.get("checks")
+
+    if human.get("decision") != "approved":
+        error(index, "human_review_not_approved", "Human review decision must be approved.")
+        valid = False
+    if not reviewer:
+        error(index, "missing_human_reviewer", "A human reviewer identity is required.")
+        valid = False
+    elif reviewer == PREFLIGHTER_ID or reviewer == generator:
+        error(index, "invalid_human_reviewer", "The preflight critic and case generator cannot approve their own labels.")
+        valid = False
+    if not _timestamp_has_timezone(human.get("reviewed_at")):
+        error(index, "invalid_human_review_timestamp", "Human reviewed_at must be ISO-8601 with an explicit timezone.")
+        valid = False
+    if not isinstance(rationale, str) or len(rationale.strip()) < 20:
+        error(index, "human_review_rationale_missing", "Human review needs a substantive rationale of at least 20 characters.")
+        valid = False
+    if checks != HUMAN_REVIEW_CHECKS:
+        error(index, "human_review_checks_incomplete", "All required human review checks must be explicitly attested.")
+        valid = False
+    if case.get("human_review_attestation_sha256") != human_review_digest(case):
+        error(index, "human_review_attestation_mismatch", "Human review does not bind to the current benchmark payload.")
+        valid = False
+    return valid
+
+
 def validate_benchmark_rows(
     rows: list[dict[str, Any]],
     repo_root: str | Path,
     expected_total: int = EXPECTED_TOTAL,
     expected_distribution: dict[str, int] | None = None,
+    *,
+    require_human_review: bool = True,
 ) -> dict[str, Any]:
+    """Validate source labels; optionally require explicit human approval.
+
+    require_human_review=False is a technical preflight only. Its success
+    must never be presented as independent ground truth or final acceptance.
+    """
     root = Path(repo_root).resolve()
-    distribution = expected_distribution or EXPECTED_DISTRIBUTION
+    distribution = EXPECTED_DISTRIBUTION if expected_distribution is None else expected_distribution
     errors: list[dict[str, Any]] = []
     query_ids: set[str] = set()
     counts: Counter[str] = Counter()
     source_checks = 0
+    human_approved_cases = 0
+    preflighted_cases = 0
 
     def error(index: int, code: str, detail: str) -> None:
         errors.append({"line": index, "code": code, "detail": detail})
@@ -85,6 +221,7 @@ def validate_benchmark_rows(
         if not isinstance(case, dict):
             error(index, "case_not_object", "Each JSONL line must be an object.")
             continue
+
         query_id = str(case.get("query_id") or "").strip()
         query = str(case.get("query") or "").strip()
         category = str(case.get("category") or "").strip()
@@ -111,43 +248,21 @@ def validate_benchmark_rows(
         if not isinstance(relevant, list):
             error(index, "invalid_relevant_records", "relevant_records must be an array.")
             relevant = []
-        if not isinstance(forbidden, list) or any(not str(x).strip() for x in forbidden):
-            error(index, "invalid_forbidden_ids", "forbidden_record_ids must be an array of non-empty IDs.")
+        if not isinstance(forbidden, list) or any(not isinstance(x, str) or not x.strip() for x in forbidden):
+            error(index, "invalid_forbidden_ids", "forbidden_record_ids must be an array of non-empty string IDs.")
             forbidden = []
+        elif len(forbidden) != len(set(forbidden)):
+            error(index, "duplicate_forbidden_ids", "forbidden_record_ids must not contain duplicates.")
+
         if abstain is True and relevant:
             error(index, "abstention_has_relevant_records", "An abstention case cannot label relevant records.")
         if abstain is False and not relevant:
             error(index, "missing_ground_truth", "A non-abstention case needs at least one relevant record.")
         if not isinstance(case.get("acceptance"), str) or not case["acceptance"].strip():
             error(index, "missing_acceptance_rule", "Each case needs an explicit acceptance rule.")
-        if case.get("review_status") != "moc_approved":
-            error(index, "ground_truth_not_reviewed", "Only Mộc-critic-approved cases are accepted.")
         generator = case.get("generator")
-        reviewer = case.get("reviewer")
         if not isinstance(generator, str) or not generator.strip():
             error(index, "missing_generator", "Each case needs a generator identity.")
-        if reviewer != REVIEWER_ID:
-            error(index, "invalid_reviewer", f"reviewer must be {REVIEWER_ID!r}.")
-        if generator and reviewer and generator == reviewer:
-            error(index, "generator_reviewer_not_separated", "Generator and critic identities must differ.")
-        if case.get("reviewer_version") != REVIEWER_VERSION:
-            error(index, "invalid_reviewer_version", f"reviewer_version must be {REVIEWER_VERSION}.")
-        if case.get("review_checks") != REVIEW_CHECKS:
-            error(index, "review_checks_incomplete", "The critic must record every required check.")
-        if case.get("review_attestation_sha256") != review_digest(case):
-            error(index, "review_attestation_mismatch", "Critic attestation does not match the case payload.")
-        if not isinstance(case.get("review_reason"), str) or not case["review_reason"].strip():
-            error(index, "missing_review_reason", "Each approved case needs a review reason.")
-        reviewed_at = case.get("reviewed_at")
-        if not isinstance(reviewed_at, str) or not reviewed_at.strip():
-            error(index, "missing_review_timestamp", "Each approved case needs reviewed_at.")
-        else:
-            try:
-                parsed_review_time = datetime.fromisoformat(reviewed_at.strip().replace("Z", "+00:00"))
-                if parsed_review_time.tzinfo is None or parsed_review_time.utcoffset() is None:
-                    error(index, "review_timestamp_missing_timezone", "reviewed_at must include an explicit timezone.")
-            except ValueError:
-                error(index, "invalid_review_timestamp", "reviewed_at must be a valid ISO-8601 timestamp.")
 
         seen_pairs: set[tuple[str, str]] = set()
         relevant_ids: set[str] = set()
@@ -199,22 +314,34 @@ def validate_benchmark_rows(
                 error(index, "source_excerpt_not_in_cited_record", f"{record_id} @ {rel_path}")
                 continue
             source_checks += 1
-        overlap = relevant_ids.intersection(str(x) for x in forbidden)
+
+        overlap = relevant_ids.intersection(forbidden)
         if overlap:
             error(index, "relevant_forbidden_overlap", ", ".join(sorted(overlap)))
 
+        if require_human_review:
+            preflight_valid = _validate_preflight(case, index, error)
+            if preflight_valid:
+                preflighted_cases += 1
+            human_valid = _validate_human_review(case, index, error)
+            if human_valid and preflight_valid:
+                human_approved_cases += 1
+
     if len(rows) != expected_total:
         errors.append({
-            "line": 0, "code": "wrong_case_count",
+            "line": 0,
+            "code": "wrong_case_count",
             "detail": f"Expected {expected_total}; found {len(rows)}.",
         })
     for category, expected in distribution.items():
         actual = counts.get(category, 0)
         if actual != expected:
             errors.append({
-                "line": 0, "code": "wrong_category_count",
+                "line": 0,
+                "code": "wrong_category_count",
                 "detail": f"{category}: expected {expected}; found {actual}.",
             })
+
     return {
         "ok": not errors,
         "case_count": len(rows),
@@ -222,11 +349,17 @@ def validate_benchmark_rows(
         "category_counts": dict(sorted(counts.items())),
         "expected_category_counts": distribution,
         "source_excerpt_checks": source_checks,
+        "preflighted_case_count": preflighted_cases,
+        "human_approved_case_count": human_approved_cases,
         "error_count": len(errors),
         "errors": errors,
-        "ground_truth_policy": "Mộc deterministic critic-reviewed labels; not independent human ground truth",
-        "reviewer": REVIEWER_ID,
-        "reviewer_version": REVIEWER_VERSION,
+        "ground_truth_policy": (
+            "independently human-approved labels with content-bound review declarations"
+            if require_human_review
+            else "Mộc source-integrity preflight only; not human ground truth"
+        ),
+        "preflight_required": require_human_review,
+        "human_review_required": require_human_review,
     }
 
 
@@ -234,6 +367,11 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--benchmark", required=True, type=Path)
     parser.add_argument("--repo-root", type=Path, default=Path.cwd())
+    parser.add_argument(
+        "--preflight-only",
+        action="store_true",
+        help="Check source integrity only; never count cases as human-approved.",
+    )
     args = parser.parse_args()
     rows: list[dict[str, Any]] = []
     try:
@@ -245,14 +383,25 @@ def main() -> int:
                     rows.append(json.loads(line))
                 except json.JSONDecodeError as exc:
                     print(json.dumps({
-                        "ok": False, "error": "invalid_jsonl",
-                        "line": line_no, "detail": str(exc),
+                        "ok": False,
+                        "error": "invalid_jsonl",
+                        "line": line_no,
+                        "detail": str(exc),
                     }, ensure_ascii=False))
                     return 2
     except OSError as exc:
-        print(json.dumps({"ok": False, "error": "benchmark_unreadable", "detail": str(exc)}))
+        print(json.dumps({
+            "ok": False,
+            "error": "benchmark_unreadable",
+            "detail": str(exc),
+        }, ensure_ascii=False))
         return 2
-    report = validate_benchmark_rows(rows, args.repo_root)
+
+    report = validate_benchmark_rows(
+        rows,
+        args.repo_root,
+        require_human_review=not args.preflight_only,
+    )
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return 0 if report["ok"] else 1
 

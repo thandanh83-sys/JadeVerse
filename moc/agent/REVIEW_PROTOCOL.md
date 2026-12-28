@@ -73,7 +73,7 @@ Không điền tên reviewer, thời gian, excerpt hash hoặc quyết định h
 
 ## 3. Xây benchmark truy xuất 1.000 case do con người duyệt
 
-Validator chuẩn: `tools/validate_moc_benchmark.py`. Validator chỉ kiểm tra hợp đồng và chứng cứ; nó không tạo nhãn.
+Validator chuẩn: `tools/validate_moc_benchmark.py`. `tools/review_moc_benchmark.py` chỉ chạy Mộc preflight về cấu trúc và provenance, không gắn trạng thái duyệt. Validator nghiệm thu mặc định đòi hỏi cả preflight hợp lệ lẫn object `human_review` có attestation khớp; `--preflight-only` chỉ là kiểm tra kỹ thuật và không được tính là ground truth.
 
 ### Phân phối bắt buộc
 
@@ -98,26 +98,27 @@ Validator chuẩn: `tools/validate_moc_benchmark.py`. Validator chỉ kiểm tra
 - `relevant_records`: từng mục có `id`, `work_id`, `path` và `source_excerpt` nguyên văn cùng `source_excerpt_sha256`.
 - `forbidden_record_ids`: danh sách ID không được trả về trong ngữ cảnh của case.
 - `acceptance`: tiêu chí đạt cụ thể, kiểm tra được.
-- `review_status`: chỉ dùng `approved` sau khi người duyệt thực sự chấp nhận.
-- `reviewer`: định danh người duyệt có trách nhiệm; không dùng placeholder trong benchmark thật.
-- `reviewed_at`: timestamp ISO-8601 có timezone tường minh (ví dụ `2026-12-26T10:00:00+07:00`); thời gian không có timezone bị từ chối.
+- `moc_preflight`: kết quả kiểm tra cấu trúc/provenance do Mộc tạo; chỉ có trạng thái `passed` hoặc `failed`, không phải phê duyệt ground truth.
+- `human_review`: object do người duyệt nhập, gồm `decision: "approved"`, `reviewer` (định danh người thật), `reviewed_at` (ISO-8601 có timezone), `rationale` và đủ 5 kiểm tra: `query_relevance`, `source_evidence`, `answerability`, `forbidden_records`, `acceptance_rule`.
+- `human_review_attestation_sha256`: hash ràng buộc phần query/labels và object `human_review`; mọi sửa đổi sau duyệt làm hash không còn hợp lệ. Hash này phát hiện thay đổi dữ liệu, không tự xác thực danh tính người duyệt.
 
 Validator xác minh đường dẫn phải nằm trong `data/`, file tồn tại trong repo, excerpt tối thiểu 12 ký tự, hash SHA-256 khớp và excerpt xuất hiện nguyên văn trong file nguồn. Mỗi cặp record/path không lặp, query ID không trùng, reviewer phải có giá trị và reviewed_at phải là timestamp ISO-8601 hợp lệ có timezone; phân phối và tổng case phải khớp chính xác.
 
 ### Cách tạo và phê duyệt
 
 1. Chọn case từ câu hỏi sử dụng thực tế hoặc thiết kế thủ công theo từng category; không lấy top result của Mộc làm nhãn.
-2. Người duyệt xác định câu trả lời đúng, relevant IDs, forbidden IDs và trường hợp phải abstain bằng cách đọc nguồn độc lập với kết quả retrieval.
-3. Chọn excerpt ngắn, đủ nhận dạng và nguyên văn từ file data nguồn; tính SHA-256 trên UTF-8 chính xác của excerpt.
-4. Ghi reviewer và thời điểm thực tế trong thông tin review kèm theo case hoặc hồ sơ duyệt. Chỉ sau đó mới đặt `review_status: approved`.
-5. Chạy validator và lưu báo cáo cùng commit SHA của corpus/benchmark.
-6. Chạy retrieval benchmark trên chính snapshot đã khóa; giữ riêng labels, raw results, metric report và phiên bản cấu hình.
-7. Không điều chỉnh weight/formula để khớp benchmark rồi dùng chính benchmark đó làm bằng chứng độc lập. Nếu điều chỉnh ranking, cần benchmark holdout mới do người khác duyệt.
+2. Chọn excerpt ngắn, đủ nhận dạng và nguyên văn từ file data nguồn; tính SHA-256 trên UTF-8 chính xác của excerpt.
+3. Chạy Mộc preflight để kiểm tra schema, đường dẫn, excerpt, hash, record binding và tính nhất quán của nhãn. Kết quả chỉ được ghi vào `moc_preflight`; tuyệt đối không coi đó là duyệt.
+4. Người duyệt độc lập đọc câu hỏi và nguồn, xác định relevant IDs, forbidden IDs, answerability và acceptance; ghi object `human_review` gồm định danh người duyệt, thời điểm thực tế, rationale và đủ năm kiểm tra bắt buộc.
+5. Tạo `human_review_attestation_sha256` bằng hàm `human_review_digest(case)` trong validator; hash chỉ ràng buộc nội dung, không thay thế xác minh danh tính hoặc review thực tế.
+6. Chạy validator mặc định (không dùng `--preflight-only`) và lưu báo cáo cùng commit SHA của corpus/benchmark. Chỉ trạng thái validator này mới đủ điều kiện cho benchmark acceptance.
+7. Chạy retrieval benchmark trên chính snapshot đã khóa; giữ riêng labels, raw results, metric report và phiên bản cấu hình.
+8. Không điều chỉnh weight/formula để khớp benchmark rồi dùng chính benchmark đó làm bằng chứng độc lập. Nếu điều chỉnh ranking, cần benchmark holdout mới do người khác duyệt.
 
 ### Diễn giải kết quả
 
 - 40-case hiện hữu chỉ là diagnostic/regression fixture; không được gọi là human-reviewed benchmark.
-- Workflow báo SUCCESS khi file 1.000 case chưa tồn tại có thể chỉ có nghĩa bước validation có điều kiện đã bỏ qua; phải đọc log xác nhận case count mới được nói benchmark đã chạy.
+- Workflow báo SUCCESS khi file 1.000 case chưa tồn tại có thể chỉ có nghĩa bước validation có điều kiện đã bỏ qua. Khi file tồn tại, Mộc preflight không được tự phê duyệt; validator strict phải xác nhận đủ human_review và attestation của cả 1.000 case.
 - Một con số Recall/Precision không có reviewed labels không chứng minh chất lượng toàn corpus.
 - Phải báo cáo riêng record-level và work-level retrieval, abstention, false positives, latency, nhóm lỗi và cỡ mẫu.
 
@@ -143,4 +144,4 @@ Chỉ đóng các hạng mục này khi có artifact kiểm tra được:
 - Retrieval: cùng một snapshot dữ liệu, cấu hình ghi rõ, không rò internal-file lane vào literary evidence; abstention và forbidden IDs được kiểm tra.
 - Regression: Python, JS, Browser E2E, Live Pages và DataHub/Pages acceptance chạy trên cùng SHA cuối.
 
-**Trạng thái hiện tại:** hàng đợi Graph xuất được 1.016/1.016 cạnh nhưng chưa có quyết định duyệt con người; benchmark 1.000 case chưa được populate/review. Vì vậy hai cổng này tiếp tục OPEN.
+**Trạng thái hiện tại:** hàng đợi Graph xuất được 1.016/1.016 cạnh nhưng chưa có quyết định duyệt con người; benchmark 1.000 case chưa được populate/review. Mộc preflight chỉ xác minh provenance; không thể thay thế việc duyệt relevance/answerability của con người. Vì vậy hai cổng này tiếp tục OPEN.
