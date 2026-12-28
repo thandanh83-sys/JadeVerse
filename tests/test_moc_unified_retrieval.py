@@ -595,6 +595,36 @@ class UnifiedRetrievalTests(unittest.TestCase):
                 self.assertEqual(hit["score"], 0.0)
                 self.assertEqual(hit["tier"], 2)
 
+    def test_datahub_metadata_snapshot_reuses_and_invalidates_by_knowledge_revision(self):
+        engine = UnifiedRetrieval(self.db, object())
+        pipeline = {"breakdowns": {}, "score_data": {"exact_scores": {}}}
+
+        engine._datahub_metadata_lane("Nguyễn Trãi", pipeline)
+        first_snapshot = engine._datahub_metadata_snapshot
+        self.assertIsNotNone(first_snapshot)
+
+        # Conversation writes must not invalidate the literary metadata snapshot.
+        self.db.execute(
+            "INSERT INTO turns(query,answer,intent,created_at) VALUES(?,?,?,?)",
+            ("hỏi tiếp", "kết quả", "follow_up", "2026-12-28"),
+        )
+        engine._datahub_metadata_lane("Nguyễn Trãi", pipeline)
+        self.assertIs(engine._datahub_metadata_snapshot, first_snapshot)
+
+        # A knowledge mutation must invalidate the snapshot and become searchable.
+        self.db.execute(
+            "INSERT INTO knowledge(id,title,author,body,text_status,raw_json) "
+            "VALUES(?,?,?,?,?,?)",
+            (
+                "work-b", "Bài thơ B", "Nguyễn Trãi", "Nội dung B", "complete",
+                json.dumps({"_moc_source_id": "work-b"}, ensure_ascii=False),
+            ),
+        )
+        self.db.commit()
+        hits = engine._datahub_metadata_lane("Nguyễn Trãi", pipeline)
+        self.assertIsNot(engine._datahub_metadata_snapshot, first_snapshot)
+        self.assertIn("work-b", {item["canonical_id"] for item in hits})
+
     def test_datahub_metadata_lane_is_enabled_by_default(self):
         class FakeIndex:
             def run_pipeline(self, query):
