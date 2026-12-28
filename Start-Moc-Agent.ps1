@@ -4,7 +4,9 @@ param(
     [string]$Database = "",
     [switch]$Serve,
     [int]$Port = 8765,
-    [string[]]$AllowedOrigin = @()
+    [string[]]$AllowedOrigin = @(),
+    [switch]$Supervise,
+    [int]$MaxRestarts = 5
 )
 
 $ErrorActionPreference = "Stop"
@@ -29,6 +31,13 @@ Write-Host "Bo chay ben duoi se dong bo toan bo tep du lieu duoc ho tro trong da
 
 Write-Host ""
 Write-Host "== Khoi dong Moc Local Agent =="
+if ($Supervise -and -not $Serve) {
+    throw "-Supervise requires -Serve."
+}
+if ($MaxRestarts -lt 0) {
+    throw "-MaxRestarts must be >= 0 (0 means unlimited restarts)."
+}
+
 if ($Serve) {
     if (-not $AllowedOrigin -or $AllowedOrigin.Count -eq 0) {
         if ($env:MOC_ALLOWED_ORIGINS) {
@@ -39,6 +48,9 @@ if ($Serve) {
         throw "Serve mode requires exact origins: use -AllowedOrigin 'https://your-pages-origin' or MOC_ALLOWED_ORIGINS."
     }
     $ServeArgs = @("--serve", "--host", "127.0.0.1", "--port", "$Port")
+    if ($Supervise) {
+        $ServeArgs += @("--supervise", "--supervisor-max-restarts", "$MaxRestarts")
+    }
     foreach ($Origin in $AllowedOrigin) {
         $ServeArgs += @("--allowed-origin", $Origin)
     }

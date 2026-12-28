@@ -48,6 +48,24 @@ CLI kiểm toán:
 python -m moc.agent --system-graph-audit --repository-root .
 ```
 
+## Giám sát Local HTTP bridge
+
+Bridge Python vẫn là tiến trình riêng với UI; muốn chạy cùng trình duyệt ở máy local, bật giám sát tường minh:
+
+```powershell
+.\Start-Moc-Agent.ps1 -Serve -Supervise -AllowedOrigin "http://127.0.0.1:8000"
+```
+
+Hoặc gọi CLI trực tiếp:
+
+```powershell
+python -m moc.agent --serve --supervise --host 127.0.0.1 --port 8765 --allowed-origin "http://127.0.0.1:8000"
+```
+
+Supervisor chỉ gọi `http://127.0.0.1:<port>/v1/health`, gửi Origin đã allow-list và chỉ công nhận schema health `moc.local-health.v1` ở trạng thái `READY`. Khi tiến trình chết hoặc health lỗi liên tiếp, nó dừng tiến trình cũ rồi khởi động lại với exponential backoff; mặc định tối đa 5 lần. Dùng `--supervisor-max-restarts 0` hoặc `-MaxRestarts 0` để không giới hạn. Ctrl+C dừng tiến trình con; tiến trình chạy nền không dùng shell và không truyền truy vấn người dùng vào log.
+
+Tùy chọn supervisor không tự bật khi chạy CLI thông thường. Bridge vẫn chỉ bind `127.0.0.1`, yêu cầu Origin cụ thể và token phiên như trước.
+
 ## Thành phần
 
 - Agent Controller: nhận một yêu cầu, phân loại ý định, lập kế hoạch truy xuất có giới hạn và gọi bộ tạo câu trả lời.

@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 784,
     "directoryCount": 107,
-    "referenceEdgeCount": 2301,
+    "referenceEdgeCount": 2302,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -8829,8 +8829,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 58985,
-      "sha256": "d50a62c1ce8ca7466e7195456463ccdef3217c369af4e09515d127531a3be646"
+      "bytes": 65009,
+      "sha256": "2a921fa92a6355c24affd9516eae332262751287f2651f9beee98a0b08945f35"
     },
     {
       "id": "file:./moc/agent/UNIFIED_RETRIEVAL_STATUS.md",
@@ -24123,6 +24123,12 @@
       "to": "file:./tools/audit_moc_data_integrity.py",
       "relation": "markdown-code-path",
       "specifier": "tools/audit_moc_data_integrity.py"
+    },
+    {
+      "from": "file:./moc/agent/SYSTEM_COMPLETION_PLAN.md",
+      "to": "file:./tools/review_moc_benchmark.py",
+      "relation": "markdown-code-path",
+      "specifier": "tools/review_moc_benchmark.py"
     },
     {
       "from": "file:./moc/agent/SYSTEM_COMPLETION_PLAN.md",
