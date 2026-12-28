@@ -7,11 +7,13 @@ within the lifetime of one runtime process.
 from __future__ import annotations
 
 import hashlib
+import math
 import heapq
 import json
 import hmac
 import secrets
 import time
+import threading
 import unicodedata
 import re
 from dataclasses import dataclass
@@ -132,6 +134,7 @@ class OutputAttestor:
         self._ttl = ttl_seconds
         self._used_nonces: set[str] = set()
         self._used_nonce_expirations: list[tuple[float, str]] = []
+        self._nonce_lock = threading.Lock()
 
     def _prune_used_nonces(self, now: float) -> None:
         """Discard replay markers after their matching attestations expire."""
@@ -197,6 +200,44 @@ class OutputAttestor:
                evidence_ids: tuple[str, ...] | list[str] = (),
                evidence_sources: list[dict[str, object]] | tuple[dict[str, object], ...] = (),
                claim_evidence_contract: dict[str, object] | None = None) -> bool:
+        with self._nonce_lock:
+            return self._verify_locked(
+                answer, request_id, attestation, evidence_ids,
+                evidence_sources, claim_evidence_contract,
+            )
+
+    def _verify_locked(
+        self,
+        answer: str,
+        request_id: str,
+        attestation: Attestation,
+        evidence_ids: tuple[str, ...] | list[str] = (),
+        evidence_sources: list[dict[str, object]] | tuple[dict[str, object], ...] = (),
+        claim_evidence_contract: dict[str, object] | None = None,
+    ) -> bool:
+        if not isinstance(attestation, Attestation):
+            return False
+        if not isinstance(request_id, str) or not request_id:
+            return False
+        if attestation.request_id != request_id:
+            return False
+        if (
+            not isinstance(attestation.nonce, str)
+            or not attestation.nonce
+            or not isinstance(attestation.code, str)
+            or not isinstance(attestation.digest, str)
+            or not isinstance(attestation.context_digest, str)
+            or not isinstance(attestation.issued_at, (int, float))
+            or isinstance(attestation.issued_at, bool)
+            or not math.isfinite(float(attestation.issued_at))
+        ):
+            return False
+        try:
+            code_prefix, supplied = attestation.code.rsplit(".", 1)
+        except ValueError:
+            return False
+        if code_prefix != f"MOC-{attestation.nonce}" or not supplied:
+            return False
         now = time.time()
         self._prune_used_nonces(now)
         if attestation.nonce in self._used_nonces:
@@ -216,7 +257,6 @@ class OutputAttestor:
             f"{attestation.issued_at:.6f}\n{digest}\n{context_digest}"
         ).encode("utf-8")
         expected = hmac.new(self._key, message, hashlib.sha256).hexdigest()
-        supplied = attestation.code.rsplit(".", 1)[-1]
         if not hmac.compare_digest(expected, supplied):
             return False
         self._used_nonces.add(attestation.nonce)
