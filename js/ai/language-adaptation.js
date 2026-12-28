@@ -234,18 +234,27 @@ function collapseWordElongation(rawWord) {
     return { collapsed, elongated };
 }
 
+function createTokenBoundaryRegex(token, flags = 'u') {
+    const escaped = Array.from(String(token), character =>
+        '\\^$.*+?()[]{}|'.includes(character) ? '\\' + character : character
+    ).join('');
+    return new RegExp(
+        '(^|[^\\p{L}\\p{M}\\p{N}_])' + escaped + '(?=$|[^\\p{L}\\p{M}\\p{N}_])',
+        flags
+    );
+}
+
 function replaceWithBoundaries(text, token, replacement) {
-    const escaped = token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    return text.replace(new RegExp(`(^|\\s)${escaped}(?=\\s|$)`, 'g'), `$1${replacement}`);
+    return String(text ?? '').replace(
+        createTokenBoundaryRegex(token, 'gu'),
+        (_match, prefix) => prefix + replacement
+    );
 }
 
 function hasAnyWord(text, list) {
-    return list.some(item => {
-        const escaped = item.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        return new RegExp(`(?:^|\\s)${escaped}(?=\\s|$)`).test(text);
-    });
+    const value = String(text ?? '');
+    return list.some(item => createTokenBoundaryRegex(item).test(value));
 }
-
 function hasEquationContext(text) {
     const value = String(text ?? '');
     return /(?:\b[A-Za-z]\s*=\s*[A-Za-z0-9(]|\b[A-Za-z]\s*[*/^]\s*[A-Za-z0-9])/u.test(value);
@@ -454,7 +463,7 @@ export const AbbreviationDictionary = {
             if (abbr === 'hok' && (/\bvan\s+hok\b/.test(out) || /(?:^|[\s\p{P}])văn\s+họk(?=$|[\s\p{P}])/iu.test(options.rawText || '') || /\bvan\s+hok\b/.test(rawLower))) {
                 continue;
             }
-            const regex = new RegExp(`(?:^|\\s)${abbr}(?=\\s|$)`);
+            const regex = createTokenBoundaryRegex(abbr);
             if (regex.test(out)) {
                 out = replaceWithBoundaries(out, abbr, expanded);
                 detected.push({ abbr, expanded, mode: 'standard' });

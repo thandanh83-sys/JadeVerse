@@ -471,6 +471,30 @@ test('Bảng chấm điểm 100 điểm cho Lớp hiểu ngôn ngữ & thích �
 });
 
 
+test('AbbreviationDictionary respects Unicode token boundaries and punctuation', () => {
+    const result = AbbreviationDictionary.expand('khác, không; kh, ko?');
+    assert.equal(result.text, 'khác, không; khong, khong?');
+    assert.deepEqual(
+        result.detected
+            .filter(({ abbr }) => ['ko', 'kh'].includes(abbr))
+            .map(({ abbr }) => abbr),
+        ['ko', 'kh']
+    );
+
+    const decomposed = 'kha\u0301c';
+    assert.equal(
+        AbbreviationDictionary.expand(decomposed + ', ko.').text,
+        decomposed + ', khong.'
+    );
+
+    // Punctuation-adjacent non-literary cues must protect "tk" from being
+    // expanded as the literary abbreviation for "Truyện Kiều".
+    assert.equal(
+        AbbreviationDictionary.expand('tk tai khoan, dang nhap').text,
+        'tk tai khoan, dang nhap'
+    );
+});
+
 test('stripHtml is the shared canonical plain-text cleaner', () => {
     assert.equal(stripHtml('<script>bad()</script><style>.x{}</style><p>A &amp; B&nbsp; C</p>'), 'A & B C');
     assert.equal(stripHtml('<p>abcdef</p>', 3), 'abc');
