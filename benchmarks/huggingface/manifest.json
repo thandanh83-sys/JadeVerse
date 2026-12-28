@@ -1,0 +1,80 @@
+{
+  "schema_version": "moc.huggingface-benchmark-manifest.v1",
+  "suite": "Mộc / JadeVerse",
+  "visibility": "Private HF mirrors; GitHub contains adapters and pinned metadata only",
+  "retrieval_adapters": {
+    "vifactcheck": {
+      "repository": "tranthaihoa/vifactcheck",
+      "revision": "2df623632299a3459ad95feeff9ac67d7205a42a",
+      "split": "default/test",
+      "license": "MIT",
+      "url": "https://huggingface.co/datasets/tranthaihoa/vifactcheck",
+      "adapter": "vifactcheck",
+      "purpose": "claim to originating article retrieval; not claim truth classification"
+    },
+    "fastvilr": {
+      "repository": "noname002/taidng-UIT-ViQuAD2.0",
+      "revision": "a1111c64264d2561fbd67293ad6db9d6f335c10a",
+      "splits": [
+        "corpus/test",
+        "queries/test",
+        "qrels/test"
+      ],
+      "license": "Apache-2.0",
+      "url": "https://huggingface.co/datasets/noname002/taidng-UIT-ViQuAD2.0",
+      "adapter": "fastvilr",
+      "purpose": "document retrieval scored from qrels"
+    },
+    "ragbench_hotpotqa": {
+      "repository": "galileo-ai/ragbench",
+      "revision": "97808f3e5fd16ede40bbff6c2949af8139b2eb7b",
+      "split": "hotpotqa/test",
+      "license": "CC-BY-4.0",
+      "url": "https://huggingface.co/datasets/galileo-ai/ragbench",
+      "adapter": "ragbench-hotpotqa",
+      "purpose": "supporting-document retrieval from annotated sentence keys"
+    },
+    "hotpotqa": {
+      "repository": "hotpotqa/hotpot_qa",
+      "revision": "1908d6afbbead072334abe2965f91bd2709910ab",
+      "split": "distractor/validation",
+      "license": "CC-BY-SA-4.0",
+      "url": "https://huggingface.co/datasets/hotpotqa/hotpot_qa",
+      "adapter": "hotpotqa",
+      "purpose": "multi-hop supporting-document retrieval; validation selected because public test has no gold supporting-fact labels"
+    }
+  },
+  "private_mirrors": {
+    "index": "https://huggingface.co/datasets/dhains/moc-benchmark-suite",
+    "repositories": [
+      "dhains/moc-bench-vifactcheck",
+      "dhains/moc-bench-fastvilr-uit-viquad",
+      "dhains/moc-bench-ragtruth",
+      "dhains/moc-bench-ragbench",
+      "dhains/moc-bench-memorybench",
+      "dhains/moc-bench-hotpotqa",
+      "dhains/moc-bench-scifact",
+      "dhains/moc-bench-scifact-qrels",
+      "dhains/moc-bench-gsm8k",
+      "dhains/moc-bench-mmlu-pro",
+      "dhains/moc-bench-ifstruct"
+    ]
+  },
+  "deferred": {
+    "RAGTruth": "Requires a response-generation/hallucination-span evaluation adapter; not scored as retrieval.",
+    "MemoryBench": "Requires a dedicated episodic, cross-session and temporal-memory adapter.",
+    "SciFact": "The suite currently lacks a verified qrels test artifact; do not calculate ranking metrics without it.",
+    "GSM8K": "Open-ended arithmetic word-problem solving is not the same as the explicit deterministic computation route.",
+    "MMLU-Pro": "Broad answer-generation/model-knowledge benchmark, not a pure retrieval metric.",
+    "IFStruct": "Structured generation compliance is outside the existing retrieval evaluator."
+  },
+  "policy": {
+    "datahub": "mandatory_on",
+    "production_data_write": false,
+    "evaluation_storage": "temporary SQLite, one database per adapter",
+    "training": false,
+    "external_ai_inference": false,
+    "ranking_formula_changes": false,
+    "acceptance": "Capped CI sample is diagnostic only; the separately reviewed 1,000-case acceptance benchmark remains governed by moc/agent/REVIEW_PROTOCOL.md."
+  }
+}
