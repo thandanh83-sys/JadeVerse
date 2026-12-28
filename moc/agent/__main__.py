@@ -251,45 +251,15 @@ def main() -> int:
             from .server import serve_local_agent
             serve_local_agent(agent, host=args.host, port=args.port, allowed_origins=args.allowed_origin)
             return 0
-        explicit_action = (
-            args.ingest or args.ingest_all or args.ingest_repository or args.reflect_repository or args.body_sync or args.stats
-            or args.evaluate_retrieval or args.evaluate_datahub_ablation
-            or args.preschool_profile or args.preschool_stages or args.preschool_areas
-            or args.preschool_lessons or args.preschool_lesson or args.preschool_check
-            or args.primary_profile or args.primary_grades or args.primary_subjects
-            or args.primary_units or args.primary_unit or args.primary_check
-            or args.lower_secondary_profile or args.lower_secondary_grades
-            or args.lower_secondary_subjects or args.lower_secondary_units
-            or args.lower_secondary_unit or args.lower_secondary_check
-            or args.upper_secondary_profile or args.upper_secondary_grades
-            or args.upper_secondary_subjects or args.upper_secondary_units
-            or args.upper_secondary_unit or args.upper_secondary_plan
-            or args.university_profile or args.university_years or args.university_tracks
-            or args.university_units or args.university_unit or args.university_learning_path
-            or args.lifelong_knowledge_profile or args.lifelong_knowledge_stages
-            or args.lifelong_knowledge_domains or args.lifelong_knowledge_units
-            or args.lifelong_knowledge_unit or args.lifelong_knowledge_path
-            or args.self_model or args.vietnamese_writing_profile
-            or args.vietnamese_writing_review is not None or args.vietnamese_writing_prepare is not None
-            or args.vietnamese_writing_lessons or args.vietnamese_writing_lesson
-            or args.memory_audit or args.learning_audit
-            or args.growth_report or args.growth_plan or args.growth_review
-            or args.graph_rebuild or args.graph_summary or args.graph_audit
-            or args.graph_export_nodes is not None or args.graph_export_edges is not None
-            or args.graph_export_unverified is not None
-            or args.system_graph_rebuild or args.system_graph_summary
-            or args.system_graph_route is not None
-            or args.system_graph_export is not None
-            or args.system_graph_export_nodes is not None
-            or args.system_graph_export_edges is not None
-            or args.cognitive_orchestrator_manifest
-            or args.cognitive_graph_rebuild or args.cognitive_graph_summary
-            or args.cognitive_graph_export is not None or args.cognitive_graph_query is not None
-            or args.cognitive_graph_audit or args.cognitive_graph_path is not None
-            or args.cognitive_graph_prerequisites is not None
-            or args.cognitive_graph_contradictions
-            or args.feedback_audit
-            or args.source_conflict_audit or args.serve
+        configuration_only_destinations = {
+            "db", "corpus", "data_root", "repository_root",
+            "host", "port", "allowed_origin",
+        }
+        explicit_action = any(
+            getattr(args, action.dest, action.default) != action.default
+            for action in parser._actions
+            if action.dest != "help"
+            and action.dest not in configuration_only_destinations
         )
         if not explicit_action and Path(args.data_root).is_dir():
             print("Mộc đang đồng bộ toàn bộ tệp dữ liệu văn học...")
@@ -613,31 +583,13 @@ def main() -> int:
             print(json.dumps(agent.store.feedback_audit_report(), ensure_ascii=False, indent=2))
         if args.source_conflict_audit:
             print(json.dumps(agent.store.source_conflict_audit_report(), ensure_ascii=False, indent=2))
-        if (args.cognitive_orchestrator_manifest or args.reflect_repository or args.graph_rebuild or args.graph_summary or args.graph_audit
-                or args.graph_export_nodes is not None or args.graph_export_edges is not None
-                or args.graph_export_unverified is not None
-                or args.system_graph_rebuild or args.system_graph_summary or args.system_graph_audit
-                or args.system_graph_export is not None
-                or args.system_graph_export_nodes is not None
-                or args.system_graph_export_edges is not None
-                or args.feedback_audit or args.source_conflict_audit
-                or args.preschool_profile or args.preschool_stages or args.preschool_areas
-                or args.preschool_lessons or args.preschool_lesson or args.preschool_check
-                or args.primary_profile or args.primary_grades or args.primary_subjects
-                or args.primary_units or args.primary_unit or args.primary_check
-                or args.lower_secondary_profile or args.lower_secondary_grades
-                or args.lower_secondary_subjects or args.lower_secondary_units
-                or args.lower_secondary_unit or args.lower_secondary_check
-                or args.upper_secondary_profile or args.upper_secondary_grades
-                or args.upper_secondary_subjects or args.upper_secondary_units
-                or args.upper_secondary_unit or args.upper_secondary_plan
-                or args.university_profile or args.university_years or args.university_tracks
-                or args.university_units or args.university_unit or args.university_learning_path
-                or args.lifelong_knowledge_profile or args.lifelong_knowledge_stages
-                or args.lifelong_knowledge_domains or args.lifelong_knowledge_units
-                or args.lifelong_knowledge_unit or args.lifelong_knowledge_path
-                or args.self_model or args.memory_audit or args.learning_audit
-                or args.growth_report or args.growth_plan or args.growth_review):
+        query_or_benchmark_action = (
+            args.once is not None
+            or args.unified_search is not None
+            or args.evaluate_retrieval
+            or args.evaluate_datahub_ablation
+        )
+        if explicit_action and not query_or_benchmark_action:
             return 0
         if args.evaluate_datahub_ablation:
             from .evaluation import evaluate_retrieval
@@ -780,7 +732,7 @@ def main() -> int:
         if args.once is not None:
             print(json.dumps(agent.ask(args.once).to_public_dict(), ensure_ascii=False, indent=2))
             return 0
-        if not args.ingest and not args.ingest_all and not args.ingest_repository and not args.body_sync and not args.stats and not args.self_model and not args.vietnamese_writing_profile and args.vietnamese_writing_review is None and args.vietnamese_writing_prepare is None and not args.vietnamese_writing_lessons and not args.vietnamese_writing_lesson and not args.memory_audit and not args.learning_audit and not args.growth_report and not args.growth_plan and not args.growth_review and not args.graph_rebuild and not args.graph_summary and not args.graph_audit and args.graph_export_nodes is None and args.graph_export_edges is None and args.graph_export_unverified is None:
+        if not explicit_action:
             print("Mộc Local Agent — nhập câu hỏi; /exit để thoát.")
             for line in sys.stdin:
                 query = line.strip()

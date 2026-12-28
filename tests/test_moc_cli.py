@@ -32,7 +32,20 @@ class MocAuditCliTests(unittest.TestCase):
             )
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertNotIn("Mộc Local Agent — nhập câu hỏi", result.stdout)
+        self.assertNotIn("Mộc đang đồng bộ toàn bộ tệp dữ liệu văn học", result.stdout)
+        self.assertNotIn("Mộc đang đọc mã nguồn và tài liệu", result.stdout)
         return result, json.loads(result.stdout)
+
+    def test_read_only_profiles_and_learning_catalogues_are_non_interactive(self):
+        for flag in (
+            "--body-profile",
+            "--vietnamese-writing-lessons",
+            "--cognitive-graph-summary",
+        ):
+            with self.subTest(flag=flag):
+                result, report = self._run_audit(flag)
+                self.assertIsInstance(report, dict)
+                self.assertNotIn("Mộc Local Agent — nhập câu hỏi", result.stdout)
 
     def test_cognitive_orchestrator_manifest_is_machine_readable(self):
         result, report = self._run_audit("--cognitive-orchestrator-manifest")
