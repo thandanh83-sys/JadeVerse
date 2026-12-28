@@ -114,6 +114,8 @@ def main() -> int:
                         help="Dựng đồ thị toàn hệ thống từ repository-file-map, system-map và capability catalog; tách khỏi Store văn học")
     parser.add_argument("--system-graph-summary", action="store_true",
                         help="Thống kê toàn bộ cấu trúc cơ thể repository của Mộc")
+    parser.add_argument("--system-graph-audit", action="store_true",
+                        help="Đối chiếu file map với Git, file thật, SHA-256 và tính toàn vẹn cạnh")
     parser.add_argument("--system-graph-route", metavar="QUERY",
                         help="Tìm thành phần liên quan và lập đường đi từ runtime Mộc")
     parser.add_argument("--system-graph-start", default="agent:local-runtime",
@@ -555,6 +557,12 @@ def main() -> int:
                              ensure_ascii=False, indent=2))
         if args.system_graph_summary:
             print(json.dumps(agent.system_graph_summary(), ensure_ascii=False, indent=2))
+        if args.system_graph_audit:
+            print(json.dumps({
+                "coverage": agent.system_graph.audit_repository_coverage(args.repository_root),
+                "graph": agent.system_graph.integrity_report(),
+                "body_state": agent.body_report()["state"],
+            }, ensure_ascii=False, indent=2))
         if args.system_graph_route is not None:
             print(json.dumps(agent.system_graph_route(
                 args.system_graph_route,
@@ -604,7 +612,7 @@ def main() -> int:
         if (args.cognitive_orchestrator_manifest or args.reflect_repository or args.graph_rebuild or args.graph_summary or args.graph_audit
                 or args.graph_export_nodes is not None or args.graph_export_edges is not None
                 or args.graph_export_unverified is not None
-                or args.system_graph_rebuild or args.system_graph_summary
+                or args.system_graph_rebuild or args.system_graph_summary or args.system_graph_audit
                 or args.system_graph_export is not None
                 or args.system_graph_export_nodes is not None
                 or args.system_graph_export_edges is not None
