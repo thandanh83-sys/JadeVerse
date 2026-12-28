@@ -29,23 +29,23 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 789,
-    "directoryCount": 108,
-    "referenceEdgeCount": 2304,
+    "fileCount": 793,
+    "directoryCount": 110,
+    "referenceEdgeCount": 2305,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
       "application-code": 109,
       "assets": 12,
       "automation": 13,
-      "build-and-validation-tools": 15,
+      "build-and-validation-tools": 16,
       "data": 363,
       "documentation": 28,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
-      "root-or-configuration": 94,
+      "root-or-configuration": 96,
       "styles": 6,
-      "tests": 137
+      "tests": 138
     },
     "filesByMocRole": {
       "application-organ": 6,
@@ -65,12 +65,12 @@
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
-      "system-configuration": 92,
-      "system-maintenance": 15,
-      "verification": 137,
+      "system-configuration": 94,
+      "system-maintenance": 16,
+      "verification": 138,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 789
+    "filesWithMocFootprint": 793
   },
   "directories": [
     {
@@ -121,6 +121,26 @@
         "role": "experience-surface",
         "relation": "presentation-and-brand-surface",
         "runtime": "presentation"
+      }
+    },
+    {
+      "id": "dir:./benchmarks",
+      "path": "./benchmarks/",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      }
+    },
+    {
+      "id": "dir:./benchmarks/huggingface",
+      "path": "./benchmarks/huggingface/",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
       }
     },
     {
@@ -1278,8 +1298,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 25728,
-      "sha256": "9470ac469ed633b4fd5d07f17100e81c01b0bf9ad30ad9a67e302f46032a7801"
+      "bytes": 27059,
+      "sha256": "452c9b541cb5802c3d604c5f433859221f53ff662cbf3ecf840471771ec0bef8"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -1616,6 +1636,34 @@
       "format": "png",
       "bytes": 23877,
       "sha256": "3fcd5cb6d514b92f861c089a7a22013fb5d92500e20f95f91de2c7c093a5cfe9"
+    },
+    {
+      "id": "file:./benchmarks/huggingface/README.md",
+      "path": "./benchmarks/huggingface/README.md",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "md",
+      "bytes": 2954,
+      "sha256": "8d8e7e12770a71fa09df12c37f2ddd936911273fc99591a29b2ae6241b65aef4"
+    },
+    {
+      "id": "file:./benchmarks/huggingface/manifest.json",
+      "path": "./benchmarks/huggingface/manifest.json",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "json",
+      "bytes": 3472,
+      "sha256": "54a2900035bd34defa9c49fe09d16ad3f905aba462069e1f5a829e04fcd90d7c"
     },
     {
       "id": "file:./css/base.css",
@@ -11517,6 +11565,20 @@
       "sha256": "072187862f49b22f09c08786b40f30c89354362168e828b00a58a529e0502209"
     },
     {
+      "id": "file:./tests/test_moc_hf_benchmark_runner.py",
+      "path": "./tests/test_moc_hf_benchmark_runner.py",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 4046,
+      "sha256": "649e84ac413e8baaf606bbaa24f06ab2ed80e0d8882852b673ddf4a0e84236d4"
+    },
+    {
       "id": "file:./tests/test_moc_human_cognition.py",
       "path": "./tests/test_moc_human_cognition.py",
       "category": "tests",
@@ -12103,6 +12165,20 @@
       "format": "py",
       "bytes": 4287,
       "sha256": "66a5c29f9f7db6cab38f9311ed18e420b0785ae890da9200ad26701901d7ab87"
+    },
+    {
+      "id": "file:./tools/run_moc_hf_benchmarks.py",
+      "path": "./tools/run_moc_hf_benchmarks.py",
+      "category": "build-and-validation-tools",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-maintenance",
+        "relation": "build-audit-and-integrity-tools",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 18110,
+      "sha256": "2d79d99ff79d6e68e79195f625ba85be3afdf1fae4230a2b7963e80aea54e0ec"
     },
     {
       "id": "file:./tools/split_authors.py",
@@ -12893,6 +12969,12 @@
       "to": "file:./tools/review_moc_benchmark.py",
       "relation": "workflow-path-literal",
       "specifier": "tools/review_moc_benchmark.py"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "file:./tools/run_moc_hf_benchmarks.py",
+      "relation": "workflow-path-literal",
+      "specifier": "tools/run_moc_hf_benchmarks.py"
     },
     {
       "from": "file:./.github/workflows/moc-local-agent.yml",
