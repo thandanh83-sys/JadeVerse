@@ -58,6 +58,17 @@ jobs:
         run: |
           python tools/build_repository_map.py
           python tools/build_data_map.py
+      - name: Audit exact repository-body coverage before agent tests
+        run: |
+          python - <<'PY'
+          import json
+          import sqlite3
+          from moc.agent.system_graph import MocSystemGraph
+          graph = MocSystemGraph(sqlite3.connect(":memory:"))
+          report = graph.audit_repository_coverage(".")
+          print(json.dumps(report, ensure_ascii=False, indent=2))
+          assert report["status"] == "complete", report
+          PY
       - name: Check JavaScript input contract syntax
         run: node --experimental-default-type=module --check js/ai/smart-input-parser.js
       - name: Run browser-runtime input, memory and RAG regression suites
