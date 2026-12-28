@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f6f1">
+  <meta name="description" content="Mộc — giao diện hỏi đáp cho deterministic local agent, RAG và DataHub.">
+  <title>JadeVerse · Mộc Local Console</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="https://github.com/thandanh83-sys/JadeVerse" target="_blank" rel="noreferrer">
+        <span class="brand-mark">M</span>
+        <span><span class="brand-overline">JADEVERSE</span><strong>Mộc</strong></span>
+      </a>
+      <div class="runtime-pill"><span id="status-dot" class="status-dot"></span><span id="status-text">Chưa kết nối</span></div>
+    </header>
+
+    <section class="intro">
+      <p class="eyebrow">LOCAL AGENT · DETERMINISTIC RAG · DATAHUB</p>
+      <h1>Tri thức có nguồn.<br><em>Câu trả lời có căn cứ.</em></h1>
+      <p class="intro-copy">Mộc tra cứu kho dữ liệu trên máy của bạn, giữ lại nguồn và từ chối khi chứng cứ chưa đủ. Không LLM, không model weights, không API suy luận bên ngoài.</p>
+    </section>
+
+    <section class="workspace" aria-label="Mộc local chat">
+      <div class="workspace-head">
+        <div><span class="eyebrow">PHIÊN LOCAL</span><h2>Trò chuyện với Mộc</h2></div>
+        <button id="connect-button" class="secondary-button" type="button">Kết nối Mộc local</button>
+      </div>
+      <div id="connection-note" class="connection-note" role="status">
+        <strong>Chưa kết nối tới máy của bạn.</strong>
+        <span>Khởi chạy Python Agent theo hướng dẫn trong phần About this Space, sau đó nhấn nút kết nối.</span>
+      </div>
+      <div id="messages" class="messages" aria-live="polite" aria-label="Lịch sử trò chuyện">
+        <article class="message moc-message">
+          <div class="message-label">MỘC</div>
+          <p>Tôi là Mộc. Khi kết nối local thành công, Bạn có thể hỏi về dữ liệu đã nạp. Câu trả lời sẽ được tạo từ chứng cứ trong kho local.</p>
+        </article>
+      </div>
+      <form id="ask-form" class="composer">
+        <label for="query">Câu hỏi</label>
+        <textarea id="query" name="query" rows="3" maxlength="12000" placeholder="Nhập câu hỏi… (tối đa 3.000 ký tự Unicode)" required></textarea>
+        <div class="composer-foot">
+          <span id="query-count">0 / 3.000</span>
+          <div class="composer-actions">
+            <button id="cancel-button" class="cancel-button" type="button" hidden>Hủy yêu cầu</button>
+            <button id="send-button" class="primary-button" type="submit" disabled>Gửi câu hỏi <span aria-hidden="true">↗</span></button>
+          </div>
+        </div>
+      </form>
+      <p class="privacy-note"><span aria-hidden="true">⌁</span> Câu hỏi đi thẳng tới <code>127.0.0.1</code> trên máy của Bạn. Trang không lưu lịch sử hay session token vào trình duyệt.</p>
+    </section>
+
+    <section class="architecture">
+      <div><span class="eyebrow">CÁCH MỘC HOẠT ĐỘNG</span><h2>Local-first, evidence-first.</h2></div>
+      <div class="architecture-grid">
+        <article><span>01</span><h3>DataHub</h3><p>Kho dữ liệu local, định danh bản ghi và provenance.</p></article>
+        <article><span>02</span><h3>Retrieval</h3><p>Lexical search, metadata và Graph có kiểm soát.</p></article>
+        <article><span>03</span><h3>Evidence Guard</h3><p>Kiểm tra nguồn, độ phủ, quyền và mâu thuẫn.</p></article>
+        <article><span>04</span><h3>Composer</h3><p>Tổng hợp xác định; thiếu chứng cứ thì từ chối.</p></article>
+      </div>
+    </section>
+
+    <footer>
+      <span>JADEVERSE · MỘC · EVIDENCE FIRST</span>
+      <nav>
+        <a href="https://github.com/thandanh83-sys/JadeVerse" target="_blank" rel="noreferrer">GitHub</a>
+        <a href="https://huggingface.co/dhains/JadeVerse-Moc" target="_blank" rel="noreferrer">Source mirror</a>
+        <a href="https://huggingface.co/datasets/dhains/JadeVerse-Data" target="_blank" rel="noreferrer">Diagnostics</a>
+      </nav>
+    </footer>
+  </main>
+  <script>
+    (() => {
+      "use strict";
+      const ENDPOINT = "http://127.0.0.1:8765";
+      const MAX_QUERY = 3000;
+      let sessionToken = null;
+      let activeController = null;
+      let connected = false;
+
+      const $ = (id) => document.getElementById(id);
+      const statusDot = $("status-dot");
+      const statusText = $("status-text");
+      const connectButton = $("connect-button");
+      const connectionNote = $("connection-note");
+      const messages = $("messages");
+      const form = $("ask-form");
+      const queryInput = $("query");
+      const sendButton = $("send-button");
+      const cancelButton = $("cancel-button");
+      const queryCount = $("query-count");
+
+      function setStatus(state, label) {
+        statusDot.dataset.state = state;
+        statusText.textContent = label;
+      }
+
+      function appendMessage(role, text, details) {
+        const article = document.createElement("article");
+        article.className = "message " + (role === "user" ? "user-message" : "moc-message");
+        const label = document.createElement("div");
+        label.className = "message-label";
+        label.textContent = role === "user" ? "BẠN" : "MỘC";
+        const body = document.createElement("p");
+        body.className = "message-body";
+        body.textContent = String(text || "");
+        article.append(label, body);
+        if (details && Array.isArray(details.evidence_ids) && details.evidence_ids.length) {
+          const evidence = document.createElement("details");
+          evidence.className = "evidence-details";
+          const summary = document.createElement("summary");
+          summary.textContent = "Chứng cứ (" + details.evidence_ids.length + ")";
+          const list = document.createElement("ul");
+          for (const id of details.evidence_ids) {
+            const item = document.createElement("li");
+            item.textContent = String(id);
+            list.appendChild(item);
+          }
+          evidence.append(summary, list);
+          article.appendChild(evidence);
+        }
+        if (details && Array.isArray(details.sources) && details.sources.length) {
+          const sourceList = document.createElement("ul");
+          sourceList.className = "source-list";
+          for (const source of details.sources) {
+            if (typeof source !== "string" || !source.startsWith("https://")) continue;
+            const item = document.createElement("li");
+            const link = document.createElement("a");
+            link.href = source;
+            link.target = "_blank";
+            link.rel = "noreferrer";
+            link.textContent = source;
+            item.appendChild(link);
+            sourceList.appendChild(item);
+          }
+          if (sourceList.childElementCount) article.appendChild(sourceList);
+        }
+        messages.appendChild(article);
+        article.scrollIntoView({ behavior: "smooth", block: "end" });
+        return article;
+      }
+
+      async function connect() {
+        connectButton.disabled = true;
+        setStatus("connecting", "Đang kết nối");
+        connectionNote.textContent = "Đang kiểm tra local bridge trên máy của Bạn…";
+        try {
+          const healthResponse = await fetch(ENDPOINT + "/v1/health", {
+            method: "GET", mode: "cors", credentials: "omit", cache: "no-store"
+          });
+          if (!healthResponse.ok) throw new Error("Không truy cập được local bridge.");
+          const health = await healthResponse.json();
+          const sessionResponse = await fetch(ENDPOINT + "/v1/session", {
+            method: "GET", mode: "cors", credentials: "omit", cache: "no-store",
+            headers: { "Accept": "application/json" }
+          });
+          if (!sessionResponse.ok) {
+            if (sessionResponse.status === 403) throw new Error("Origin bị từ chối. Kiểm tra lại -AllowedOrigin.");
+            throw new Error("Không lấy được phiên local.");
+          }
+          const session = await sessionResponse.json();
+          if (session.version !== "moc.local-session.v1" ||
+              typeof session.token !== "string" || session.token.length < 32) {
+            throw new Error("Phiên local không hợp lệ.");
+          }
+          sessionToken = session.token;
+          connected = true;
+          setStatus("ready", "Đã kết nối local");
+          connectionNote.textContent = "Đã kết nối Python Agent. Trạng thái: " + String(health.state || "READY") + ". Câu hỏi được gửi trực tiếp tới máy của Bạn.";
+          connectButton.textContent = "Làm mới kết nối";
+          sendButton.disabled = false;
+        } catch (error) {
+          sessionToken = null;
+          connected = false;
+          setStatus("offline", "Chưa kết nối");
+          connectionNote.textContent = (error && error.message) ? error.message : "Không kết nối được. Hãy kiểm tra Python Agent và Origin allow-list.";
+          sendButton.disabled = true;
+        } finally {
+          connectButton.disabled = false;
+        }
+      }
+
+      function makeInputContract(query) {
+        return {
+          version: "moc.input.v2",
+          original_query: query,
+          analysis_query: "",
+          retrieval_query: "",
+          request_query: "",
+          subject_query: "",
+          intent: "search",
+          entities: [],
+          ambiguity_status: "not_evaluated",
+          exclude_ids: [],
+          context_entities: [],
+          core_keyword: "",
+          facet_query: "",
+          query_variants: []
+        };
+      }
+
+      queryInput.addEventListener("input", () => {
+        const count = Array.from(queryInput.value).length;
+        queryCount.textContent = count + " / " + MAX_QUERY.toLocaleString("vi-VN");
+        queryInput.setCustomValidity(count > MAX_QUERY ? "Câu hỏi vượt quá 3.000 ký tự Unicode." : "");
+      });
+
+      connectButton.addEventListener("click", connect);
+
+      cancelButton.addEventListener("click", () => {
+        if (activeController) activeController.abort();
+      });
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const query = queryInput.value.trim();
+        const count = Array.from(query).length;
+        if (!query || count > MAX_QUERY) return;
+        if (!connected || !sessionToken) {
+          appendMessage("moc", "Chưa kết nối tới Python Agent. Hãy kết nối trước khi gửi câu hỏi.");
+          return;
+        }
+        appendMessage("user", query);
+        const pending = appendMessage("moc", "Mộc đang truy xuất dữ liệu local…");
+        sendButton.disabled = true;
+        cancelButton.hidden = false;
+        activeController = new AbortController();
+        const timeout = setTimeout(() => activeController && activeController.abort(), 120000);
+        try {
+          const response = await fetch(ENDPOINT + "/v1/ask", {
+            method: "POST", mode: "cors", credentials: "omit", cache: "no-store",
+            headers: {
+              "Accept": "application/json",
+              "Content-Type": "application/json",
+              "Authorization": "Bearer " + sessionToken
+            },
+            body: JSON.stringify({ input_contract: makeInputContract(query) }),
+            signal: activeController.signal
+          });
+          if (response.status === 401) {
+            sessionToken = null;
+            connected = false;
+            setStatus("offline", "Phiên hết hạn");
+            throw new Error("Phiên local đã hết hạn. Hãy kết nối lại.");
+          }
+          const payload = await response.json();
+          if (!response.ok) throw new Error(payload.error || "Mộc không xử lý được yêu cầu.");
+          if (payload.version !== "moc.local-response.v1" ||
+              typeof payload.result?.answer !== "string") {
+            throw new Error("Phản hồi từ local Agent không đúng định dạng.");
+          }
+          pending.querySelector(".message-body").textContent = payload.result.answer;
+          const verification = document.createElement("div");
+          verification.className = "verification-state";
+          verification.textContent = payload.result.verified === true
+            ? "Trạng thái xác minh: verified"
+            : "Trạng thái xác minh: chưa có xác nhận";
+          pending.appendChild(verification);
+
+          const sources = Array.isArray(payload.result.sources) ? payload.result.sources : [];
+          const sourceList = document.createElement("ul");
+          sourceList.className = "source-list";
+          for (const source of sources) {
+            if (typeof source !== "string" || !source.startsWith("https://")) continue;
+            const item = document.createElement("li");
+            const link = document.createElement("a");
+            link.href = source;
+            link.target = "_blank";
+            link.rel = "noreferrer";
+            link.textContent = source;
+            item.appendChild(link);
+            sourceList.appendChild(item);
+          }
+          if (sourceList.childElementCount) pending.appendChild(sourceList);
+          queryInput.value = "";
+          queryInput.dispatchEvent(new Event("input"));
+        } catch (error) {
+          pending.querySelector(".message-body").textContent =
+            error && error.name === "AbortError"
+              ? "Yêu cầu đã bị hủy hoặc vượt thời gian chờ."
+              : ((error && error.message) || "Có lỗi khi gọi local Agent.");
+        } finally {
+          clearTimeout(timeout);
+          activeController = null;
+          cancelButton.hidden = true;
+          sendButton.disabled = !connected;
+          queryInput.focus();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
