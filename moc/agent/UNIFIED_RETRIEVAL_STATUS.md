@@ -451,3 +451,15 @@ also supported by exact contiguous body-phrase evidence.
 - The 100-query sample is a diagnostic smoke/evaluation sample only. It is not independently human-reviewed ground truth and cannot close the 1,000-case acceptance gate.
 
 This batch leaves the frozen Store v1.2 scoring contract, existing RAG/DataHub ranking and literary corpus unchanged. The 1,016 unverified Graph edges, six disputed-attribution markers, semantic entailment/contradiction gates, real feedback evaluation and full JS/Python parity remain open.
+
+---
+
+## Latest CI poll — main Hugging Face suite (2026-12-28)
+
+- Main integration code SHA: `30974760488ddd8d629b52eb6c2f6f6e6219f9bf`; latest generated repository map last verified at `6bde3d817231e10928f8fdf388640b615da651b3`.
+- Mộc Local Agent #1153 (`52306531108`) is **IN_PROGRESS** at the live pinned Hugging Face benchmark step. 30 prior steps passed, including the old retrieval benchmark, the six new offline adapter tests and installation of `datasets`; no failures were reported.
+- Browser E2E #1789 and Live Browser E2E #781 completed **SUCCESS** (16/16 and 12/12 steps respectively).
+- Validate Data #6388, Focused RAG/DataHub #4274 and Pages Deploy #5594 also completed **SUCCESS**.
+- Auto Update Manifests #4340 is **IN_PROGRESS** after the latest checkpoint/documentation write. Its eventual generated-map SHA is not assumed here.
+- No score is published until the main-branch Hugging Face runner and report artifact complete. These capped retrieval diagnostics cannot close the independent 1,000-case human-review gate.
+
