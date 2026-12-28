@@ -423,3 +423,31 @@ both `Nhẽ trời đất thường khi gió bụi` and
 `thuở trời đất nổi cơn gió bụi` is a paraphrase rather than the exact stored
 opening line; it is retrieved through lexical evidence. The second query is
 also supported by exact contiguous body-phrase evidence.
+
+
+---
+
+## Direct-main Hugging Face retrieval-suite integration — 2026-12-28
+
+**Branch:** `main`  
+**Functional integration SHA:** `30974760488ddd8d629b52eb6c2f6f6e6219f9bf`  
+**Generated map HEAD observed after integration:** `e8cd1277aee7fee4a166a85ead2299dccf614045`
+
+- Added a benchmark runner that calls the existing Python `MocLocalAgent.unified_search()` API and this file's existing `moc/agent/evaluation.py` evaluator. No new scorer, ranker, retrieval engine or Store v1.2 change is introduced.
+- Four adapters are pinned and schema-checked: ViFactCheck source-article retrieval; FastViLR with corpus/query/qrels; RAGBench HotpotQA supporting-document retrieval; and HotpotQA multi-hop supporting-document retrieval on its labelled validation split.
+- The default CI run selects up to 100 queries per adapter with a fixed shuffle seed. FastViLR loads the full test corpus/qrels. All benchmark corpora are isolated in disposable temporary SQLite stores, not the canonical literary Store or persistent Mộc memory.
+- DataHub remains mandatory ON; normal production retrieval is unchanged. The paired OFF mode remains exclusively the existing CI ablation.
+- Upstream repository revisions and licenses are recorded in `benchmarks/huggingface/manifest.json`. Adapter tests are offline unit tests; CI separately installs the optional `datasets` reader before the live dataset benchmark step.
+- Deferred tasks are not assigned retrieval scores: RAGTruth, MemoryBench, SciFact, GSM8K, MMLU-Pro and IFStruct require different generation, temporal-memory, qrels or structured-output evaluators.
+
+### Main CI status at the last verified poll
+
+- Validate Data #6388: SUCCESS.
+- Focused RAG/DataHub #4274: SUCCESS.
+- Pages deployment #5594: SUCCESS.
+- Mộc Local Agent #1153: IN_PROGRESS at the legacy labelled retrieval baseline; 27 earlier steps completed, zero failed steps observed. The new adapter tests and dataset evaluation had not yet been reached.
+- Browser E2E #1789 and Live Browser E2E #781: IN_PROGRESS. Live Pages exact-source verification passed before browser journeys.
+- No new external benchmark metric is accepted or recorded until the main-branch report artifact is generated and inspected.
+- The 100-query sample is a diagnostic smoke/evaluation sample only. It is not independently human-reviewed ground truth and cannot close the 1,000-case acceptance gate.
+
+This batch leaves the frozen Store v1.2 scoring contract, existing RAG/DataHub ranking and literary corpus unchanged. The 1,016 unverified Graph edges, six disputed-attribution markers, semantic entailment/contradiction gates, real feedback evaluation and full JS/Python parity remain open.
