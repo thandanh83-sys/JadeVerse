@@ -169,6 +169,41 @@ class MocSystemGraphTests(unittest.TestCase):
             self.assertEqual(audit["extra_manifest_entries"], [])
             self.assertEqual(audit["coverage_ratio"], 1.0)
 
+    def test_gitlinks_are_modeled_as_submodules_not_missing_files(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self._fixture(root)
+            source_a = root / "moc/agent/local_agent.py"
+            source_b = root / "data/van/works.json"
+            source_a.parent.mkdir(parents=True, exist_ok=True)
+            source_b.parent.mkdir(parents=True, exist_ok=True)
+            source_a.write_text("agent source", encoding="utf-8")
+            source_b.write_text('{"works":[]}', encoding="utf-8")
+            subprocess.run(["git", "init", str(root)], check=True, capture_output=True)
+            subprocess.run([
+                "git", "-C", str(root), "add",
+                "moc/agent/local_agent.py", "data/van/works.json",
+            ], check=True, capture_output=True)
+            gitlink_sha = "a" * 40
+            subprocess.run([
+                "git", "-C", str(root), "update-index", "--add", "--cacheinfo",
+                "160000", gitlink_sha, "third_party/claude-skills",
+            ], check=True, capture_output=True)
+            graph = MocSystemGraph(sqlite3.connect(":memory:"))
+            report = graph.rebuild(root)
+            self.assertEqual(report["submodules"], 1)
+            node = graph.db.execute(
+                "SELECT properties_json FROM moc_system_graph_nodes "
+                "WHERE node_id='submodule:./third_party/claude-skills'"
+            ).fetchone()
+            self.assertIsNotNone(node)
+            properties = json.loads(node["properties_json"])
+            self.assertEqual(properties["commit_sha"], gitlink_sha)
+            self.assertFalse(properties["contents_indexed"])
+            audit = graph.audit_repository_coverage(root)
+            self.assertEqual(audit["status"], "complete", audit)
+            self.assertEqual(audit["gitlink_paths"], ["third_party/claude-skills"])
+
     def test_integrity_report_requires_runtime_anchors_and_no_dangling_edges(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

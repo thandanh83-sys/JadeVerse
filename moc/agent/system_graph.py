@@ -123,6 +123,26 @@ class MocSystemGraph:
              {"scope": "checked_out_snapshot", "file_map_sha256": file_map_sha})
         edge("system:jadeverse", "git-branch:" + branch, "contains_snapshot")
 
+        gitlinks: list[tuple[str, str]] = []
+        try:
+            staged = subprocess.run(
+                ["git", "-C", str(root), "ls-files", "--stage", "-z"],
+                capture_output=True, timeout=20, check=False,
+            )
+            if staged.returncode == 0:
+                for entry in staged.stdout.split(b"\0"):
+                    if not entry or b"\t" not in entry:
+                        continue
+                    metadata, raw_path = entry.split(b"\t", 1)
+                    fields = metadata.split()
+                    if len(fields) >= 3 and fields[0] == b"160000":
+                        gitlinks.append((
+                            raw_path.decode("utf-8", errors="surrogateescape").replace("\\", "/"),
+                            fields[1].decode("ascii", errors="ignore"),
+                        ))
+        except (OSError, subprocess.SubprocessError):
+            gitlinks = []
+
         directory_rows = file_map["directories"]
         for item in directory_rows:
             path = str(item.get("path", "")).strip("./")
@@ -169,6 +189,19 @@ class MocSystemGraph:
             if "/" in path:
                 parent = path.rsplit("/", 1)[0]
                 edge("dir:./" + parent, str(item.get("id") or "dir:./" + path), "contains_directory")
+
+        for path, commit_sha in gitlinks:
+            sid = "submodule:./" + path
+            node(sid, "submodule", path, {
+                "path": path, "git_mode": "160000",
+                "commit_sha": commit_sha, "contents_indexed": False,
+                "source": "git_index",
+            }, commit_sha)
+            edge("system:jadeverse", sid, "contains_submodule")
+            edge("git-branch:" + branch, sid, "contains_submodule")
+            parent = path.rsplit("/", 1)[0] if "/" in path else ""
+            if parent:
+                edge("dir:./" + parent, sid, "contains_submodule")
 
         for item in file_map["references"]:
             src = str(item.get("from") or "")
@@ -296,6 +329,7 @@ class MocSystemGraph:
                 "repository_file_count": str(len(file_map["files"])),
                 "data_record_count": str(len(data_map["records"])),
                 "runtime_entrypoint_count": str(entrypoint_count),
+                "submodule_count": str(len(gitlinks)),
             }
             self.db.executemany(
                 "INSERT OR REPLACE INTO moc_system_graph_meta(key,value) VALUES(?,?)",
@@ -309,6 +343,7 @@ class MocSystemGraph:
             "data_files": len(data_map["files"]),
             "data_records": len(data_map["records"]),
             "runtime_entrypoints": entrypoint_count,
+            "submodules": len(gitlinks),
             "data_edges": len(data_map["edges"]),
             "unresolved_data_references": len(data_map.get("unresolvedReferences", [])),
             "file_map_sha256": file_map_sha, "data_map_sha256": data_map_sha,
@@ -363,6 +398,9 @@ class MocSystemGraph:
         rows = self.db.execute(
             "SELECT properties_json FROM moc_system_graph_nodes WHERE node_type='file'"
         ).fetchall()
+        submodule_count = int(self.db.execute(
+            "SELECT COUNT(*) FROM moc_system_graph_nodes WHERE node_type='submodule'"
+        ).fetchone()[0])
         for row in rows:
             properties = json.loads(row["properties_json"] or "{}")
             footprint = properties.get("mocFootprint")
@@ -378,6 +416,8 @@ class MocSystemGraph:
             runtimes[runtime] += 1
         return {
             "tracked_files": len(rows),
+            "submodules": submodule_count,
+            "tracked_components": len(rows) + submodule_count,
             "files_without_declared_role": missing_role,
             "files_by_role": dict(sorted(roles.items())),
             "files_by_category": dict(sorted(categories.items())),
@@ -637,15 +677,24 @@ class MocSystemGraph:
         git_error = ""
         try:
             completed = subprocess.run(
-                ["git", "-C", str(root), "ls-files", "-z"],
+                ["git", "-C", str(root), "ls-files", "--stage", "-z"],
                 capture_output=True, timeout=20, check=False,
             )
             if completed.returncode == 0:
                 git_available = True
-                actual_tracked = {
-                    raw.decode("utf-8", errors="surrogateescape").replace("\\", "/")
-                    for raw in completed.stdout.split(b"\0") if raw
-                }
+                gitlinks: set[str] = set()
+                for entry in completed.stdout.split(b"\0"):
+                    if not entry or b"\t" not in entry:
+                        continue
+                    metadata, raw_path = entry.split(b"\t", 1)
+                    fields = metadata.split()
+                    if len(fields) < 3:
+                        continue
+                    path_value = raw_path.decode("utf-8", errors="surrogateescape").replace("\\", "/")
+                    if fields[0] == b"160000":
+                        gitlinks.add(path_value)
+                    else:
+                        actual_tracked.add(path_value)
             else:
                 git_error = completed.stderr.decode("utf-8", errors="replace")[:300]
         except (OSError, subprocess.SubprocessError) as exc:
@@ -669,6 +718,8 @@ class MocSystemGraph:
             "manifest_file_count": len(manifest_paths),
             "git_available": git_available,
             "actual_tracked_file_count": len(actual_tracked) if git_available else None,
+            "gitlink_count": len(gitlinks) if git_available else None,
+            "gitlink_paths": sorted(gitlinks) if git_available else [],
             "missing_manifest_entries": missing_manifest_entries[:200],
             "extra_manifest_entries": extra_manifest_entries[:200],
             "missing_on_disk": sorted(set(missing_on_disk))[:200],
