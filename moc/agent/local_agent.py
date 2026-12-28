@@ -1114,7 +1114,6 @@ class LocalStore:
             self.db.execute("RELEASE SAVEPOINT moc_ingest_repository")
             raise
         return {
-        return {
             "repository_files_found": len(paths),
             "internal_files_indexed": indexed,
             "text_and_binary_files_indexed": indexed,
