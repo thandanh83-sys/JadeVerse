@@ -29,9 +29,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 784,
+    "fileCount": 785,
     "directoryCount": 107,
-    "referenceEdgeCount": 2302,
+    "referenceEdgeCount": 2303,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -43,7 +43,7 @@
       "documentation": 28,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
-      "root-or-configuration": 90,
+      "root-or-configuration": 91,
       "styles": 6,
       "tests": 136
     },
@@ -65,12 +65,12 @@
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
-      "system-configuration": 88,
+      "system-configuration": 89,
       "system-maintenance": 15,
       "verification": 136,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 784
+    "filesWithMocFootprint": 785
   },
   "directories": [
     {
@@ -1408,8 +1408,8 @@
         "runtime": "configuration"
       },
       "format": "ps1",
-      "bytes": 1629,
-      "sha256": "5a89fbc3605b258f47b5cd3169d08258e282fc93bb7c08eb93a060b871a5901f"
+      "bytes": 1966,
+      "sha256": "3e876606eba3346e3dd588d67723638260be1eaf6a231ca014fabcc584b324d0"
     },
     {
       "id": "file:./Start-Moc.ps1",
@@ -8801,8 +8801,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 41765,
-      "sha256": "e09fa565ec9438c1846cbcd478641ffc8465b417cbde9cf7acd95e7b75417760"
+      "bytes": 42943,
+      "sha256": "f737c8c5a2d072ea3ffa18bec399daa0e03d186c2c83991307e7a021a6192240"
     },
     {
       "id": "file:./moc/agent/REVIEW_PROTOCOL.md",
@@ -8871,8 +8871,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 55675,
-      "sha256": "7b4837cf1502ee28e2570417ad69cf81b5d51dc08379f7712b0b75479c74e457"
+      "bytes": 57799,
+      "sha256": "9414fe4661db92fca2da189bb40355d4b9019ebda33dfe7ee006283504a5f246"
     },
     {
       "id": "file:./moc/agent/algorithm_catalog.py",
@@ -9307,6 +9307,20 @@
       "format": "py",
       "bytes": 8020,
       "sha256": "bef067d3382e23f0152ac8efe7ce032898f89a0e484461613f2245624d23bc79"
+    },
+    {
+      "id": "file:./moc/agent/process_supervisor.py",
+      "path": "./moc/agent/process_supervisor.py",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "py",
+      "bytes": 7023,
+      "sha256": "92e20db0e1d6b01fd31c7afddd1463431d3f65306320fa13b672c94d93dff7a8"
     },
     {
       "id": "file:./moc/agent/query_algorithms.py",
@@ -11671,8 +11685,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 2396,
-      "sha256": "f385e8dd874d7c9fc0415220b0447a1018ce06ee93e910e053e2b34cfefd0c42"
+      "bytes": 7171,
+      "sha256": "4e0f88a03258fe0e92f300498ed8cbdc225f0aa2589220414c48d091da0fac99"
     },
     {
       "id": "file:./tests/test_moc_schema_adapter.py",
@@ -24159,6 +24173,12 @@
       "to": "file:./moc/agent/local_agent.py",
       "relation": "python-import",
       "specifier": "moc/agent/local_agent.py"
+    },
+    {
+      "from": "file:./moc/agent/__main__.py",
+      "to": "file:./moc/agent/process_supervisor.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/process_supervisor.py"
     },
     {
       "from": "file:./moc/agent/__main__.py",

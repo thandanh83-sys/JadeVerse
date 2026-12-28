@@ -6,7 +6,17 @@ import subprocess
 import sys
 import time
 from typing import Any, Callable, Sequence
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
+
+
+class _NoRedirectHandler(HTTPRedirectHandler):
+    """Keep a loopback readiness probe from following a redirect off-host."""
+
+    def redirect_request(self, request, response, code, message, headers, new_url):
+        return None
+
+
+_HEALTH_OPENER = build_opener(ProxyHandler({}), _NoRedirectHandler())
 
 
 def local_health_check(port: int, origin: str, timeout: float = 2.0) -> bool:
@@ -17,7 +27,7 @@ def local_health_check(port: int, origin: str, timeout: float = 2.0) -> bool:
         method="GET",
     )
     try:
-        with urlopen(request, timeout=timeout) as response:
+        with _HEALTH_OPENER.open(request, timeout=timeout) as response:
             if response.status != 200:
                 return False
             payload = json.loads(response.read(4096).decode("utf-8"))
