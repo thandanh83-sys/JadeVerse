@@ -1333,6 +1333,60 @@ class OutputAttestorTests(unittest.TestCase):
         self.assertFalse(attestor.verify("câu trả lời", "request-bound", wrong_nonce_prefix))
         self.assertTrue(attestor.verify("câu trả lời", "request-bound", attestation))
 
+    def test_attestation_key_environment_requires_strong_hex_key(self):
+        from moc.agent.security import attestation_key_from_environment
+
+        self.assertIsNone(attestation_key_from_environment({}))
+        self.assertEqual(
+            attestation_key_from_environment({"MOC_ATTESTATION_KEY_HEX": "ab" * 32}),
+            b"\xab" * 32,
+        )
+        for invalid in ("", "not-hex", "ab" * 31, "abc"):
+            with self.subTest(value=invalid):
+                with self.assertRaises(ValueError):
+                    attestation_key_from_environment({
+                        "MOC_ATTESTATION_KEY_HEX": invalid
+                    })
+
+    def test_durable_nonce_store_rejects_replay_across_attestor_instances(self):
+        with tempfile.TemporaryDirectory() as directory:
+            nonce_db = Path(directory) / "shared-nonces.sqlite3"
+            key = b"d" * 32
+            issuer = OutputAttestor(key=key)
+            attestation = issuer.issue("câu trả lời", "request-durable")
+
+            first_runtime = OutputAttestor(key=key, nonce_db_path=nonce_db)
+            second_runtime = OutputAttestor(key=key, nonce_db_path=nonce_db)
+            self.assertTrue(first_runtime.verify(
+                "câu trả lời", "request-durable", attestation
+            ))
+            self.assertFalse(second_runtime.verify(
+                "câu trả lời", "request-durable", attestation
+            ))
+
+    def test_durable_nonce_store_serializes_concurrent_cross_instance_replay(self):
+        with tempfile.TemporaryDirectory() as directory:
+            nonce_db = Path(directory) / "shared-nonces.sqlite3"
+            key = b"z" * 32
+            issuer = OutputAttestor(key=key)
+            attestation = issuer.issue("câu trả lời", "request-cross-runtime")
+            verifiers = [
+                OutputAttestor(key=key, nonce_db_path=nonce_db)
+                for _ in range(8)
+            ]
+            barrier = Barrier(8)
+
+            def verify_once(index):
+                barrier.wait()
+                return verifiers[index].verify(
+                    "câu trả lời", "request-cross-runtime", attestation
+                )
+
+            with ThreadPoolExecutor(max_workers=8) as executor:
+                results = list(executor.map(verify_once, range(8)))
+            self.assertEqual(sum(results), 1)
+
+
     def test_concurrent_replay_verification_accepts_nonce_once(self):
         attestor = OutputAttestor(key=b"c" * 32)
         attestation = attestor.issue("câu trả lời", "request-concurrent")
