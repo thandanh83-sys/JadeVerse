@@ -2,6 +2,7 @@
 import hashlib
 import json
 import sqlite3
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -138,6 +139,35 @@ class MocSystemGraphTests(unittest.TestCase):
             changed = graph.audit_repository_coverage(root)
             self.assertEqual(changed["status"], "incomplete", changed)
             self.assertEqual(changed["hash_mismatches"][0]["path"], "moc/agent/local_agent.py")
+
+    def test_repository_coverage_audit_compares_exact_git_tracked_paths(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self._fixture(root)
+            source_a = root / "moc/agent/local_agent.py"
+            source_b = root / "data/van/works.json"
+            source_a.parent.mkdir(parents=True, exist_ok=True)
+            source_b.parent.mkdir(parents=True, exist_ok=True)
+            source_a.write_text("agent source", encoding="utf-8")
+            source_b.write_text('{"works":[]}', encoding="utf-8")
+            file_map_path = root / "docs/repository-file-map.json"
+            file_map = json.loads(file_map_path.read_text(encoding="utf-8"))
+            file_map["files"][0]["sha256"] = hashlib.sha256(source_a.read_bytes()).hexdigest()
+            file_map["files"][1]["sha256"] = hashlib.sha256(source_b.read_bytes()).hexdigest()
+            file_map_path.write_text(json.dumps(file_map, ensure_ascii=False), encoding="utf-8")
+            subprocess.run(["git", "init", str(root)], check=True, capture_output=True)
+            subprocess.run([
+                "git", "-C", str(root), "add",
+                "moc/agent/local_agent.py", "data/van/works.json",
+            ], check=True, capture_output=True)
+            graph = MocSystemGraph(sqlite3.connect(":memory:"))
+            graph.rebuild(root)
+            audit = graph.audit_repository_coverage(root)
+            self.assertEqual(audit["status"], "complete", audit)
+            self.assertEqual(audit["actual_tracked_file_count"], 2)
+            self.assertEqual(audit["missing_manifest_entries"], [])
+            self.assertEqual(audit["extra_manifest_entries"], [])
+            self.assertEqual(audit["coverage_ratio"], 1.0)
 
     def test_integrity_report_requires_runtime_anchors_and_no_dangling_edges(self):
         with tempfile.TemporaryDirectory() as temp:
