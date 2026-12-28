@@ -7,6 +7,7 @@ within the lifetime of one runtime process.
 from __future__ import annotations
 
 import hashlib
+import heapq
 import json
 import hmac
 import secrets
@@ -115,14 +116,31 @@ class LiteraryOnlyPolicy:
 
 
 class OutputAttestor:
-    """HMAC-SHA256 response integrity check with fresh, one-use nonces."""
+    """HMAC-SHA256 response integrity check with bounded one-use nonce memory."""
 
     def __init__(self, key: bytes | None = None, ttl_seconds: int = 120):
-        self._key = key or secrets.token_bytes(32)
-        if len(self._key) < 32:
+        selected_key = secrets.token_bytes(32) if key is None else key
+        if not isinstance(selected_key, bytes) or len(selected_key) < 32:
             raise ValueError("Attestation key must contain at least 32 bytes")
+        if (
+            not isinstance(ttl_seconds, int)
+            or isinstance(ttl_seconds, bool)
+            or ttl_seconds < 1
+        ):
+            raise ValueError("Attestation TTL must be a positive integer")
+        self._key = selected_key
         self._ttl = ttl_seconds
         self._used_nonces: set[str] = set()
+        self._used_nonce_expirations: list[tuple[float, str]] = []
+
+    def _prune_used_nonces(self, now: float) -> None:
+        """Discard replay markers after their matching attestations expire."""
+        while (
+            self._used_nonce_expirations
+            and self._used_nonce_expirations[0][0] < now
+        ):
+            _, nonce = heapq.heappop(self._used_nonce_expirations)
+            self._used_nonces.discard(nonce)
 
     @staticmethod
     def _context_digest(
@@ -180,6 +198,7 @@ class OutputAttestor:
                evidence_sources: list[dict[str, object]] | tuple[dict[str, object], ...] = (),
                claim_evidence_contract: dict[str, object] | None = None) -> bool:
         now = time.time()
+        self._prune_used_nonces(now)
         if attestation.nonce in self._used_nonces:
             return False
         if now < attestation.issued_at or now - attestation.issued_at > self._ttl:
@@ -201,6 +220,10 @@ class OutputAttestor:
         if not hmac.compare_digest(expected, supplied):
             return False
         self._used_nonces.add(attestation.nonce)
+        heapq.heappush(
+            self._used_nonce_expirations,
+            (attestation.issued_at + self._ttl, attestation.nonce),
+        )
         return True
 
 
