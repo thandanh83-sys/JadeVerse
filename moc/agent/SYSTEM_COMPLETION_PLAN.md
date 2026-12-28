@@ -1,5 +1,44 @@
 # Mộc — System Completion Plan
 
+
+## Verified update — 2026-12-28, current main and CI
+
+**Repository:** `thandanh83-sys/JadeVerse`  
+**Branch:** `main`  
+**Main HEAD before this checkpoint:** `d5b96bf82a0d49facec6eb02a6d84b3bb81fe5dc`  
+**Latest functional source parent:** `2e845f66b70ffa2d6823e7463539c9ff746938ba`
+
+### Current source and workflow evidence
+
+- The main HEAD commit above is an automated repository-map refresh. Its only changed file is `docs/repository-file-map.json` (2 additions, 2 deletions); it does not change runtime source code. The functional source parent is therefore the code snapshot exercised by the latest full Mộc Local Agent run.
+- Mộc Local Agent [run #52230591894](https://github.com/thandanh83-sys/JadeVerse/actions/runs/52230591894): **SUCCESS** on source SHA `2e845f66b70ffa2d6823e7463539c9ff746938ba`. Its job completed the JavaScript input/memory/RAG regression set, Python Local Agent suite, defensive-skill tests, architecture audit, full repository-body synchronization/reflection, ingestion and data-integrity audits, catalogue validation, graph audit and unverified-edge export, feedback/source-conflict audits, internal repository indexing, retrieval benchmark, paired DataHub ablation and unified-retrieval smoke test.
+- Focused RAG/DataHub [run #52230686856](https://github.com/thandanh83-sys/JadeVerse/actions/runs/52230686856): **SUCCESS** on main HEAD `d5b96bf82a0d49facec6eb02a6d84b3bb81fe5dc`.
+- Data validation [run #52230645670](https://github.com/thandanh83-sys/JadeVerse/actions/runs/52230645670): **SUCCESS** on the same main HEAD.
+- GitHub Pages build/deployment [run #52230645464](https://github.com/thandanh83-sys/JadeVerse/actions/runs/52230645464): **SUCCESS** on the same main HEAD.
+- Browser E2E [run #52230591704](https://github.com/thandanh83-sys/JadeVerse/actions/runs/52230591704) and Live Browser E2E [run #52230591784](https://github.com/thandanh83-sys/JadeVerse/actions/runs/52230591784): **SUCCESS** on source SHA `2e845f66b70ffa2d6823e7463539c9ff746938ba`.
+- Full-run artifacts are available: [retrieval/benchmark reports](https://github.com/thandanh83-sys/JadeVerse/actions/runs/52230591894/artifacts/18023632780) and [repository reflection summary](https://github.com/thandanh83-sys/JadeVerse/actions/runs/52230591894/artifacts/18022569413).
+
+### Acceptance status — still open where human evidence is required
+
+- The graph review protocol still records **1,016 unverified edges** and no human decision ledger. The successful audit/export does not verify those edges.
+- The **1,000-case independently reviewed benchmark is not populated/approved**. The workflow's conditional “when populated” validation can succeed without establishing that 1,000 human-reviewed cases ran. The existing 40-case fixture remains diagnostic, not independent ground truth.
+- Structural evidence/claim validation and source pointers do not establish semantic entailment. Cross-source contradiction and disputed-attribution decisions still require independent adjudication.
+- A successful feedback-store audit is not evidence of a live learning cycle; the prior audit baseline had no real feedback events/targets. No ranking improvement from user feedback is claimed.
+- The latest full Mộc Local Agent run is on the functional parent SHA, while focused RAG/DataHub, data validation and Pages deployment are on the generated-map main HEAD. The source code is unchanged between those SHAs, but the strict final same-SHA acceptance gate remains open until the complete acceptance set is observed on one exact HEAD.
+- Independent security assessment and durable cross-runtime HMAC key management/rotation remain outside the current automated acceptance evidence.
+
+### Decisions preserved
+
+- Store v1.2-FINAL-MASTER and all ranking weights/formulas remain frozen.
+- DataHub remains mandatory ON in normal retrieval; OFF is limited to paired CI ablation.
+- Literary evidence, internal repository files and conversation history remain separate lanes.
+- No OM-0 checkpoint/model inference is enabled in the canonical Mộc runtime. No model training or third-party AI inference API is introduced.
+- No unverified Graph edge, disputed attribution, missing poem text, benchmark label or source excerpt is auto-approved or fabricated.
+
+This checkpoint refreshes the execution record; it does **not** waive any open human-review or final-acceptance gate.
+
+---
+
 ## Verified update — 2026-12-26, source conflict scan and latest CI
 
 - Current branch HEAD at documentation refresh: `4cfd3084efa91175124b473c5527d40d6fdde4a9` (manifest-generated commit).
