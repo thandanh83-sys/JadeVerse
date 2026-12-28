@@ -3,6 +3,8 @@ import json
 import sqlite3
 import tempfile
 import unittest
+from threading import Barrier
+from dataclasses import replace
 from unittest.mock import patch
 from pathlib import Path
 
@@ -1220,6 +1222,33 @@ class OutputAttestorTests(unittest.TestCase):
             with self.subTest(ttl=invalid_ttl):
                 with self.assertRaises(ValueError):
                     OutputAttestor(key=b"t" * 32, ttl_seconds=invalid_ttl)
+
+    def test_attestation_metadata_must_match_signed_context(self):
+        attestor = OutputAttestor(key=b"m" * 32)
+        attestation = attestor.issue("câu trả lời", "request-bound")
+        wrong_request = replace(attestation, request_id="request-other")
+        wrong_nonce_prefix = replace(
+            attestation,
+            code="MOC-other." + attestation.code.rsplit(".", 1)[-1],
+        )
+        self.assertFalse(attestor.verify("câu trả lời", "request-bound", wrong_request))
+        self.assertFalse(attestor.verify("câu trả lời", "request-bound", wrong_nonce_prefix))
+        self.assertTrue(attestor.verify("câu trả lời", "request-bound", attestation))
+
+    def test_concurrent_replay_verification_accepts_nonce_once(self):
+        attestor = OutputAttestor(key=b"c" * 32)
+        attestation = attestor.issue("câu trả lời", "request-concurrent")
+        barrier = Barrier(8)
+
+        def verify_once():
+            barrier.wait()
+            return attestor.verify(
+                "câu trả lời", "request-concurrent", attestation,
+            )
+
+        with ThreadPoolExecutor(max_workers=8) as executor:
+            results = list(executor.map(lambda _: verify_once(), range(8)))
+        self.assertEqual(sum(results), 1)
 
 
 
