@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 784,
     "directoryCount": 107,
-    "referenceEdgeCount": 2296,
+    "referenceEdgeCount": 2297,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -1745,7 +1745,7 @@
       },
       "format": "json",
       "bytes": 37117,
-      "sha256": "67b8958757e3f951a80333005ce2ab0a2ee1e8181c1a79dcb350d5fc6b95f13a"
+      "sha256": "81f7b19f07b7a46b86222fe67fc6f811c58ea095870c2f4f3f4f9ebb2e58972e"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1843,7 +1843,7 @@
       },
       "format": "json",
       "bytes": 640673,
-      "sha256": "92544315fc70f2be3b318b38d8bcc063e7fd89640a0cd2f31109ed50526acb11"
+      "sha256": "9c8e722d5df4170f7b981cd3ea8b6fc0defd2bb2728e8e14d461b017f0364746"
     },
     {
       "id": "file:./data/van/README.md",
@@ -8871,8 +8871,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 59562,
-      "sha256": "63f6440321ea59949fee79f8db3770dfe08ef48407c0aa8d2abfa932dce2a9e6"
+      "bytes": 60108,
+      "sha256": "b8180413539f65954879a0a7d592032fa596ef50ad12038f35a630738244c934"
     },
     {
       "id": "file:./moc/agent/algorithm_catalog.py",
@@ -8913,8 +8913,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 7501,
-      "sha256": "48ee55d9d630d3ce1e3054cb0078941d69b05712cdbae60c758bf4a2e871ab71"
+      "bytes": 9785,
+      "sha256": "af7b5559501dce896f47ae59b10e9ebddc6a3d11ffa72b82a7856c7d62ecae62"
     },
     {
       "id": "file:./moc/agent/brain.py",
@@ -9669,8 +9669,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 31264,
-      "sha256": "b40fc5271c75671fc109c6d93ed694e9887f71950ebc492f7254aa886b339677"
+      "bytes": 37335,
+      "sha256": "0dbc83918a8db9801c00c85a777d0d08df7f9339739159a3b14b72ef5661cd15"
     },
     {
       "id": "file:./moc/agent/text_algorithms.py",
@@ -11209,8 +11209,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 5102,
-      "sha256": "f871949506f6acb97d9c7084a026ced21c24e86c39d11ddc6787e4b4355da64d"
+      "bytes": 6792,
+      "sha256": "20ce9824908010b77f5e467c0fd52a73cbed3f4cff20520c20a9194457ef3724"
     },
     {
       "id": "file:./tests/test_moc_brain.py",
@@ -11727,8 +11727,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 6491,
-      "sha256": "aa215bfbff858f97aa7a1b295f6f6b85dfdc9a186b524b2d8dd13e87489db18d"
+      "bytes": 8630,
+      "sha256": "308811b851e84225092db8686161d4bd47b0c3002b2daa85577b8501288d25ed"
     },
     {
       "id": "file:./tests/test_moc_tool_gateway.py",
@@ -24147,6 +24147,12 @@
       "to": "file:./moc/agent/system_graph.py",
       "relation": "python-import",
       "specifier": "moc/agent/system_graph.py"
+    },
+    {
+      "from": "file:./moc/agent/body_system.py",
+      "to": "file:./moc/agent/tool_gateway.py",
+      "relation": "python-sibling-path",
+      "specifier": "tool_gateway.py"
     },
     {
       "from": "file:./moc/agent/cognitive_algorithms.py",
