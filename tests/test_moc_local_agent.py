@@ -705,6 +705,33 @@ class MocLocalAgentTests(unittest.TestCase):
         unified = self.agent.unified_search("Bài thơ A")
         self.assertTrue(unified["literary_evidence"])
 
+    def test_hybrid_search_uses_batched_feedback_without_per_record_queries(self):
+        self.agent.ingest(self.corpus, source_root=self.root)
+        result = self.agent.ask("Bài thơ A")
+        self.agent.feedback(result.turn_id, "good", "đúng bản ghi")
+
+        record_ids = [
+            row["id"] for row in self.agent.store.db.execute(
+                "SELECT id FROM knowledge ORDER BY id"
+            )
+        ]
+        expected = {
+            record_id: self.agent.store._feedback_counts(record_id)
+            for record_id in record_ids
+        }
+        snapshot = self.agent.store._feedback_counts_snapshot()
+        self.assertEqual(
+            {record_id: snapshot.get(record_id, (0, 0)) for record_id in record_ids},
+            expected,
+        )
+
+        with patch.object(
+            self.agent.store, "_feedback_counts",
+            side_effect=AssertionError("per-record feedback query must not run"),
+        ):
+            unified = self.agent.unified_search("Bài thơ A")
+        self.assertTrue(unified["literary_evidence"])
+
 
     def test_legacy_feedback_migration_marks_unknown_version_without_fabricating(self):
         database_path = self.root / "legacy-feedback.sqlite3"
