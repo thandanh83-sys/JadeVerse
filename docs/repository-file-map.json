@@ -9249,8 +9249,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 173939,
-      "sha256": "984a1c44b004ec23b299ec338001a545093bb5d56a34f1168279b75bf14b34d8"
+      "bytes": 174666,
+      "sha256": "7e140cadee60ab128f18831bd5641714086001b500645bd29fa613e5c7152f9b"
     },
     {
       "id": "file:./moc/agent/lower_secondary_curriculum.py",
@@ -11531,8 +11531,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 71908,
-      "sha256": "aefef063dd84ca057cc0bdff2503eae3df046527e404414fdcf81023589c76d5"
+      "bytes": 73117,
+      "sha256": "95198ed3cc2f06b6aa926044001110d43c603d67efb5ab6319a44e17b7eeef52"
     },
     {
       "id": "file:./tests/test_moc_local_server.py",
