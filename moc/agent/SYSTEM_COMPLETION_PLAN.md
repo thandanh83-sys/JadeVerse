@@ -1,3 +1,37 @@
+## Verified engineering checkpoint — 2026-12-28, attestation replay hardening
+
+**Branch:** `main`  
+**Main HEAD before this checkpoint:** `d631660504ad5652e8f6de19d466af01795ebe7e`  
+**Security implementation commits:** [`26e1580`](https://github.com/thandanh83-sys/JadeVerse/commit/26e15808c902ceb0db1a38ac4eebd1f1275e30dc), [`213cc02`](https://github.com/thandanh83-sys/JadeVerse/commit/213cc022b135caf337aa1c8dff166876c41093a7)  
+**Regression-test commits:** [`6b58d32`](https://github.com/thandanh83-sys/JadeVerse/commit/6b58d32620fd357f32921751dbf3a78584b47d38), [`412c2d5`](https://github.com/thandanh83-sys/JadeVerse/commit/412c2d513f28287aa814e3331ec43040682d1532), [`d631660`](https://github.com/thandanh83-sys/JadeVerse/commit/d631660504ad5652e8f6de19d466af01795ebe7e)
+
+### Implemented
+- Bound the HMAC replay cache to the attestation lifetime using a min-heap; expired nonce markers are pruned during verification instead of accumulating for the full process lifetime.
+- Reject an explicitly empty/short or non-bytes HMAC key. Generate an ephemeral key only when the constructor receives `None`; validate that TTL is a positive integer and reject booleans/floats.
+- Serialize replay verification with a lock so concurrent verification of the same nonce can only accept one request.
+- Check that the attestation's embedded request ID and nonce prefix agree with the signed request context.
+- Added regression coverage for nonce expiry, invalid key/TTL, metadata mismatch and concurrent replay. A first run exposed a missing test-only `ThreadPoolExecutor` import; the import correction is commit `d631660`. Revalidation on the corrected head is pending at the time of this checkpoint.
+
+### Existing verified repository/data baseline
+- Mộc Local Agent run [`#52234206990`](https://github.com/thandanh83-sys/JadeVerse/actions/runs/52234206990) passed on implementation commit `75e8a79`; Browser E2E, Live Browser E2E, Focused RAG/DataHub, data validation, Pages deployment and manifest update also passed for that source sequence.
+- On that run, data integrity was clean: 944 source records checked across 298 files, 0 errors; catalogue validation reported 94 works, 82 authors, 24 genres and 18 theory volumes, with 0 errors/warnings.
+- Typed Graph audit: 1,167 nodes, 31,591 edges, 944/944 record-node coverage, 0 structural violations. **1,016 relationship edges remain unverified** and are excluded from verified factual traversal pending a real reviewer ledger.
+- Diagnostic retrieval fixtures (8 and 40 cases) reported MRR 1.0 and top-1 hit rate 1.0. Paired DataHub ablation on the 40-case fixture showed MRR/top-1 1.0 with DataHub enabled versus 0.96875 disabled. These are diagnostic fixtures, not an independently reviewed acceptance benchmark.
+- Feedback audit reported 0 real events/targets; six source-attribution conflict markers remain `unresolved_requires_review`.
+
+### Acceptance gates still OPEN
+- The independent, human-reviewed 1,000-case retrieval benchmark remains unpopulated. Diagnostic fixtures must not be relabelled as independent ground truth.
+- The 1,016 unverified Graph edges and six disputed-attribution markers require source-backed human decisions; no automated promotion or author selection is allowed.
+- Semantic entailment and cross-source contradiction handling are not proven by structural provenance checks or HMAC.
+- Feedback-driven ranking efficacy is not measurable until real feedback events exist.
+- HMAC remains process-local and ephemeral by default. Durable, cross-runtime key provisioning/rotation requires an explicit threat model and secure key-management design; do not place signing secrets in browser code or repository files.
+- Independent security review remains pending. The repository architecture audit also identifies 128 high-complexity Python functions for staged, test-backed maintainability work.
+- The GitHub Pages frontend cannot silently start a local Python process on a visitor's machine; the local bridge remains an explicit optional process with a user-launched supervisor.
+
+**Acceptance status:** the above code changes are committed to `main`; the full Mộc CI run after the test-import correction has not yet been confirmed. No human-review gate is marked complete by automation.
+
+---
+
 ## Verified update — 2026-12-28, Firecrawl-backed hardening and current main
 
 **Repository:** `thandanh83-sys/JadeVerse`  
