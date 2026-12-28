@@ -536,6 +536,77 @@ class MocLocalAgentTests(unittest.TestCase):
         # The internal source index is not part of public literary retrieval.
         self.assertEqual(self.agent.store.search("CoreEngine"), [])
 
+    def test_repository_reingest_prunes_removed_files_and_reports_inventory(self):
+        repo_root = self.root / "repo-reconcile"
+        repo_root.mkdir()
+        first = repo_root / "first.py"
+        removed = repo_root / "removed.py"
+        first.write_text("first source", encoding="utf-8")
+        removed.write_text("stale source", encoding="utf-8")
+
+        initial = self.agent.ingest_repository(repo_root)
+        self.assertEqual(initial["internal_files_in_store"], 2)
+        self.assertEqual(initial["stale_files_removed"], 0)
+        self.assertEqual(len(initial["inventory_sha256"]), 64)
+
+        removed.unlink()
+        (repo_root / "new.py").write_text("new source", encoding="utf-8")
+        refreshed = self.agent.ingest_repository(repo_root)
+
+        paths = [
+            row["path"] for row in self.agent.store.db.execute(
+                "SELECT path FROM internal_files ORDER BY path"
+            )
+        ]
+        self.assertEqual(paths, ["first.py", "new.py"])
+        self.assertEqual(refreshed["stale_files_removed"], 1)
+        self.assertEqual(refreshed["internal_files_in_store"], 2)
+
+    def test_repository_index_rejects_a_second_root_for_the_same_database(self):
+        first_root = self.root / "first-repository"
+        second_root = self.root / "second-repository"
+        first_root.mkdir()
+        second_root.mkdir()
+        (first_root / "one.py").write_text("one", encoding="utf-8")
+        (second_root / "two.py").write_text("two", encoding="utf-8")
+        self.agent.ingest_repository(first_root)
+
+        with self.assertRaisesRegex(ValueError, "separate SQLite database"):
+            self.agent.ingest_repository(second_root)
+
+        paths = [
+            row["path"] for row in self.agent.store.db.execute(
+                "SELECT path FROM internal_files ORDER BY path"
+            )
+        ]
+        self.assertEqual(paths, ["one.py"])
+
+    def test_empty_git_inventory_does_not_fall_back_to_untracked_files(self):
+        import subprocess
+
+        repo_root = self.root / "empty-git-repository"
+        repo_root.mkdir()
+        untracked = repo_root / "untracked.py"
+        untracked.write_text("not tracked", encoding="utf-8")
+        subprocess.run(["git", "init", str(repo_root)], check=True, capture_output=True)
+        subprocess.run(
+            ["git", "-C", str(repo_root), "add", "untracked.py"],
+            check=True, capture_output=True,
+        )
+        subprocess.run(
+            ["git", "-C", str(repo_root), "rm", "--cached", "untracked.py"],
+            check=True, capture_output=True,
+        )
+
+        report = self.agent.ingest_repository(repo_root)
+
+        self.assertEqual(report["repository_files_found"], 0)
+        self.assertEqual(report["internal_files_indexed"], 0)
+        self.assertEqual(report["internal_files_in_store"], 0)
+        self.assertIsNone(self.agent.store.db.execute(
+            "SELECT 1 FROM internal_files WHERE path='untracked.py'"
+        ).fetchone())
+
     def test_unified_ask_keeps_internal_and_conversation_lanes_out_of_literary_answer(self):
         self.agent.ingest(self.corpus, source_root=self.root)
         repo_root = self.root / "repo"
