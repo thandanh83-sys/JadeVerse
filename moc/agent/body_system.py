@@ -57,6 +57,15 @@ class MocBody:
         sync = self.ensure_repository_graph_current()
         if sync.get("status") == "missing_sources":
             return {"status": "missing_sources", **sync, "routes": []}
+        integrity = self.system_graph.integrity_report()
+        if not integrity.get("ok"):
+            return {
+                "status": "graph_integrity_error",
+                "query": str(query or ""),
+                "start_id": start_id,
+                "routes": [],
+                "graph_integrity": integrity,
+            }
         return self.system_graph.plan_route(
             query, start_id=start_id, target_id=target_id,
             max_hops=max(0, min(int(max_hops), 32)),
@@ -178,7 +187,7 @@ class MocBody:
             "source_of_file_identity": "docs/repository-file-map.json",
             "source_of_data_relationships": "data/manifests/system-map.json",
             "source_of_capability_declarations": "data/ai/capability-catalog.json",
-            "body_unit": "one node per tracked repository file",
+            "body_unit": "one node per tracked file plus one node per Git submodule link",
             "repository": inventory,
             "coverage_audit": coverage_audit,
             "graph_integrity": graph_audit,
