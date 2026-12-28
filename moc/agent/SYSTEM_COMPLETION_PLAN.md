@@ -1,5 +1,54 @@
 # Mộc — System Completion Plan
 
+## Verified update — 2026-12-28, independent benchmark-review gate and full CI
+
+**Current main HEAD:** `9d3b641dac8044400f38c2dee95d4f8229a70dcb`  
+**Latest fully tested source/documentation commit:** `b91c21cb5cd02232591532184d0c53f375113909`  
+**Benchmark review-gate implementation:** `d8e774316fd481117be4c8471513ba1f44d53495`
+
+### Changes in this update
+
+- The previous benchmark critic could write `review_status=moc_approved` and a reviewer timestamp after deterministic schema/provenance checks. This could be mistaken for relevance ground truth even though the documentation said self-review was not independent.
+- Commit `d8e7743` separates Mộc's technical preflight from human approval. `tools/review_moc_benchmark.py` now writes only `moc_preflight`; it never approves a case.
+- The default `tools/validate_moc_benchmark.py` gate requires source/path/excerpt checks, a successful content-bound preflight, and a separate `human_review` declaration with five explicit checks, reviewer, timezone-aware timestamp, rationale and a matching SHA-256 attestation. A changed query or label invalidates the attestation.
+- The digest detects changes to the reviewed payload; it does **not** authenticate a person's identity. Human review still requires an actual independent review process.
+- The manifest is now version 1.2.0. The workflow explicitly refuses to fabricate cases and only runs strict acceptance when the 1,000-case JSONL exists.
+
+### Full same-source CI evidence
+
+Mộc Local Agent [run #52231543826](https://github.com/thandanh83-sys/JadeVerse/actions/runs/52231543826) completed **SUCCESS** on source/documentation SHA `b91c21cb5cd02232591532184d0c53f375113909`, which is a child of the benchmark-gate implementation commit. The completed job includes:
+
+- 591 Python Mộc tests; 9 defensive-skill tests; 9 data/catalogue validator tests.
+- JavaScript input, memory and RAG regression suites; Python tool syntax and architecture audit.
+- Full repository body reflection: 785/785 tracked files accounted for, with 0 dangling body-graph edges in the reflection report. This is structural coverage, not proof of semantic understanding.
+- Full literary ingestion: 363 data files found, 314 read, 49 empty placeholders skipped; 944 records read, 944 stored and 944 with verified ID/path identity.
+- Catalogue/data validation, Graph structural audit and export of the unverified-edge queue; feedback and source-conflict audits.
+- The 8-case and 40-case diagnostic retrieval runs, paired DataHub ablation and the Nguyễn Trãi unified-retrieval smoke test.
+
+Other same-source workflows on `b91c21c` also passed: Browser E2E [#52231543792](https://github.com/thandanh83-sys/JadeVerse/actions/runs/52231543792), Live Browser E2E [#52231543772](https://github.com/thandanh83-sys/JadeVerse/actions/runs/52231543772), Focused RAG/DataHub [#52231549675](https://github.com/thandanh83-sys/JadeVerse/actions/runs/52231549675), Pages deployment [#52231543728](https://github.com/thandanh83-sys/JadeVerse/actions/runs/52231543728), Data validation [#52231543697](https://github.com/thandanh83-sys/JadeVerse/actions/runs/52231543697) and manifest update [#52231543713](https://github.com/thandanh83-sys/JadeVerse/actions/runs/52231543713).
+
+The current generated-manifest HEAD `9d3b641` has subsequent Focused RAG/DataHub runs [#52231597263](https://github.com/thandanh83-sys/JadeVerse/actions/runs/52231597263) and [#52231633377](https://github.com/thandanh83-sys/JadeVerse/actions/runs/52231633377), Data validation [#52231586110](https://github.com/thandanh83-sys/JadeVerse/actions/runs/52231586110) and Pages build/deployment [#52231581387](https://github.com/thandanh83-sys/JadeVerse/actions/runs/52231581387); all completed SUCCESS. The generated HEAD changes the repository file map, not the runtime source.
+
+Artifacts from the full Mộc run: [retrieval and benchmark reports](https://github.com/thandanh83-sys/JadeVerse/actions/runs/52231543826/artifacts/18022914624) and [repository reflection summary](https://github.com/thandanh83-sys/JadeVerse/actions/runs/52231543826/artifacts/18023443875).
+
+### Findings that remain open
+
+- Literary Graph: 1,167 nodes, 31,591 edges, 944/944 record-node coverage and 0 structural violations. **1,016 edges remain unverified** and the exported queue has no human decision ledger. Their existence or graph weight is not evidence of the relationship.
+- Benchmark: `tests/fixtures/moc-retrieval-1000.jsonl` is absent. CI explicitly reported that the 1,000-case benchmark is not populated. The 8-case and 40-case fixtures are diagnostic regression seeds only, not independent human ground truth.
+- Feedback: 0 audit entries, 0 record targets and 0 orphan targets. This is a clean store, not a real feedback-learning cycle or measured ranking gain.
+- Semantic entailment, cross-source contradiction and disputed-attribution decisions still require independent case review. Structural pointers, source hashes and HMAC integrity do not establish semantic truth.
+- The local HTTP bridge is still an optional separate process. There is no always-on lifecycle supervisor with health-driven restart/rotation; website startup does not automatically start the Python agent.
+- Independent security review and durable cross-runtime HMAC key management/rotation remain open.
+
+### Preserved constraints
+
+Store v1.2 and ranking weights remain frozen; DataHub remains mandatory ON for normal retrieval; internal repository files and literary evidence remain separate; no unverified Graph edge, disputed attribution, missing poem text, source excerpt or benchmark label is auto-approved or fabricated. No model training or third-party AI inference API is introduced.
+
+**Acceptance status:** implementation and automated regression gates on the tested source SHA passed. Final system acceptance remains OPEN until the 1,016 Graph decisions, the 1,000 independently reviewed benchmark cases, semantic adjudication and real feedback evidence are completed by accountable reviewers.
+
+---
+
+
 
 ## Verified update — 2026-12-28, current main and CI
 

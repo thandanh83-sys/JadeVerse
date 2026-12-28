@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 784,
     "directoryCount": 107,
-    "referenceEdgeCount": 2299,
+    "referenceEdgeCount": 2301,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -1268,8 +1268,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 23855,
-      "sha256": "5eb95f24707fc3a2096fbf1dc32280a2158444925d803b275133be886dd35c31"
+      "bytes": 23885,
+      "sha256": "72264de07cd2a193abddac3426ec3ac4e21a8c97ce331c80e4268ae2bd6ba1ec"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -8815,8 +8815,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 11069,
-      "sha256": "636f013c0fc421ea588f97be240c6d32e149683f515c7ce56211f3cc9031e14a"
+      "bytes": 12415,
+      "sha256": "fce4f8ce45196b754d7935281807ace695255bf67d9588f2554ab5be7afff6dc"
     },
     {
       "id": "file:./moc/agent/SYSTEM_COMPLETION_PLAN.md",
@@ -8829,8 +8829,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 54600,
-      "sha256": "d177985dac6c99fed62d837fa5e837c7800ea84cb530f7cb876aa8a4afebef79"
+      "bytes": 58985,
+      "sha256": "d50a62c1ce8ca7466e7195456463ccdef3217c369af4e09515d127531a3be646"
     },
     {
       "id": "file:./moc/agent/UNIFIED_RETRIEVAL_STATUS.md",
@@ -10201,8 +10201,8 @@
         "runtime": "development"
       },
       "format": "json",
-      "bytes": 2595,
-      "sha256": "d56fdf9b56d9e9ed1df36140599950736f1fcb590acd2048ed61ff281a156087"
+      "bytes": 3261,
+      "sha256": "5bc750ba62920d253bb0ba95ebbf94a93a508eae036e8179505d875b88bce0f3"
     },
     {
       "id": "file:./tests/fixtures/moc-retrieval-benchmark.jsonl",
@@ -11195,8 +11195,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 10088,
-      "sha256": "dfce9545c92dc31bbb7486dfa3916c88d24bfd8ae85080a524457a0d0c01124b"
+      "bytes": 7203,
+      "sha256": "aeb1433ca2ecf0aeff197eac65cd1f4aee262b52b1ba39370441cdf1be480077"
     },
     {
       "id": "file:./tests/test_moc_body_system.py",
@@ -12021,8 +12021,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 3569,
-      "sha256": "99f5109754029434dfb1caa5734ef3f03bd75c8b6115fefd5ec3f621c924873b"
+      "bytes": 4287,
+      "sha256": "66a5c29f9f7db6cab38f9311ed18e420b0785ae890da9200ad26701901d7ab87"
     },
     {
       "id": "file:./tools/split_authors.py",
@@ -12105,8 +12105,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 12594,
-      "sha256": "0d2764d7f2100abb299dfdf70a4c12ea91dafc95fa66fcc83bcd289aef8d9204"
+      "bytes": 16802,
+      "sha256": "a6cbbe008c997212859f19232d330022e2794ca20be81620198ddc9a6cf3e141"
     },
     {
       "id": "file:./tools/validate_moc_graph_review.py",
@@ -24066,6 +24066,12 @@
     },
     {
       "from": "file:./moc/agent/REVIEW_PROTOCOL.md",
+      "to": "file:./tools/review_moc_benchmark.py",
+      "relation": "markdown-code-path",
+      "specifier": "tools/review_moc_benchmark.py"
+    },
+    {
+      "from": "file:./moc/agent/REVIEW_PROTOCOL.md",
       "to": "file:./tools/validate_moc_benchmark.py",
       "relation": "markdown-code-path",
       "specifier": "tools/validate_moc_benchmark.py"
@@ -24075,6 +24081,12 @@
       "to": "file:./tools/validate_moc_graph_review.py",
       "relation": "markdown-code-path",
       "specifier": "tools/validate_moc_graph_review.py"
+    },
+    {
+      "from": "file:./moc/agent/SYSTEM_COMPLETION_PLAN.md",
+      "to": "file:./docs/repository-file-map.json",
+      "relation": "markdown-code-path",
+      "specifier": "docs/repository-file-map.json"
     },
     {
       "from": "file:./moc/agent/SYSTEM_COMPLETION_PLAN.md",
