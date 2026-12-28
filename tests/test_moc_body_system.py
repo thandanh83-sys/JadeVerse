@@ -21,7 +21,10 @@ class MocRepositoryBodyTests(unittest.TestCase):
         self.assertEqual(report["version"], "moc.repository-body.v2")
         self.assertEqual(report["kind"], "repository_defined_software_body")
         self.assertEqual(report["state"], "integrated", report)
-        self.assertEqual(report["body_unit"], "one node per tracked repository file")
+        self.assertEqual(
+            report["body_unit"],
+            "one node per tracked file plus one node per Git submodule link",
+        )
         self.assertGreater(report["repository"]["tracked_files"], 0)
         self.assertGreater(report["topology"]["node_count"], 0)
         self.assertGreater(report["topology"]["edge_count"], 0)
@@ -44,6 +47,7 @@ class MocRepositoryBodyTests(unittest.TestCase):
         self.assertTrue(result["route_policy"]["only_declared_repository_relations"])
 
     def test_body_navigator_refuses_to_route_through_corrupt_graph(self):
+        self.agent.body.ensure_repository_graph_current()
         self.agent.store.db.execute(
             "DELETE FROM moc_system_graph_nodes WHERE node_id='agent:local-runtime'"
         )
