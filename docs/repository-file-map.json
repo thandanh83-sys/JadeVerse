@@ -1268,8 +1268,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 22939,
-      "sha256": "30c11ec210ac9257e31bbcd01ba3347d8b0c60f91f0c9e0bcf5088c1fdc17bd6"
+      "bytes": 23410,
+      "sha256": "be960dc870ab4f93eedc4d22efa431435a1175bfab9795b74c4287024466fb85"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -11209,8 +11209,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 7175,
-      "sha256": "0c1c81e372163bd23e189096caa09add877dce40ae7688a9e0f9635a9c5e9f81"
+      "bytes": 7209,
+      "sha256": "b4865e6e497675860cc5330f3c4965839a2233691f2eb67ec0be17f16d655dde"
     },
     {
       "id": "file:./tests/test_moc_brain.py",
