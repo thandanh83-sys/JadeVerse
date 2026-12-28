@@ -11779,8 +11779,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 2665,
-      "sha256": "15e6209062daad7441678a6ab991dd52138ed5f51edc933492f82597cd6f6bd3"
+      "bytes": 2580,
+      "sha256": "ea194a133eeb0d3083f19de084d9ef41d3e6826cb097dc64869be74741ed5d59"
     },
     {
       "id": "file:./tests/test_moc_speech_development.py",

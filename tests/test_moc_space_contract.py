@@ -1,5 +1,9 @@
 from __future__ import annotations
 
+import html.parser
+import shutil
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -52,6 +56,41 @@ class MocHuggingFaceSpaceContractTests(unittest.TestCase):
     def test_no_remote_ai_inference_or_browser_storage_is_configured(self):
         self.assertIn("Local-first", self.html)
         self.assertGreater(len(self.css), 1000)
+
+    def test_inline_javascript_parses_with_node(self):
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("Node.js is not installed")
+        class ScriptCollector(html.parser.HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.in_script = False
+                self.parts = []
+
+            def handle_starttag(self, tag, attrs):
+                if tag == "script":
+                    self.in_script = True
+
+            def handle_endtag(self, tag):
+                if tag == "script":
+                    self.in_script = False
+
+            def handle_data(self, data):
+                if self.in_script:
+                    self.parts.append(data)
+
+        parser = ScriptCollector()
+        parser.feed(self.html)
+        script = "\\n".join(self.parts)
+        self.assertTrue(script.strip())
+        with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as handle:
+            handle.write(script)
+            handle.flush()
+            result = subprocess.run(
+                [node, "--check", handle.name],
+                capture_output=True, text=True, check=False, timeout=10,
+            )
+        self.assertEqual(result.returncode, 0, result.stderr)
 
 
 if __name__ == "__main__":
