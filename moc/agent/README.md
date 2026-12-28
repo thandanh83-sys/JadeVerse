@@ -66,6 +66,25 @@ Supervisor chỉ gọi `http://127.0.0.1:<port>/v1/health`, gửi Origin đã al
 
 Tùy chọn supervisor không tự bật khi chạy CLI thông thường. Bridge vẫn chỉ bind `127.0.0.1`, yêu cầu Origin cụ thể và token phiên như trước.
 
+## Khóa HMAC và chống phát lại xuyên tiến trình
+
+Mặc định, nếu không cấu hình khóa, Mộc tạo khóa HMAC ngẫu nhiên trong tiến trình và giữ nonce trong bộ nhớ. Chế độ này phù hợp phát triển cục bộ nhưng không tạo danh tính bền vững hoặc khả năng xác minh giữa nhiều lần chạy.
+
+Để bật chế độ khóa ổn định do người vận hành cấp:
+- Cấp biến môi trường `MOC_ATTESTATION_KEY_HEX` từ secret manager của hệ điều hành hoặc môi trường chạy.
+- Giá trị phải là chuỗi hexadecimal hợp lệ, tối thiểu 64 ký tự (32 byte). Giá trị rỗng, sai định dạng hoặc quá ngắn khiến Mộc từ chối khởi động.
+- Mọi tiến trình cần xác minh chéo phải nhận cùng khóa và cùng file SQLite của Local Agent.
+- Khi khóa được cấu hình, Mộc lưu nonce đã dùng trong bảng SQLite có khóa chính duy nhất và giao dịch `BEGIN IMMEDIATE`; nhiều tiến trình dùng chung DB sẽ không thể cùng chấp nhận một nonce.
+- Không ghi khóa vào repository, manifest, log, trình duyệt hoặc file cấu hình được commit.
+
+Ví dụ PowerShell chỉ minh họa tên biến; giá trị thực phải được inject từ secret manager, không nhập vào lịch sử shell:
+```powershell
+$env:MOC_ATTESTATION_KEY_HEX = "<inject-from-your-secret-manager>"
+.Start-Moc-Agent.ps1 -Serve -Supervise
+```
+
+Nếu không có biến môi trường, Mộc vẫn dùng chế độ ephemeral tương thích hiện tại. Cơ chế xoay vòng khóa tự động và quản lý khóa bằng OS keystore chưa được triển khai; đây vẫn là cổng nghiệm thu bảo mật mở. Khi thay khóa thủ công, cần phối hợp dừng và khởi động lại mọi tiến trình dùng chung DB; chữ ký được tạo bằng khóa cũ sẽ không xác minh bằng khóa mới.
+
 ## Thành phần
 
 - Agent Controller: nhận một yêu cầu, phân loại ý định, lập kế hoạch truy xuất có giới hạn và gọi bộ tạo câu trả lời.

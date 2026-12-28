@@ -1348,6 +1348,27 @@ class OutputAttestorTests(unittest.TestCase):
                         "MOC_ATTESTATION_KEY_HEX": invalid
                     })
 
+    def test_local_agent_uses_configured_key_and_shared_sqlite_nonce_store(self):
+        key_hex = "6a" * 32
+        with tempfile.TemporaryDirectory() as directory:
+            db_path = Path(directory) / "agent.sqlite3"
+            with patch.dict("os.environ", {"MOC_ATTESTATION_KEY_HEX": key_hex}):
+                agent = MocLocalAgent(db_path)
+                try:
+                    self.assertEqual(agent.output_attestor._key, bytes.fromhex(key_hex))
+                    self.assertEqual(
+                        agent.output_attestor._nonce_db_path,
+                        db_path.resolve(),
+                    )
+                finally:
+                    agent.close()
+
+    def test_durable_nonce_store_requires_explicit_stable_key(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaises(ValueError):
+                OutputAttestor(nonce_db_path=Path(directory) / "nonces.sqlite3")
+
+
     def test_durable_nonce_store_rejects_replay_across_attestor_instances(self):
         with tempfile.TemporaryDirectory() as directory:
             nonce_db = Path(directory) / "shared-nonces.sqlite3"

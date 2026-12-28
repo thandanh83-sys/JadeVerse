@@ -9259,8 +9259,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 175004,
-      "sha256": "0922fff2ce22353222d0d9fde5a40db29a20282bed064a2850bd5e0ba64e7d4b"
+      "bytes": 175014,
+      "sha256": "1211de33f9b0645c6360568e41f790b0be9f56d8926ee4c2e385d08c6643c9b0"
     },
     {
       "id": "file:./moc/agent/lower_secondary_curriculum.py",
@@ -9497,8 +9497,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 28582,
-      "sha256": "04a8c65578289bc518c26ed5b72408babde066ad0690b0b9c5b04e5a0de49af8"
+      "bytes": 28713,
+      "sha256": "037e5724f05c8f4a9cf66601367532ad0e17f247970b68528df94fe2b4adebfe"
     },
     {
       "id": "file:./moc/agent/security_skills/LICENSE-APACHE-2.0",
@@ -11583,8 +11583,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 73117,
-      "sha256": "95198ed3cc2f06b6aa926044001110d43c603d67efb5ab6319a44e17b7eeef52"
+      "bytes": 75469,
+      "sha256": "86a3e58f293050b5d11003d299a8a99548747feacba753f46587e13894ec2c1a"
     },
     {
       "id": "file:./tests/test_moc_local_server.py",
