@@ -1278,8 +1278,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 25092,
-      "sha256": "f003e6a0f6b43dbde2473196758440ddbe375642a820501bbd368fbc4fd4ee02"
+      "bytes": 25728,
+      "sha256": "9470ac469ed633b4fd5d07f17100e81c01b0bf9ad30ad9a67e302f46032a7801"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -6906,8 +6906,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 7860,
-      "sha256": "4ccc0f231f090f41bff61b37bffc517212898092869771f940cd07c1e23552bf"
+      "bytes": 9089,
+      "sha256": "7b85045d2f9e4b4e9069b9b2b83889066d4da9befd640ff25f47739fab1ea37b"
     },
     {
       "id": "file:./docs/MOC-SPACEFLIGHT-PATTERN-ADAPTATION.md",
@@ -11401,8 +11401,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 10196,
-      "sha256": "19a6d51395607d9fbd2071aa905ab2e0465102d2c44c58723885b4ef4bb9aa5b"
+      "bytes": 13668,
+      "sha256": "7cd148a2c9a0a844ea2575ba86952f152db58ee5ca9f35b9282bfb55bdf4063a"
     },
     {
       "id": "file:./tests/test_moc_deterministic_algorithms.py",
@@ -12017,8 +12017,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 15631,
-      "sha256": "73ccf3f680ce09446429a3ccefe63038e9b91e4356474805407b7ebf67673d02"
+      "bytes": 21257,
+      "sha256": "0d707f35d243e785ab88caded86e60d88d8499282c3bd12cbfff9c0b2b03833d"
     },
     {
       "id": "file:./tools/auto_fill_content.py",

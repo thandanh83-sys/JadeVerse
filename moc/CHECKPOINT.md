@@ -844,3 +844,94 @@ Repository map trong cùng lần cập nhật manifest báo cáo **656 tracked f
 - Store v1.2-FINAL-MASTER không bị sửa; DataHub được bật trong toàn bộ 40 benchmark cases.
 - Chưa nghiệm thu cuối cùng: cần điều tra false-positive rate 3.125%, kiểm tra benchmark holdout mở rộng, xác minh feedback bằng dữ liệu thực, rà soát các nhánh retrieval còn lại và đối chiếu JS runtime với Python runtime.
 - Không tuyên bố benchmark 1.000 câu đã chạy; không tuyên bố feedback đã học khi audit chưa có entries.
+
+
+---
+
+# VERIFIED CHECKPOINT REFRESH — 2026-12-28
+**This section supersedes earlier checkpoint status where dates, commits, counts or CI states conflict.** Historical entries below are retained for traceability and must not be treated as the current state.
+
+## 1. Repository snapshot and audit scope
+
+- Repository: `thandanh83-sys/JadeVerse`; default branch: `main`.
+- Exact main HEAD observed during this refresh: `3662ade81f7c2cc7573dc2117d2d4755ef50fd4c` (2026-12-28 13:16:32 UTC), automated manifest/capability refresh.
+- Recursive Git tree for that SHA was not truncated: **789 tracked files**.
+- `docs/repository-file-map.json` at blob `39665c32dd409bb30bbf57cd085b3959d0bc59d2`: 789 files, 108 directories, 2,304 static references, 0 unresolved references and 2 optional references.
+- `data/manifests/system-map.json` at blob `b59b702f1289115ea8f1345cfcae561ee9846a1c`: 362 data files, 235 mapped records, 1,570 edges and 97 unresolved references. This data-map scope is distinct from the Python Local Agent's full-ingestion Graph audit below.
+- The repository tree and all tracked paths were inventoried. Relevant architecture, checkpoint, data-manifest, retrieval, Store, Local Agent, bridge, workflow and benchmark files were inspected. Binary assets were inventoried by path/metadata; this does not claim that binary payloads were decoded as text.
+
+## 2. Main-branch implementation updates after the older checkpoint
+
+- `4307f6fc8869f0042faeb0f5f34f698bd3e8c137` — incremental DataHub ingestion on `main`. The ingestion ledger stores source-file hashes and owned record IDs; unchanged files are hash-checked but not reparsed/upserted; changed/deleted files are reconciled transactionally; stale record removal is limited to records whose source path and ingestion ownership metadata match; retrieval/Graph rebuild is conditional on actual changes. Store v1.2 ranking remains unchanged.
+- `0a48eadd38e66ed2146d21f742e4af4b3fe41d98` — read-only source reconciliation plans. The plan is deterministic and explicitly sets `mutation: none`, `automatic_actions_allowed: false` and `human_approval_required: true`. It proposes candidate ingestion/quarantine/review only; it does not mutate SQLite, source records, rights or Graph decisions.
+- `3662ade81f7c2cc7573dc2117d2d4755ef50fd4c` — automated repository/capability manifest refresh after the preceding implementation commits.
+- Earlier verified functional commit: `ebc678f8710a7cf20d6c60f0cf11b4eee9673f3f`. Its source-inventory audit and optional durable HMAC configuration are described in `moc/agent/SYSTEM_COMPLETION_PLAN.md`.
+- Optional durable HMAC mode uses `MOC_ATTESTATION_KEY_HEX` with a file-backed SQLite nonce registry. Without configuration, the ephemeral process-key behavior remains the default. Key rotation and OS-keystore integration are not established.
+
+## 3. Current runtime and non-negotiable architecture
+
+- Python Local Agent is documented and implemented as a standard-library, SQLite/FTS5, deterministic, model-free runtime. Its answer path does not require model weights, GPU, external AI inference or remote AI APIs.
+- Browser/PWA JavaScript and Python Local Agent remain separate runtimes. The loopback bridge is opt-in, localhost-only and exact-Origin allowlisted; GitHub Pages cannot launch a Python process on a visitor's device.
+- Unified Retrieval exposes one canonical result stream with isolated `literary_evidence`, `internal_references` and `conversation_context` lanes. Internal files and conversation turns are not literary proof.
+- DataHub remains mandatory ON in production retrieval. DataHub-OFF exists only for controlled paired CI ablation.
+- `moc/agent/store.py` remains Store v1.2-FINAL-MASTER; its ranking constants/formulas are frozen. Metadata enriches candidate retrieval but does not create a second ranker.
+- Typed Graph traversal remains verified-edge-only. No edge is promoted by score, presence or automated audit alone.
+- Evidence/claim structural validation and HMAC attest integrity/provenance structure; they do **not** prove semantic entailment or factual truth.
+- OM-0 training/model files exist as a separate research/prototype area, but the knowledge-corpus manifest explicitly sets `modelTrainingAllowed: false`. Their presence is not evidence of a trained or production-ready model. Do not activate training or model-weight dependencies under the model-free product direction.
+
+## 4. Data and provenance snapshot
+
+- `moc/knowledge/corpora/quoc-am-thi-tap.jsonl`: 254 records and 254 unique poem IDs, mirrored from the canonical source JSON. Manifest blob: `eae977fd23fb59a11aa57165630f29024d34a21e`.
+- Corpus blob SHA-1: `a481d03557c8d64b99df7a24ab06141b53a489c8`; source JSON blob SHA-1 recorded in the manifest: `01e14dbdf510fbd392877b88b2cb5c29428b159f`.
+- Three transcription gaps remain source gaps and must not be reconstructed: `nhan-tran` (poem 249, line 7), `tru` (poem 252, line 6), `nghien-trung-nguu` (poem 254, final two lines).
+- Corpus status is `prepared-not-yet-loaded-into-running-moc`; retrieval is allowed; model training is not allowed. Preparing a corpus is not proof that a running agent has ingested or memorized it.
+- Latest full source-inventory result documented for functional commit `ebc678f`: 301 supported source files scanned, 62 internal/manifest files skipped, 944 expected source identities and 944 stored identities, 0 missing, 0 stale and 0 parse errors. The source-integrity audit separately covered 944 records across 298 source files with 0 ID/path/body errors. These are distinct audit scopes and counts.
+- Catalogue audit on that snapshot: 94 works, 82 authors, 24 genres and 18 theory volumes; 0 errors and 0 warnings.
+
+## 5. Graph, attribution and feedback — unresolved gates
+
+- Functional-source Graph audit: 1,167 nodes, 31,591 edges, 944/944 record-node coverage and 0 structural violations.
+- **1,016 Graph edges remain unverified.** They must not be traversed as verified facts until individually reviewed with source excerpts, reviewer, timestamp and decision in the required ledger.
+- Source-attribution audit reported six explicit disputed-attribution markers. They remain unresolved; no author/version is selected automatically.
+- Feedback audit reported 0 real audit entries, 0 targets and 0 orphan targets. Structural cleanliness is not evidence of a real feedback-learning cycle or ranking improvement.
+- The system map's 97 unresolved references are a separate map-level category (including category-ID conflicts and non-verified author attributions); do not conflate them with the 1,016 unverified runtime Graph edges.
+
+## 6. Verified CI evidence and its exact scope
+
+- Mộc Local Agent workflow run [#52289553067](https://github.com/thandanh83-sys/JadeVerse/actions/runs/52289553067) completed SUCCESS, 35/35 steps, on functional source commit `ebc678f...`.
+- That run reports 625 Python Local Agent tests, 9 defensive-skill tests and 9 data/catalogue validator tests passing, plus JavaScript input/memory/RAG regression suites and full ingestion, Graph, feedback, source-conflict, retrieval and paired DataHub checks.
+- Focused RAG/DataHub, Browser E2E, Live Browser E2E, data validation, Pages deployment and manifest update were reported successful on that functional source commit.
+- These results do **not** prove that all subsequent main commits (`4307f6f`, `0a48ead`, `3662ade`) have passed the complete end-to-end acceptance suite on one identical SHA. Keep single-SHA acceptance open until it is explicitly demonstrated.
+
+## 7. Hugging Face benchmark PR #23 — current status
+
+- PR: [#23 — pinned Hugging Face retrieval benchmarks](https://github.com/thandanh83-sys/JadeVerse/pull/23).
+- State observed: OPEN, not merged. Base SHA: `3662ade81f7c2cc7573dc2117d2d4755ef50fd4c`; head SHA: `73e4b516b51af1c9f2d86f8f1346f0f6af8d03cf`.
+- Six changed files: `.github/workflows/moc-local-agent.yml`, `benchmarks/huggingface/README.md`, `benchmarks/huggingface/manifest.json`, `docs/repository-file-map.json`, `tests/test_moc_hf_benchmark_runner.py`, `tools/run_moc_hf_benchmarks.py`.
+- Four retrieval adapters: ViFactCheck source-article retrieval, FastViLR corpus/query/qrels retrieval, RAGBench HotpotQA supporting-document retrieval and HotpotQA multi-hop supporting-document retrieval.
+- The runner uses temporary SQLite stores, calls the existing `MocLocalAgent.unified_search()` and `evaluate_retrieval()`, keeps DataHub mandatory ON and does not mutate production DataHub or train model weights. The workflow uses a deterministic 100-query sample per benchmark where supported.
+- Explicitly deferred: RAGTruth, MemoryBench, SciFact, GSM8K, MMLU-Pro and IFStruct because their evaluation contracts do not match the current model-free retrieval evaluator.
+- Latest observed workflow run for this PR head: Validate Data run #52304089450 SUCCESS; Mộc Local Agent run #52304089418 IN_PROGRESS. In the latter, source/map rebuild, repository-body coverage audit, JS regression, defensive skills, Python Local Agent tests, architecture audit, full ingestion/integrity, catalogue, Graph, feedback, source-conflict audit, internal repository index and benchmark-adapter tests had completed. Pinned Hugging Face dataset execution was IN_PROGRESS; paired DataHub ablation, report upload and Nguyễn Trãi unified-search smoke test were still PENDING at the last poll.
+- This PR's capped diagnostic sample is not the independent human-reviewed 1,000-case acceptance benchmark. It does not establish answer generation quality, semantic entailment, hallucination detection, temporal memory quality or JS/Python semantic parity.
+
+## 8. Acceptance blockers — remain OPEN
+
+1. Human review and evidence-ledger decisions for all 1,016 unverified Graph edges.
+2. Populate and independently review the 1,000-case benchmark with immutable labels, source excerpts and fixture hash.
+3. Human review of the six disputed source-attribution markers.
+4. Semantic claim entailment, contradiction resolution and literary/authorship adjudication remain unproven.
+5. A real feedback cycle and measured held-out retrieval delta remain absent.
+6. Full JS/Python parity and adversarial/recovery coverage (timeouts, cancellation, corrupt stores, restart and recovery) remain incomplete.
+7. Independent security review remains pending; the architecture audit in the latest completion-plan checkpoint reported 128 high-complexity Python functions for staged maintainability work.
+8. Run complete acceptance workflows on one final source SHA after the latest ingestion/reconciliation changes.
+9. Do not mark the benchmark PR accepted or merge it while its workflow is still running or its results have not been reviewed.
+
+## 9. Rules for the next work
+
+- Preserve source data, poem IDs, paths, provenance and rights metadata.
+- Never fabricate missing literary text, source citations, author decisions, Graph approvals, feedback events or benchmark labels.
+- Keep Store v1.2 frozen and DataHub ON.
+- Keep reconciliation proposals read-only until a human approves a separately scoped mutation.
+- Do not train weights, activate OM-0 or add external AI APIs under the current model-free requirement.
+- Prefer extending existing modules and contracts; do not create duplicate frameworks or ranking engines.
+- Treat this section as the latest verified snapshot. Update it only after reading current GitHub files, commit SHAs and completed workflow results; retain older checkpoint entries as history.
