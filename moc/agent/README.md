@@ -35,6 +35,18 @@ python -m unittest discover -s tests -p "test_moc_system_graph.py" -v
 
 Trạng thái integrated chỉ có nghĩa là file trong manifest đã được biểu diễn và topology có quan hệ để định tuyến; không khẳng định Mộc đã hiểu ngữ nghĩa hoàn toàn mọi file hoặc tất cả mã nguồn đều đang hoạt động.
 
+Kiểm toán tính toàn vẹn:
+- audit_repository_coverage() đối chiếu manifest với `git ls-files`, kiểm tra file tồn tại và SHA-256; symlink được băm theo link text, không đi theo target.
+- integrity_report() kiểm tra node gốc, runtime entrypoint và cạnh không có endpoint.
+- body_report() chỉ báo integrated khi map hiện hành, độ phủ file và graph integrity đạt điều kiện.
+- dispatch_tool() định vị ToolGateway trong System Graph rồi gọi ToolGateway.invoke(); graph không cấp quyền. ToolInvocationPolicy và schema của gateway vẫn là thẩm quyền cuối.
+- Mỗi kết quả dispatch có route provenance; route chỉ mô tả cấu trúc, không phải execution trace.
+
+CLI kiểm toán:
+```powershell
+python -m moc.agent --system-graph-audit --repository-root .
+```
+
 ## Thành phần
 
 - Agent Controller: nhận một yêu cầu, phân loại ý định, lập kế hoạch truy xuất có giới hạn và gọi bộ tạo câu trả lời.

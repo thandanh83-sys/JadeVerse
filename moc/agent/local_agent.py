@@ -3045,6 +3045,10 @@ class MocLocalAgent:
                 "search_literary_corpus",
                 {"query": input_request["retrieval_query"], "limit": 8},
             )
+            input_request["tool_dispatch"] = gateway_result.get("dispatch", {
+                "version": "moc.body-dispatch.v1",
+                "status": "missing_dispatch_trace",
+            })
             if gateway_result.get("status") == "success":
                 retrieval = gateway_result.get("data", {})
             else:

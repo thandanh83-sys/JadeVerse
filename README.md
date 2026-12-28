@@ -64,6 +64,7 @@ python tools/build_repository_map.py
 python tools/build_data_map.py
 python -m moc.agent --system-graph-rebuild --repository-root .
 python -m moc.agent --body-profile
+python -m moc.agent --system-graph-audit --repository-root .
 python -m moc.agent --system-graph-route "body_system.py"
 ```
 

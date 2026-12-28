@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import heapq
 import json
+import os
 import re
 import sqlite3
 import subprocess
@@ -615,7 +616,11 @@ class MocSystemGraph:
             expected = str(item.get("sha256") or "").lower()
             if re.fullmatch(r"[0-9a-f]{64}", expected):
                 try:
-                    actual = hashlib.sha256(absolute.read_bytes()).hexdigest()
+                    raw_bytes = (
+                        os.readlink(absolute).encode("utf-8")
+                        if absolute.is_symlink() else absolute.read_bytes()
+                    )
+                    actual = hashlib.sha256(raw_bytes).hexdigest()
                 except OSError:
                     missing_on_disk.append(path)
                     continue

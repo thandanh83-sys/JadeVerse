@@ -102,6 +102,13 @@ class MocRepositoryBodyTests(unittest.TestCase):
         self.assertIn(dispatch["implementation_route_status"], {
             "routes_found", "no_route_found", "missing_sources",
         })
+        if dispatch["implementation_route_status"] == "routes_found":
+            route = dispatch["implementation_route"]
+            self.assertEqual(route["status"], "found")
+            self.assertEqual(route["source_id"], "agent:local-runtime")
+            self.assertTrue(any(
+                node["label"].endswith("tool_gateway.py") for node in route["nodes"]
+            ))
 
     def test_unknown_tool_is_still_denied_by_gateway(self):
         result = self.agent.body.reach("shell", {"command": "no"})
