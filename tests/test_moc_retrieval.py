@@ -101,6 +101,51 @@ class RetrievalTests(unittest.TestCase):
             [(hit.record_id, hit.score) for hit in fallback_hits],
         )
 
+    def test_prepared_bm25_documents_preserve_store_v12_scores(self):
+        from moc.agent.store import bm25_mml_scores, prepare_bm25_corpus
+
+        rows = self.index._knowledge_rows()
+        prepared, stats = prepare_bm25_corpus(rows)
+        for query in ("trăng sáng", "Nguyễn Trãi", "Bài thơ A"):
+            baseline = bm25_mml_scores(rows, query, corpus_stats=stats)
+            cached = bm25_mml_scores(
+                rows, query, corpus_stats=stats,
+                prepared_documents=prepared,
+            )
+            self.assertEqual(cached, baseline)
+
+    def test_bm25_corpus_snapshot_is_reused_and_revision_invalidates_it(self):
+        self.db.executescript("""
+            CREATE TABLE moc_datahub_revision(
+                singleton INTEGER PRIMARY KEY CHECK(singleton=1),
+                revision INTEGER NOT NULL DEFAULT 0
+            );
+            INSERT INTO moc_datahub_revision(singleton,revision) VALUES(1,0);
+            CREATE TRIGGER trg_test_knowledge_revision_update
+            AFTER UPDATE ON knowledge
+            BEGIN
+                UPDATE moc_datahub_revision SET revision=revision+1
+                WHERE singleton=1;
+            END;
+        """)
+
+        self.index.score_query("trăng sáng")
+        first_snapshot = self.index._corpus_snapshot
+        self.assertIsNotNone(first_snapshot)
+
+        self.index.score_query("Nguyễn Trãi")
+        self.assertIs(self.index._corpus_snapshot, first_snapshot)
+
+        self.db.execute(
+            "UPDATE knowledge SET body=? WHERE id='bai-tho-a'",
+            ("Một nội dung mới có trăng sáng",),
+        )
+        self.db.commit()
+        self.index.score_query("trăng sáng")
+
+        self.assertIsNot(self.index._corpus_snapshot, first_snapshot)
+        self.assertEqual(self.index._corpus_snapshot["key"][0], 1)
+
 
     def test_relevant_bm25_rank_survives_expansion_by_one_thousand_unrelated_records(self):
         query = "trăng sáng bên sông"
