@@ -1268,8 +1268,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 23410,
-      "sha256": "be960dc870ab4f93eedc4d22efa431435a1175bfab9795b74c4287024466fb85"
+      "bytes": 23733,
+      "sha256": "d42a70feec8c4d58a1ca94624b6f8b07162f09a6f900984ec70a73eb193c0129"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -8801,8 +8801,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 41365,
-      "sha256": "5957913332c2369d3d238d961400c4391cfff26727928e97bc12d299f749d83c"
+      "bytes": 41417,
+      "sha256": "d0f1c7c2f78034077fe473953d8f699ca60ecbb0759680998dc9af5512b48f73"
     },
     {
       "id": "file:./moc/agent/REVIEW_PROTOCOL.md",
@@ -8871,8 +8871,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 60108,
-      "sha256": "b8180413539f65954879a0a7d592032fa596ef50ad12038f35a630738244c934"
+      "bytes": 60461,
+      "sha256": "97e002f1f30721bf45f50cfb8a7310c9a5a5ed2c8fd9fd2210a5bc561609d9af"
     },
     {
       "id": "file:./moc/agent/algorithm_catalog.py",
@@ -8913,8 +8913,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 10147,
-      "sha256": "5384fe12759ad1b3b59797a87a2c35bed631c07c031d04c08683e6e574ad0d33"
+      "bytes": 12024,
+      "sha256": "88acaf9e0a69d022614dbe18d176bf39ba0ee2cda5c94abef5fb4493897e3456"
     },
     {
       "id": "file:./moc/agent/brain.py",

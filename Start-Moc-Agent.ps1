@@ -24,16 +24,8 @@ if ($LASTEXITCODE -ne 0) {
 }
 $Stats = ($StatsOutput | Out-String | ConvertFrom-Json)
 
-if ([int]$Stats.knowledge_records -eq 0) {
-    Write-Host "== Nap tri thuc lan dau cho Moc =="
-    & $Python -m moc.agent --ingest @AgentArgs
-    if ($LASTEXITCODE -ne 0) {
-        throw "Moc corpus ingestion failed with exit code $LASTEXITCODE"
-    }
-} else {
-    Write-Host "Da co $($Stats.knowledge_records) ban ghi trong bo nho local; bo qua nap lai."
-    Write-Host "Neu muon cap nhat corpus: python -m moc.agent --ingest"
-}
+Write-Host "SQLite hien co $($Stats.knowledge_records) ban ghi van hoc."
+Write-Host "Bo chay ben duoi se dong bo toan bo tep du lieu duoc ho tro trong data/ va index repository rieng truoc khi nhan cau hoi."
 
 Write-Host ""
 Write-Host "== Khoi dong Moc Local Agent =="

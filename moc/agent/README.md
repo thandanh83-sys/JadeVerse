@@ -153,7 +153,7 @@ Trạng thái nằm trong các bảng `moc_speech_profile` và `moc_speech_event
 ## Hai launcher
 
 - `Start-Moc.ps1`: đồng bộ nhánh `main` từ GitHub (nếu working tree sạch), sau đó mở website tĩnh tại `http://127.0.0.1:8000/`. Launcher này không khởi chạy Python Local Agent và không tự nạp SQLite.
-- `Start-Moc-Agent.ps1`: chạy Python Local Agent; kiểm tra SQLite, nạp corpus Quốc Âm Thi Tập nếu kho văn học chưa có dữ liệu, sau đó khởi chạy agent. Lệnh mặc định của agent sẽ đồng bộ `data/` và lập chỉ mục repository vào hai bảng/kho tách biệt trước phiên hỏi đáp.
+- `Start-Moc-Agent.ps1`: kiểm tra thống kê SQLite rồi khởi chạy Python Local Agent. Script không nạp riêng corpus JSONL mẫu; chế độ tương tác mặc định và `-Serve` đều đồng bộ các tệp dữ liệu được hỗ trợ trong `data/` và lập chỉ mục repository vào kho nội bộ tách biệt trước khi nhận câu hỏi.
 
 ## Chạy
 
@@ -208,7 +208,7 @@ Xem tình trạng và số lượng giáo trình qua `agent.education_curriculum
 
 ## Phạm vi hiện tại
 
-Bản đầu tiên hỗ trợ corpus Quốc Âm Thi Tập 254 bản ghi đã chuẩn bị. Việc nạp vào SQLite chỉ diễn ra khi chạy lệnh \`--ingest\`; commit mã nguồn không tự nạp dữ liệu vào máy local của người dùng.
+Corpus JSONL Quốc Âm Thi Tập là một đầu vào riêng/legacy, có thể nạp tường minh bằng \`--ingest\` và \`--corpus\`; nó không đại diện cho toàn bộ kho văn học hiện tại. Luồng khởi chạy tương tác mặc định và \`--serve\` gọi \`ingest_all(data/)\`, sau đó lập chỉ mục repository vào kho nội bộ riêng. Có thể chạy \`--ingest-all --data-root data\` để đồng bộ kho dữ liệu độc lập. Việc commit mã nguồn không tự nạp dữ liệu vào SQLite trên máy người dùng.
 
 Bản này là agent xác định (deterministic), không phải LLM. Làn văn học thực hiện truy xuất trên corpus văn học đã nạp; làn giáo dục truy xuất các bản đồ và đề cương chương trình đã có trong repository. Hai làn không dùng dữ liệu của nhau làm bằng chứng. Hệ thống chưa phải suy luận ngôn ngữ tổng quát, chưa tự xác minh sự thật bên ngoài, chưa bao phủ mọi tri thức và chưa viết sáng tạo tổng quát ngang một mô hình ngôn ngữ lớn. Khi thiếu mục phù hợp hoặc thiếu bằng chứng, Mộc phải nói rõ.
 
