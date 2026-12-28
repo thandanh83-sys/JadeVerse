@@ -29,6 +29,47 @@ class MocBody:
     def ensure_repository_graph_current(self) -> dict[str, Any]:
         return self.system_graph.ensure_current(self.repository_root)
 
+    def synchronize(self) -> dict[str, Any]:
+        """Refresh topology, audit every mapped file, then index and reflect all tracked files."""
+        graph_sync = self.ensure_repository_graph_current()
+        coverage = self.system_graph.audit_repository_coverage(self.repository_root)
+        if graph_sync.get("status") == "missing_sources" or coverage.get("status") not in {
+            "complete", "manifest_only",
+        }:
+            return {
+                "version": "moc.repository-body-sync.v1",
+                "status": "blocked_by_source_coverage",
+                "graph_sync": graph_sync,
+                "coverage_audit": coverage,
+                "reflection": {"status": "not_started"},
+            }
+
+        reading = self.agent.reflect_repository(self.repository_root)
+        reflection = reading.get("reflection", {})
+        snapshot = self.snapshot()
+        reflection_complete = (
+            reflection.get("status") == "completed"
+            and reflection.get("files_seen") == reflection.get("files_reflected")
+            and reflection.get("all_files_accounted_for") is True
+            and reflection.get("unreadable_files") == 0
+        )
+        complete = reflection_complete and snapshot.get("state") == "integrated"
+        return {
+            "version": "moc.repository-body-sync.v1",
+            "status": "complete" if complete else "incomplete",
+            "graph_sync": graph_sync,
+            "coverage_audit": coverage,
+            "ingestion": reading.get("ingestion", {}),
+            "reflection": reflection,
+            "body": snapshot,
+            "policy": {
+                "tracked_files_only": True,
+                "source_files_executed": False,
+                "internal_index_separate_from_literary_store": True,
+                "reflection_is_structural_not_semantic_proof": True,
+            },
+        }
+
     def sense(self, query: str) -> dict[str, Any]:
         """Use existing text perception and untrusted-input inspection."""
         return {

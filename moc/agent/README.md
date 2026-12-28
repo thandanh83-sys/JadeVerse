@@ -27,6 +27,7 @@ Bộ điều hướng dùng các quan hệ có nguồn như starts_at, static_re
 Kiểm tra và sử dụng:
 ```powershell
 python -m moc.agent --system-graph-rebuild --repository-root .
+python -m moc.agent --body-sync --repository-root .
 python -m moc.agent --body-profile
 python -m moc.agent --system-graph-route "body_system.py"
 python -m unittest discover -s tests -p "test_moc_body_system.py" -v

@@ -30,6 +30,8 @@ def main() -> int:
     parser.add_argument("--stats", action="store_true", help="Hiển thị thống kê local")
     parser.add_argument("--self-model", action="store_true", help="Hiển thị mô hình năng lực/giới hạn của Mộc")
     parser.add_argument("--body-profile", action="store_true", help="Hiển thị bản đồ cơ thể chức năng của Mộc")
+    parser.add_argument("--body-sync", action="store_true",
+                        help="Đồng bộ topology, kiểm toán, index và phản ánh toàn bộ file Git-tracked cho cơ thể Mộc")
     parser.add_argument("--vietnamese-writing-profile", action="store_true", help="Hiển thị quy tắc chữ viết tiếng Việt và bảo vệ Unicode")
     parser.add_argument("--vietnamese-writing-review", metavar="TEXT", help="Kiểm tra Unicode, dấu, khoảng trắng và lỗi chính tả thường gặp trong văn bản")
     parser.add_argument("--vietnamese-writing-prepare", metavar="TEXT", help="Chuẩn hóa NFC và kiểm tra an toàn văn bản trước khi xuất")
@@ -250,7 +252,7 @@ def main() -> int:
             serve_local_agent(agent, host=args.host, port=args.port, allowed_origins=args.allowed_origin)
             return 0
         explicit_action = (
-            args.ingest or args.ingest_all or args.ingest_repository or args.reflect_repository or args.stats
+            args.ingest or args.ingest_all or args.ingest_repository or args.reflect_repository or args.body_sync or args.stats
             or args.evaluate_retrieval or args.evaluate_datahub_ablation
             or args.preschool_profile or args.preschool_stages or args.preschool_areas
             or args.preschool_lessons or args.preschool_lesson or args.preschool_check
@@ -306,6 +308,8 @@ def main() -> int:
         if args.reflect_repository:
             print(json.dumps(agent.reflect_repository(args.repository_root),
                              ensure_ascii=False, indent=2))
+        if args.body_sync:
+            print(json.dumps(agent.body.synchronize(), ensure_ascii=False, indent=2))
         if args.stats:
             print(json.dumps(agent.stats(), ensure_ascii=False, indent=2))
         if args.self_model:
@@ -776,7 +780,7 @@ def main() -> int:
         if args.once is not None:
             print(json.dumps(agent.ask(args.once).to_public_dict(), ensure_ascii=False, indent=2))
             return 0
-        if not args.ingest and not args.ingest_all and not args.ingest_repository and not args.stats and not args.self_model and not args.vietnamese_writing_profile and args.vietnamese_writing_review is None and args.vietnamese_writing_prepare is None and not args.vietnamese_writing_lessons and not args.vietnamese_writing_lesson and not args.memory_audit and not args.learning_audit and not args.growth_report and not args.growth_plan and not args.growth_review and not args.graph_rebuild and not args.graph_summary and not args.graph_audit and args.graph_export_nodes is None and args.graph_export_edges is None and args.graph_export_unverified is None:
+        if not args.ingest and not args.ingest_all and not args.ingest_repository and not args.body_sync and not args.stats and not args.self_model and not args.vietnamese_writing_profile and args.vietnamese_writing_review is None and args.vietnamese_writing_prepare is None and not args.vietnamese_writing_lessons and not args.vietnamese_writing_lesson and not args.memory_audit and not args.learning_audit and not args.growth_report and not args.growth_plan and not args.growth_review and not args.graph_rebuild and not args.graph_summary and not args.graph_audit and args.graph_export_nodes is None and args.graph_export_edges is None and args.graph_export_unverified is None:
             print("Mộc Local Agent — nhập câu hỏi; /exit để thoát.")
             for line in sys.stdin:
                 query = line.strip()
