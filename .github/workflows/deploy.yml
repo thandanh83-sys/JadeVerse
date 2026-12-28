@@ -2,8 +2,8 @@
 # JADEVERSE — OFFICIAL GITHUB PAGES ARTIFACT DEPLOYMENT
 # =====================================================================
 # Publish only the browser-facing files enumerated by the generated static
-# asset manifest. Python agent source, tests, checkpoints, docs and tooling
-# are deliberately excluded from the public Pages artifact.
+# asset manifest. Python-only internals, verification artifacts, review
+# notes, documentation and tooling are deliberately excluded from Pages.
 # =====================================================================
 
 name: Deploy to GitHub Pages
@@ -21,7 +21,6 @@ on:
       - "assets/**"
       - ".nojekyll"
       - "moc/agent/**"
-      - "tests/test_moc_*.py"
       - ".github/workflows/moc-local-agent.yml"
       - ".github/workflows/live-browser-e2e.yml"
       - ".github/workflows/deploy.yml"
@@ -113,7 +112,7 @@ jobs:
 
           forbidden_roots = (
               ".git", ".github", "benchmarks", "docs", "moc", "node_modules",
-              "tests", "tools", "requirements.txt", "README.md", "SECURITY.md",
+              "tools", "requirements.txt", "README.md", "SECURITY.md",
           )
           leaked = [name for name in forbidden_roots if (site / name).exists()]
           if leaked:
@@ -147,15 +146,16 @@ jobs:
         env:
           DEPLOY_STATUS: ${{ job.status }}
           PAGES_URL: ${{ steps.deployment.outputs.page_url }}
+          SOURCE_SHA: ${{ github.sha }}
         run: |
           {
             echo "## JadeVerse — GitHub Pages deployment"
             echo ""
             echo "| Field | Value |"
             echo "|---|---|"
-            echo "| Job | `$DEPLOY_STATUS` |"
-            echo "| Source commit | `${{ github.sha }}` |"
-            echo "| Pages URL | ${PAGES_URL:-not-returned} |"
-            echo "| Publish scope | Curated frontend manifest only |"
-            echo "| Internal Python/tests/checkpoints | Excluded |"
+            printf "| Job | %s |\\n" "$DEPLOY_STATUS"
+            printf "| Source commit | %s |\\n" "$SOURCE_SHA"
+            printf "| Pages URL | %s |\\n" "${PAGES_URL:-not-returned}"
+            printf "| Publish scope | Curated frontend manifest only |\\n"
+            printf "| Internal agent and engineering files | Excluded |\\n"
           } >> "$GITHUB_STEP_SUMMARY"
