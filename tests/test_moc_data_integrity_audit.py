@@ -201,6 +201,51 @@ class MocDataIntegrityAuditTests(unittest.TestCase):
         self.assertEqual(before, after)
         self.assertTrue(report["read_only"])
 
+    def test_source_inventory_replays_selected_poem_collection_records_without_extra_ids(self):
+        from tools.audit_moc_data_integrity import audit_source_inventory
+
+        relative = "works/collection-a.json"
+        collection = {
+            "id": "collection-a",
+            "title": "Tập thơ A",
+            "selectedPoems": [{
+                "id": "poem-a",
+                "title": "Bài thơ A",
+                "text": ["Dòng một"],
+            }],
+        }
+        (self.root / "data" / relative).write_text(
+            json.dumps(collection, ensure_ascii=False), encoding="utf-8"
+        )
+
+        db = sqlite3.connect(self.db_path)
+        for source_id, title, kind in (
+            ("collection-a", "Tập thơ A", "poetry_collection"),
+            ("poem-a", "Bài thơ A", "poem"),
+        ):
+            raw = {
+                "id": source_id,
+                "_moc_source_path": relative,
+                "_moc_source_id": source_id,
+                "_moc_repo_path": f"data/{relative}",
+            }
+            db.execute(
+                "INSERT INTO knowledge VALUES(?,?,?,?,?,?)",
+                (
+                    f"{relative}#{source_id}", title, "", "", "",
+                    json.dumps(raw, ensure_ascii=False), kind,
+                ),
+            )
+        db.commit()
+        db.close()
+
+        report = audit_source_inventory(self.db_path, self.root)
+
+        self.assertTrue(report["ok"], report)
+        self.assertEqual(report["expected_source_records"], 3)
+        self.assertEqual(report["missing_from_store_count"], 0)
+
+
     def test_source_inventory_reports_stale_store_identity(self):
         from tools.audit_moc_data_integrity import audit_source_inventory
 

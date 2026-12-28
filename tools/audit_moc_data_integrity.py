@@ -324,17 +324,6 @@ def audit_source_inventory(db_path: str | Path, repo_root: str | Path) -> dict[s
                     if not source_id:
                         source_id = f"record-{index}"
                     expected.add((relative, source_id))
-
-                    # ingest_directory also materializes a metadata-only
-                    # collection row for explicit collection references.
-                    collection_id = str(
-                        _pick(item, "collectionId", "collection_id") or ""
-                    ).strip()
-                    collection_title = str(
-                        _pick(item, "collectionTitle", "collection_title") or ""
-                    ).strip()
-                    if collection_id and collection_title:
-                        expected.add((relative, collection_id))
                 scanned_files += 1
             except (OSError, UnicodeError, ValueError, json.JSONDecodeError) as exc:
                 parse_errors.append({"path": relative, "error": str(exc)})
