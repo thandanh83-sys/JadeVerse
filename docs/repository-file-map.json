@@ -1408,8 +1408,8 @@
         "runtime": "configuration"
       },
       "format": "ps1",
-      "bytes": 1851,
-      "sha256": "e29936b21f403926ef5b11c5849294626e5dd3e4f52ffe81c614faf5b0aefca7"
+      "bytes": 1629,
+      "sha256": "5a89fbc3605b258f47b5cd3169d08258e282fc93bb7c08eb93a060b871a5901f"
     },
     {
       "id": "file:./Start-Moc.ps1",
@@ -8157,8 +8157,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 39086,
-      "sha256": "616080081e50cb764bae2cfcfce6473aa85aadf6ed5102806a9e467e9b433485"
+      "bytes": 39330,
+      "sha256": "55f4d687f700689bb8d78589f4f9cb73eaa2b4ff80e5cc13d4ce7f39fd5390b0"
     },
     {
       "id": "file:./js/ai/literary-engine.js",
@@ -8801,8 +8801,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 41417,
-      "sha256": "d0f1c7c2f78034077fe473953d8f699ca60ecbb0759680998dc9af5512b48f73"
+      "bytes": 41765,
+      "sha256": "e09fa565ec9438c1846cbcd478641ffc8465b417cbde9cf7acd95e7b75417760"
     },
     {
       "id": "file:./moc/agent/REVIEW_PROTOCOL.md",
@@ -10327,8 +10327,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 26207,
-      "sha256": "936929fa6245d0df4fe290847a7fd621c3373e5a6db48c94f9c24624aafc153e"
+      "bytes": 27050,
+      "sha256": "69670c7641cac9a529133658e449d80e425acf83dae592b5c1766945bb598d83"
     },
     {
       "id": "file:./tests/master-agent-dispatch.test.mjs",
