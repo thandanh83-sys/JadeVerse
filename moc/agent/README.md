@@ -204,7 +204,7 @@ python -m moc.agent --once "Thủ vĩ ngâm"
 python -m moc.agent
 \`\`\`
 
-Khởi chạy mặc định `python -m moc.agent` sẽ đồng bộ thư mục `data/` và lập chỉ mục repository vào hai kho tách biệt trước khi vào phiên hỏi đáp. `--ingest-all` chỉ nạp kho dữ liệu; `--ingest-repository` chỉ lập chỉ mục repository; `--stats` hiển thị số file nội bộ đã lập chỉ mục. Mỗi lần khởi chạy mặc định đều chạy lại bước đồng bộ; dữ liệu được upsert theo ID/path.
+Khởi chạy mặc định `python -m moc.agent` sẽ đồng bộ thư mục `data/` và lập chỉ mục repository vào hai kho tách biệt trước khi vào phiên hỏi đáp. Luồng `data/` lưu manifest SHA-256 theo đường dẫn trong SQLite: mỗi lần đồng bộ vẫn kiểm tra byte của các file nguồn, nhưng chỉ parse/upsert file có nội dung thay đổi hoặc bản ghi còn thiếu; file không đổi được bỏ qua. File nguồn bị xóa và bản ghi cũ do chính file đó sở hữu sẽ được đối soát, loại bỏ trong cùng giao dịch. Chỉ mục FTS/Graph chỉ được dựng lại khi bản ghi thay đổi, bị xóa hoặc FTS thiếu. Báo cáo gồm `files_skipped_unchanged`, `records_skipped_unchanged`, `stale_records_removed`, `bytes_hashed` và `retrieval_rebuilt`. `--ingest-all` chỉ nạp kho dữ liệu; `--ingest-repository` chỉ lập chỉ mục repository; `--stats` hiển thị số file nội bộ đã lập chỉ mục. Store v1.2 và công thức xếp hạng giữ nguyên.
 
 Trong phiên tương tác:
 - `/feedback good Câu trả lời hữu ích`: gắn phản hồi với lượt hỏi gần nhất.

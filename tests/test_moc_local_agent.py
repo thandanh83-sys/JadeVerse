@@ -941,6 +941,152 @@ class MocLocalAgentTests(unittest.TestCase):
         self.assertIn("trạng thái quyền: unknown", genre.answer)
 
 
+    def test_incremental_directory_ingestion_skips_unchanged_and_updates_changed_source(self):
+        data_root = self.root / "incremental-data"
+        data_root.mkdir()
+        source = data_root / "work.json"
+        source.write_text(json.dumps({
+            "id": "source-a", "title": "Bản ghi cũ",
+            "content": "Nội dung cũ."
+        }, ensure_ascii=False), encoding="utf-8")
+
+        first = self.agent.store.ingest_directory(data_root)
+        self.assertEqual(first["files_read"], 1)
+        self.assertEqual(first["records_read"], 1)
+        self.assertTrue(first["retrieval_rebuilt"])
+        self.assertIsNotNone(self.agent.store.db.execute(
+            "SELECT 1 FROM knowledge WHERE id='work.json#source-a'"
+        ).fetchone())
+
+        unchanged = self.agent.store.ingest_directory(data_root)
+        self.assertEqual(unchanged["files_read"], 0)
+        self.assertEqual(unchanged["files_skipped_unchanged"], 1)
+        self.assertEqual(unchanged["records_skipped_unchanged"], 1)
+        self.assertEqual(unchanged["records_read"], 0)
+        self.assertGreater(unchanged["bytes_hashed"], 0)
+        self.assertFalse(unchanged["retrieval_rebuilt"])
+
+        source.write_text(json.dumps({
+            "id": "source-b", "title": "Bản ghi mới",
+            "content": "Nội dung mới."
+        }, ensure_ascii=False), encoding="utf-8")
+        changed = self.agent.store.ingest_directory(data_root)
+        self.assertEqual(changed["files_read"], 1)
+        self.assertEqual(changed["records_read"], 1)
+        self.assertEqual(changed["stale_records_removed"], 1)
+        self.assertTrue(changed["retrieval_rebuilt"])
+        self.assertIsNone(self.agent.store.db.execute(
+            "SELECT 1 FROM knowledge WHERE id='work.json#source-a'"
+        ).fetchone())
+        self.assertIsNotNone(self.agent.store.db.execute(
+            "SELECT 1 FROM knowledge WHERE id='work.json#source-b'"
+        ).fetchone())
+
+    def test_incremental_directory_sync_does_not_rebuild_current_cognitive_graph(self):
+        data_root = self.root / "stable-graph"
+        data_root.mkdir()
+        (data_root / "work.json").write_text(json.dumps({
+            "id": "stable-work", "title": "Tác phẩm ổn định"
+        }, ensure_ascii=False), encoding="utf-8")
+        self.agent.ingest_all(data_root)
+
+        with patch.object(
+            self.agent, "rebuild_cognitive_graph",
+            wraps=self.agent.rebuild_cognitive_graph,
+        ) as rebuild_graph:
+            report = self.agent.ingest_all(data_root)
+
+        self.assertFalse(report["retrieval_rebuilt"])
+        rebuild_graph.assert_not_called()
+
+    def test_incremental_directory_ingestion_removes_records_for_deleted_source_files(self):
+        data_root = self.root / "deleted-source"
+        data_root.mkdir()
+        source = data_root / "removed.json"
+        source.write_text(json.dumps({
+            "id": "removed-record", "title": "Bản ghi sẽ bị xóa"
+        }, ensure_ascii=False), encoding="utf-8")
+        self.agent.store.ingest_directory(data_root)
+
+        source.unlink()
+        report = self.agent.store.ingest_directory(data_root)
+
+        self.assertEqual(report["files_removed"], 1)
+        self.assertEqual(report["stale_records_removed"], 1)
+        self.assertTrue(report["retrieval_rebuilt"])
+        self.assertIsNone(self.agent.store.db.execute(
+            "SELECT 1 FROM knowledge WHERE id='removed.json#removed-record'"
+        ).fetchone())
+        self.assertEqual(
+            self.agent.store.db.execute(
+                "SELECT COUNT(*) FROM literary_ingestion_files"
+            ).fetchone()[0],
+            0,
+        )
+
+    def test_incremental_directory_ingestion_rolls_back_data_and_manifest_on_later_corruption(self):
+        data_root = self.root / "incremental-atomic"
+        data_root.mkdir()
+        first_source = data_root / "a-source.json"
+        later_source = data_root / "z-source.json"
+        first_source.write_text(json.dumps({
+            "id": "stable-old", "title": "Nguồn cũ"
+        }, ensure_ascii=False), encoding="utf-8")
+        later_source.write_text(json.dumps({
+            "id": "later-valid", "title": "Nguồn hợp lệ"
+        }, ensure_ascii=False), encoding="utf-8")
+        self.agent.store.ingest_directory(data_root)
+        prior_ledger = self.agent.store.db.execute(
+            """SELECT content_sha256 FROM literary_ingestion_files
+               WHERE relative_path='a-source.json'"""
+        ).fetchone()["content_sha256"]
+
+        first_source.write_text(json.dumps({
+            "id": "stable-new", "title": "Nguồn mới"
+        }, ensure_ascii=False), encoding="utf-8")
+        later_source.write_text('{"id":"broken","title":', encoding="utf-8")
+
+        with self.assertRaisesRegex(ValueError, "Lỗi đọc dữ liệu z-source.json"):
+            self.agent.store.ingest_directory(data_root)
+
+        self.assertIsNotNone(self.agent.store.db.execute(
+            "SELECT 1 FROM knowledge WHERE id='a-source.json#stable-old'"
+        ).fetchone())
+        self.assertIsNone(self.agent.store.db.execute(
+            "SELECT 1 FROM knowledge WHERE id='a-source.json#stable-new'"
+        ).fetchone())
+        after_ledger = self.agent.store.db.execute(
+            """SELECT content_sha256 FROM literary_ingestion_files
+               WHERE relative_path='a-source.json'"""
+        ).fetchone()["content_sha256"]
+        self.assertEqual(after_ledger, prior_ledger)
+
+    def test_incremental_directory_ingestion_reconciles_pre_manifest_records(self):
+        data_root = self.root / "legacy-incremental"
+        data_root.mkdir()
+        source = data_root / "legacy.json"
+        source.write_text(json.dumps({
+            "id": "legacy-old", "title": "Bản ghi cũ"
+        }, ensure_ascii=False), encoding="utf-8")
+        self.agent.store.ingest_directory(data_root)
+
+        # Simulate a database populated by the pre-ledger implementation.
+        self.agent.store.db.execute("DELETE FROM literary_ingestion_files")
+        self.agent.store.db.commit()
+        source.write_text(json.dumps({
+            "id": "legacy-new", "title": "Bản ghi mới"
+        }, ensure_ascii=False), encoding="utf-8")
+
+        report = self.agent.store.ingest_directory(data_root)
+
+        self.assertEqual(report["stale_records_removed"], 1)
+        self.assertIsNone(self.agent.store.db.execute(
+            "SELECT 1 FROM knowledge WHERE id='legacy.json#legacy-old'"
+        ).fetchone())
+        self.assertIsNotNone(self.agent.store.db.execute(
+            "SELECT 1 FROM knowledge WHERE id='legacy.json#legacy-new'"
+        ).fetchone())
+
     def test_mismatched_record_id_and_source_path_is_quarantined(self):
         data_root = self.root / "provenance-mismatch"
         data_root.mkdir()

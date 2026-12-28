@@ -386,6 +386,16 @@ class LocalStore:
                 file_count INTEGER NOT NULL,
                 synced_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
             );
+            CREATE TABLE IF NOT EXISTS literary_ingestion_files (
+                root_path TEXT NOT NULL,
+                relative_path TEXT NOT NULL,
+                content_sha256 TEXT NOT NULL,
+                byte_size INTEGER NOT NULL,
+                record_ids_json TEXT NOT NULL DEFAULT '[]',
+                record_count INTEGER NOT NULL DEFAULT 0,
+                synced_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY(root_path, relative_path)
+            );
         """)
         columns = {row["name"] for row in self.db.execute("PRAGMA table_info(knowledge)")}
         if "record_kind" not in columns:
@@ -715,191 +725,421 @@ class LocalStore:
         return {"records_read": count, "unique_ids": len(seen), "records_in_store": stored}
 
     def ingest_directory(self, root: str | Path) -> dict[str, int]:
-        """Inspect every file; ingest supported data and report empty placeholders."""
-        base = Path(root).expanduser()
+        """Synchronize supported source files by content hash; parse changed files only."""
+        base = Path(root).expanduser().resolve()
         if not base.is_dir():
             raise FileNotFoundError(f"Không tìm thấy thư mục dữ liệu: {base}")
+        root_path = str(base)
         files = sorted(path for path in base.rglob("*") if path.is_file())
+        seen_paths: set[str] = set()
         records_read = 0
         files_read = 0
         empty_placeholders = 0
-        # Ingest the directory atomically. If a later file is malformed, none
-        # of the earlier rows from this invocation may leak into the live
-        # connection or become visible after a subsequent unrelated commit.
-        self.db.execute("SAVEPOINT moc_ingest_directory")
-        for path in files:
-            relative = path.relative_to(base).as_posix()
+        files_skipped_unchanged = 0
+        records_skipped_unchanged = 0
+        files_removed = 0
+        stale_records_removed = 0
+        bytes_hashed = 0
+
+        def cached_record_ids(value: str) -> list[str]:
+            parsed = json.loads(value or "[]")
+            if not isinstance(parsed, list) or any(not isinstance(item, str) for item in parsed):
+                raise ValueError("ingestion manifest có record_ids_json không hợp lệ")
+            return list(dict.fromkeys(parsed))
+
+        def remove_owned_record(record_id: str, relative_path: str) -> int:
+            row = self.db.execute(
+                "SELECT raw_json FROM knowledge WHERE id=?", (record_id,)
+            ).fetchone()
+            if row is None:
+                return 0
             try:
-                repository_data_root = (
-                    base.name == "data" and (base.parent / "VERSION").is_file()
-                )
-                if repository_data_root and (
-                    relative.startswith(("ai/", "manifests/"))
-                    or path.name.casefold() == "readme.md"
-                ):
-                    # AI prompts and generated manifests are repository/internal
-                    # knowledge, not literary records. They remain indexed by
-                    # ingest_repository() in the isolated internal-file store.
-                    files_read += 1
-                    continue
-                if path.name == ".gitkeep" and path.stat().st_size == 0:
-                    empty_placeholders += 1
-                    continue
-                if path.suffix.lower() not in {".json", ".jsonl", ".js", ".md"}:
-                    raise ValueError(
-                        f"định dạng chưa được hỗ trợ: {path.suffix or '(không có phần mở rộng)'}"
+                raw = json.loads(row["raw_json"] or "{}")
+            except (TypeError, ValueError, json.JSONDecodeError):
+                return 0
+            if not isinstance(raw, dict) or raw.get("_moc_source_path") != relative_path:
+                return 0
+            owned_directory_record = raw.get("_moc_ingestion_mode") == "directory"
+            owned_collection_record = raw.get("recordKind") == "poetry_collection"
+            if not (owned_directory_record or owned_collection_record):
+                return 0
+            cursor = self.db.execute("DELETE FROM knowledge WHERE id=?", (record_id,))
+            return max(0, int(cursor.rowcount or 0))
+
+        def forget_cached_path(relative_path: str) -> None:
+            nonlocal stale_records_removed
+            cached = self.db.execute(
+                """SELECT record_ids_json FROM literary_ingestion_files
+                   WHERE root_path=? AND relative_path=?""",
+                (root_path, relative_path),
+            ).fetchone()
+            if cached is None:
+                return
+            for record_id in cached_record_ids(cached["record_ids_json"]):
+                stale_records_removed += remove_owned_record(record_id, relative_path)
+            self.db.execute(
+                """DELETE FROM literary_ingestion_files
+                   WHERE root_path=? AND relative_path=?""",
+                (root_path, relative_path),
+            )
+
+        # Older installations have no ingestion ledger yet. Reconstruct
+        # ownership from the existing source metadata once so the first
+        # manifest-backed sync can also remove records dropped from changed files.
+        legacy_owned_ids_by_path: dict[str, list[str]] = {}
+        for row in self.db.execute(
+            """SELECT id,raw_json FROM knowledge
+               WHERE raw_json LIKE '%_moc_source_path%'"""
+        ):
+            try:
+                raw = json.loads(row["raw_json"] or "{}")
+            except (TypeError, ValueError, json.JSONDecodeError):
+                continue
+            if not isinstance(raw, dict):
+                continue
+            relative = raw.get("_moc_source_path")
+            owned = (
+                raw.get("_moc_ingestion_mode") == "directory"
+                or raw.get("recordKind") == "poetry_collection"
+            )
+            if isinstance(relative, str) and relative and owned:
+                legacy_owned_ids_by_path.setdefault(relative, []).append(str(row["id"]))
+
+        # The manifest and all knowledge writes share one savepoint. A malformed
+        # later file rolls back earlier updates and leaves the previous index usable.
+        self.db.execute("SAVEPOINT moc_ingest_directory")
+        try:
+            for path in files:
+                relative = path.relative_to(base).as_posix()
+                seen_paths.add(relative)
+                try:
+                    repository_data_root = (
+                        base.name == "data" and (base.parent / "VERSION").is_file()
                     )
-                if path.suffix.lower() == ".jsonl":
-                    items = []
-                    with path.open("r", encoding="utf-8") as handle:
-                        for line_no, line in enumerate(handle, 1):
+                    if repository_data_root and (
+                        relative.startswith(("ai/", "manifests/"))
+                        or path.name.casefold() == "readme.md"
+                    ):
+                        # Prompts and generated manifests belong to the isolated
+                        # repository index, not the literary evidence store.
+                        forget_cached_path(relative)
+                        files_read += 1
+                        continue
+                    if path.name == ".gitkeep" and path.stat().st_size == 0:
+                        forget_cached_path(relative)
+                        empty_placeholders += 1
+                        continue
+                    if path.suffix.lower() not in {".json", ".jsonl", ".js", ".md"}:
+                        raise ValueError(
+                            f"định dạng chưa được hỗ trợ: {path.suffix or '(không có phần mở rộng)'}"
+                        )
+
+                    raw_bytes = path.read_bytes()
+                    bytes_hashed += len(raw_bytes)
+                    content_sha256 = hashlib.sha256(raw_bytes).hexdigest()
+                    cached = self.db.execute(
+                        """SELECT content_sha256, byte_size, record_ids_json, record_count
+                           FROM literary_ingestion_files
+                           WHERE root_path=? AND relative_path=?""",
+                        (root_path, relative),
+                    ).fetchone()
+                    if (
+                        cached is not None
+                        and cached["content_sha256"] == content_sha256
+                        and int(cached["byte_size"]) == len(raw_bytes)
+                    ):
+                        prior_ids = cached_record_ids(cached["record_ids_json"])
+                        present_ids: set[str] = set()
+                        for offset in range(0, len(prior_ids), 400):
+                            batch = prior_ids[offset:offset + 400]
+                            if not batch:
+                                continue
+                            placeholders = ",".join("?" for _ in batch)
+                            present_ids.update(
+                                str(row["id"]) for row in self.db.execute(
+                                    f"SELECT id FROM knowledge WHERE id IN ({placeholders})",
+                                    batch,
+                                )
+                            )
+                        # Re-ingest if the persistent knowledge table lost a source
+                        # row even though the source file itself did not change.
+                        if len(present_ids) == len(prior_ids):
+                            files_skipped_unchanged += 1
+                            records_skipped_unchanged += int(cached["record_count"])
+                            continue
+
+                    source_text = raw_bytes.decode("utf-8")
+                    if path.suffix.lower() == ".jsonl":
+                        items = []
+                        for line_no, line in enumerate(source_text.splitlines(), 1):
                             if line.strip():
                                 parsed = json.loads(line)
                                 if not isinstance(parsed, dict):
-                                    raise ValueError(f"{relative}:{line_no}: mỗi dòng phải là object JSON")
+                                    raise ValueError(
+                                        f"{relative}:{line_no}: mỗi dòng phải là object JSON"
+                                    )
                                 items.append(parsed)
-                elif path.suffix.lower() == ".js":
-                    source = path.read_text(encoding="utf-8")
-                    source = re.sub(r"^\s*//.*$", "", source, flags=re.MULTILINE)
-                    match = re.search(
-                        r"const\s+record\s*=\s*(\{.*\})\s*;\s*export\s+default",
-                        source, flags=re.DOTALL)
-                    if not match:
-                        raise ValueError(f"{relative}: chỉ hỗ trợ hồ sơ JS tĩnh dạng const record = {{...}}")
-                    parsed = json.loads(match.group(1))
-                    items = [parsed]
-                elif path.suffix.lower() == ".md":
-                    source = path.read_text(encoding="utf-8")
-                    heading = re.search(r"^#\s+(.+)$", source, flags=re.MULTILINE)
-                    items = [{
-                        "id": relative,
-                        "title": heading.group(1).strip() if heading else path.stem,
-                        "content": source,
-                        "contentType": "documentation"
-                    }]
-                else:
-                    parsed = json.loads(path.read_text(encoding="utf-8"))
-                    if isinstance(parsed, list):
-                        items = parsed
-                    elif isinstance(parsed, dict) and isinstance(parsed.get("selectedPoems"), list):
-                        # A collection file may contain many independently
-                        # identified poems. Keep a clean collection record and
-                        # index each poem separately; never put all poems into
-                        # the collection body's BM25 text.
-                        collection_id = _pick(parsed, "id", "slug", "key")
-                        collection_title = _pick(parsed, "title", "name", "label")
-                        collection_item = dict(parsed)
-                        collection_item.pop("selectedPoems", None)
-                        collection_item["_moc_record_kind"] = "poetry_collection"
-                        items = [collection_item]
-                        for poem in parsed["selectedPoems"]:
-                            if not isinstance(poem, dict):
-                                items.append(poem)
-                                continue
-                            poem_item = dict(poem)
-                            if collection_id and collection_title:
-                                poem_item.setdefault(
-                                    "collectionId", f"{relative}#{collection_id}"
-                                )
-                                poem_item.setdefault("collectionTitle", collection_title)
-                            poem_item["_moc_record_kind"] = "poem"
-                            items.append(poem_item)
-                    elif (
-                        isinstance(parsed, dict)
-                        and isinstance(parsed.get("groups"), (list, dict))
-                        and not _pick(parsed, "id", "slug", "key", "title", "name", "label", "term")
-                    ):
-                        # Generated catalogue indexes are already represented
-                        # by canonical data records. Keep the source file in the
-                        # repository file index, not as a synthetic literary record.
-                        items = []
-                    elif isinstance(parsed, dict) and isinstance(parsed.get("records"), list):
-                        # Aggregate classification/catalogue files hold the
-                        # actual entities under "records". Index those stable
-                        # records individually instead of manufacturing one
-                        # generic record-1 for the entire container document.
-                        items = parsed["records"]
-                    else:
-                        items = [parsed]
-                if not items:
-                    files_read += 1
-                    continue
-                for index, item in enumerate(items, 1):
-                    if not isinstance(item, dict):
-                        raise ValueError(
-                            f"{relative}: bản ghi {index} phải là object JSON, không được bỏ qua âm thầm"
+                    elif path.suffix.lower() == ".js":
+                        source = re.sub(
+                            r"^\s*//.*$", "", source_text, flags=re.MULTILINE
                         )
-                    source_id = _pick(item, "id", "slug", "key") or f"record-{index}"
-                    title = _pick(item, "title", "name", "label", "term") or f"{path.stem} · {index}"
-                    stable_id = f"{relative}#{source_id}"
-                    body = _record_body(item)
-                    author = _primary_author(_pick(item, "author", "authorName", "creator"))
-                    source_refs = item.get("sourceReferences", [])
-                    source_url = _pick(item, "sourceUrl", "url")
-                    if not source_url and isinstance(source_refs, list):
-                        source_url = next((str(url) for url in source_refs
-                                           if isinstance(url, str) and url.startswith(("https://", "http://"))), "")
-                    status = _pick(item, "textStatus", "verificationStatus",
-                                   "referenceStatus", "contentReferenceStatus", "recordStatus")
-                    stored = dict(item)
-                    stored["_moc_ingestion_mode"] = "directory"
-                    # Preserve legacy data-relative provenance and add full repository path.
-                    stored["_moc_source_path"] = relative
-                    stored["_moc_repo_path"] = f"data/{relative}"
-                    stored["_moc_source_id"] = source_id
-                    stored["_moc_record_index"] = index
-                    record_kind = _record_kind(item)
-                    self.db.execute("""
-                        INSERT INTO knowledge
-                        (id,title,author,poem_number,body,text_status,source_url,source_edition,
-                         rights_note,raw_json,record_kind)
-                        VALUES (?,?,?,?,?,?,?,?,?,?,?)
-                        ON CONFLICT(id) DO UPDATE SET
-                          title=excluded.title, author=excluded.author,
-                          poem_number=excluded.poem_number, body=excluded.body,
-                          text_status=excluded.text_status, source_url=excluded.source_url,
-                          source_edition=excluded.source_edition, rights_note=excluded.rights_note,
-                          raw_json=excluded.raw_json, record_kind=excluded.record_kind
-                    """, (stable_id, title, author, _pick(item, "number", "poemNumber"),
-                          body, status, source_url, _pick(item, "edition", "sourceEdition"),
-                          _pick(item, "rightsNote", "license"), json.dumps(stored, ensure_ascii=False),
-                          record_kind))
-                    collection_id = _pick(item, "collectionId", "collection_id")
-                    collection_title = _pick(item, "collectionTitle", "collection_title")
-                    if collection_id and collection_title:
-                        collection_source_id = str(collection_id).rsplit("#", 1)[-1]
-                        collection_raw = {
-                            "id": collection_source_id,
-                            "title": collection_title,
-                            "recordKind": "poetry_collection",
-                            "author": author,
-                            "metadataOnly": True,
-                            "relationshipSource": "explicit collectionId/collectionTitle in data record",
-                            "_moc_source_path": relative,
-                            "_moc_repo_path": f"data/{relative}",
-                            "_moc_source_id": collection_source_id,
-                        }
+                        match = re.search(
+                            r"const\s+record\s*=\s*(\{.*\})\s*;\s*export\s+default",
+                            source, flags=re.DOTALL,
+                        )
+                        if not match:
+                            raise ValueError(
+                                f"{relative}: chỉ hỗ trợ hồ sơ JS tĩnh dạng const record = {...}"
+                            )
+                        parsed = json.loads(match.group(1))
+                        items = [parsed]
+                    elif path.suffix.lower() == ".md":
+                        heading = re.search(
+                            r"^#\s+(.+)$", source_text, flags=re.MULTILINE
+                        )
+                        items = [{
+                            "id": relative,
+                            "title": heading.group(1).strip() if heading else path.stem,
+                            "content": source_text,
+                            "contentType": "documentation",
+                        }]
+                    else:
+                        parsed = json.loads(source_text)
+                        if isinstance(parsed, list):
+                            items = parsed
+                        elif isinstance(parsed, dict) and isinstance(parsed.get("selectedPoems"), list):
+                            # Keep the canonical collection separate from each
+                            # independently indexed poem; do not import its
+                            # flattened JSONL mirror as duplicate evidence.
+                            collection_id = _pick(parsed, "id", "slug", "key")
+                            collection_title = _pick(parsed, "title", "name", "label")
+                            collection_item = dict(parsed)
+                            collection_item.pop("selectedPoems", None)
+                            collection_item["_moc_record_kind"] = "poetry_collection"
+                            items = [collection_item]
+                            for poem in parsed["selectedPoems"]:
+                                if not isinstance(poem, dict):
+                                    items.append(poem)
+                                    continue
+                                poem_item = dict(poem)
+                                if collection_id and collection_title:
+                                    poem_item.setdefault(
+                                        "collectionId", f"{relative}#{collection_id}"
+                                    )
+                                    poem_item.setdefault("collectionTitle", collection_title)
+                                poem_item["_moc_record_kind"] = "poem"
+                                items.append(poem_item)
+                        elif (
+                            isinstance(parsed, dict)
+                            and isinstance(parsed.get("groups"), (list, dict))
+                            and not _pick(
+                                parsed, "id", "slug", "key", "title", "name", "label", "term"
+                            )
+                        ):
+                            # Generated catalogue indexes are represented by
+                            # canonical records; keep the file in its source
+                            # manifest but do not synthesize literary records.
+                            items = []
+                        elif isinstance(parsed, dict) and isinstance(parsed.get("records"), list):
+                            items = parsed["records"]
+                        else:
+                            items = [parsed]
+
+                    previous = self.db.execute(
+                        """SELECT record_ids_json FROM literary_ingestion_files
+                           WHERE root_path=? AND relative_path=?""",
+                        (root_path, relative),
+                    ).fetchone()
+                    previous_ids = (
+                        cached_record_ids(previous["record_ids_json"])
+                        if previous is not None
+                        else legacy_owned_ids_by_path.get(relative, [])
+                    )
+                    new_record_ids: set[str] = set()
+                    file_records_read = 0
+
+                    for index, item in enumerate(items, 1):
+                        if not isinstance(item, dict):
+                            raise ValueError(
+                                f"{relative}: bản ghi {index} phải là object JSON, không được bỏ qua âm thầm"
+                            )
+                        source_id = _pick(item, "id", "slug", "key") or f"record-{index}"
+                        title = _pick(item, "title", "name", "label", "term") or f"{path.stem} · {index}"
+                        stable_id = f"{relative}#{source_id}"
+                        body = _record_body(item)
+                        author = _primary_author(_pick(item, "author", "authorName", "creator"))
+                        source_refs = item.get("sourceReferences", [])
+                        source_url = _pick(item, "sourceUrl", "url")
+                        if not source_url and isinstance(source_refs, list):
+                            source_url = next((
+                                str(url) for url in source_refs
+                                if isinstance(url, str) and url.startswith(("https://", "http://"))
+                            ), "")
+                        status = _pick(
+                            item, "textStatus", "verificationStatus", "referenceStatus",
+                            "contentReferenceStatus", "recordStatus"
+                        )
+                        stored = dict(item)
+                        stored["_moc_ingestion_mode"] = "directory"
+                        stored["_moc_source_path"] = relative
+                        stored["_moc_repo_path"] = f"data/{relative}"
+                        stored["_moc_source_id"] = source_id
+                        stored["_moc_record_index"] = index
+                        record_kind = _record_kind(item)
                         self.db.execute("""
-                            INSERT OR IGNORE INTO knowledge
+                            INSERT INTO knowledge
                             (id,title,author,poem_number,body,text_status,source_url,source_edition,
                              rights_note,raw_json,record_kind)
                             VALUES (?,?,?,?,?,?,?,?,?,?,?)
-                        """, (collection_id, collection_title, author, "", "",
-                              "collection-metadata-only", "", "", "",
-                              json.dumps(collection_raw, ensure_ascii=False), "poetry_collection"))
-                    records_read += 1
-                files_read += 1
-            except (OSError, UnicodeError, json.JSONDecodeError, ValueError) as exc:
+                            ON CONFLICT(id) DO UPDATE SET
+                              title=excluded.title, author=excluded.author,
+                              poem_number=excluded.poem_number, body=excluded.body,
+                              text_status=excluded.text_status, source_url=excluded.source_url,
+                              source_edition=excluded.source_edition, rights_note=excluded.rights_note,
+                              raw_json=excluded.raw_json, record_kind=excluded.record_kind
+                        """, (
+                            stable_id, title, author, _pick(item, "number", "poemNumber"),
+                            body, status, source_url, _pick(item, "edition", "sourceEdition"),
+                            _pick(item, "rightsNote", "license"),
+                            json.dumps(stored, ensure_ascii=False), record_kind,
+                        ))
+                        new_record_ids.add(stable_id)
+                        collection_id = _pick(item, "collectionId", "collection_id")
+                        collection_title = _pick(item, "collectionTitle", "collection_title")
+                        if collection_id and collection_title:
+                            collection_source_id = str(collection_id).rsplit("#", 1)[-1]
+                            collection_raw = {
+                                "id": collection_source_id,
+                                "title": collection_title,
+                                "recordKind": "poetry_collection",
+                                "author": author,
+                                "metadataOnly": True,
+                                "relationshipSource": "explicit collectionId/collectionTitle in data record",
+                                "_moc_ingestion_mode": "directory",
+                                "_moc_source_path": relative,
+                                "_moc_repo_path": f"data/{relative}",
+                                "_moc_source_id": collection_source_id,
+                            }
+                            existing_collection = self.db.execute(
+                                "SELECT raw_json FROM knowledge WHERE id=?",
+                                (str(collection_id),),
+                            ).fetchone()
+                            collection_is_owned = existing_collection is None
+                            if existing_collection is not None:
+                                try:
+                                    existing_raw = json.loads(existing_collection["raw_json"] or "{}")
+                                except (TypeError, ValueError, json.JSONDecodeError):
+                                    existing_raw = {}
+                                collection_is_owned = (
+                                    isinstance(existing_raw, dict)
+                                    and existing_raw.get("_moc_source_path") == relative
+                                    and (
+                                        existing_raw.get("_moc_ingestion_mode") == "directory"
+                                        or existing_raw.get("recordKind") == "poetry_collection"
+                                    )
+                                )
+                            self.db.execute("""
+                                INSERT OR IGNORE INTO knowledge
+                                (id,title,author,poem_number,body,text_status,source_url,source_edition,
+                                 rights_note,raw_json,record_kind)
+                                VALUES (?,?,?,?,?,?,?,?,?,?,?)
+                            """, (
+                                collection_id, collection_title, author, "", "",
+                                "collection-metadata-only", "", "", "",
+                                json.dumps(collection_raw, ensure_ascii=False),
+                                "poetry_collection",
+                            ))
+                            if collection_is_owned:
+                                new_record_ids.add(str(collection_id))
+                        file_records_read += 1
+
+                    # Remove records that were present in the previous version of
+                    # this exact source file but are no longer present in the new one.
+                    for stale_id in sorted(set(previous_ids) - new_record_ids):
+                        stale_records_removed += remove_owned_record(stale_id, relative)
+
+                    self.db.execute("""
+                        INSERT INTO literary_ingestion_files
+                        (root_path,relative_path,content_sha256,byte_size,record_ids_json,record_count)
+                        VALUES (?,?,?,?,?,?)
+                        ON CONFLICT(root_path,relative_path) DO UPDATE SET
+                          content_sha256=excluded.content_sha256,
+                          byte_size=excluded.byte_size,
+                          record_ids_json=excluded.record_ids_json,
+                          record_count=excluded.record_count,
+                          synced_at=CURRENT_TIMESTAMP
+                    """, (
+                        root_path, relative, content_sha256, len(raw_bytes),
+                        json.dumps(sorted(new_record_ids), ensure_ascii=False),
+                        file_records_read,
+                    ))
+                    files_read += 1
+                    records_read += file_records_read
+                except (OSError, UnicodeError, json.JSONDecodeError, ValueError) as exc:
+                    raise ValueError(f"Lỗi đọc dữ liệu {relative}: {exc}") from exc
+
+            # Reconcile source files removed from disk and drop only records
+            # previously owned by those exact source paths.
+            ledger_rows = self.db.execute(
+                """SELECT relative_path,record_ids_json FROM literary_ingestion_files
+                   WHERE root_path=?""",
+                (root_path,),
+            ).fetchall()
+            for row in ledger_rows:
+                relative = str(row["relative_path"])
+                if relative in seen_paths:
+                    continue
+                for record_id in cached_record_ids(row["record_ids_json"]):
+                    stale_records_removed += remove_owned_record(record_id, relative)
+                self.db.execute(
+                    """DELETE FROM literary_ingestion_files
+                       WHERE root_path=? AND relative_path=?""",
+                    (root_path, relative),
+                )
+                files_removed += 1
+
+            self.db.execute("RELEASE SAVEPOINT moc_ingest_directory")
+            self.db.commit()
+        except Exception:
+            try:
                 self.db.execute("ROLLBACK TO SAVEPOINT moc_ingest_directory")
                 self.db.execute("RELEASE SAVEPOINT moc_ingest_directory")
-                raise ValueError(f"Lỗi đọc dữ liệu {relative}: {exc}") from exc
-        self.db.execute("RELEASE SAVEPOINT moc_ingest_directory")
-        self.db.commit()
-        self.rebuild_retrieval_indexes()
+            except sqlite3.Error:
+                self.db.rollback()
+            raise
+
+        # FTS triggers cover normal row changes. Rebuild the canonical v1.2
+        # indexes only when source records changed, records were removed, or
+        # the persisted FTS index is incomplete.
+        retrieval_rebuilt = bool(records_read or stale_records_removed)
+        if not retrieval_rebuilt and self.index.fts5_enabled:
+            try:
+                knowledge_count = int(
+                    self.db.execute("SELECT COUNT(*) FROM knowledge").fetchone()[0]
+                )
+                fts_count = int(
+                    self.db.execute("SELECT COUNT(*) FROM knowledge_fts").fetchone()[0]
+                )
+                retrieval_rebuilt = knowledge_count != fts_count
+            except sqlite3.Error:
+                retrieval_rebuilt = True
+        if retrieval_rebuilt:
+            self.rebuild_retrieval_indexes()
+
         stored_count = self.db.execute("SELECT COUNT(*) FROM knowledge").fetchone()[0]
-        return {"files_read": files_read, "files_found": len(files),
-                "empty_placeholders_skipped": empty_placeholders,
-                "records_read": records_read, "records_in_store": stored_count}
+        return {
+            "files_read": files_read,
+            "files_found": len(files),
+            "empty_placeholders_skipped": empty_placeholders,
+            "files_skipped_unchanged": files_skipped_unchanged,
+            "records_skipped_unchanged": records_skipped_unchanged,
+            "files_removed": files_removed,
+            "stale_records_removed": stale_records_removed,
+            "bytes_hashed": bytes_hashed,
+            "records_read": records_read,
+            "records_in_store": stored_count,
+            "retrieval_rebuilt": retrieval_rebuilt,
+        }
 
     def ingest_repository(self, root: str | Path = ".") -> dict[str, int]:
         """Index every Git-tracked repository file without silently skipping any.
@@ -2517,7 +2757,9 @@ class MocLocalAgent:
 
     def ingest_all(self, data_root: str | Path = "data") -> dict[str, int]:
         report = self.store.ingest_directory(data_root)
-        self.rebuild_cognitive_graph()
+        # The graph records the canonical Store snapshot. Rebuild only when
+        # ingestion actually changed that snapshot; unchanged boots are read-only.
+        self.ensure_cognitive_graph_current()
         return report
 
     def ingest_repository(self, repository_root: str | Path = ".") -> dict[str, int]:
