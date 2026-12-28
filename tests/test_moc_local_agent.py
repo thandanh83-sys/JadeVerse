@@ -982,6 +982,23 @@ class MocLocalAgentTests(unittest.TestCase):
             "SELECT 1 FROM knowledge WHERE id='work.json#source-b'"
         ).fetchone())
 
+    def test_incremental_directory_sync_does_not_rebuild_current_cognitive_graph(self):
+        data_root = self.root / "stable-graph"
+        data_root.mkdir()
+        (data_root / "work.json").write_text(json.dumps({
+            "id": "stable-work", "title": "Tác phẩm ổn định"
+        }, ensure_ascii=False), encoding="utf-8")
+        self.agent.ingest_all(data_root)
+
+        with patch.object(
+            self.agent, "rebuild_cognitive_graph",
+            wraps=self.agent.rebuild_cognitive_graph,
+        ) as rebuild_graph:
+            report = self.agent.ingest_all(data_root)
+
+        self.assertFalse(report["retrieval_rebuilt"])
+        rebuild_graph.assert_not_called()
+
     def test_incremental_directory_ingestion_removes_records_for_deleted_source_files(self):
         data_root = self.root / "deleted-source"
         data_root.mkdir()
