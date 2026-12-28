@@ -1502,12 +1502,10 @@ class LocalStore:
         from datetime import datetime, timezone
         from .retrieval import GraphHit, RetrievalHit
 
-        all_ids = [
-            row["id"] for row in self.db.execute("SELECT id FROM knowledge")
-        ]
-        feedback_counts = {
-            record_id: self._feedback_counts(record_id) for record_id in all_ids
-        }
+        # Load feedback with one deterministic GROUP BY query. Missing records
+        # are treated as (0, 0) by run_pipeline, so this is score-equivalent to
+        # the previous per-record reads without issuing N+1 SQLite queries.
+        feedback_counts = self._feedback_counts_snapshot()
         pipeline = self.index.run_pipeline(
             query, feedback_counts=feedback_counts, now=datetime.now(timezone.utc)
         )
