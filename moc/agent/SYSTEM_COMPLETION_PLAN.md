@@ -1,3 +1,21 @@
+# Latest CI poll — 2026-12-28 (main Hugging Face benchmark run)
+
+**Code SHA under test:** `30974760488ddd8d629b52eb6c2f6f6e6219f9bf`  
+**Generated repository-map SHA last verified:** `6bde3d817231e10928f8fdf388640b615da651b3`  
+**Latest user checkpoint commit:** `9045f9e468fac5669d2d6ac3922d00d2436ede97`
+
+- Mộc Local Agent run #1153 (`52306531108`): **IN_PROGRESS**, with 30 steps completed and no failed steps. The active step is the live pinned Hugging Face retrieval runner. The pre-benchmark retrieval baseline, six adapter unit tests and `datasets` installation all passed.
+- Browser E2E #1789 (`52306531149`): **SUCCESS**, 16/16 steps.
+- Live Browser E2E #781 (`52306531208`): **SUCCESS**, 12/12 steps, including verification of the deployed Pages source.
+- Validate Data #6388 (`52306531145`): **SUCCESS**, 15/15 steps.
+- Focused RAG/DataHub #4274 (`52306531232`): **SUCCESS**, 9/9 steps.
+- Pages Deploy #5594 (`52306531139`): **SUCCESS**, 9/9 steps.
+- Auto Update Manifests #4340 (`52307325131`): **IN_PROGRESS** after the latest checkpoint update; its resulting map commit must be recorded when available.
+
+No Hugging Face retrieval metrics are available until the active runner step finishes and the report is inspected. The current 100-query-per-adapter CI run is diagnostic, not independent 1,000-case acceptance. The PR #23 path remains closed/not merged; all integration files are on `main`.
+
+---
+
 # Latest execution addendum — direct-main Hugging Face retrieval suite (2026-12-28)
 
 **Repository:** `thandanh83-sys/JadeVerse`  
