@@ -299,7 +299,13 @@ def main() -> int:
                 args.vietnamese_writing_prepare
             ), ensure_ascii=False, indent=2))
         if args.vietnamese_writing_lessons:
-            print(json.dumps(agent.vietnamese_writing_lessons(), ensure_ascii=False, indent=2))
+            lessons = agent.vietnamese_writing_lessons()
+            print(json.dumps({
+                "version": "moc.vietnamese-writing-lessons.v1",
+                "count": len(lessons),
+                "policy": "read_only_catalogue_no_auto_correction",
+                "lessons": lessons,
+            }, ensure_ascii=False, indent=2))
         if args.vietnamese_writing_lesson:
             print(json.dumps(agent.vietnamese_writing_lesson(
                 args.vietnamese_writing_lesson
