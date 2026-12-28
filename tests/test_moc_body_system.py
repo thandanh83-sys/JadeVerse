@@ -20,7 +20,7 @@ class MocRepositoryBodyTests(unittest.TestCase):
         report = self.agent.body_report()
         self.assertEqual(report["version"], "moc.repository-body.v2")
         self.assertEqual(report["kind"], "repository_defined_software_body")
-        self.assertEqual(report["state"], "integrated")
+        self.assertEqual(report["state"], "integrated", report)
         self.assertEqual(report["body_unit"], "one node per tracked repository file")
         self.assertGreater(report["repository"]["tracked_files"], 0)
         self.assertGreater(report["topology"]["node_count"], 0)
@@ -82,7 +82,7 @@ class MocRepositoryBodyTests(unittest.TestCase):
 
     def test_body_profile_reports_live_coverage_and_graph_audits(self):
         report = self.agent.body_report()
-        self.assertIn(report["coverage_audit"]["status"], {"complete", "manifest_only"})
+        self.assertIn(report["coverage_audit"]["status"], {"complete", "manifest_only"}, report["coverage_audit"])
         self.assertEqual(report["coverage_audit"]["missing_on_disk"], [])
         self.assertEqual(report["coverage_audit"]["hash_mismatches"], [])
         self.assertTrue(report["graph_integrity"]["ok"])
