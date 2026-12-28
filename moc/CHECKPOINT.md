@@ -11,9 +11,9 @@
 
 - Repository: `thandanh83-sys/JadeVerse`; active/default branch: `main`.
 - Latest functional integration commit: `30974760488ddd8d629b52eb6c2f6f6e6219f9bf`.
-- Latest generated-manifest HEAD observed after that integration: `6bde3d817231e10928f8fdf388640b615da651b3` (2026-12-28 13:38 UTC).
+- Latest generated-manifest HEAD observed after that integration: `c73f2191864115de5fd7771d82d418667fcec5a7` (2026-12-28 13:38 UTC).
 - Manifest commit message: `chore: auto-update Mộc capability and repository manifests`. It updates the generated `docs/repository-file-map.json`; it does not modify the benchmark runner, benchmark adapters or Store v1.2.
-- Repository-map blob at that HEAD: `ecadde8d20e84a61ff63004442b470ed53213036`.
+- Repository-map blob at that HEAD: `6f9b3f4986e44b6db94d176afc2765081b854500`.
 - Latest map summary: **793 tracked files**, **110 directories**, **2,311 static reference edges**, **0 unresolved static references**, **2 optional references**; all 793 tracked files have a Mộc footprint. This is a repository map, not a claim that 793 files were semantically read or decoded.
 - PR #23 (`feat/moc-huggingface-benchmark-suite`) is **CLOSED and NOT MERGED**. It was superseded by explicit direct commits to `main`; no open PR is required for this work. Historical PR URL: https://github.com/thandanh83-sys/JadeVerse/pull/23.
 - The PR's earlier workflow run is historical branch evidence only, not acceptance evidence for `main`.
@@ -27,7 +27,9 @@ The following files were committed directly to `main`:
 | `6521ffedfd24cd23ddd90623653642b956c30474` | `tools/run_moc_hf_benchmarks.py` | Runner for the existing Python Local Agent retrieval/evaluation path |
 | `97f7aeba710ecd78eebdac6461419363236a1d5c` | `tests/test_moc_hf_benchmark_runner.py` | Offline unit tests for the four adapters |
 | `47bcf2e3cd68827e46f249807008bea5b642f005` | `benchmarks/huggingface/README.md` | Run instructions, benchmark scope and limits |
-| `645edb65808ff35ba38d279fa6fbd3e39aa8139f` | `benchmarks/huggingface/manifest.json` | Pinned source repositories, revisions, splits, licenses and evaluation policy |
+| `645edb65808ff35ba38d279fa6fbd3e39aa8139f` | `benchmarks/huggingface/manifest.json` | Initial upstream source pins and evaluation policy; private mirror revisions subsequently added in commit `5afe63b1b846af25bde5e9c4caceb55b88fdc716` |
+| `5afe63b1b846af25bde5e9c4caceb55b88fdc716` | `benchmarks/huggingface/manifest.json` | Verified private mirror revisions, visibility and licenses |
+| `d2cc16d05eb506f9ff8498ddcafb5fb5f37c545f` | `benchmarks/huggingface/README.md` | Distinguishes private archive mirrors from public upstream CI sources |
 | `30974760488ddd8d629b52eb6c2f6f6e6219f9bf` | `.github/workflows/moc-local-agent.yml` | Adapter tests, optional dataset-reader install and benchmark execution in CI |
 
 No second retrieval engine, ranker or scoring formula was added. The runner calls `MocLocalAgent.unified_search()` and the existing `moc.agent.evaluation.evaluate_retrieval()`. `moc/agent/store.py` and Store v1.2 ranking weights/formulas were not changed.
@@ -42,6 +44,27 @@ The four Hugging Face repositories were checked against their dataset metadata, 
 | FastViLR / UIT-ViQuAD2.0 | `noname002/taidng-UIT-ViQuAD2.0` @ `a1111c64264d2561fbd67293ad6db9d6f335c10a` | `corpus/test`, `queries/test`, `qrels/test`; 7,301 rows in each config | Apache-2.0 |
 | RAGBench HotpotQA config | `galileo-ai/ragbench` @ `97808f3e5fd16ede40bbff6c2949af8139b2eb7b` | `hotpotqa/test`; 390 rows, sentence-support annotations | CC-BY-4.0 |
 | HotpotQA | `hotpotqa/hotpot_qa` @ `1908d6afbbead072334abe2965f91bd2709910ab` | `distractor/validation`; 7,405 rows with supporting facts | CC-BY-SA-4.0 |
+
+### Private Hugging Face archive mirrors — metadata verified 2026-12-28
+
+The private archive index and its 11 dataset repositories were checked through Hugging Face repository metadata. All 12 are marked `private`. Their commit revisions and license labels are pinned in `benchmarks/huggingface/manifest.json`; GitHub stores the metadata only, not private dataset payloads.
+
+| Private repository | Verified revision | License |
+|---|---|---|
+| `dhains/moc-benchmark-suite` (index) | `ea38857967a08b8b54f3e894a507a4a27bf02b8d` | Index |
+| `dhains/moc-bench-vifactcheck` | `0ae2c6ec2919591c9cfbc43db54a924f46e6349e` | MIT |
+| `dhains/moc-bench-fastvilr-uit-viquad` | `6d2867288e2605ae8efcf1660c866fd142bdec27` | Apache-2.0 |
+| `dhains/moc-bench-ragtruth` | `9783bfb50fb816b27ed65b00a4ee367f64cd4125` | Apache-2.0 |
+| `dhains/moc-bench-ragbench` | `a06bfe171caadcba09594687b5de822507cb9816` | CC-BY-4.0 |
+| `dhains/moc-bench-memorybench` | `d40a894314d99929924f15761031e295237ac06c` | MIT |
+| `dhains/moc-bench-hotpotqa` | `4b0972f622ce84fed3b7df245d032e425576022d` | CC-BY-SA-4.0 |
+| `dhains/moc-bench-scifact` | `33de47f2dd00d084f6b8e820c93a110b706779d8` | CC-BY-SA-4.0 |
+| `dhains/moc-bench-scifact-qrels` | `fe9e380b5b65427ca1219ceed291d498f07c9e26` | CC-BY-SA-4.0 |
+| `dhains/moc-bench-gsm8k` | `d0004083f0553eb27bc386de2bf4557f427810c5` | MIT |
+| `dhains/moc-bench-mmlu-pro` | `239eeedc784788399d30491c4c1ed846cb2626d9` | MIT |
+| `dhains/moc-bench-ifstruct` | `2d3f224b14414fa0a4a6a40729a7b31e9748ba74` | Apache-2.0 |
+
+The default CI runner deliberately loads the separately pinned public upstream repositories from `retrieval_adapters`, not these private mirrors. It therefore does not require an HF private-repository token and does not silently substitute mirror contents for the public upstream benchmark sources.
 
 Adapter semantics are intentionally distinct:
 - ViFactCheck measures retrieval of the article associated with each Vietnamese claim; it does **not** measure whether the claim is true or false.
@@ -65,15 +88,18 @@ All statuses below refer to the push-triggered workflow runs associated with int
 
 | Workflow | Run | State at last inspection | Evidence / note |
 |---|---:|---|---|
-| Focused RAG and DataHub validation | #4274 / `52306531232` | **SUCCESS** | 9/9 job steps completed |
-| Validate Data | #6388 / `52306531145` | **SUCCESS** | 15/15 job steps completed |
-| Deploy to GitHub Pages | #5594 / `52306531139` | **SUCCESS** | Deployment job completed |
-| Auto Update Manifests | #4336 / `52306531209` | **SUCCESS** | Generated manifest commit `e8cd127...` |
-| Mộc Local Agent | #1153 / `52306531108` | **IN PROGRESS** | 30 steps completed; step `Run pinned Hugging Face retrieval benchmarks in isolated temporary stores` was active; no failed steps observed. Earlier baseline, six adapter unit tests and `datasets` installation passed |
-| Browser E2E | #1789 / `52306531149` | **SUCCESS** | 16/16 job steps completed |
-| Live Browser E2E — GitHub Pages | #781 / `52306531208` | **SUCCESS** | 12/12 job steps completed; exact Pages checked-out commit verification passed before Chromium journeys |
+| Focused RAG and DataHub validation | #4285 / `52307429479` | **SUCCESS** | 9/9 job steps on follow-up metadata/docs commit |
+| Validate Data | #6395 / `52307429467` | **SUCCESS** | 15/15 job steps on follow-up metadata/docs commit |
+| Deploy to GitHub Pages | #5598 / `52307429575` | **SUCCESS** | 9/9 steps on follow-up metadata/docs commit |
+| Auto Update Manifests | #4344 / `52307700094` | **SUCCESS** | Generated manifest commit `c73f219...`; latest repository-map blob `6f9b3f4...` |
+| Mộc Local Agent | #1153 / `52306531108` | **IN PROGRESS** | 30 steps completed; live pinned Hugging Face retrieval step active; no failed steps observed. Existing baseline, six adapter unit tests and `datasets` installation passed |
+| Mộc Local Agent (follow-up after private mirror metadata) | #1159 / `52307700168` | **IN PROGRESS** | 25 steps completed; Chinh Phụ Ngâm body/candidate diagnostic active; no failed steps observed. Hugging Face benchmark step is later in this workflow |
+| Browser E2E | #1793 / `52307429456` | **SUCCESS** | 16/16 job steps on follow-up metadata/docs commit |
+| Live Browser E2E — GitHub Pages | #785 / `52307429354` | **FAILURE** | Exact deployed `index.html`, `js/main.js` and `sw.js` hashes passed; Chromium timed out after 15 s waiting for `#encyclopedia-container summary.ency-card-summary`. Artifact `18055835686`; one job rerun was requested and its outcome is tracked separately |
 
-At the latest inspection, the Mộc workflow had completed 30 steps successfully, including source/map rebuild, repository-body coverage, JavaScript regression, defensive skills, Python Local Agent tests, syntax/architecture checks, full repository reflection, preflight, ingestion and ID/path integrity, source inventory, catalogue, Typed Graph audit/export, review-ledger check, feedback/source-attribution audits, Chinh Phụ Ngâm diagnostics, repository indexing, the existing labelled retrieval baseline, all six new offline adapter tests and installation of the optional `datasets` reader. The active step was the live pinned Hugging Face dataset execution. Its report, paired DataHub ablation, artifact upload and final Nguyễn Trãi smoke test were not yet confirmed.
+At the latest inspection, the Mộc workflow #1153 had completed 30 steps successfully, including the existing labelled retrieval baseline, all six new offline adapter tests and installation of the optional `datasets` reader. The active step was the live pinned Hugging Face dataset execution. A second Mộc workflow #1159, triggered by the subsequent private-mirror metadata/README update, had completed 25 steps and was running the Chinh Phụ Ngâm diagnostic; the live Hugging Face step is later in that workflow. Neither run had a failed step at the latest poll.
+
+The follow-up Actions on the newer metadata/docs commit reported Validate Data #6395, Focused RAG/DataHub #4285, Pages Deploy #5598 and Browser E2E #1793 as SUCCESS. Live Browser E2E #785 did fail after the remote Pages core-file hashes matched the checked-out source: its Chromium journey timed out waiting for `#encyclopedia-container summary.ency-card-summary`. Artifact `18055835686` was uploaded and a rerun of the failed job was requested. The earlier Live Browser E2E #781 on the functional integration SHA had passed; the later failure is not suppressed or treated as success.
 
 **No Hugging Face retrieval score is recorded here** because the main-branch benchmark report had not been produced at the last inspection. Do not copy a score from the old PR branch run into this main checkpoint.
 

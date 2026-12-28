@@ -45,19 +45,91 @@
     }
   },
   "private_mirrors": {
-    "index": "https://huggingface.co/datasets/dhains/moc-benchmark-suite",
+    "purpose": "Private archival/import mirrors, metadata verified on 2026-12-28. The default CI adapters below load the separately pinned public upstream repositories; mirror revisions are recorded for reproducibility and are not silently substituted into the runner.",
+    "index": {
+      "repository": "dhains/moc-benchmark-suite",
+      "revision": "ea38857967a08b8b54f3e894a507a4a27bf02b8d",
+      "visibility": "private",
+      "lastModified": "2026-12-28T13:14:16Z"
+    },
     "repositories": [
-      "dhains/moc-bench-vifactcheck",
-      "dhains/moc-bench-fastvilr-uit-viquad",
-      "dhains/moc-bench-ragtruth",
-      "dhains/moc-bench-ragbench",
-      "dhains/moc-bench-memorybench",
-      "dhains/moc-bench-hotpotqa",
-      "dhains/moc-bench-scifact",
-      "dhains/moc-bench-scifact-qrels",
-      "dhains/moc-bench-gsm8k",
-      "dhains/moc-bench-mmlu-pro",
-      "dhains/moc-bench-ifstruct"
+      {
+        "repository": "dhains/moc-bench-vifactcheck",
+        "revision": "0ae2c6ec2919591c9cfbc43db54a924f46e6349e",
+        "visibility": "private",
+        "license": "MIT",
+        "lastModified": "2026-12-28T13:09:48Z"
+      },
+      {
+        "repository": "dhains/moc-bench-fastvilr-uit-viquad",
+        "revision": "6d2867288e2605ae8efcf1660c866fd142bdec27",
+        "visibility": "private",
+        "license": "Apache-2.0",
+        "lastModified": "2026-12-28T13:09:50Z"
+      },
+      {
+        "repository": "dhains/moc-bench-ragtruth",
+        "revision": "9783bfb50fb816b27ed65b00a4ee367f64cd4125",
+        "visibility": "private",
+        "license": "Apache-2.0",
+        "lastModified": "2026-12-28T13:09:57Z"
+      },
+      {
+        "repository": "dhains/moc-bench-ragbench",
+        "revision": "a06bfe171caadcba09594687b5de822507cb9816",
+        "visibility": "private",
+        "license": "CC-BY-4.0",
+        "lastModified": "2026-12-28T13:10:00Z"
+      },
+      {
+        "repository": "dhains/moc-bench-memorybench",
+        "revision": "d40a894314d99929924f15761031e295237ac06c",
+        "visibility": "private",
+        "license": "MIT",
+        "lastModified": "2026-12-28T13:10:02Z"
+      },
+      {
+        "repository": "dhains/moc-bench-hotpotqa",
+        "revision": "4b0972f622ce84fed3b7df245d032e425576022d",
+        "visibility": "private",
+        "license": "CC-BY-SA-4.0",
+        "lastModified": "2026-12-28T13:10:09Z"
+      },
+      {
+        "repository": "dhains/moc-bench-scifact",
+        "revision": "33de47f2dd00d084f6b8e820c93a110b706779d8",
+        "visibility": "private",
+        "license": "CC-BY-SA-4.0",
+        "lastModified": "2026-12-28T13:10:11Z"
+      },
+      {
+        "repository": "dhains/moc-bench-scifact-qrels",
+        "revision": "fe9e380b5b65427ca1219ceed291d498f07c9e26",
+        "visibility": "private",
+        "license": "CC-BY-SA-4.0",
+        "lastModified": "2026-12-28T13:11:29Z"
+      },
+      {
+        "repository": "dhains/moc-bench-gsm8k",
+        "revision": "d0004083f0553eb27bc386de2bf4557f427810c5",
+        "visibility": "private",
+        "license": "MIT",
+        "lastModified": "2026-12-28T13:10:18Z"
+      },
+      {
+        "repository": "dhains/moc-bench-mmlu-pro",
+        "revision": "239eeedc784788399d30491c4c1ed846cb2626d9",
+        "visibility": "private",
+        "license": "MIT",
+        "lastModified": "2026-12-28T13:10:20Z"
+      },
+      {
+        "repository": "dhains/moc-bench-ifstruct",
+        "revision": "2d3f224b14414fa0a4a6a40729a7b31e9748ba74",
+        "visibility": "private",
+        "license": "Apache-2.0",
+        "lastModified": "2026-12-28T13:10:23Z"
+      }
     ]
   },
   "deferred": {

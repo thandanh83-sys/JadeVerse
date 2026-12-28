@@ -1,6 +1,6 @@
 # Mộc / Hugging Face benchmark integration
 
-The Hugging Face benchmark data remains in its private dataset repositories. GitHub stores only the pinned source manifest, deterministic adapters, tests and CI integration; CI downloads public source snapshots at fixed revisions and keeps all benchmark records in temporary SQLite databases.
+The repository maintains private archival/import mirrors under `dhains/moc-benchmark-suite` and the `dhains/moc-bench-*` datasets. Their visibility, commit revisions, licenses and last-modified timestamps were verified and pinned in `manifest.json` on 2026-12-28. The default CI adapters deliberately load the separately pinned public upstream repositories listed under `retrieval_adapters`; the private mirrors are recorded for reproducibility and are not silently substituted. GitHub stores only source metadata, deterministic adapters, tests and CI integration; benchmark records are loaded into temporary SQLite databases.
 
 ## Run locally
 

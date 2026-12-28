@@ -1648,8 +1648,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 2954,
-      "sha256": "8d8e7e12770a71fa09df12c37f2ddd936911273fc99591a29b2ae6241b65aef4"
+      "bytes": 3288,
+      "sha256": "eb391aed1a6d682829a2d114467799df6c569223a9b05f24a938d5ec2ceddfe9"
     },
     {
       "id": "file:./benchmarks/huggingface/manifest.json",
@@ -1662,8 +1662,8 @@
         "runtime": "configuration"
       },
       "format": "json",
-      "bytes": 3472,
-      "sha256": "54a2900035bd34defa9c49fe09d16ad3f905aba462069e1f5a829e04fcd90d7c"
+      "bytes": 6165,
+      "sha256": "93e1d2a42c815f024a3f51cba2c000db0e205ff3f5be2884c957c6e8744f3db1"
     },
     {
       "id": "file:./css/base.css",
@@ -8803,8 +8803,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 114553,
-      "sha256": "162ea72eb5476254b36f4430ca21697dba9716054e9c7a38d16f42c1db2b1bb8"
+      "bytes": 117629,
+      "sha256": "8a8dc96467e9d9b0c6901f76a9a2788a82b7dd639be19fd18ac86d7ab5483f33"
     },
     {
       "id": "file:./moc/CONTINUOUS_COLLABORATION_PROTOCOL.md",
@@ -8887,8 +8887,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 87021,
-      "sha256": "ec99b1a5b02cc57fd0e17307ff41e60d71aae4fef2c2662f5ae233d3226c495f"
+      "bytes": 88439,
+      "sha256": "7f210bb3eb59f507070130547b665f9c2f5968d56ec722710a45e76f106d04e4"
     },
     {
       "id": "file:./moc/agent/UNIFIED_RETRIEVAL_STATUS.md",
@@ -8901,8 +8901,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 25500,
-      "sha256": "fdd0b1549c59eff997bf313e47edf3b9c42625afb1202fabaf5a8a94371d8c29"
+      "bytes": 26543,
+      "sha256": "fc6cd9e7ef83a569011090f53c86ed28cac667dc84252799137293b21aaf6fc1"
     },
     {
       "id": "file:./moc/agent/__init__.py",
