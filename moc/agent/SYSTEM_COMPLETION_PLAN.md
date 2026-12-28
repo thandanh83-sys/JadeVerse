@@ -34,7 +34,7 @@ Artifacts from the full Mộc run: [retrieval and benchmark reports](https://git
 ### Findings that remain open
 
 - Literary Graph: 1,167 nodes, 31,591 edges, 944/944 record-node coverage and 0 structural violations. **1,016 edges remain unverified** and the exported queue has no human decision ledger. Their existence or graph weight is not evidence of the relationship.
-- Benchmark: `tests/fixtures/moc-retrieval-1000.jsonl` is absent. CI explicitly reported that the 1,000-case benchmark is not populated. The 8-case and 40-case fixtures are diagnostic regression seeds only, not independent human ground truth.
+- Benchmark: The dedicated 1,000-case JSONL benchmark file is absent. CI explicitly reported that the 1,000-case benchmark is not populated. The 8-case and 40-case fixtures are diagnostic regression seeds only, not independent human ground truth.
 - Feedback: 0 audit entries, 0 record targets and 0 orphan targets. This is a clean store, not a real feedback-learning cycle or measured ranking gain.
 - Semantic entailment, cross-source contradiction and disputed-attribution decisions still require independent case review. Structural pointers, source hashes and HMAC integrity do not establish semantic truth.
 - The local HTTP bridge is still an optional separate process. There is no always-on lifecycle supervisor with health-driven restart/rotation; website startup does not automatically start the Python agent.
