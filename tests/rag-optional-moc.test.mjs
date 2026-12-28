@@ -250,6 +250,72 @@ test('Cancelling one caller does not abort a shared local-agent session request'
     }
 });
 
+test('Cancelling an in-flight local ask does not poison the next request', async () => {
+    const originalFetch = globalThis.fetch;
+    const originalOptIn = globalThis.MOC_LOCAL_AGENT_ENABLED;
+    globalThis.MOC_LOCAL_AGENT_ENABLED = true;
+    LocalAgentClient.reset();
+
+    let sessionCalls = 0;
+    const askQueries = [];
+    let markFirstAskStarted;
+    const firstAskStarted = new Promise(resolve => { markFirstAskStarted = resolve; });
+    globalThis.fetch = (url, options = {}) => {
+        if (String(url).endsWith('/v1/session')) {
+            sessionCalls += 1;
+            return Promise.resolve({
+                ok: true,
+                json: async () => ({ version: 'moc.local-session.v1', token: 't'.repeat(40) })
+            });
+        }
+        if (String(url).endsWith('/v1/ask')) {
+            const query = JSON.parse(options.body).input_contract.original_query;
+            askQueries.push(query);
+            if (query === 'Câu hỏi bị hủy') {
+                return new Promise((_resolve, reject) => {
+                    options.signal?.addEventListener('abort', () => {
+                        const error = new Error('ask cancelled');
+                        error.name = 'AbortError';
+                        reject(error);
+                    }, { once: true });
+                    markFirstAskStarted();
+                });
+            }
+            return Promise.resolve({
+                ok: true,
+                json: async () => ({
+                    version: 'moc.local-response.v1',
+                    result: { answer: 'Agent vẫn hoạt động.' }
+                })
+            });
+        }
+        throw new Error('Unexpected URL');
+    };
+
+    const controller = new AbortController();
+    const cancelledAsk = LocalAgentClient.ask('Câu hỏi bị hủy', {
+        signal: controller.signal,
+        inputContract: { version: 'moc.input.v2', original_query: 'Câu hỏi bị hủy' }
+    });
+
+    try {
+        await firstAskStarted;
+        controller.abort();
+        assert.equal(await cancelledAsk, null);
+        const nextResult = await LocalAgentClient.ask('Câu hỏi tiếp theo', {
+            inputContract: { version: 'moc.input.v2', original_query: 'Câu hỏi tiếp theo' }
+        });
+        assert.equal(nextResult.answer, 'Agent vẫn hoạt động.');
+        assert.equal(sessionCalls, 1, 'the valid session must be retained after caller cancellation');
+        assert.deepEqual(askQueries, ['Câu hỏi bị hủy', 'Câu hỏi tiếp theo']);
+    } finally {
+        globalThis.fetch = originalFetch;
+        if (originalOptIn === undefined) delete globalThis.MOC_LOCAL_AGENT_ENABLED;
+        else globalThis.MOC_LOCAL_AGENT_ENABLED = originalOptIn;
+        LocalAgentClient.reset();
+    }
+});
+
 test('RAG ưu tiên Python local runtime khi loopback bridge được kết nối', async () => {
     const originalFetch = globalThis.fetch;
     const originalSearch = DataHub.search;

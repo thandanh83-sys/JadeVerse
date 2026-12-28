@@ -84,7 +84,10 @@ export const LocalAgentClient = Object.freeze({
                 datahubFailures: [],
                 evidenceContract: null
             };
-        } catch {
+        } catch (error) {
+            // A cancelled caller is not proof that the local service is down.
+            // Preserve the shared session so the next request can proceed.
+            if (signal?.aborted || error?.name === 'AbortError') return null;
             token = null;
             unavailableUntil = Date.now() + NEGATIVE_CACHE_MS;
             return null;
