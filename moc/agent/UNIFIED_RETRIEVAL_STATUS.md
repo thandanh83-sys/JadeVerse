@@ -473,3 +473,15 @@ This batch leaves the frozen Store v1.2 scoring contract, existing RAG/DataHub r
 - Validate Data #6395, Focused RAG/DataHub #4285, Browser E2E #1793 and Pages Deploy #5598 passed.
 - Live Browser E2E #785 failed its Chromium journey after exact Pages source hashes passed; the failure was a 15-second timeout waiting for the first encyclopedia card. Artifact `18055835686` preserves the report. A job rerun is underway and is not yet accepted.
 
+---
+
+## Latest Actions poll — 2026-12-28
+
+- Current verified repository-map snapshot: commit `75b3ed309e3a8d5948d3a8f639f693acd053c939`, map blob `fb56740c28a3f77e5a356928daeb2598eda7aa25`, with 793 files, 110 directories, 2,311 reference edges and zero unresolved references.
+- One private HF benchmark index and 11 private data mirrors have been metadata-verified; revision SHA and license metadata are pinned. The CI runner deliberately loads the separately pinned public upstream dataset revisions.
+- Mộc Local Agent #1153 and #1159 both remain IN_PROGRESS at the live Hugging Face benchmark step, each after 30 successful preceding steps and with no failures reported. No benchmark report/metric is available yet.
+- Mộc #1161 is IN_PROGRESS at the Python Local Agent test step (9 steps completed).
+- Browser E2E #1793 succeeded (16/16); Live Browser E2E #781 succeeded previously (12/12).
+- Live Browser E2E #785 failed the first Chromium journey after exact Pages source hashes matched; the first encyclopedia card did not become visible within 15 seconds. Artifact `18055835686`. A retry is active at Pages source verification, and no pass is claimed until its conclusion is success.
+- Validate Data #6395, Focused RAG/DataHub #4285 and Pages Deploy #5598 passed; newer runs #6400, #4292 and #5600 are active after documentation refresh.
+
