@@ -9,6 +9,8 @@ from __future__ import annotations
 import hashlib
 import math
 import heapq
+import os
+import sqlite3
 import json
 import hmac
 import secrets
@@ -117,10 +119,35 @@ class LiteraryOnlyPolicy:
         return not any(re.search(pattern, answer) for pattern in code_patterns)
 
 
+def attestation_key_from_environment(environ: Mapping[str, str] | None = None) -> bytes | None:
+    """Load an optional stable HMAC key from a secret-injected environment.
+
+    The key is hex-encoded to make configuration unambiguous. An absent
+    variable keeps the development-only ephemeral-key behavior; a present but
+    malformed value fails closed. Never log or persist the returned bytes.
+    """
+    source = os.environ if environ is None else environ
+    raw = source.get("MOC_ATTESTATION_KEY_HEX")
+    if raw is None:
+        return None
+    value = raw.strip()
+    if not value or len(value) % 2 or not re.fullmatch(r"[0-9a-fA-F]+", value):
+        raise ValueError("MOC_ATTESTATION_KEY_HEX must be valid hexadecimal")
+    key = bytes.fromhex(value)
+    if len(key) < 32:
+        raise ValueError("MOC_ATTESTATION_KEY_HEX must encode at least 32 bytes")
+    return key
+
+
 class OutputAttestor:
     """HMAC-SHA256 response integrity check with bounded one-use nonce memory."""
 
-    def __init__(self, key: bytes | None = None, ttl_seconds: int = 120):
+    def __init__(
+        self,
+        key: bytes | None = None,
+        ttl_seconds: int = 120,
+        nonce_db_path: str | Path | None = None,
+    ):
         selected_key = secrets.token_bytes(32) if key is None else key
         if not isinstance(selected_key, bytes) or len(selected_key) < 32:
             raise ValueError("Attestation key must contain at least 32 bytes")
@@ -135,6 +162,23 @@ class OutputAttestor:
         self._used_nonces: set[str] = set()
         self._used_nonce_expirations: list[tuple[float, str]] = []
         self._nonce_lock = threading.Lock()
+        self._nonce_db_path = Path(nonce_db_path).expanduser() if nonce_db_path is not None else None
+        if self._nonce_db_path is not None:
+            if str(self._nonce_db_path) == ":memory:":
+                raise ValueError("Durable nonce storage requires a file-backed SQLite database")
+            self._nonce_db_path.parent.mkdir(parents=True, exist_ok=True)
+            with sqlite3.connect(str(self._nonce_db_path), timeout=5) as db:
+                db.execute("PRAGMA busy_timeout=5000")
+                db.execute("""
+                    CREATE TABLE IF NOT EXISTS moc_attestation_nonces (
+                        nonce TEXT PRIMARY KEY,
+                        expires_at REAL NOT NULL
+                    )
+                """)
+                db.execute(
+                    "CREATE INDEX IF NOT EXISTS idx_moc_attestation_nonce_expiry "
+                    "ON moc_attestation_nonces(expires_at)"
+                )
 
     def _prune_used_nonces(self, now: float) -> None:
         """Discard replay markers after their matching attestations expire."""
@@ -239,9 +283,10 @@ class OutputAttestor:
         if code_prefix != f"MOC-{attestation.nonce}" or not supplied:
             return False
         now = time.time()
-        self._prune_used_nonces(now)
-        if attestation.nonce in self._used_nonces:
-            return False
+        if self._nonce_db_path is None:
+            self._prune_used_nonces(now)
+            if attestation.nonce in self._used_nonces:
+                return False
         if now < attestation.issued_at or now - attestation.issued_at > self._ttl:
             return False
         digest = hashlib.sha256(answer.encode("utf-8")).hexdigest()
@@ -259,11 +304,30 @@ class OutputAttestor:
         expected = hmac.new(self._key, message, hashlib.sha256).hexdigest()
         if not hmac.compare_digest(expected, supplied):
             return False
-        self._used_nonces.add(attestation.nonce)
-        heapq.heappush(
-            self._used_nonce_expirations,
-            (attestation.issued_at + self._ttl, attestation.nonce),
-        )
+        if self._nonce_db_path is not None:
+            try:
+                with sqlite3.connect(str(self._nonce_db_path), timeout=5) as db:
+                    db.execute("PRAGMA busy_timeout=5000")
+                    db.execute("BEGIN IMMEDIATE")
+                    db.execute(
+                        "DELETE FROM moc_attestation_nonces WHERE expires_at <= ?",
+                        (now,),
+                    )
+                    db.execute(
+                        "INSERT INTO moc_attestation_nonces(nonce, expires_at) VALUES (?, ?)",
+                        (attestation.nonce, attestation.issued_at + self._ttl),
+                    )
+                    db.commit()
+            except sqlite3.IntegrityError:
+                return False
+            except sqlite3.Error:
+                return False
+        else:
+            self._used_nonces.add(attestation.nonce)
+            heapq.heappush(
+                self._used_nonce_expirations,
+                (attestation.issued_at + self._ttl, attestation.nonce),
+            )
         return True
 
 
