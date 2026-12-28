@@ -915,6 +915,10 @@ class LocalStore:
         state = self.db.execute(
             "SELECT root_path FROM internal_repository_state WHERE id=1"
         ).fetchone()
+        legacy_inventory = (
+            state is None
+            and self.db.execute("SELECT COUNT(*) FROM internal_files").fetchone()[0] > 0
+        )
         if state and str(state["root_path"]) != str(base):
             raise ValueError(
                 "Internal repository index is bound to a different root; "
@@ -1070,9 +1074,19 @@ class LocalStore:
                 )
             """)
             self.db.execute("DELETE FROM moc_current_internal_paths")
-            current_paths = sorted({
+            current_path_set = {
                 path.relative_to(base).as_posix() for path in paths
-            })
+            }
+            # Existing indexes created before repository-root tracking have
+            # unknown ownership. Preserve them on the migration pass; the next
+            # successful sync can safely prune against the now-bound root.
+            if legacy_inventory:
+                current_path_set.update(
+                    str(row["path"]) for row in self.db.execute(
+                        "SELECT path FROM internal_files"
+                    )
+                )
+            current_paths = sorted(current_path_set)
             self.db.executemany(
                 "INSERT INTO moc_current_internal_paths(path) VALUES(?)",
                 [(path,) for path in current_paths],
@@ -1124,6 +1138,7 @@ class LocalStore:
             "internal_files_in_store": self.db.execute(
                 "SELECT COUNT(*) FROM internal_files").fetchone()[0],
             "stale_files_removed": stale_files_removed,
+            "legacy_inventory_adopted": legacy_inventory,
             "inventory_sha256": inventory.hexdigest(),
         }
 
