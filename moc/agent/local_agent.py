@@ -2295,7 +2295,7 @@ class MocLocalAgent:
         self.security_policy = LiteraryOnlyPolicy()
         attestation_key = attestation_key_from_environment()
         nonce_db_path = (
-            self.store.path
+            self.store.path.resolve()
             if attestation_key is not None and str(self.store.path) != ":memory:"
             else None
         )
