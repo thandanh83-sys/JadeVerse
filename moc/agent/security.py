@@ -164,6 +164,8 @@ class OutputAttestor:
         self._nonce_lock = threading.Lock()
         self._nonce_db_path = Path(nonce_db_path).expanduser() if nonce_db_path is not None else None
         if self._nonce_db_path is not None:
+            if key is None:
+                raise ValueError("Durable nonce storage requires an explicitly configured stable key")
             if str(self._nonce_db_path) == ":memory:":
                 raise ValueError("Durable nonce storage requires a file-backed SQLite database")
             self._nonce_db_path.parent.mkdir(parents=True, exist_ok=True)
