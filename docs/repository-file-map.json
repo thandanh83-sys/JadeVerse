@@ -11237,8 +11237,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 7239,
-      "sha256": "7c827f7d561659b5692a4bd9701b0dd29356d8b7443f0c4e4f42349b34f73462"
+      "bytes": 7106,
+      "sha256": "04e29593466b3f8b4bad915cc2be8f925bfbaa5cacbd515bf0172930bd3d049e"
     },
     {
       "id": "file:./tests/test_moc_cognitive_algorithms.py",
