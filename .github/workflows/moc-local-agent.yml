@@ -54,6 +54,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Rebuild canonical repository and data maps for this exact checkout
+        run: |
+          python tools/build_repository_map.py
+          python tools/build_data_map.py
       - name: Check JavaScript input contract syntax
         run: node --experimental-default-type=module --check js/ai/smart-input-parser.js
       - name: Run browser-runtime input, memory and RAG regression suites
