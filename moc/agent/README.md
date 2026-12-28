@@ -406,3 +406,13 @@ python -m moc.agent --cognitive-orchestrator-manifest
 
 
 The education router now receives the same curriculum engine instances exposed by `SpeechDevelopmentEngine.curriculum_engines()`. Speech/language practice and educational query routing therefore read the same in-memory curriculum objects instead of creating duplicate catalogues inside one LocalAgent.
+
+
+## Đồng bộ chỉ mục repository nội bộ
+
+- `ingest_repository()` lấy danh sách tệp Git-tracked làm nguồn chuẩn trong một Git checkout; chỉ dùng recursive scan khi Git không khả dụng.
+- Mỗi lần đồng bộ thành công thay thế inventory hiện hành, loại tệp đã rời khỏi repository khỏi `internal_files`, giữ lại lịch sử reflection và trả về inventory SHA-256.
+- Quá trình index + prune nằm trong SQLite savepoint. Lỗi bất ngờ rollback toàn bộ lần chạy.
+- Mỗi SQLite database chỉ gắn với một repository root. Dùng database riêng nếu index repository khác.
+- Database cũ chưa có root metadata được giữ nguyên trong lượt migration đầu tiên; lượt sync thành công tiếp theo mới prune phần dư.
+- Chỉ mục nội bộ tách biệt khỏi kho chứng cứ văn học và không được dùng làm bằng chứng cho câu trả lời về tác phẩm.
