@@ -23,7 +23,7 @@ from .store import (
     SHARED_INTER_MIN, BIGRAM_SEPARATOR, bm25_mml_scores, exact_match_score,
     fuzzy_metadata_similarity, levenshtein_score, metadata_jaccard,
     path_id, path_score, q10, rank_breakdowns, score0_seeds,
-    softmax_evidence_budget,
+    softmax_evidence_budget, prepare_bm25_corpus,
 )
 
 # Module-level alias keeps function defaults and the v1.2 constant name explicit.
@@ -83,6 +83,10 @@ class MocKnowledgeIndex:
         self.fts5_enabled = self._init_schema()
         self.last_fuzzy_suggestions: list[RetrievalHit] = []
         self.last_pipeline: dict[str, Any] = {}
+        # The cache is valid only while the knowledge revision and SQLite
+        # external-write version remain unchanged. Standalone/legacy indexes
+        # without the DataHub revision table use an uncached safe fallback.
+        self._corpus_snapshot: dict[str, Any] | None = None
 
     def _init_schema(self) -> bool:
         self.conn.executescript("""
@@ -557,11 +561,43 @@ class MocKnowledgeIndex:
         )
         return " OR ".join(dict.fromkeys(terms))
 
+    def _knowledge_revision_key(self) -> tuple[int, int] | None:
+        try:
+            row = self.conn.execute(
+                "SELECT revision FROM moc_datahub_revision WHERE singleton=1"
+            ).fetchone()
+            if row is None:
+                return None
+            revision = int(row[0])
+            data_version = int(self.conn.execute("PRAGMA data_version").fetchone()[0])
+            return revision, data_version
+        except sqlite3.Error:
+            return None
+
+    def _query_corpus_snapshot(
+        self,
+    ) -> tuple[list[sqlite3.Row], dict[str, Any], dict[str, float]]:
+        key = self._knowledge_revision_key()
+        cached = self._corpus_snapshot
+        if key is not None and cached is not None and cached.get("key") == key:
+            return cached["rows"], cached["prepared_documents"], cached["corpus_stats"]
+
+        rows = self._knowledge_rows()
+        prepared_documents, corpus_stats = prepare_bm25_corpus(rows)
+        if key is not None:
+            self._corpus_snapshot = {
+                "key": key,
+                "rows": rows,
+                "prepared_documents": prepared_documents,
+                "corpus_stats": corpus_stats,
+            }
+        return rows, prepared_documents, corpus_stats
+
     def score_query(self, query: str) -> dict[str, Any]:
         """Build C0/C1; all BM25 and Lev scores are Python calculations."""
         q_norm = normalize_vi(query)
-        rows = self._knowledge_rows()
         if not q_norm:
+            rows = self._knowledge_rows()
             return {
                 "rows": [], "corpus_rows": rows, "exact_scores": {},
                 "bm25_scores": {}, "lev_scores": {}, "jaccard_scores": {},
@@ -569,6 +605,7 @@ class MocKnowledgeIndex:
                 "query_tokens": [], "query_bigrams": [], "empty_query": True,
             }
 
+        rows, prepared_documents, corpus_stats = self._query_corpus_snapshot()
         query_tokens, query_bigrams, _original = query_features(query)
         exact_all = {
             str(row["id"]): score for row in rows
@@ -614,10 +651,8 @@ class MocKnowledgeIndex:
             }
 
         candidate_ids = {str(row["id"]) for row in candidate_rows}
-        stats = self.load_corpus_stats()
-        if not stats or int(stats.get("N", -1)) != len(rows):
-            self.rebuild_corpus_stats(rows)
-            stats = self.load_corpus_stats()
+        # Corpus tokens and BM25 statistics are revision-cached; the BM25
+        # equations and the candidate policy remain unchanged.
         # FTS5 remains a fast candidate hint, but it must not hide relevant
         # records when some query terms tokenize differently. Score BM25 over
         # the complete corpus with the frozen Store function, then admit every
@@ -628,7 +663,8 @@ class MocKnowledgeIndex:
         )
         bm25_scores = (
             bm25_mml_scores(
-                rows, query, candidate_ids=bm25_candidate_ids, corpus_stats=stats
+                rows, query, candidate_ids=bm25_candidate_ids,
+                corpus_stats=corpus_stats, prepared_documents=prepared_documents
             )
             if query_tokens else {}
         )
