@@ -29,9 +29,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 785,
-    "directoryCount": 107,
-    "referenceEdgeCount": 2303,
+    "fileCount": 789,
+    "directoryCount": 108,
+    "referenceEdgeCount": 2304,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -43,9 +43,9 @@
       "documentation": 28,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
-      "root-or-configuration": 91,
+      "root-or-configuration": 94,
       "styles": 6,
-      "tests": 136
+      "tests": 137
     },
     "filesByMocRole": {
       "application-organ": 6,
@@ -65,12 +65,12 @@
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
-      "system-configuration": 89,
+      "system-configuration": 92,
       "system-maintenance": 15,
-      "verification": 136,
+      "verification": 137,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 785
+    "filesWithMocFootprint": 789
   },
   "directories": [
     {
@@ -1091,6 +1091,16 @@
         "role": "native-model-runtime",
         "relation": "moc-owned-local-om0-inference-and-training",
         "runtime": "native-host"
+      }
+    },
+    {
+      "id": "dir:./moc/space",
+      "path": "./moc/space/",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
       }
     },
     {
@@ -9995,6 +10005,48 @@
       "sha256": "765892fb327d20aa76d9ea6f92e51412c3ff528f3c874728452b3d989df44db4"
     },
     {
+      "id": "file:./moc/space/README.md",
+      "path": "./moc/space/README.md",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "md",
+      "bytes": 2113,
+      "sha256": "6af226e1aad412a41114bb0eb61a5fd0b0f8f08cffcadadc6ff3812b7d2346c9"
+    },
+    {
+      "id": "file:./moc/space/index.html",
+      "path": "./moc/space/index.html",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "html",
+      "bytes": 14223,
+      "sha256": "9170bee3b682e5aa987a4371aa9b9e92b0175a927086463ec3f21b4f10335fa4"
+    },
+    {
+      "id": "file:./moc/space/style.css",
+      "path": "./moc/space/style.css",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "css",
+      "bytes": 5884,
+      "sha256": "39e6eddfe0190b335dbf7932e229cef13664a10f329fe458376b00dd8c00cfd0"
+    },
+    {
       "id": "file:./requirements.txt",
       "path": "./requirements.txt",
       "category": "root-or-configuration",
@@ -11715,6 +11767,20 @@
       "format": "py",
       "bytes": 6146,
       "sha256": "4113129638d32c9fbfc504913bdf9b919a8d47c4776915eb9680d49395a88f5b"
+    },
+    {
+      "id": "file:./tests/test_moc_space_contract.py",
+      "path": "./tests/test_moc_space_contract.py",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 2665,
+      "sha256": "15e6209062daad7441678a6ab991dd52138ed5f51edc933492f82597cd6f6bd3"
     },
     {
       "id": "file:./tests/test_moc_speech_development.py",
@@ -24671,6 +24737,12 @@
       "to": "file:./moc/native/om0/model/teacher_prompts.jsonl",
       "relation": "python-sibling-path",
       "specifier": "teacher_prompts.jsonl"
+    },
+    {
+      "from": "file:./moc/space/index.html",
+      "to": "file:./moc/space/style.css",
+      "relation": "html-resource",
+      "specifier": "style.css"
     },
     {
       "from": "file:./sw.js",
