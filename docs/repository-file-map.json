@@ -9725,8 +9725,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 86049,
-      "sha256": "62bf9779a2a45a3f30d86b14fad7ca1692a62628133e5f98e61d141513f7f04c"
+      "bytes": 87134,
+      "sha256": "b248aa97598b5b4b07ff4adf682f43d06e50014d6c51a676ef3e1fddeb8757fe"
     },
     {
       "id": "file:./moc/agent/university_curriculum.py",
