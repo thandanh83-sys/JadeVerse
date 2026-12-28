@@ -232,7 +232,7 @@ class MocDataIntegrityAuditTests(unittest.TestCase):
             db.execute(
                 "INSERT INTO knowledge VALUES(?,?,?,?,?,?)",
                 (
-                    f"{relative}#{source_id}", title, "", "", "",
+                    f"{relative}#{source_id}", title, "", "",
                     json.dumps(raw, ensure_ascii=False), kind,
                 ),
             )
