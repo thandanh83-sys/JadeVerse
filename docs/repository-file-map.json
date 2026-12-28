@@ -11575,8 +11575,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 4046,
-      "sha256": "649e84ac413e8baaf606bbaa24f06ab2ed80e0d8882852b673ddf4a0e84236d4"
+      "bytes": 4118,
+      "sha256": "d3efa4c41cf1ccbbc3f1d14a43d10faf662be5843f9ac274cdbaa1345e2ce9e7"
     },
     {
       "id": "file:./tests/test_moc_human_cognition.py",
@@ -12177,8 +12177,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 18110,
-      "sha256": "2d79d99ff79d6e68e79195f625ba85be3afdf1fae4230a2b7963e80aea54e0ec"
+      "bytes": 18117,
+      "sha256": "6ff6b9511f5d222124ed2305d50cc726d8ee2b6025b29deb0879e93925998ed8"
     },
     {
       "id": "file:./tools/split_authors.py",
