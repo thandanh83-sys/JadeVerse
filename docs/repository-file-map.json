@@ -8811,8 +8811,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 43916,
-      "sha256": "6e35c54aa4cd1bb7889aa47fea767c57657575f584d87840bc9a5e1884353b84"
+      "bytes": 45866,
+      "sha256": "f72c7471b4b836da1c0151a22d6b45d9b67e09cab6688a36445968dbb9012b22"
     },
     {
       "id": "file:./moc/agent/REVIEW_PROTOCOL.md",
@@ -11583,8 +11583,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 75469,
-      "sha256": "86a3e58f293050b5d11003d299a8a99548747feacba753f46587e13894ec2c1a"
+      "bytes": 76412,
+      "sha256": "9439be94046d79d6c2def71c751bf799af58a12067b30f5576d915e00feaf386"
     },
     {
       "id": "file:./tests/test_moc_local_server.py",
