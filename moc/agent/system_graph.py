@@ -583,6 +583,138 @@ class MocSystemGraph:
             },
         }
 
+
+    def audit_repository_coverage(self, repository_root: str | Path = ".") -> dict[str, Any]:
+        """Compare the canonical file map with Git's tracked set and on-disk bytes."""
+        root = Path(repository_root).expanduser().resolve()
+        map_path = root / self.FILE_MAP
+        if not map_path.is_file():
+            return {"status": "missing_source_map", "missing_sources": [str(self.FILE_MAP)]}
+        try:
+            file_map, map_sha = self._read_json(map_path)
+        except (OSError, UnicodeError, json.JSONDecodeError, ValueError) as exc:
+            return {"status": "invalid_source_map", "error": type(exc).__name__}
+
+        manifest_paths: dict[str, dict[str, Any]] = {}
+        unsafe_paths: list[str] = []
+        missing_on_disk: list[str] = []
+        hash_mismatches: list[dict[str, str]] = []
+        verified_hashes = 0
+        for item in file_map.get("files", []):
+            raw_path = str(item.get("path") or "").replace("\\", "/")
+            path = raw_path.removeprefix("./").lstrip("/")
+            parts = path.split("/")
+            if not path or path.startswith("/") or any(part in {"", ".", ".."} for part in parts):
+                unsafe_paths.append(raw_path)
+                continue
+            manifest_paths[path] = item
+            absolute = root.joinpath(*parts)
+            if not absolute.is_file():
+                missing_on_disk.append(path)
+                continue
+            expected = str(item.get("sha256") or "").lower()
+            if re.fullmatch(r"[0-9a-f]{64}", expected):
+                try:
+                    actual = hashlib.sha256(absolute.read_bytes()).hexdigest()
+                except OSError:
+                    missing_on_disk.append(path)
+                    continue
+                if actual != expected:
+                    hash_mismatches.append({
+                        "path": path, "expected_sha256": expected,
+                        "actual_sha256": actual,
+                    })
+                else:
+                    verified_hashes += 1
+
+        git_available = False
+        actual_tracked: set[str] = set()
+        git_error = ""
+        try:
+            completed = subprocess.run(
+                ["git", "-C", str(root), "ls-files", "-z"],
+                capture_output=True, timeout=20, check=False,
+            )
+            if completed.returncode == 0:
+                git_available = True
+                actual_tracked = {
+                    raw.decode("utf-8", errors="surrogateescape").replace("\\", "/")
+                    for raw in completed.stdout.split(b"\\0") if raw
+                }
+            else:
+                git_error = completed.stderr.decode("utf-8", errors="replace")[:300]
+        except (OSError, subprocess.SubprocessError) as exc:
+            git_error = type(exc).__name__
+
+        manifest_set = set(manifest_paths)
+        missing_manifest_entries = sorted(actual_tracked - manifest_set) if git_available else []
+        extra_manifest_entries = sorted(manifest_set - actual_tracked) if git_available else []
+        complete = (
+            not unsafe_paths and not missing_on_disk and not hash_mismatches
+            and (not git_available or (
+                not missing_manifest_entries and not extra_manifest_entries
+            ))
+        )
+        return {
+            "status": "complete" if complete and git_available else (
+                "manifest_only" if complete else "incomplete"
+            ),
+            "repository_root": str(root),
+            "file_map_sha256": map_sha,
+            "manifest_file_count": len(manifest_paths),
+            "git_available": git_available,
+            "actual_tracked_file_count": len(actual_tracked) if git_available else None,
+            "missing_manifest_entries": missing_manifest_entries[:200],
+            "extra_manifest_entries": extra_manifest_entries[:200],
+            "missing_on_disk": sorted(set(missing_on_disk))[:200],
+            "hash_mismatches": hash_mismatches[:200],
+            "unsafe_paths": sorted(set(unsafe_paths))[:200],
+            "verified_hash_count": verified_hashes,
+            "coverage_ratio": (
+                round((len(actual_tracked) - len(missing_manifest_entries)) /
+                      max(1, len(actual_tracked)), 6)
+                if git_available else None
+            ),
+            "git_error": git_error or None,
+            "policy": "read_only_manifest_git_and_content_audit",
+        }
+
+    def integrity_report(self) -> dict[str, Any]:
+        """Check graph endpoints and required root/runtime anchors."""
+        dangling = self.db.execute(
+            """SELECT e.src_id,e.dst_id,e.relation
+               FROM moc_system_graph_edges e
+               LEFT JOIN moc_system_graph_nodes s ON s.node_id=e.src_id
+               LEFT JOIN moc_system_graph_nodes d ON d.node_id=e.dst_id
+               WHERE s.node_id IS NULL OR d.node_id IS NULL
+               ORDER BY e.src_id,e.relation,e.dst_id"""
+        ).fetchall()
+        node_count = int(self.db.execute(
+            "SELECT COUNT(*) FROM moc_system_graph_nodes"
+        ).fetchone()[0])
+        edge_count = int(self.db.execute(
+            "SELECT COUNT(*) FROM moc_system_graph_edges"
+        ).fetchone()[0])
+        roots = {
+            row["node_id"] for row in self.db.execute(
+                "SELECT node_id FROM moc_system_graph_nodes WHERE node_id IN "
+                "('system:jadeverse','agent:local-runtime')"
+            )
+        }
+        required = {"system:jadeverse", "agent:local-runtime"}
+        missing_anchors = sorted(required - roots)
+        ok = node_count > 0 and not dangling and not missing_anchors
+        return {
+            "status": "complete" if ok else "incomplete",
+            "ok": ok,
+            "node_count": node_count,
+            "edge_count": edge_count,
+            "dangling_edge_count": len(dangling),
+            "dangling_edges": [dict(row) for row in dangling[:100]],
+            "missing_required_anchors": missing_anchors,
+            "policy": "read_only_graph_integrity_check",
+        }
+
     def summary(self) -> dict[str, Any]:
         nodes = self.db.execute(
             "SELECT node_type,COUNT(*) AS n FROM moc_system_graph_nodes GROUP BY node_type"

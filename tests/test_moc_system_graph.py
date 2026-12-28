@@ -1,4 +1,5 @@
 """Tests for Mộc's separate repository-wide System Graph."""
+import hashlib
 import json
 import sqlite3
 import tempfile
@@ -110,6 +111,44 @@ class MocSystemGraphTests(unittest.TestCase):
             self.assertTrue(result["route_policy"]["only_declared_repository_relations"])
             missing = graph.plan_route("qzxv739204", start_id="agent:local-runtime")
             self.assertEqual(missing["status"], "no_match")
+            db.close()
+
+    def test_repository_coverage_audit_checks_bytes_and_manifest_paths(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self._fixture(root)
+            source_a = root / "moc/agent/local_agent.py"
+            source_b = root / "data/van/works.json"
+            source_a.parent.mkdir(parents=True, exist_ok=True)
+            source_b.parent.mkdir(parents=True, exist_ok=True)
+            source_a.write_text("agent source", encoding="utf-8")
+            source_b.write_text('{"works":[]}', encoding="utf-8")
+            file_map_path = root / "docs/repository-file-map.json"
+            file_map = json.loads(file_map_path.read_text(encoding="utf-8"))
+            file_map["files"][0]["sha256"] = hashlib.sha256(source_a.read_bytes()).hexdigest()
+            file_map["files"][1]["sha256"] = hashlib.sha256(source_b.read_bytes()).hexdigest()
+            file_map_path.write_text(json.dumps(file_map, ensure_ascii=False), encoding="utf-8")
+            graph = MocSystemGraph(sqlite3.connect(":memory:"))
+            graph.rebuild(root)
+            audit = graph.audit_repository_coverage(root)
+            self.assertEqual(audit["status"], "manifest_only", audit)
+            self.assertEqual(audit["missing_on_disk"], [])
+            self.assertEqual(audit["hash_mismatches"], [])
+            source_a.write_text("changed bytes", encoding="utf-8")
+            changed = graph.audit_repository_coverage(root)
+            self.assertEqual(changed["status"], "incomplete", changed)
+            self.assertEqual(changed["hash_mismatches"][0]["path"], "moc/agent/local_agent.py")
+
+    def test_integrity_report_requires_runtime_anchors_and_no_dangling_edges(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self._fixture(root)
+            db = sqlite3.connect(":memory:")
+            graph = MocSystemGraph(db)
+            graph.rebuild(root)
+            report = graph.integrity_report()
+            self.assertTrue(report["ok"], report)
+            self.assertEqual(report["dangling_edge_count"], 0)
             db.close()
 
     def test_export_is_utf8_json_and_keeps_edge_provenance(self):

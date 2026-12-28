@@ -80,6 +80,36 @@ class MocRepositoryBodyTests(unittest.TestCase):
         )
         self.assertEqual(denied_write["error"]["code"], "tool_not_authorized")
 
+    def test_body_profile_reports_live_coverage_and_graph_audits(self):
+        report = self.agent.body_report()
+        self.assertIn(report["coverage_audit"]["status"], {"complete", "manifest_only"})
+        self.assertEqual(report["coverage_audit"]["missing_on_disk"], [])
+        self.assertEqual(report["coverage_audit"]["hash_mismatches"], [])
+        self.assertTrue(report["graph_integrity"]["ok"])
+        self.assertTrue(report["boundaries"]["manifest_coverage_must_be_audited"])
+
+    def test_registered_tool_dispatch_resolves_implementation_and_uses_gateway(self):
+        result = self.agent.body.reach(
+            "search_literary_corpus", {"query": "Nguyễn Trãi", "limit": 2}
+        )
+        self.assertEqual(result["status"], "success", result)
+        dispatch = result["dispatch"]
+        self.assertTrue(dispatch["registered_tool"])
+        self.assertEqual(dispatch["implementation_component"], "moc/agent/tool_gateway.py")
+        self.assertEqual(dispatch["authorization_authority"], "ToolInvocationPolicy")
+        self.assertEqual(dispatch["gateway_result_status"], "success")
+        self.assertFalse(dispatch["route_is_execution_trace"])
+        self.assertIn(dispatch["implementation_route_status"], {
+            "routes_found", "no_route_found", "missing_sources",
+        })
+
+    def test_unknown_tool_is_still_denied_by_gateway(self):
+        result = self.agent.body.reach("shell", {"command": "no"})
+        self.assertEqual(result["status"], "error")
+        self.assertEqual(result["error"]["code"], "unknown_tool")
+        self.assertFalse(result["dispatch"]["registered_tool"])
+        self.assertFalse(result["dispatch"]["gateway_authorized"])
+
     def test_protection_runs_only_registered_defensive_checks(self):
         report = self.agent.body.protect(
             "securing-agent-tool-boundary",

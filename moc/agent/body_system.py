@@ -89,12 +89,51 @@ class MocBody:
             list(unit_ids), list(domains), max_hops=max(0, min(int(max_hops), 8))
         )
 
+    def dispatch_tool(
+        self, tool_name: str, arguments: Mapping[str, Any],
+        impact: str = "read",
+    ) -> dict[str, Any]:
+        """Resolve a real implementation path, then invoke the registered gateway."""
+        registered = {
+            str(item.get("name")): item
+            for item in self.agent.tool_gateway.list_tools()
+            if isinstance(item, Mapping) and item.get("name")
+        }
+        is_registered = tool_name in registered
+        route = (
+            self.navigate("tool_gateway.py", start_id="agent:local-runtime",
+                          limit=1, max_hops=8)
+            if is_registered else
+            {"status": "not_resolved", "routes": []}
+        )
+        # The graph only locates the implementation. ToolGateway still makes
+        # the authorization decision and validates every argument.
+        result = self.agent.tool_gateway.invoke(tool_name, arguments, impact)
+        output = dict(result)
+        selected_route = (
+            route.get("routes", [{}])[0].get("route")
+            if route.get("routes") else None
+        )
+        output["dispatch"] = {
+            "version": "moc.body-dispatch.v1",
+            "tool_name": tool_name,
+            "registered_tool": is_registered,
+            "implementation_component": "moc/agent/tool_gateway.py" if is_registered else None,
+            "implementation_route_status": route.get("status"),
+            "implementation_route": selected_route,
+            "route_is_execution_trace": False,
+            "authorization_authority": "ToolInvocationPolicy",
+            "gateway_authorized": result.get("status") == "success",
+            "gateway_result_status": result.get("status"),
+        }
+        return output
+
     def reach(
         self, tool_name: str, arguments: Mapping[str, Any],
         impact: str = "read",
     ) -> dict[str, Any]:
-        """Use only the existing deny-by-default tool gateway."""
-        return self.agent.tool_gateway.invoke(tool_name, arguments, impact)
+        """Use body routing plus the existing deny-by-default tool gateway."""
+        return self.dispatch_tool(tool_name, arguments, impact)
 
     def protect(
         self, skill_id: str, input: Mapping[str, Any] | None = None,
@@ -123,8 +162,11 @@ class MocBody:
         graph = self.system_graph.summary()
         inventory = graph["body_inventory"]
         source_maps_current = sync.get("status") in {"current", "rebuilt"}
+        coverage_audit = self.system_graph.audit_repository_coverage(self.repository_root)
+        graph_audit = self.system_graph.integrity_report()
+        coverage_ok = coverage_audit.get("status") in {"complete", "manifest_only"}
         integrated = (
-            source_maps_current
+            source_maps_current and coverage_ok and graph_audit.get("ok", False)
             and inventory["tracked_files"] > 0
             and graph["node_count"] > 0
             and graph["edge_count"] > 0
@@ -138,6 +180,8 @@ class MocBody:
             "source_of_capability_declarations": "data/ai/capability-catalog.json",
             "body_unit": "one node per tracked repository file",
             "repository": inventory,
+            "coverage_audit": coverage_audit,
+            "graph_integrity": graph_audit,
             "topology": {
                 "node_count": graph["node_count"],
                 "edge_count": graph["edge_count"],
@@ -167,7 +211,10 @@ class MocBody:
                 "unresolved_references_are_not_traversed": True,
                 "knowledge_store_and_system_graph_are_separate": True,
                 "conversation_memory_is_not_source_evidence": True,
+                "manifest_coverage_must_be_audited": True,
+                "tool_calls_must_pass_through_registered_gateway": True,
                 "external_ai_inference": False,
             },
             "source_maps_current": source_maps_current,
+            "audited_at_runtime": True,
         }
