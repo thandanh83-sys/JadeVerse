@@ -173,5 +173,70 @@ class MocDataIntegrityAuditTests(unittest.TestCase):
         self.assertIn("body_mismatch", {item["code"] for item in report["errors"]})
 
 
+    def test_source_inventory_reports_records_missing_from_store_without_mutation(self):
+        from tools.audit_moc_data_integrity import audit_source_inventory
+
+        extra = {
+            "id": "work-b",
+            "title": "Bài thơ B",
+            "author": "Tác giả B",
+            "content": ["Dòng một"],
+        }
+        (self.root / "data" / "works" / "work-b.json").write_text(
+            json.dumps(extra, ensure_ascii=False), encoding="utf-8"
+        )
+        before = sqlite3.connect(self.db_path).execute(
+            "SELECT COUNT(*) FROM knowledge"
+        ).fetchone()[0]
+
+        report = audit_source_inventory(self.db_path, self.root)
+
+        after = sqlite3.connect(self.db_path).execute(
+            "SELECT COUNT(*) FROM knowledge"
+        ).fetchone()[0]
+        self.assertFalse(report["ok"])
+        self.assertEqual(report["expected_source_records"], 2)
+        self.assertEqual(report["missing_from_store_count"], 1)
+        self.assertEqual(report["missing_from_store"][0]["source_id"], "work-b")
+        self.assertEqual(before, after)
+        self.assertTrue(report["read_only"])
+
+    def test_source_inventory_reports_stale_store_identity(self):
+        from tools.audit_moc_data_integrity import audit_source_inventory
+
+        (self.root / "data" / "works" / "work-a.json").unlink()
+        report = audit_source_inventory(self.db_path, self.root)
+
+        self.assertFalse(report["ok"])
+        self.assertEqual(report["stale_in_store_count"], 1)
+        self.assertEqual(report["stale_in_store"][0]["source_id"], "work-a")
+
+    def test_source_inventory_excludes_internal_manifests(self):
+        from tools.audit_moc_data_integrity import audit_source_inventory
+
+        manifests = self.root / "data" / "manifests"
+        manifests.mkdir(parents=True)
+        (manifests / "index.json").write_text(
+            json.dumps({"id": "internal-index"}), encoding="utf-8"
+        )
+        report = audit_source_inventory(self.db_path, self.root)
+
+        self.assertTrue(report["ok"], report)
+        self.assertEqual(report["expected_source_records"], 1)
+        self.assertEqual(report["files_skipped_internal"], 1)
+
+    def test_source_inventory_reports_unreadable_source_instead_of_silently_skipping(self):
+        from tools.audit_moc_data_integrity import audit_source_inventory
+
+        (self.root / "data" / "works" / "broken.json").write_text(
+            "{not valid json", encoding="utf-8"
+        )
+        report = audit_source_inventory(self.db_path, self.root)
+
+        self.assertFalse(report["ok"])
+        self.assertEqual(report["parse_error_count"], 1)
+        self.assertEqual(report["parse_errors"][0]["path"], "works/broken.json")
+
+
 if __name__ == "__main__":
     unittest.main()
