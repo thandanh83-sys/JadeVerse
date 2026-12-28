@@ -90,26 +90,32 @@ jobs:
         run: python tools/audit_moc_architecture.py --repo-root . --output moc-architecture-audit.json > /dev/null
       - name: Test Mộc architecture audit
         run: python -m unittest discover -s tests -p "test_moc_architecture_audit.py" -v
-      - name: Mộc reads and reflects on every Git-tracked repository file
+      - name: Synchronize Mộc's complete repository body
         run: |
-          python -m moc.agent --db /tmp/moc-repository-reflection.sqlite3 --reflect-repository --repository-root . > moc-repository-reflection-report.json
+          python -m moc.agent --db /tmp/moc-repository-reflection.sqlite3 --body-sync --repository-root . > moc-repository-reflection-report.json
           cat moc-repository-reflection-report.json
           python - <<'PY'
           import json
           from pathlib import Path
           report = json.loads(Path("moc-repository-reflection-report.json").read_text(encoding="utf-8"))
           reflection = report["reflection"]
+          body = report["body"]
+          assert report["status"] == "complete", report
           assert reflection["status"] == "completed", reflection
           assert reflection["files_seen"] == reflection["files_reflected"], reflection
           assert reflection["all_files_accounted_for"], reflection
           assert reflection["unreadable_files"] == 0, reflection
           assert reflection["reflection_passes"] == ["observe", "understand", "connect", "critique"], reflection
+          assert body["state"] == "integrated", body
+          assert body["graph_integrity"]["ok"], body
+          assert body["coverage_audit"]["status"] in {"complete", "manifest_only"}, body
           print({
-              "status": reflection["status"],
+              "status": report["status"],
               "files_reflected": reflection["files_reflected"],
-              "file_kind_counts": reflection["file_kind_counts"],
+              "tracked_components": body["repository"]["tracked_components"],
+              "submodules": body["repository"]["submodules"],
               "inventory_sha256": reflection["inventory_sha256"],
-              "policy": reflection["policy"],
+              "policy": report["policy"],
           })
           PY
       - name: Preserve Mộc repository reflection summary
