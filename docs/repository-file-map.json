@@ -1648,8 +1648,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 2954,
-      "sha256": "8d8e7e12770a71fa09df12c37f2ddd936911273fc99591a29b2ae6241b65aef4"
+      "bytes": 3288,
+      "sha256": "eb391aed1a6d682829a2d114467799df6c569223a9b05f24a938d5ec2ceddfe9"
     },
     {
       "id": "file:./benchmarks/huggingface/manifest.json",
@@ -1662,8 +1662,8 @@
         "runtime": "configuration"
       },
       "format": "json",
-      "bytes": 3472,
-      "sha256": "54a2900035bd34defa9c49fe09d16ad3f905aba462069e1f5a829e04fcd90d7c"
+      "bytes": 6165,
+      "sha256": "93e1d2a42c815f024a3f51cba2c000db0e205ff3f5be2884c957c6e8744f3db1"
     },
     {
       "id": "file:./css/base.css",
