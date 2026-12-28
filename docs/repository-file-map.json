@@ -8647,8 +8647,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 3957,
-      "sha256": "e58793da7464de03a0c6bae26c1a3450da7f49ade3a68e917e6eb464bc0d52c5"
+      "bytes": 4198,
+      "sha256": "a2c104f5764c9b8399ceaf602a53e7399149b867ebf496918096d75a0170b96e"
     },
     {
       "id": "file:./js/runtime/moc-core.js",
@@ -8871,8 +8871,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 55675,
-      "sha256": "7b4837cf1502ee28e2570417ad69cf81b5d51dc08379f7712b0b75479c74e457"
+      "bytes": 55920,
+      "sha256": "b15397d20b245de452137f0ce46aef93a4a700b3b9210922f75bdae2f585075c"
     },
     {
       "id": "file:./moc/agent/algorithm_catalog.py",
@@ -10971,8 +10971,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 14277,
-      "sha256": "583230d13513018dd12afdd0e5c92b3bbf5b138de59c3bc472f6911b5e0644ba"
+      "bytes": 17055,
+      "sha256": "9fcb2a0a1970f0764db19a81cc37d393ef97973001438635f6a721cadad09f4b"
     },
     {
       "id": "file:./tests/record-metadata-ui.test.mjs",
@@ -11237,8 +11237,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 6912,
-      "sha256": "7e76a4afffb8c0f8099d30cc160b4da0ec291384717b64c57d6f496711f8565d"
+      "bytes": 7239,
+      "sha256": "7c827f7d561659b5692a4bd9701b0dd29356d8b7443f0c4e4f42349b34f73462"
     },
     {
       "id": "file:./tests/test_moc_cognitive_algorithms.py",
