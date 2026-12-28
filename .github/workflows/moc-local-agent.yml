@@ -187,23 +187,33 @@ jobs:
           cat moc-data-integrity-report.json
       - name: Audit source inventory coverage without mutating literary records
         run: |
-          python tools/audit_moc_data_integrity.py --db /tmp/moc-full-data.sqlite3 --repo-root . --source-inventory > moc-source-inventory-report.json
+          python tools/audit_moc_data_integrity.py --db /tmp/moc-full-data.sqlite3 --repo-root . --source-reconciliation-plan > moc-source-inventory-report.json
           cat moc-source-inventory-report.json
           python - <<'PY'
           import json
           from pathlib import Path
           report = json.loads(Path("moc-source-inventory-report.json").read_text(encoding="utf-8"))
           inventory = report["source_inventory"]
+          plan = report["source_reconciliation_plan"]
           assert inventory["read_only"] is True, inventory
           assert inventory["ok"] is True, inventory
           assert inventory["parse_error_count"] == 0, inventory
+          assert plan["version"] == "moc.source-reconciliation-plan.v1", plan
+          assert plan["read_only"] is True, plan
+          assert plan["database_mutated"] is False, plan
+          assert plan["automatic_actions_allowed"] is False, plan
+          assert plan["human_approval_required"] is True, plan
+          assert all(item["requires_human_approval"] and item["mutation"] == "none"
+                     for item in plan["actions"]), plan
           print({
               "files_scanned": inventory["files_scanned"],
               "expected_source_records": inventory["expected_source_records"],
               "stored_source_identities": inventory["stored_source_identities"],
               "missing_from_store_count": inventory["missing_from_store_count"],
               "stale_in_store_count": inventory["stale_in_store_count"],
-              "policy": inventory["policy"],
+              "reconciliation_plan_id": plan["plan_id"],
+              "reconciliation_action_count": plan["action_count"],
+              "policy": plan["policy"],
           })
           PY
       - name: Validate full catalogue, authors, genres and content references

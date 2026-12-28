@@ -92,3 +92,14 @@ A capability is not considered complete merely because a module exists. Completi
 - Store v1.2 remains unchanged. Browser/PWA and Python remain separate adapters with shared contracts but no claim of one process or identical ranking engines.
 
 This update is an implementation milestone, not proof of complete knowledge coverage or semantic entailment.
+
+
+## Source-record reconciliation — read-only approval gate
+
+- The source inventory audit now distinguishes records genuinely absent from a successfully parsed inventory from records whose source file could not be parsed. A parse failure no longer turns every stored identity from that file into a stale candidate.
+- `--source-reconciliation-plan` exports deterministic `moc.source-reconciliation-plan.v1` proposals for candidate ingestion, stale-record review and parse-error investigation.
+- Each proposal carries a stable action ID, a source SHA-256 when its file exists, explicit review requirements and `mutation: none`.
+- The plan is read-only. It cannot ingest, delete, repair, promote rights, approve Graph edges or change SQLite records. Human review and a separately approved operation are required before any mutation.
+- Regression tests cover parse-error preservation, deterministic plan IDs, read-only behavior and stale-record preservation. CI checks that the generated plan remains non-mutating.
+- Acceptance remains conditional on the workflow result for the exact implementation commit. A clean inventory proves identity coverage for that snapshot; it does not prove semantic correctness or rights clearance.
+
