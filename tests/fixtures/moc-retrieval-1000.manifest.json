@@ -1,5 +1,5 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "status": "planned_not_populated",
   "benchmark_file": "tests/fixtures/moc-retrieval-1000.jsonl",
   "target_case_count": 1000,
@@ -49,19 +49,15 @@
     "query_id",
     "query",
     "category",
+    "evidence_mode",
     "relevant_records",
     "forbidden_record_ids",
     "expect_abstain",
     "acceptance",
-    "review_status",
-    "reviewed_at",
-    "evidence_mode",
     "generator",
-    "reviewer",
-    "reviewer_version",
-    "review_checks",
-    "review_reason",
-    "review_attestation_sha256"
+    "moc_preflight",
+    "human_review",
+    "human_review_attestation_sha256"
   ],
   "required_relevant_record_fields": [
     "id",
@@ -70,12 +66,12 @@
     "source_excerpt_sha256",
     "work_id"
   ],
-  "ground_truth_policy": "Mộc deterministic critic review only; not independent human ground truth. Generator and critic identities must differ. The critic validates schema, source path, exact excerpt hash and record binding, abstention consistency, and acceptance rule. Reject failures; never fabricate cases to reach 1,000. Never derive labels from current retrieval output.",
-  "note": "The manifest is not evidence that 1,000 Mộc-approved cases exist. Self-review is not independent ground truth.",
-  "reviewer": {
+  "ground_truth_policy": "Independent human review is required for benchmark acceptance. Mộc deterministic preflight validates schema, source path, exact excerpt hash, record binding, abstention consistency and acceptance-rule presence only. Mộc preflight is not relevance ground truth and cannot approve cases. Human review must be bound to the exact benchmark payload; reviewer identity still requires an actual external review process.",
+  "note": "This manifest is not evidence that 1,000 cases exist or have been human-reviewed. The deterministic critic is a source-integrity preflight only. Human-approved labels must be independently reviewed and validated.",
+  "preflight": {
     "id": "moc-benchmark-critic",
-    "version": "1.0.0",
-    "method": "deterministic_source_and_contract_critique",
+    "version": "1.1.0",
+    "method": "deterministic_source_and_contract_preflight",
     "required_checks": [
       "schema",
       "source_path",
@@ -83,6 +79,26 @@
       "source_excerpt_record_binding",
       "abstention_consistency",
       "acceptance_rule"
-    ]
+    ],
+    "authority": "technical_preflight_only_not_ground_truth"
+  },
+  "human_review": {
+    "required": true,
+    "decision": "approved",
+    "required_fields": [
+      "reviewer",
+      "reviewed_at",
+      "rationale",
+      "checks"
+    ],
+    "required_checks": [
+      "query_relevance",
+      "source_evidence",
+      "answerability",
+      "forbidden_records",
+      "acceptance_rule"
+    ],
+    "attestation_field": "human_review_attestation_sha256",
+    "note": "The digest binds the reviewer declaration to case content; it does not authenticate reviewer identity."
   }
 }

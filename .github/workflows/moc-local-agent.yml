@@ -128,7 +128,7 @@ jobs:
           path: moc-repository-reflection-report.json
           if-no-files-found: ignore
           retention-days: 14
-      - name: Validate Mộc self-reviewed 1,000-case benchmark when populated
+      - name: Preflight source integrity and require independent human approval for the 1,000-case benchmark
         run: |
           benchmark_dir="tests/fixtures"
           benchmark_stem="moc-retrieval"
