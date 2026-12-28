@@ -1,11 +1,107 @@
 # CHECKPOINT — Mộc Native Cognitive Agent (nguồn sự thật hiện hành)
 
+---
+
+# CURRENT VERIFIED CHECKPOINT — MAIN DIRECT-INTEGRATION + FULL REPOSITORY AUDIT (2026-12-28)
+
+**This section supersedes the historical checkpoint immediately below.** It records the newest verified main-branch state, separates completed evidence from pending reruns, and preserves unresolved human-review gates.
+
+## 1. GitHub state and direct-main changes
+
+- Repository: `thandanh83-sys/JadeVerse`; target branch: `main`.
+- Latest generated-manifest HEAD observed: `f6d4eea8df32a60e5d708b83c6a7cfdac1c6bc1e` — `chore: auto-update Mộc capability and repository manifests`.
+- Direct-main implementation commit: `30974760488ddd8d629b52eb6c2f6f6e6219f9bf`; benchmark runner/test and manifest integration were already committed directly to `main`.
+- Latest direct-main provenance hardening: `a5792274414b373eadbff2bacb12ae0fb1fc5be7` — ViFactCheck documents now preserve the source article's own `Url` in `sourceUrl`, falling back to the dataset URL only when the row has no article URL.
+- Regression assertion: `76d800636236bfc59b59e457e4d70dcc62732edf` — verifies that ViFactCheck keeps the article URL.
+- Generated manifest commit `f6d4eea8...` refreshed repository file hashes after the runner/test edits. Repository-map blob SHA: `48dd66d6ad8a6e20857be0e3b1e1ed758eedff05`.
+- Current map summary: **793 tracked files**, **110 directories**, **2,311 static reference edges**, **0 unresolved static references**, **2 optional references**; all 793 tracked files have a declared Mộc footprint.
+- PR #23 (`feat/moc-huggingface-benchmark-suite`) remains **closed and not merged**; the work was implemented directly on `main`. No new PR was created for this update.
+
+## 2. Benchmark implementation and boundaries
+
+- Runner: `tools/run_moc_hf_benchmarks.py`; offline adapter tests: `tests/test_moc_hf_benchmark_runner.py`; source pins and scope: `benchmarks/huggingface/manifest.json`; usage: `benchmarks/huggingface/README.md`.
+- Runner reuses `MocLocalAgent.unified_search()` and `moc.agent.evaluation.evaluate_retrieval()`. No second retriever, ranker or scoring formula was added.
+- Four supported retrieval adapters: ViFactCheck (article retrieval for Vietnamese claims, not truth classification), FastViLR/UIT-ViQuAD2.0 (corpus/query/qrels), RAGBench HotpotQA config (supporting-document retrieval), and HotpotQA (labelled distractor/validation split).
+- Each adapter uses an isolated temporary SQLite database and temporary corpus. DataHub is mandatory ON. The production `data/` tree and persistent Mộc store are not mutated. No model-weight training or external AI inference is used.
+- The 100-query cap is a diagnostic sample, not independent acceptance. Deferred rather than mis-scored: RAGTruth, MemoryBench, SciFact, GSM8K, MMLU-Pro and IFStruct; their required evaluation targets are outside the current retrieval evaluator or lack verified labels.
+
+## 3. Latest completed main-branch Hugging Face diagnostic
+
+Completed Mộc Local Agent run: [#52307674113](https://github.com/thandanh83-sys/JadeVerse/actions/runs/52307674113), conclusion **SUCCESS**. Report artifact ID: `18059700885`; reflection artifact ID: `18054723878`. The report was generated on 2026-12-28 and completed all four adapters with zero adapter failures.
+
+| Adapter | Queries | Corpus documents | MRR | Recall@1 | Recall@3 | Coverage | Mean latency |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| ViFactCheck | 100 | 93 | 0.7717 | 0.7600 | 0.7800 | 0.79 | 488 ms |
+| FastViLR | 100 | 7,301 | 0.1211 | 0.0500 | 0.1600 | 0.28 | 23,965 ms |
+| RAGBench / HotpotQA | 100 | 399 | 0.2663 | 0.1208 | 0.1592 | 0.29 | 1,164 ms |
+| HotpotQA | 100 | 985 | 0.3987 | 0.1750 | 0.2750 | 0.46 | 708 ms |
+
+Interpretation:
+- FastViLR is the clearest retrieval-quality and latency weakness in this sample: low top-k recall, low coverage and materially higher mean latency. RAGBench and HotpotQA also show substantial zero-evidence rates (71% and 54% respectively); inspect adapter/corpus retrieval behavior before claiming broad retrieval quality.
+- ViFactCheck is stronger in this sample but still has 21% zero-evidence rate.
+- These are source-split, 100-query diagnostics. They do not certify answer truth, answer generation, hallucination refusal, memory, JavaScript runtime parity or corpus-wide performance. They do not close the independent human-reviewed 1,000-case acceptance gate.
+- The runner's report explicitly records DataHub mandatory ON, temporary SQLite only, no production DataHub mutation, no training and no external AI inference.
+
+## 4. Repository-wide read/index/reflection checkpoint
+
+Latest completed reflection artifact: `moc-repository-reflection-summary`, artifact ID `18054723878`, produced by successful main run #52307674113.
+
+- Repository map coverage: **793/793 tracked files** represented; one Git submodule link is tracked separately.
+- Internal repository indexing: **794/794 components indexed**, 10 binary files, 0 unreadable files, 0 skipped files; four secret values were redacted by the indexing pipeline.
+- Reflection: **794/794 files/components accounted for**, 0 unreadable files, 10 binary files; passes: observe, understand, connect, critique. Policy is read-only: no source execution, no learning and no mutation.
+- Manifest coverage audit: 793 manifest entries match 793 tracked files; no missing/extra entries, no missing-on-disk files, no hash mismatches or unsafe paths. Coverage ratio 1.0; 792 content hashes are verified because the remaining tracked entry is a Git submodule link.
+- System graph snapshot: 1,273 nodes, 8,187 edges, 2,311 repository references, 362 data files, 235 data records, 1 runtime graph snapshot and 1 submodule. It reports 97 unresolved data-reference nodes; this is distinct from the repository file map's 0 unresolved static references.
+- Reflection file-map content hash: `7c549973c259d0af12a5f55199fe0fc6e238dab231186313cc68484bd8e97a89`; data-map hash: `9c8e722d5df4170f7b981cd3ea8b6fc0defd2bb2728e8e14d461b017f0364746`.
+- Structural reflection is not semantic proof of every file's meaning, correctness or runtime behavior.
+
+## 5. Full literary data, graph and integrity checkpoint
+
+Latest completed audit bundle from main run #52307674113:
+
+- Source inventory: **944/944 source identities in sync**, 301 files scanned, 62 internal files skipped by source-inventory policy, 0 missing identities, 0 stale identities, 0 parse errors, 0 source-integrity errors. Reconciliation is read-only with zero proposed actions and no database mutation.
+- Data integrity: 944 records checked across 298 source files; 943 body records checked and one collection-metadata body check skipped by policy; 0 errors.
+- Typed Graph: 1,167 nodes, 31,591 edges, 944/944 record-node coverage, 0 structural violations. **1,016 edges remain unverified** and must not be auto-promoted.
+- Source conflict scan: 944 records checked; status `review_required`; **6 disputed-attribution markers remain unresolved**. The scan is read-only and never selects an author/version winner.
+- Feedback audit: 0 audit entries and 0 record targets; no live feedback-learning gain is claimed.
+- Architecture audit: 59 Python files, 6 JavaScript files, 760 Python functions, 130 complexity hotspots above the review threshold, 0 security-pattern matches and 0 parse errors. Complexity hotspots are review findings, not automatic failures.
+- Existing literary checkpoint: 254 Quốc Âm Thi Tập poem IDs; three known source-text gaps remain `nhan-tran` (line 7), `tru` (line 6) and `nghien-trung-nguu` (final two lines). Do not reconstruct these missing lines.
+
+## 6. Current Actions state on the newest direct-main code
+
+The following run was triggered by the provenance hardening/test commits, source SHA `76d800636236bfc59b59e457e4d70dcc62732edf`:
+
+| Workflow | Run | State at this checkpoint |
+|---|---:|---|
+| Mộc Local Agent | `52332386178` | **IN PROGRESS** — 30 steps completed; pinned Hugging Face benchmark step active; 0 failures observed. The adapter unit tests and optional `datasets` install have passed. |
+| Live Browser E2E — GitHub Pages | `52332386077` | **IN PROGRESS** at last inspection; no failure observed. |
+| Browser E2E — Mộc and public UI | `52332385904` | **SUCCESS** |
+| Focused RAG and DataHub validation | `52332386040` | **SUCCESS** |
+| Deploy to GitHub Pages | `52332386026` | **SUCCESS** |
+| Validate Data | `52332386025` | **SUCCESS** |
+| Auto Update Manifests | `52332385985` | **SUCCESS**; generated manifest HEAD `f6d4eea8df32a60e5d708b83c6a7cfdac1c6bc1e` |
+
+The prior completed benchmark run #52307674113 and its report above are valid completed-main evidence, but they predate the latest ViFactCheck source-URL provenance fix. The newer run #52332386178 is the acceptance rerun for that fix; do not mark it successful until the full job finishes.
+
+## 7. Human acceptance gates remain open
+
+- 1,016 Typed Graph edges still require source-backed human decisions.
+- Six attribution conflict markers remain unresolved; no automated authorship adjudication is allowed.
+- The independent 1,000-case human-reviewed benchmark remains unpopulated/uncertified. The four Hugging Face samples do not substitute for it.
+- Semantic entailment, cross-source contradiction adjudication, independent security review and broad human-reviewed retrieval quality remain unproven.
+- Store v1.2 and its ranking weights/formulas remain frozen. DataHub stays mandatory ON in production retrieval.
+- No missing poem text, source excerpt, authorship or rights status is to be reconstructed or promoted without evidence and required human review.
+
+**Checkpoint policy:** this section is the current main-branch state. Keep pending workflow states pending, keep historical run evidence separate from newer source SHAs, and never convert structural coverage or retrieval metrics into claims of semantic correctness.
+
+---
+
+
 
 ---
 
 # VERIFIED CHECKPOINT — DIRECT MAIN HUGGING FACE RETRIEVAL INTEGRATION (2026-12-28)
 
-**This is the newest authoritative state section.** Earlier checkpoint entries are retained as history; where a branch, HEAD, PR, map count or CI status differs, this section and the current GitHub Actions run records take precedence.
+This earlier section is retained for traceability. The CURRENT VERIFIED CHECKPOINT above supersedes its branch, HEAD, map and CI-status observations.
 
 ## 1. Repository and direct-main state
 
