@@ -11,10 +11,10 @@
 
 - Repository: `thandanh83-sys/JadeVerse`; active/default branch: `main`.
 - Latest functional integration commit: `30974760488ddd8d629b52eb6c2f6f6e6219f9bf`.
-- Latest generated-manifest HEAD observed after that integration: `e8cd1277aee7fee4a166a85ead2299dccf614045` (2026-12-28 13:38 UTC).
+- Latest generated-manifest HEAD observed after that integration: `6bde3d817231e10928f8fdf388640b615da651b3` (2026-12-28 13:38 UTC).
 - Manifest commit message: `chore: auto-update Mộc capability and repository manifests`. It updates the generated `docs/repository-file-map.json`; it does not modify the benchmark runner, benchmark adapters or Store v1.2.
-- Repository-map blob at that HEAD: `94949ce8e569f71aa3ea23537196d47ef082ca5a`.
-- Latest map summary: **793 tracked files**, **110 directories**, **2,308 static reference edges**, **0 unresolved static references**, **2 optional references**; all 793 tracked files have a Mộc footprint. This is a repository map, not a claim that 793 files were semantically read or decoded.
+- Repository-map blob at that HEAD: `ecadde8d20e84a61ff63004442b470ed53213036`.
+- Latest map summary: **793 tracked files**, **110 directories**, **2,311 static reference edges**, **0 unresolved static references**, **2 optional references**; all 793 tracked files have a Mộc footprint. This is a repository map, not a claim that 793 files were semantically read or decoded.
 - PR #23 (`feat/moc-huggingface-benchmark-suite`) is **CLOSED and NOT MERGED**. It was superseded by explicit direct commits to `main`; no open PR is required for this work. Historical PR URL: https://github.com/thandanh83-sys/JadeVerse/pull/23.
 - The PR's earlier workflow run is historical branch evidence only, not acceptance evidence for `main`.
 
@@ -69,11 +69,11 @@ All statuses below refer to the push-triggered workflow runs associated with int
 | Validate Data | #6388 / `52306531145` | **SUCCESS** | 15/15 job steps completed |
 | Deploy to GitHub Pages | #5594 / `52306531139` | **SUCCESS** | Deployment job completed |
 | Auto Update Manifests | #4336 / `52306531209` | **SUCCESS** | Generated manifest commit `e8cd127...` |
-| Mộc Local Agent | #1153 / `52306531108` | **IN PROGRESS** | 27 steps completed; retrieval baseline step `Measure labelled retrieval benchmark` was active; no failed steps observed |
-| Browser E2E | #1789 / `52306531149` | **IN PROGRESS** | Browser dependency install active; preceding input/RAG and Service Worker checks passed |
-| Live Browser E2E — GitHub Pages | #781 / `52306531208` | **IN PROGRESS** | Real Chromium journey active; exact Pages checked-out commit verification passed |
+| Mộc Local Agent | #1153 / `52306531108` | **IN PROGRESS** | 30 steps completed; step `Run pinned Hugging Face retrieval benchmarks in isolated temporary stores` was active; no failed steps observed. Earlier baseline, six adapter unit tests and `datasets` installation passed |
+| Browser E2E | #1789 / `52306531149` | **SUCCESS** | 16/16 job steps completed |
+| Live Browser E2E — GitHub Pages | #781 / `52306531208` | **SUCCESS** | 12/12 job steps completed; exact Pages checked-out commit verification passed before Chromium journeys |
 
-At the last inspection, the Mộc workflow had completed its earlier steps successfully, including source/map rebuild, repository-body coverage audit, JavaScript regression suite, defensive skills, Python Local Agent tests, Python tool syntax, architecture audit, full repository reflection, preflight checks, full data ingestion, ID/path integrity, source inventory, catalogue validation, Typed Graph audit/export, review-ledger check, feedback audit, source-attribution audit, Chinh Phụ Ngâm diagnostics and isolated repository indexing. The active retrieval baseline step had not yet completed, so the later Hugging Face adapter tests, dataset download/evaluation, paired DataHub ablation, report upload and final Nguyễn Trãi smoke test were not yet confirmed in this run.
+At the latest inspection, the Mộc workflow had completed 30 steps successfully, including source/map rebuild, repository-body coverage, JavaScript regression, defensive skills, Python Local Agent tests, syntax/architecture checks, full repository reflection, preflight, ingestion and ID/path integrity, source inventory, catalogue, Typed Graph audit/export, review-ledger check, feedback/source-attribution audits, Chinh Phụ Ngâm diagnostics, repository indexing, the existing labelled retrieval baseline, all six new offline adapter tests and installation of the optional `datasets` reader. The active step was the live pinned Hugging Face dataset execution. Its report, paired DataHub ablation, artifact upload and final Nguyễn Trãi smoke test were not yet confirmed.
 
 **No Hugging Face retrieval score is recorded here** because the main-branch benchmark report had not been produced at the last inspection. Do not copy a score from the old PR branch run into this main checkpoint.
 
