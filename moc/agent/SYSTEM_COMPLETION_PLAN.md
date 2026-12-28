@@ -1,3 +1,39 @@
+## Verified update — 2026-12-28, Firecrawl-backed hardening and current main
+
+**Repository:** `thandanh83-sys/JadeVerse`  
+**Branch:** `main`  
+**Main HEAD before this update:** `54f145fda69bc8a12930d52df7c4aac05ee1286d`  
+**Last fully tested implementation commit:** `ae68b1cab6af5e64b108b09ccd0aebb49d799e3f`
+
+### Firecrawl research and implementation decision
+
+- Python's official `subprocess` documentation supports argument-vector process launch and warns about the security implications of `shell=True`: https://docs.python.org/3/library/subprocess.html
+- FastAPI's official testing guide documents HTTPX-backed TestClient coverage for endpoint behavior: https://fastapi.tiangolo.com/tutorial/testing/
+- OWASP's RAG Security Cheat Sheet prioritizes source provenance/integrity, fail-closed behavior, context isolation, output validation and pipeline observability: https://cheatsheetseries.owasp.org/cheatsheets/RAG_Security_Cheat_Sheet.html
+- OWASP's Prompt Injection guidance calls for least privilege and clear separation of external/untrusted content: https://genai.owasp.org/llmrisk/llm01-prompt-injection/
+- Review of the existing supervisor found that Python's default `urlopen` redirect handler could follow a redirect returned by a local health endpoint. The readiness probe now uses an explicit no-redirect opener and disables environment proxy routing, so the health check remains a direct loopback request. Added an integration test proving a redirect target is not requested, plus a positive READY-schema test.
+- No third-party AI inference, model-weight training, external retrieval in Mộc runtime, or ranking-weight change is introduced. Firecrawl is used only as development research evidence.
+
+### Verified prior implementation and CI
+
+- Commit `ae68b1c` added the optional loopback supervisor, bounded restart/backoff, health-based recovery, CLI/PowerShell integration and lifecycle tests.
+- Mộc Local Agent run [#52232710994](https://github.com/thandanh83-sys/JadeVerse/actions/runs/52232710994) completed **SUCCESS** on `ae68b1c`; all 33 job steps passed, including Python Mộc tests, security/defensive tests, architecture audit, full data ingestion, graph audit/export, feedback/source-conflict audits, retrieval benchmark, paired DataHub ablation and unified-retrieval smoke test.
+- Browser E2E [#52232710797](https://github.com/thandanh83-sys/JadeVerse/actions/runs/52232710797), Live Browser E2E [#52232710840](https://github.com/thandanh83-sys/JadeVerse/actions/runs/52232710840), Focused RAG/DataHub [#52232710841](https://github.com/thandanh83-sys/JadeVerse/actions/runs/52232710841), Data validation [#52232710881](https://github.com/thandanh83-sys/JadeVerse/actions/runs/52232710881) and Pages deployment [#52232710870](https://github.com/thandanh83-sys/JadeVerse/actions/runs/52232710870) completed **SUCCESS** on the same implementation commit.
+- Main HEAD `54f145fda69bc8a12930d52df7c4aac05ee1286d` is a generated-manifest refresh after `ae68b1c`; Focused RAG/DataHub [#52232799284](https://github.com/thandanh83-sys/JadeVerse/actions/runs/52232799284), Data validation [#52232763014](https://github.com/thandanh83-sys/JadeVerse/actions/runs/52232763014) and Pages deployment [#52232762644](https://github.com/thandanh83-sys/JadeVerse/actions/runs/52232762644) also completed **SUCCESS** on that HEAD.
+
+### Acceptance gates that remain genuinely open
+
+- 1,016 literary Graph edges still have no human decision ledger; they remain unverified and must not be auto-promoted.
+- The independent 1,000-case relevance benchmark is absent. Diagnostic fixtures are not independent ground truth and must not be relabelled as such.
+- Semantic entailment, source contradictions and disputed attributions require accountable source-based human adjudication.
+- Feedback audit is structurally clean but has zero real feedback events/targets; no measured feedback-driven ranking improvement is claimed.
+- Independent security review and durable cross-runtime HMAC key provisioning/rotation remain open. An in-process ephemeral HMAC key is not durable identity or cross-runtime trust.
+- The website does not automatically start a local Python process; the supervisor remains an explicit local launch option. A static hosted website cannot silently start a process on a visitor's machine.
+
+**Acceptance status:** automated implementation and CI are green for the cited commits. Full semantic/data/security acceptance remains OPEN until the independent human evidence above exists. Do not fabricate reviews, benchmark labels, feedback or source claims.
+
+---
+
 # Mộc — System Completion Plan
 
 ## Verified update — 2026-12-28, independent benchmark-review gate and full CI

@@ -1,6 +1,10 @@
+import json
+import threading
 import unittest
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from moc.agent.runtime_lifecycle import RuntimeLifecycle, RuntimeState
+from moc.agent.process_supervisor import local_health_check
 
 
 class RuntimeLifecycleTests(unittest.TestCase):
@@ -185,3 +189,68 @@ class MocProcessSupervisorTests(unittest.TestCase):
                 failure_threshold=0,
                 popen_factory=lambda _command: FakeProcess(exit_code=0),
             )
+
+
+class LocalHealthCheckTransportTests(unittest.TestCase):
+    def test_accepts_only_the_expected_loopback_ready_schema(self):
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                body = json.dumps({
+                    "version": "moc.local-health.v1",
+                    "status": "ready",
+                    "state": "READY",
+                }).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, *_args):
+                return
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            self.assertTrue(local_health_check(server.server_port, "http://127.0.0.1:8000"))
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=2)
+
+    def test_readiness_probe_rejects_redirect_instead_of_following_it(self):
+        redirected = []
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                if self.path == "/v1/health":
+                    self.send_response(302)
+                    self.send_header("Location", "/redirect-target")
+                    self.end_headers()
+                    return
+                redirected.append(self.path)
+                body = json.dumps({
+                    "version": "moc.local-health.v1",
+                    "status": "ready",
+                    "state": "READY",
+                }).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, *_args):
+                return
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            self.assertFalse(local_health_check(server.server_port, "http://127.0.0.1:8000"))
+            self.assertEqual(redirected, [])
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=2)
