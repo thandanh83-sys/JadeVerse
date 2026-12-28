@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 785,
     "directoryCount": 107,
-    "referenceEdgeCount": 2303,
+    "referenceEdgeCount": 2281,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -9249,8 +9249,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 170164,
-      "sha256": "a312ead61dd4fad794148c95fd14293e307a96a3a1de3a0bb823cd129cff2f24"
+      "bytes": 173956,
+      "sha256": "86ed7055417d788e0cde363a97e82f98eaac6b4220bd1bf60d9b87da0a1811aa"
     },
     {
       "id": "file:./moc/agent/lower_secondary_curriculum.py",
@@ -11531,8 +11531,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 68882,
-      "sha256": "d9f92db693dc5f1d6d9880ac8ce7beb2ac2d4a43c73851fa58a4b2fe6813c859"
+      "bytes": 71908,
+      "sha256": "aefef063dd84ca057cc0bdff2503eae3df046527e404414fdcf81023589c76d5"
     },
     {
       "id": "file:./tests/test_moc_local_server.py",
@@ -24311,138 +24311,6 @@
       "to": "file:./moc/agent/store.py",
       "relation": "python-import",
       "specifier": "moc/agent/store.py"
-    },
-    {
-      "from": "file:./moc/agent/local_agent.py",
-      "to": "file:./moc/agent/body_system.py",
-      "relation": "python-import",
-      "specifier": "moc/agent/body_system.py"
-    },
-    {
-      "from": "file:./moc/agent/local_agent.py",
-      "to": "file:./moc/agent/cognitive_graph.py",
-      "relation": "python-import",
-      "specifier": "moc/agent/cognitive_graph.py"
-    },
-    {
-      "from": "file:./moc/agent/local_agent.py",
-      "to": "file:./moc/agent/cognitive_orchestrator.py",
-      "relation": "python-import",
-      "specifier": "moc/agent/cognitive_orchestrator.py"
-    },
-    {
-      "from": "file:./moc/agent/local_agent.py",
-      "to": "file:./moc/agent/cognitive_reasoning.py",
-      "relation": "python-import",
-      "specifier": "moc/agent/cognitive_reasoning.py"
-    },
-    {
-      "from": "file:./moc/agent/local_agent.py",
-      "to": "file:./moc/agent/development.py",
-      "relation": "python-import",
-      "specifier": "moc/agent/development.py"
-    },
-    {
-      "from": "file:./moc/agent/local_agent.py",
-      "to": "file:./moc/agent/developmental_system.py",
-      "relation": "python-import",
-      "specifier": "moc/agent/developmental_system.py"
-    },
-    {
-      "from": "file:./moc/agent/local_agent.py",
-      "to": "file:./moc/agent/education_knowledge_router.py",
-      "relation": "python-import",
-      "specifier": "moc/agent/education_knowledge_router.py"
-    },
-    {
-      "from": "file:./moc/agent/local_agent.py",
-      "to": "file:./moc/agent/evidence_validation.py",
-      "relation": "python-import",
-      "specifier": "moc/agent/evidence_validation.py"
-    },
-    {
-      "from": "file:./moc/agent/local_agent.py",
-      "to": "file:./moc/agent/human_cognition.py",
-      "relation": "python-import",
-      "specifier": "moc/agent/human_cognition.py"
-    },
-    {
-      "from": "file:./moc/agent/local_agent.py",
-      "to": "file:./moc/agent/input_contract.py",
-      "relation": "python-import",
-      "specifier": "moc/agent/input_contract.py"
-    },
-    {
-      "from": "file:./moc/agent/local_agent.py",
-      "to": "file:./moc/agent/language_development.py",
-      "relation": "python-import",
-      "specifier": "moc/agent/language_development.py"
-    },
-    {
-      "from": "file:./moc/agent/local_agent.py",
-      "to": "file:./moc/agent/reasoning.py",
-      "relation": "python-import",
-      "specifier": "moc/agent/reasoning.py"
-    },
-    {
-      "from": "file:./moc/agent/local_agent.py",
-      "to": "file:./moc/agent/repository_reflection.py",
-      "relation": "python-import",
-      "specifier": "moc/agent/repository_reflection.py"
-    },
-    {
-      "from": "file:./moc/agent/local_agent.py",
-      "to": "file:./moc/agent/retrieval.py",
-      "relation": "python-import",
-      "specifier": "moc/agent/retrieval.py"
-    },
-    {
-      "from": "file:./moc/agent/local_agent.py",
-      "to": "file:./moc/agent/rights.py",
-      "relation": "python-import",
-      "specifier": "moc/agent/rights.py"
-    },
-    {
-      "from": "file:./moc/agent/local_agent.py",
-      "to": "file:./moc/agent/security.py",
-      "relation": "python-import",
-      "specifier": "moc/agent/security.py"
-    },
-    {
-      "from": "file:./moc/agent/local_agent.py",
-      "to": "file:./moc/agent/speech_development.py",
-      "relation": "python-import",
-      "specifier": "moc/agent/speech_development.py"
-    },
-    {
-      "from": "file:./moc/agent/local_agent.py",
-      "to": "file:./moc/agent/store.py",
-      "relation": "python-import",
-      "specifier": "moc/agent/store.py"
-    },
-    {
-      "from": "file:./moc/agent/local_agent.py",
-      "to": "file:./moc/agent/system_graph.py",
-      "relation": "python-import",
-      "specifier": "moc/agent/system_graph.py"
-    },
-    {
-      "from": "file:./moc/agent/local_agent.py",
-      "to": "file:./moc/agent/tool_gateway.py",
-      "relation": "python-import",
-      "specifier": "moc/agent/tool_gateway.py"
-    },
-    {
-      "from": "file:./moc/agent/local_agent.py",
-      "to": "file:./moc/agent/unified_retrieval.py",
-      "relation": "python-import",
-      "specifier": "moc/agent/unified_retrieval.py"
-    },
-    {
-      "from": "file:./moc/agent/local_agent.py",
-      "to": "file:./moc/agent/vietnamese_writing.py",
-      "relation": "python-import",
-      "specifier": "moc/agent/vietnamese_writing.py"
     },
     {
       "from": "file:./moc/agent/query_algorithms.py",
