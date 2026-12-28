@@ -23,6 +23,7 @@ class HuggingFaceBenchmarkAdapterTests(unittest.TestCase):
         self.assertEqual(cases[0]["relevant_records"][0]["id"],
                          cases[1]["relevant_records"][0]["id"])
         self.assertIn("Article body A continued", docs[0]["text"])
+        self.assertEqual(docs[0]["sourceUrl"], "https://example.org/a")
 
     def test_fastvilr_uses_positive_qrels(self):
         corpus = [

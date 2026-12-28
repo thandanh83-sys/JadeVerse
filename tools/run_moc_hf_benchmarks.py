@@ -134,7 +134,7 @@ def build_vifactcheck(
         doc_id = _stable_id("vifactcheck", url or f"row:{row.get('index', index)}")
         current = by_id.get(doc_id)
         if current is None:
-            by_id[doc_id] = _doc(doc_id, url or f"Vietnamese source article {index}", context, "MIT", source_url)
+            by_id[doc_id] = _doc(doc_id, url or f"Vietnamese source article {index}", context, "MIT", url or source_url)
         elif context not in current["text"]:
             current["text"] += "\n" + context
         item = _case(
