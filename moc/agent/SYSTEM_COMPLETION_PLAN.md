@@ -1,3 +1,50 @@
+## Verified implementation update — 2026-12-28, source inventory reconciliation and durable HMAC option
+
+**Repository:** `thandanh83-sys/JadeVerse`  
+**Branch:** `main`  
+**Functional implementation commit:** `ebc678f8710a7cf20d6c60f0cf11b4eee9673f3f`  
+**Generated-manifest main HEAD:** `0fff925df73f960a9da61d21067252ea866461ab`
+
+### Implemented in this update
+
+- Added a read-only source-inventory audit to `tools/audit_moc_data_integrity.py`. It replays the supported ingestion identity rules, compares source path/ID pairs with SQLite provenance, reports missing and stale identities and parse failures, and never repairs, deletes or approves literary records.
+- Added CI execution and retained `moc-source-inventory-report.json` as an artifact.
+- Corrected a false-positive rule: collection references attached to selected poems are not counted as separately ingested source records unless the ingestion path actually creates such a record.
+- Added regression tests for missing source records, stale store identities, internal manifest exclusions, malformed JSON, and selected-poem collection identity replay.
+- Added optional stable HMAC-key loading through `MOC_ATTESTATION_KEY_HEX`. A configured key must be valid hexadecimal representing at least 32 bytes; malformed or empty configured values fail closed.
+- When a stable key is configured and the Local Agent uses a file-backed SQLite database, one-use nonce markers are persisted in a dedicated SQLite table. `BEGIN IMMEDIATE` plus a unique nonce key prevents concurrent processes sharing the same key and database from accepting the same nonce twice.
+- Preserved the previous ephemeral-key/in-memory nonce behavior when no environment key is configured. No key material is stored in the repository or browser.
+- Documented the configuration and limitations in `moc/agent/README.md`.
+
+### Verification on the functional source commit
+
+Mộc Local Agent run [#52289553067](https://github.com/thandanh83-sys/JadeVerse/actions/runs/52289553067) completed **SUCCESS, 35/35 steps**, on `ebc678f`. The run included 625 Python Local Agent tests, 9 defensive-skill tests, 9 data/catalogue validator tests, JavaScript input/memory/RAG regression suites, architecture audit, full ingestion, Graph, feedback, source-conflict, retrieval and paired DataHub checks.
+
+The new read-only source-inventory report returned:
+- 301 supported source files scanned; 62 internal/manifest files skipped.
+- 944 expected source identities and 944 stored source identities.
+- 0 missing identities, 0 stale identities and 0 parse errors.
+- Read-only policy; no literary records were modified.
+
+The existing source integrity audit on the same corpus checked 944 records across 298 source files with 0 errors. The typed Graph audit remains 1,167 nodes, 31,591 edges, 944/944 record-node coverage and 0 structural violations; 1,016 edges remain unverified and require human review.
+
+Focused RAG/DataHub, Browser E2E, Live Browser E2E, Data validation, Pages deployment and manifest update also completed successfully on the functional source commit. The current main HEAD `0fff925` is a generated repository-manifest refresh after that source commit.
+
+### Acceptance gates that remain OPEN
+
+- The 1,016 unverified Graph edges still require source-backed human decisions.
+- The independent human-reviewed 1,000-case benchmark remains unpopulated; diagnostic fixtures are not independent ground truth.
+- Six disputed source-attribution markers still require accountable review.
+- Feedback Store has no real feedback events/targets; feedback-driven ranking improvement is not measurable.
+- Semantic entailment and cross-source contradiction handling remain unproven by structural integrity or HMAC.
+- HMAC now has an optional stable-key/shared-SQLite mode, but automated key rotation and OS-keystore integration are not implemented or independently reviewed. Ephemeral mode remains the default without configuration.
+- Independent security review remains pending; the architecture audit still reports 128 high-complexity Python functions for staged maintainability work.
+- The hosted static website still cannot silently launch a Python process on a visitor's device.
+
+**Acceptance status:** the new automated implementation and CI checks passed on the cited functional source commit. Human-review, independent benchmark and external security gates remain OPEN. No graph edge, attribution, feedback label or benchmark case was auto-approved or fabricated.
+
+---
+
 ## Verified engineering checkpoint — 2026-12-28, attestation replay hardening
 
 **Branch:** `main`  
