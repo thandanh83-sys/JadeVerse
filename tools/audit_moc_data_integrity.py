@@ -279,9 +279,9 @@ def audit_source_inventory(db_path: str | Path, repo_root: str | Path) -> dict[s
                 continue
             if not isinstance(raw, dict):
                 continue
-            source_path = str(raw.get("_moc_source_path") or "").replace("\\\\", "/").strip()
+            source_path = str(raw.get("_moc_source_path") or "").replace("\\", "/").strip()
             source_id = str(raw.get("_moc_source_id") or "").strip()
-            repository_path = str(raw.get("_moc_repo_path") or "").replace("\\\\", "/").strip()
+            repository_path = str(raw.get("_moc_repo_path") or "").replace("\\", "/").strip()
             if (
                 source_path
                 and source_id
