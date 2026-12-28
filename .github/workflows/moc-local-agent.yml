@@ -10,6 +10,8 @@ on:
       - "tests/fixtures/moc-retrieval-realworld.jsonl"
       - "tests/fixtures/moc-retrieval-realworld-40.jsonl"
       - "tools/validate_moc_benchmark.py"
+      - "tools/run_moc_hf_benchmarks.py"
+      - "benchmarks/huggingface/**"
       - "tools/validate_moc_graph_review.py"
       - "tools/validate_data.py"
       - "tools/audit_moc_data_integrity.py"
@@ -36,6 +38,8 @@ on:
       - "moc/agent/**"
       - "tools/validate_moc_graph_review.py"
       - "tools/validate_moc_benchmark.py"
+      - "tools/run_moc_hf_benchmarks.py"
+      - "benchmarks/huggingface/**"
       - "tests/test_moc_*.py"
       - ".github/workflows/moc-local-agent.yml"
   workflow_dispatch:
@@ -403,6 +407,25 @@ jobs:
               assert report["datahub_policy"] == "mandatory_on", (name, report)
               assert metrics["datahub_enabled_case_count"] == report["case_count"], (name, metrics)
               assert metrics["datahub_disabled_case_count"] == 0, (name, metrics)
+          PY
+      - name: Test Hugging Face benchmark adapters
+        run: python -m unittest discover -s tests -p "test_moc_hf_benchmark_runner.py" -v
+      - name: Install optional Hugging Face dataset reader
+        run: python -m pip install --disable-pip-version-check datasets
+      - name: Run pinned Hugging Face retrieval benchmarks in isolated temporary stores
+        run: |
+          python tools/run_moc_hf_benchmarks.py --limit-per-benchmark 100 --output moc-retrieval-hf-report.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("moc-retrieval-hf-report.json").read_text(encoding="utf-8"))
+          assert report["schema_version"] == "moc.huggingface-retrieval.v1", report
+          assert report["completed_count"] == 4, report
+          assert report["failed_count"] == 0, report
+          assert report["production_datahub_mutated"] is False, report
+          assert report["temporary_sqlite_only"] is True, report
+          assert all(item["evaluation"]["datahub_policy"] == "mandatory_on"
+                     for item in report["results"] if item["status"] == "completed"), report
           PY
       - name: Measure paired DataHub metadata ablation on the same corpus snapshot
         run: |
