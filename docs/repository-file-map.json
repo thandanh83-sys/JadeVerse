@@ -8871,8 +8871,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 55604,
-      "sha256": "ad062c93976d22003474f215499210ba9406b6601e7a69f111db7ad671f40918"
+      "bytes": 55675,
+      "sha256": "7b4837cf1502ee28e2570417ad69cf81b5d51dc08379f7712b0b75479c74e457"
     },
     {
       "id": "file:./moc/agent/algorithm_catalog.py",
@@ -11237,8 +11237,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 5644,
-      "sha256": "853fe8ea9e17915679e0fd7caaa30044fecfef3cbd4e06e6962206430b1708a8"
+      "bytes": 6912,
+      "sha256": "7e76a4afffb8c0f8099d30cc160b4da0ec291384717b64c57d6f496711f8565d"
     },
     {
       "id": "file:./tests/test_moc_cognitive_algorithms.py",

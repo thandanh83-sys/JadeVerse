@@ -184,6 +184,72 @@ test('Local Python runtime is not contacted unless the user explicitly opts in',
     }
 });
 
+test('Cancelling one caller does not abort a shared local-agent session request', async () => {
+    const originalFetch = globalThis.fetch;
+    const originalOptIn = globalThis.MOC_LOCAL_AGENT_ENABLED;
+    globalThis.MOC_LOCAL_AGENT_ENABLED = true;
+    LocalAgentClient.reset();
+
+    let sessionCalls = 0;
+    let sessionSignal = null;
+    let resolveSession;
+    const askQueries = [];
+    globalThis.fetch = (url, options = {}) => {
+        if (String(url).endsWith('/v1/session')) {
+            sessionCalls += 1;
+            sessionSignal = options.signal;
+            return new Promise((resolve, reject) => {
+                resolveSession = resolve;
+                options.signal?.addEventListener('abort', () => {
+                    const error = new Error('session request aborted');
+                    error.name = 'AbortError';
+                    reject(error);
+                }, { once: true });
+            });
+        }
+        if (String(url).endsWith('/v1/ask')) {
+            const contract = JSON.parse(options.body).input_contract;
+            askQueries.push(contract.original_query);
+            return Promise.resolve({
+                ok: true,
+                json: async () => ({
+                    version: 'moc.local-response.v1',
+                    result: { answer: 'Python answer for ' + contract.original_query }
+                })
+            });
+        }
+        throw new Error('Unexpected URL');
+    };
+
+    const cancelled = new AbortController();
+    const first = LocalAgentClient.ask('Câu hỏi thứ nhất', {
+        signal: cancelled.signal,
+        inputContract: { version: 'moc.input.v2', original_query: 'Câu hỏi thứ nhất' }
+    });
+    const second = LocalAgentClient.ask('Câu hỏi thứ hai', {
+        inputContract: { version: 'moc.input.v2', original_query: 'Câu hỏi thứ hai' }
+    });
+    cancelled.abort();
+    resolveSession({
+        ok: true,
+        json: async () => ({ version: 'moc.local-session.v1', token: 't'.repeat(40) })
+    });
+
+    try {
+        const [firstResult, secondResult] = await Promise.all([first, second]);
+        assert.equal(firstResult, null, 'the cancelled caller must not submit its ask');
+        assert.equal(secondResult.answer, 'Python answer for Câu hỏi thứ hai');
+        assert.equal(sessionCalls, 1, 'concurrent callers must share one session negotiation');
+        assert.equal(sessionSignal.aborted, false, 'the shared session request must outlive one caller');
+        assert.deepEqual(askQueries, ['Câu hỏi thứ hai']);
+    } finally {
+        globalThis.fetch = originalFetch;
+        if (originalOptIn === undefined) delete globalThis.MOC_LOCAL_AGENT_ENABLED;
+        else globalThis.MOC_LOCAL_AGENT_ENABLED = originalOptIn;
+        LocalAgentClient.reset();
+    }
+});
+
 test('RAG ưu tiên Python local runtime khi loopback bridge được kết nối', async () => {
     const originalFetch = globalThis.fetch;
     const originalSearch = DataHub.search;
