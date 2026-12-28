@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 784,
     "directoryCount": 107,
-    "referenceEdgeCount": 2297,
+    "referenceEdgeCount": 2299,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -1268,8 +1268,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 22755,
-      "sha256": "f53310e1b285f3705833dd7e6c7de255d67f292b22f919f6a935ba487ac5cb03"
+      "bytes": 22939,
+      "sha256": "30c11ec210ac9257e31bbcd01ba3347d8b0c60f91f0c9e0bcf5088c1fdc17bd6"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -1380,8 +1380,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 21470,
-      "sha256": "91a618ef9325a759864f4cb7bcb044b7083923154249c435406eb3b3fd0687a5"
+      "bytes": 21531,
+      "sha256": "563c2bc8e51d17a59b27bc50ac2f7d0750338959e76d60dd966d0a1c17ea1a2c"
     },
     {
       "id": "file:./SECURITY.md",
@@ -8801,8 +8801,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 40521,
-      "sha256": "cfab888e5c4d83c6821bb9309375effd711789b251175108ec335cc6707842a8"
+      "bytes": 41365,
+      "sha256": "5957913332c2369d3d238d961400c4391cfff26727928e97bc12d299f749d83c"
     },
     {
       "id": "file:./moc/agent/REVIEW_PROTOCOL.md",
@@ -9249,8 +9249,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 169968,
-      "sha256": "2db3cc0e4a335cc56ba80d68019d9ec06c8531746cceb5c7581f0afe2393a348"
+      "bytes": 170164,
+      "sha256": "a312ead61dd4fad794148c95fd14293e307a96a3a1de3a0bb823cd129cff2f24"
     },
     {
       "id": "file:./moc/agent/lower_secondary_curriculum.py",
@@ -9669,8 +9669,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 37335,
-      "sha256": "0dbc83918a8db9801c00c85a777d0d08df7f9339739159a3b14b72ef5661cd15"
+      "bytes": 37527,
+      "sha256": "f84a8e8730db43cf41b72ff0ed5e25910d48a2c4e014fa285d7a92385fa738be"
     },
     {
       "id": "file:./moc/agent/text_algorithms.py",
@@ -11209,8 +11209,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 6792,
-      "sha256": "20ce9824908010b77f5e467c0fd52a73cbed3f4cff20520c20a9194457ef3724"
+      "bytes": 7175,
+      "sha256": "0c1c81e372163bd23e189096caa09add877dce40ae7688a9e0f9635a9c5e9f81"
     },
     {
       "id": "file:./tests/test_moc_brain.py",
@@ -12795,6 +12795,18 @@
       "to": "file:./tools/audit_moc_data_integrity.py",
       "relation": "workflow-path-literal",
       "specifier": "tools/audit_moc_data_integrity.py"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "file:./tools/build_data_map.py",
+      "relation": "workflow-path-literal",
+      "specifier": "tools/build_data_map.py"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "file:./tools/build_repository_map.py",
+      "relation": "workflow-path-literal",
+      "specifier": "tools/build_repository_map.py"
     },
     {
       "from": "file:./.github/workflows/moc-local-agent.yml",

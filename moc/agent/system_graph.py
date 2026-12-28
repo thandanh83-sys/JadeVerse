@@ -644,7 +644,7 @@ class MocSystemGraph:
                 git_available = True
                 actual_tracked = {
                     raw.decode("utf-8", errors="surrogateescape").replace("\\", "/")
-                    for raw in completed.stdout.split(b"\\0") if raw
+                    for raw in completed.stdout.split(b"\0") if raw
                 }
             else:
                 git_error = completed.stderr.decode("utf-8", errors="replace")[:300]
