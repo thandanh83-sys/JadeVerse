@@ -783,6 +783,28 @@ class LocalStore:
                 (root_path, relative_path),
             )
 
+        # Older installations have no ingestion ledger yet. Reconstruct
+        # ownership from the existing source metadata once so the first
+        # manifest-backed sync can also remove records dropped from changed files.
+        legacy_owned_ids_by_path: dict[str, list[str]] = {}
+        for row in self.db.execute(
+            """SELECT id,raw_json FROM knowledge
+               WHERE raw_json LIKE '%_moc_source_path%'"""
+        ):
+            try:
+                raw = json.loads(row["raw_json"] or "{}")
+            except (TypeError, ValueError, json.JSONDecodeError):
+                continue
+            if not isinstance(raw, dict):
+                continue
+            relative = raw.get("_moc_source_path")
+            owned = (
+                raw.get("_moc_ingestion_mode") == "directory"
+                or raw.get("recordKind") == "poetry_collection"
+            )
+            if isinstance(relative, str) and relative and owned:
+                legacy_owned_ids_by_path.setdefault(relative, []).append(str(row["id"]))
+
         # The manifest and all knowledge writes share one savepoint. A malformed
         # later file rolls back earlier updates and leaves the previous index usable.
         self.db.execute("SAVEPOINT moc_ingest_directory")
@@ -930,7 +952,8 @@ class LocalStore:
                     ).fetchone()
                     previous_ids = (
                         cached_record_ids(previous["record_ids_json"])
-                        if previous is not None else []
+                        if previous is not None
+                        else legacy_owned_ids_by_path.get(relative, [])
                     )
                     new_record_ids: set[str] = set()
                     file_records_read = 0
