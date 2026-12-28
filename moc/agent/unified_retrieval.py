@@ -895,6 +895,7 @@ class UnifiedRetrieval:
             (
                 columns, rows, work_metadata, row_work_ids, row_raw,
                 work_author_uncertain, author_ids_by_name, author_phrases,
+                metadata_phrase_index, disputed_author_ids_by_work,
             ) = cached_snapshot["value"]
         else:
             columns = {
@@ -1008,7 +1009,7 @@ class UnifiedRetrieval:
             author_phrases: set[str] = set()
             author_ids_by_name: dict[str, set[str]] = {}
             for row in rows:
-                raw = _json_object(row["raw_json"] if "raw_json" in columns else "{}")
+                raw = row_raw.get(str(row["id"]), {})
                 author_id = str(raw.get("authorId") or raw.get("author_id") or "").strip()
                 author_value = str(
                     row["author"] if "author" in columns else raw.get("author") or ""
@@ -1030,11 +1031,39 @@ class UnifiedRetrieval:
                             normalize_text(author_id)
                         )
 
+            author_phrases = {
+                normalize_text(value)
+                for field_map in work_metadata.values()
+                for value in field_map.get("author", [])
+                if normalize_text(value)
+            }
+            metadata_phrase_index: list[tuple[str, str, str]] = []
+            seen_metadata_phrases: set[tuple[str, str, str]] = set()
+            disputed_author_ids_by_work: dict[str, set[str]] = {}
+            for work_id, field_map in work_metadata.items():
+                disputed_author_ids_by_work[work_id] = {
+                    normalize_text(value)
+                    for value in field_map.get("disputed_author_ids", [])
+                    if normalize_text(value)
+                }
+                for field_name, values in field_map.items():
+                    for value in values:
+                        value_norm = normalize_text(value)
+                        if len(value_norm) < 3:
+                            continue
+                        if field_name == "title" and value_norm in author_phrases:
+                            continue
+                        key = (value_norm, field_name, work_id)
+                        if key not in seen_metadata_phrases:
+                            seen_metadata_phrases.add(key)
+                            metadata_phrase_index.append(key)
+
             self._datahub_metadata_snapshot = {
                 "key": cache_key,
                 "value": (
                     columns, rows, work_metadata, row_work_ids, row_raw,
                     work_author_uncertain, author_ids_by_name, author_phrases,
+                    metadata_phrase_index, disputed_author_ids_by_work,
                 ),
             }
 
@@ -1042,47 +1071,46 @@ class UnifiedRetrieval:
         score_data = pipeline.get("score_data", {})
         exact_scores = score_data.get("exact_scores", {})
 
-        def phrase_in_query(value: Any) -> bool:
-            value_norm = normalize_text(value)
-            if not value_norm or len(value_norm) < 3:
+        def normalized_phrase_in_query(value_norm: str) -> bool:
+            if len(value_norm) < 3:
                 return False
-            return bool(re.search(
-                rf"(?<![a-z0-9]){re.escape(value_norm)}(?![a-z0-9])",
-                q_norm,
-            ))
+            start = 0
+            while True:
+                index = q_norm.find(value_norm, start)
+                if index < 0:
+                    return False
+                end = index + len(value_norm)
+                left_boundary = index == 0 or not q_norm[index - 1].isalnum()
+                right_boundary = end == len(q_norm) or not q_norm[end].isalnum()
+                if left_boundary and right_boundary:
+                    return True
+                start = index + 1
 
         # Follow-up pronouns must not turn prior answer titles into hard constraints.
         follow_up = bool(FOLLOW_UP_QUERY.search(normalize_text(query)))
         query_author_names = [
-            name for name in author_ids_by_name if phrase_in_query(name)
+            name for name in author_ids_by_name if normalized_phrase_in_query(name)
         ]
         query_author_ids = set().union(*(
             author_ids_by_name[name] for name in query_author_names
         )) if query_author_names else set()
         query_author_name = query_author_names[0] if query_author_names else ""
 
-        for field_map in work_metadata.values():
-            author_phrases.update(
-                normalize_text(value) for value in field_map.get("author", [])
-                if normalize_text(value)
-            )
+        # Resolve metadata phrases once per query, not once per row.
+        matched_fields_by_work: dict[str, set[str]] = {}
         query_constraints: set[str] = set()
-        for field_map in work_metadata.values():
-            for field_name, values in field_map.items():
-                if follow_up and field_name == "title":
-                    continue
-                if field_name == "title" and any(
-                    normalize_text(value) in author_phrases for value in values
-                ):
-                    continue
-                if any(phrase_in_query(value) for value in values if value not in (None, "")):
-                    query_constraints.add(field_name)
+        for value_norm, field_name, work_id in metadata_phrase_index:
+            if follow_up and field_name == "title":
+                continue
+            if normalized_phrase_in_query(value_norm):
+                matched_fields_by_work.setdefault(work_id, set()).add(field_name)
+                query_constraints.add(field_name)
         self.last_datahub_query_constraints = sorted(query_constraints)
 
         output: list[dict[str, Any]] = []
         for row in rows:
             record_id = str(row["id"])
-            raw = _json_object(row["raw_json"] if "raw_json" in columns else "{}")
+            raw = row_raw.get(record_id, {})
             matches: list[tuple[str, int, float]] = []
 
             id_norm = str(row["id_norm"] or "") if "id_norm" in columns else normalize_text(record_id)
@@ -1097,24 +1125,16 @@ class UnifiedRetrieval:
             if title_norm == q_norm and q_norm not in author_phrases:
                 matches.append(("datahub_exact_title", 1, 5.0))
 
-            matched_fields: set[str] = set()
             work_id = row_work_ids.get(record_id, record_id.rsplit("#", 1)[-1])
-            for field_name, values in work_metadata.get(work_id, {}).items():
-                if follow_up and field_name == "title":
-                    continue
-                if field_name == "title" and any(
-                    normalize_text(value) in author_phrases for value in values
-                ):
-                    continue
-                if any(phrase_in_query(value) for value in values if value not in (None, "")):
-                    matched_fields.add(field_name)
+            matched_fields = set(matched_fields_by_work.get(work_id, ()))
+            for field_name in (
+                "title", "author", "disputed_author_ids", "genre", "edition",
+                "status", "record_kind", "script", "form",
+            ):
+                if field_name in matched_fields:
                     matches.append(("datahub_" + field_name, 1, 0.0))
 
-            disputed_author_ids = {
-                normalize_text(value)
-                for value in work_metadata.get(work_id, {}).get("disputed_author_ids", [])
-                if normalize_text(value)
-            }
+            disputed_author_ids = disputed_author_ids_by_work.get(work_id, set())
             disputed_author_match = bool(
                 query_author_ids and query_author_ids.intersection(disputed_author_ids)
             )
