@@ -8871,8 +8871,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 55920,
-      "sha256": "b15397d20b245de452137f0ce46aef93a4a700b3b9210922f75bdae2f585075c"
+      "bytes": 55675,
+      "sha256": "7b4837cf1502ee28e2570417ad69cf81b5d51dc08379f7712b0b75479c74e457"
     },
     {
       "id": "file:./moc/agent/algorithm_catalog.py",
