@@ -1,3 +1,44 @@
+# Latest execution addendum — direct-main Hugging Face retrieval suite (2026-12-28)
+
+**Repository:** `thandanh83-sys/JadeVerse`  
+**Branch:** `main`  
+**Functional integration SHA:** `30974760488ddd8d629b52eb6c2f6f6e6219f9bf`  
+**Generated repository-map SHA:** `e8cd1277aee7fee4a166a85ead2299dccf614045`  
+**Checkpoint commit:** `02a52a0eb3d25a548c733fdc9cd9121ab6cef098`
+
+## Implementation
+
+- Added `tools/run_moc_hf_benchmarks.py`, `tests/test_moc_hf_benchmark_runner.py`, `benchmarks/huggingface/README.md`, and `benchmarks/huggingface/manifest.json` directly to `main`.
+- Updated `.github/workflows/moc-local-agent.yml` to test the adapters, install the optional Hugging Face `datasets` reader, and run four pinned retrieval adapters.
+- The runner delegates to the existing `MocLocalAgent.unified_search()` and `evaluate_retrieval()`; no second retrieval engine, ranking formula or scorer was introduced.
+- Evaluation is isolated in temporary SQLite stores, DataHub stays mandatory ON, raw benchmark data is not written to production `data/` or persistent Mộc memory, and no model training or external AI inference is used.
+- Default diagnostic sample is up to 100 queries per adapter. FastViLR uses its full test corpus and qrels with a bounded query sample.
+- The pinned upstream revisions, licenses, split labels and schemas were checked against Hugging Face metadata. Source datasets:
+  - ViFactCheck: `tranthaihoa/vifactcheck`, MIT, `default/test`, revision `2df623632299a3459ad95feeff9ac67d7205a42a`.
+  - FastViLR: `noname002/taidng-UIT-ViQuAD2.0`, Apache-2.0, `corpus/test`, `queries/test`, `qrels/test`, revision `a1111c64264d2561fbd67293ad6db9d6f335c10a`.
+  - RAGBench HotpotQA: `galileo-ai/ragbench`, CC-BY-4.0, `hotpotqa/test`, revision `97808f3e5fd16ede40bbff6c2949af8139b2eb7b`.
+  - HotpotQA: `hotpotqa/hotpot_qa`, CC-BY-SA-4.0, `distractor/validation`, revision `1908d6afbbead072334abe2965f91bd2709910ab`.
+- RAGTruth, MemoryBench, SciFact, GSM8K, MMLU-Pro and IFStruct remain deferred because their generation, temporal-memory, qrels or structured-output evaluation contracts are not interchangeable with this retrieval evaluator.
+
+## Main-branch verification at checkpoint time
+
+- Validate Data run #6388 (`52306531145`): SUCCESS.
+- Focused RAG/DataHub run #4274 (`52306531232`): SUCCESS.
+- Deploy to GitHub Pages run #5594 (`52306531139`): SUCCESS.
+- Auto Update Manifests run #4336 (`52306531209`): SUCCESS; generated main HEAD `e8cd127...`.
+- Mộc Local Agent run #1153 (`52306531108`): IN_PROGRESS at `Measure labelled retrieval benchmark`; 27 previous steps completed and no failures observed. The Hugging Face adapter tests and actual dataset evaluation were later steps and therefore not yet verified at this checkpoint.
+- Browser E2E #1789 (`52306531149`): IN_PROGRESS at browser dependency installation; earlier input/RAG and Service Worker steps passed.
+- Live Browser E2E #781 (`52306531208`): IN_PROGRESS at real Chromium journeys; exact deployed Pages source verification passed.
+- The old PR #23 run is historical only. PR #23 has been closed, not merged; the user's request was implemented directly on `main`.
+
+No Hugging Face benchmark score is reported until the main-branch runner produces and the report is inspected. The capped sample is diagnostic only and does not replace the independently human-reviewed 1,000-case acceptance benchmark.
+
+## Acceptance gates preserved
+
+All existing gates remain open unless supported by new evidence: 1,016 unverified Graph edges, six disputed source-attribution markers, the independently reviewed 1,000-case benchmark, semantic claim entailment and contradiction handling, real feedback efficacy, cross-runtime parity/recovery and independent security review. Store v1.2 remains frozen; unverified graph edges and disputed attributions are not promoted.
+
+---
+
 ## Verified implementation update — 2026-12-28, source inventory reconciliation and durable HMAC option
 
 **Repository:** `thandanh83-sys/JadeVerse`  
