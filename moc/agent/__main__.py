@@ -253,18 +253,18 @@ def main() -> int:
             return 0
         configuration_only_destinations = {
             "db", "corpus", "data_root", "repository_root",
-            "host", "port", "allowed_origin",
+            "host", "port", "allowed_origin", "once", "unified_search",
         }
-        explicit_action = any(
+        skip_automatic_bootstrap = any(
             getattr(args, action.dest, action.default) != action.default
             for action in parser._actions
             if action.dest != "help"
             and action.dest not in configuration_only_destinations
         )
-        if not explicit_action and Path(args.data_root).is_dir():
+        if not skip_automatic_bootstrap and Path(args.data_root).is_dir():
             print("Mộc đang đồng bộ toàn bộ tệp dữ liệu văn học...")
             print(json.dumps(agent.ingest_all(args.data_root), ensure_ascii=False, indent=2))
-        if not explicit_action and Path(args.repository_root).is_dir():
+        if not skip_automatic_bootstrap and Path(args.repository_root).is_dir():
             print("Mộc đang đọc mã nguồn và tài liệu vào kho nội bộ tách biệt...")
             print(json.dumps(agent.ingest_repository(args.repository_root),
                              ensure_ascii=False, indent=2))
@@ -589,7 +589,7 @@ def main() -> int:
             or args.evaluate_retrieval
             or args.evaluate_datahub_ablation
         )
-        if explicit_action and not query_or_benchmark_action:
+        if skip_automatic_bootstrap and not query_or_benchmark_action:
             return 0
         if args.evaluate_datahub_ablation:
             from .evaluation import evaluate_retrieval
@@ -732,7 +732,7 @@ def main() -> int:
         if args.once is not None:
             print(json.dumps(agent.ask(args.once).to_public_dict(), ensure_ascii=False, indent=2))
             return 0
-        if not explicit_action:
+        if not skip_automatic_bootstrap:
             print("Mộc Local Agent — nhập câu hỏi; /exit để thoát.")
             for line in sys.stdin:
                 query = line.strip()

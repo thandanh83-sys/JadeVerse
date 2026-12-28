@@ -47,6 +47,35 @@ class MocAuditCliTests(unittest.TestCase):
                 self.assertIsInstance(report, dict)
                 self.assertNotIn("Mộc Local Agent — nhập câu hỏi", result.stdout)
 
+    def test_one_shot_query_bootstraps_before_returning_an_answer(self):
+        with tempfile.TemporaryDirectory(prefix="moc-once-bootstrap-") as directory:
+            root = Path(directory)
+            data_root = root / "empty-data"
+            data_root.mkdir()
+            database = root / "memory.sqlite3"
+            missing_repository = root / "missing-repository"
+            result = subprocess.run(
+                [
+                    sys.executable, "-m", "moc.agent",
+                    "--db", str(database),
+                    "--data-root", str(data_root),
+                    "--repository-root", str(missing_repository),
+                    "--once", "Xin chào",
+                ],
+                cwd=REPOSITORY_ROOT,
+                capture_output=True,
+                text=True,
+                timeout=30,
+                check=False,
+            )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Mộc đang đồng bộ toàn bộ tệp dữ liệu văn học", result.stdout)
+        self.assertNotIn("Mộc Local Agent — nhập câu hỏi", result.stdout)
+        self.assertTrue(
+            any('"answer"' in line for line in result.stdout.splitlines()),
+            result.stdout,
+        )
+
     def test_cognitive_orchestrator_manifest_is_machine_readable(self):
         result, report = self._run_audit("--cognitive-orchestrator-manifest")
         self.assertEqual(report["version"], "moc.cognitive-orchestrator.v1")
