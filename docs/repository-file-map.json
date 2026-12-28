@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 784,
     "directoryCount": 107,
-    "referenceEdgeCount": 2299,
+    "referenceEdgeCount": 2297,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -9725,8 +9725,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 83841,
-      "sha256": "a3184837f32267aa28fadc69042017cc247341aab6db7ce8ca0157cab14b2e67"
+      "bytes": 85963,
+      "sha256": "c8f220a00123213d297e0b84ef56071b9356b77b4ddb11916318c8c5eeb45a80"
     },
     {
       "id": "file:./moc/agent/university_curriculum.py",
@@ -24525,18 +24525,6 @@
       "to": "file:./moc/agent/probabilistic_algorithms.py",
       "relation": "python-import",
       "specifier": "moc/agent/probabilistic_algorithms.py"
-    },
-    {
-      "from": "file:./moc/agent/unified_retrieval.py",
-      "to": "file:./moc/agent/language.py",
-      "relation": "python-import",
-      "specifier": "moc/agent/language.py"
-    },
-    {
-      "from": "file:./moc/agent/unified_retrieval.py",
-      "to": "file:./moc/agent/store.py",
-      "relation": "python-import",
-      "specifier": "moc/agent/store.py"
     },
     {
       "from": "file:./moc/knowledge/README.md",
