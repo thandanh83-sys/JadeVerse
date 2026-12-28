@@ -581,6 +581,32 @@ class MocLocalAgentTests(unittest.TestCase):
         ]
         self.assertEqual(paths, ["one.py"])
 
+    def test_legacy_repository_inventory_is_preserved_for_one_migration_pass(self):
+        repo_root = self.root / "legacy-repository"
+        repo_root.mkdir()
+        (repo_root / "current.py").write_text("current", encoding="utf-8")
+        self.agent.store.db.execute(
+            """INSERT INTO internal_files
+               (path,extension,content,content_sha256,byte_size,redactions)
+               VALUES(?,?,?,?,?,?)""",
+            ("legacy.py", ".py", "legacy", hashlib.sha256(b"legacy").hexdigest(), 6, 0),
+        )
+        self.agent.store.db.commit()
+
+        first = self.agent.ingest_repository(repo_root)
+        self.assertTrue(first["legacy_inventory_adopted"])
+        self.assertEqual(first["stale_files_removed"], 0)
+        self.assertIsNotNone(self.agent.store.db.execute(
+            "SELECT 1 FROM internal_files WHERE path='legacy.py'"
+        ).fetchone())
+
+        second = self.agent.ingest_repository(repo_root)
+        self.assertFalse(second["legacy_inventory_adopted"])
+        self.assertEqual(second["stale_files_removed"], 1)
+        self.assertIsNone(self.agent.store.db.execute(
+            "SELECT 1 FROM internal_files WHERE path='legacy.py'"
+        ).fetchone())
+
     def test_empty_git_inventory_does_not_fall_back_to_untracked_files(self):
         import subprocess
 
