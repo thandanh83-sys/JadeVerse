@@ -328,6 +328,7 @@ class UnifiedRetrieval:
         self._include_datahub_metadata = not bool(datahub_ablation)
         self.last_datahub_query_constraints: list[str] = []
         self.last_datahub_metadata_candidate_ids: list[str] = []
+        self._datahub_metadata_snapshot: dict[str, Any] | None = None
         self._ensure_schema()
 
     @property
@@ -863,70 +864,161 @@ class UnifiedRetrieval:
         q_norm = normalize_text(query)
         if not q_norm:
             return []
-        columns = {
-            row["name"] for row in self.db.execute("PRAGMA table_info(knowledge)")
-        }
-        rows = self.db.execute("SELECT * FROM knowledge ORDER BY id").fetchall()
+        cache_key = (
+            int(self.db.total_changes),
+            int(self.db.execute("PRAGMA data_version").fetchone()[0]),
+        )
+        cached_snapshot = self._datahub_metadata_snapshot
+        if cached_snapshot is not None and cached_snapshot.get("key") == cache_key:
+            (
+                columns, rows, work_metadata, row_work_ids, row_raw,
+                work_author_uncertain, author_ids_by_name, author_phrases,
+            ) = cached_snapshot["value"]
+        else:
+                    columns = {
+                        row["name"] for row in self.db.execute("PRAGMA table_info(knowledge)")
+                    }
+                    rows = self.db.execute("SELECT * FROM knowledge ORDER BY id").fetchall()
+
+                    def values_for_row(row: Any, raw: Mapping[str, Any]) -> list[tuple[str, list[Any]]]:
+                        def collect(*values: Any) -> list[Any]:
+                            output: list[Any] = []
+                            for value in values:
+                                if isinstance(value, (list, tuple, set)):
+                                    output.extend(value)
+                                elif isinstance(value, str) and "|" in value:
+                                    output.extend(part.strip() for part in value.split("|") if part.strip())
+                                elif value not in (None, ""):
+                                    output.append(value)
+                            return output
+
+                        author_values = collect(
+                            row["author"] if "author" in columns else None, raw.get("author")
+                        )
+                        author_status = " ".join(
+                            str(raw.get(key) or "")
+                            for key in ("authorshipStatus", "attributionStatus", "_moc_authorship_status")
+                        )
+                        author_uncertain = _author_attribution_uncertain(
+                            " ".join(map(str, author_values)), author_status
+                        )
+                        disputed_author_ids = collect(
+                            raw.get("traditionalAttributionId"), raw.get("traditional_attribution_id")
+                        )
+                        if author_uncertain:
+                            author_values = []
+                            disputed_author_ids.extend(collect(raw.get("authorId"), raw.get("author_id")))
+
+                        return [
+                            ("title", collect(row["title"], raw.get("title"))),
+                            ("author", author_values),
+                            ("disputed_author_ids", disputed_author_ids),
+                            ("genre", collect(
+                                row["genre"] if "genre" in columns else None,
+                                raw.get("genreIds"), raw.get("genre_ids"), raw.get("genre"),
+                                raw.get("genreId"), raw.get("genre_id"),
+                                raw.get("categoryId"), raw.get("category_id"),
+                                raw.get("the_loai"), raw.get("theLoai"),
+                            )),
+                            ("edition", collect(
+                                row["edition"] if "edition" in columns else None,
+                                raw.get("edition"), raw.get("sourceEdition"), raw.get("source_edition"),
+                            )),
+                            ("status", collect(
+                                row["status"] if "status" in columns else None,
+                                raw.get("referenceStatus"), raw.get("verificationStatus"),
+                                raw.get("textStatus"), raw.get("text_status"),
+                            )),
+                            ("record_kind", collect(
+                                row["record_kind"] if "record_kind" in columns else None,
+                                raw.get("recordKind"), raw.get("record_kind"),
+                            )),
+                            ("script", collect(raw.get("script"), raw.get("writingSystem"))),
+                            ("form", collect(raw.get("loai_hinh"), raw.get("form"), raw.get("genreName"))),
+                        ]
+
+                    # Merge metadata for all files belonging to the same stable work ID.
+                    # A catalogue row can inherit verified author/genre fields from its
+                    # paired evaluation or text record without borrowing those files' paths.
+                    work_metadata: dict[str, dict[str, list[Any]]] = {}
+                    row_work_ids: dict[str, str] = {}
+                    row_raw: dict[str, dict[str, Any]] = {}
+                    work_author_uncertain: set[str] = set()
+
+                    # Pass 1 discovers uncertainty across every source copy before author
+                    # IDs are classified. This is independent of SQLite row order.
+                    for row in rows:
+                        record_id = str(row["id"])
+                        raw = _json_object(row["raw_json"] if "raw_json" in columns else "{}")
+                        row_raw[record_id] = raw
+                        work_id = _stable_work_id(raw, record_id)
+                        row_work_ids[record_id] = work_id
+                        author_status = " ".join(
+                            str(raw.get(key) or "")
+                            for key in ("authorshipStatus", "attributionStatus", "_moc_authorship_status")
+                        )
+                        if _author_attribution_uncertain(
+                            row["author"] if "author" in columns else raw.get("author"),
+                            author_status,
+                        ):
+                            work_author_uncertain.add(work_id)
+
+                    # Pass 2 merges metadata only after the work-level uncertainty set is final.
+                    for row in rows:
+                        record_id = str(row["id"])
+                        raw = row_raw[record_id]
+                        work_id = row_work_ids[record_id]
+                        field_map = work_metadata.setdefault(work_id, {})
+                        for field_name, values in values_for_row(row, raw):
+                            field_map.setdefault(field_name, []).extend(values)
+                        if work_id in work_author_uncertain:
+                            author_id = raw.get("authorId") or raw.get("author_id")
+                            if author_id:
+                                field_map.setdefault("disputed_author_ids", []).append(author_id)
+
+                    # One qualified source copy is enough to prevent another copy of the
+                    # same work from turning an uncertain attribution into a confirmed one.
+                    # Keep the author ID in a separate disputed channel so the work remains
+                    # discoverable with an explicit qualification.
+                    for work_id in work_author_uncertain:
+                        work_metadata.setdefault(work_id, {})["author"] = []
+
+                    author_phrases: set[str] = set()
+                    author_ids_by_name: dict[str, set[str]] = {}
+                    for row in rows:
+                        raw = _json_object(row["raw_json"] if "raw_json" in columns else "{}")
+                        author_id = str(raw.get("authorId") or raw.get("author_id") or "").strip()
+                        author_value = str(
+                            row["author"] if "author" in columns else raw.get("author") or ""
+                        ).strip()
+                        attribution_status = " ".join(
+                            str(raw.get(key) or "")
+                            for key in ("authorshipStatus", "attributionStatus", "_moc_authorship_status")
+                        )
+                        if author_id and author_value:
+                            uncertain_work = row_work_ids.get(str(row["id"])) in work_author_uncertain
+                            uncertain_row = _author_attribution_uncertain(author_value, attribution_status)
+                            base_author = author_value
+                            if uncertain_work or uncertain_row:
+                                base_author = re.sub(r"\s*\([^()]*\)\s*$", "", author_value).strip()
+                            if base_author:
+                                # This lookup map is used to resolve a disputed author ID;
+                                # confirmed author fields remain cleared for uncertain works.
+                                author_ids_by_name.setdefault(normalize_text(base_author), set()).add(
+                                    normalize_text(author_id)
+                                )
+
+            self._datahub_metadata_snapshot = {
+                "key": cache_key,
+                "value": (
+                    columns, rows, work_metadata, row_work_ids, row_raw,
+                    work_author_uncertain, author_ids_by_name, author_phrases,
+                ),
+            }
+
         breakdowns = pipeline.get("breakdowns", {})
         score_data = pipeline.get("score_data", {})
         exact_scores = score_data.get("exact_scores", {})
-
-        def values_for_row(row: Any, raw: Mapping[str, Any]) -> list[tuple[str, list[Any]]]:
-            def collect(*values: Any) -> list[Any]:
-                output: list[Any] = []
-                for value in values:
-                    if isinstance(value, (list, tuple, set)):
-                        output.extend(value)
-                    elif isinstance(value, str) and "|" in value:
-                        output.extend(part.strip() for part in value.split("|") if part.strip())
-                    elif value not in (None, ""):
-                        output.append(value)
-                return output
-
-            author_values = collect(
-                row["author"] if "author" in columns else None, raw.get("author")
-            )
-            author_status = " ".join(
-                str(raw.get(key) or "")
-                for key in ("authorshipStatus", "attributionStatus", "_moc_authorship_status")
-            )
-            author_uncertain = _author_attribution_uncertain(
-                " ".join(map(str, author_values)), author_status
-            )
-            disputed_author_ids = collect(
-                raw.get("traditionalAttributionId"), raw.get("traditional_attribution_id")
-            )
-            if author_uncertain:
-                author_values = []
-                disputed_author_ids.extend(collect(raw.get("authorId"), raw.get("author_id")))
-
-            return [
-                ("title", collect(row["title"], raw.get("title"))),
-                ("author", author_values),
-                ("disputed_author_ids", disputed_author_ids),
-                ("genre", collect(
-                    row["genre"] if "genre" in columns else None,
-                    raw.get("genreIds"), raw.get("genre_ids"), raw.get("genre"),
-                    raw.get("genreId"), raw.get("genre_id"),
-                    raw.get("categoryId"), raw.get("category_id"),
-                    raw.get("the_loai"), raw.get("theLoai"),
-                )),
-                ("edition", collect(
-                    row["edition"] if "edition" in columns else None,
-                    raw.get("edition"), raw.get("sourceEdition"), raw.get("source_edition"),
-                )),
-                ("status", collect(
-                    row["status"] if "status" in columns else None,
-                    raw.get("referenceStatus"), raw.get("verificationStatus"),
-                    raw.get("textStatus"), raw.get("text_status"),
-                )),
-                ("record_kind", collect(
-                    row["record_kind"] if "record_kind" in columns else None,
-                    raw.get("recordKind"), raw.get("record_kind"),
-                )),
-                ("script", collect(raw.get("script"), raw.get("writingSystem"))),
-                ("form", collect(raw.get("loai_hinh"), raw.get("form"), raw.get("genreName"))),
-            ]
 
         def phrase_in_query(value: Any) -> bool:
             value_norm = normalize_text(value)
@@ -937,81 +1029,8 @@ class UnifiedRetrieval:
                 q_norm,
             ))
 
-        # A query that explicitly names both author and genre must satisfy both
-        # constraints. A comparison naming two titles may match either title.
-        # Follow-up pronouns resolve through context; they must not turn a title
-        # mentioned in the previous answer into a mandatory title constraint.
+        # Follow-up pronouns must not turn prior answer titles into hard constraints.
         follow_up = bool(FOLLOW_UP_QUERY.search(normalize_text(query)))
-        # Merge metadata for all files belonging to the same stable work ID.
-        # A catalogue row can inherit verified author/genre fields from its
-        # paired evaluation or text record without borrowing those files' paths.
-        work_metadata: dict[str, dict[str, list[Any]]] = {}
-        row_work_ids: dict[str, str] = {}
-        row_raw: dict[str, dict[str, Any]] = {}
-        work_author_uncertain: set[str] = set()
-
-        # Pass 1 discovers uncertainty across every source copy before author
-        # IDs are classified. This is independent of SQLite row order.
-        for row in rows:
-            record_id = str(row["id"])
-            raw = _json_object(row["raw_json"] if "raw_json" in columns else "{}")
-            row_raw[record_id] = raw
-            work_id = _stable_work_id(raw, record_id)
-            row_work_ids[record_id] = work_id
-            author_status = " ".join(
-                str(raw.get(key) or "")
-                for key in ("authorshipStatus", "attributionStatus", "_moc_authorship_status")
-            )
-            if _author_attribution_uncertain(
-                row["author"] if "author" in columns else raw.get("author"),
-                author_status,
-            ):
-                work_author_uncertain.add(work_id)
-
-        # Pass 2 merges metadata only after the work-level uncertainty set is final.
-        for row in rows:
-            record_id = str(row["id"])
-            raw = row_raw[record_id]
-            work_id = row_work_ids[record_id]
-            field_map = work_metadata.setdefault(work_id, {})
-            for field_name, values in values_for_row(row, raw):
-                field_map.setdefault(field_name, []).extend(values)
-            if work_id in work_author_uncertain:
-                author_id = raw.get("authorId") or raw.get("author_id")
-                if author_id:
-                    field_map.setdefault("disputed_author_ids", []).append(author_id)
-
-        # One qualified source copy is enough to prevent another copy of the
-        # same work from turning an uncertain attribution into a confirmed one.
-        # Keep the author ID in a separate disputed channel so the work remains
-        # discoverable with an explicit qualification.
-        for work_id in work_author_uncertain:
-            work_metadata.setdefault(work_id, {})["author"] = []
-
-        author_phrases: set[str] = set()
-        author_ids_by_name: dict[str, set[str]] = {}
-        for row in rows:
-            raw = _json_object(row["raw_json"] if "raw_json" in columns else "{}")
-            author_id = str(raw.get("authorId") or raw.get("author_id") or "").strip()
-            author_value = str(
-                row["author"] if "author" in columns else raw.get("author") or ""
-            ).strip()
-            attribution_status = " ".join(
-                str(raw.get(key) or "")
-                for key in ("authorshipStatus", "attributionStatus", "_moc_authorship_status")
-            )
-            if author_id and author_value:
-                uncertain_work = row_work_ids.get(str(row["id"])) in work_author_uncertain
-                uncertain_row = _author_attribution_uncertain(author_value, attribution_status)
-                base_author = author_value
-                if uncertain_work or uncertain_row:
-                    base_author = re.sub(r"\s*\([^()]*\)\s*$", "", author_value).strip()
-                if base_author:
-                    # This lookup map is used to resolve a disputed author ID;
-                    # confirmed author fields remain cleared for uncertain works.
-                    author_ids_by_name.setdefault(normalize_text(base_author), set()).add(
-                        normalize_text(author_id)
-                    )
         query_author_names = [
             name for name in author_ids_by_name if phrase_in_query(name)
         ]
