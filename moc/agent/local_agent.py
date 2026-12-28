@@ -2757,7 +2757,9 @@ class MocLocalAgent:
 
     def ingest_all(self, data_root: str | Path = "data") -> dict[str, int]:
         report = self.store.ingest_directory(data_root)
-        self.rebuild_cognitive_graph()
+        # The graph records the canonical Store snapshot. Rebuild only when
+        # ingestion actually changed that snapshot; unchanged boots are read-only.
+        self.ensure_cognitive_graph_current()
         return report
 
     def ingest_repository(self, repository_root: str | Path = ".") -> dict[str, int]:
