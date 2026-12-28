@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 784,
     "directoryCount": 107,
-    "referenceEdgeCount": 2297,
+    "referenceEdgeCount": 2299,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -8871,8 +8871,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 60461,
-      "sha256": "97e002f1f30721bf45f50cfb8a7310c9a5a5ed2c8fd9fd2210a5bc561609d9af"
+      "bytes": 55604,
+      "sha256": "ad062c93976d22003474f215499210ba9406b6601e7a69f111db7ad671f40918"
     },
     {
       "id": "file:./moc/agent/algorithm_catalog.py",
@@ -9725,8 +9725,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 85963,
-      "sha256": "c8f220a00123213d297e0b84ef56071b9356b77b4ddb11916318c8c5eeb45a80"
+      "bytes": 86049,
+      "sha256": "62bf9779a2a45a3f30d86b14fad7ca1692a62628133e5f98e61d141513f7f04c"
     },
     {
       "id": "file:./moc/agent/university_curriculum.py",
@@ -11237,8 +11237,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 4974,
-      "sha256": "4740ad39a78ae420d63b06e79f0e55b5ca42023b7ac1281a6b3498311b5971ad"
+      "bytes": 5644,
+      "sha256": "853fe8ea9e17915679e0fd7caaa30044fecfef3cbd4e06e6962206430b1708a8"
     },
     {
       "id": "file:./tests/test_moc_cognitive_algorithms.py",
@@ -11755,8 +11755,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 71681,
-      "sha256": "8447296bcfcab04170ddbd989d0b4fa35639fe4560218183bc6fd0e1edf8ebce"
+      "bytes": 73156,
+      "sha256": "2e9a93e5c38722d55b09b246568a6503de950df4eb4371245dd8544a6d71876d"
     },
     {
       "id": "file:./tests/test_moc_university_curriculum.py",
@@ -24525,6 +24525,18 @@
       "to": "file:./moc/agent/probabilistic_algorithms.py",
       "relation": "python-import",
       "specifier": "moc/agent/probabilistic_algorithms.py"
+    },
+    {
+      "from": "file:./moc/agent/unified_retrieval.py",
+      "to": "file:./moc/agent/language.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/language.py"
+    },
+    {
+      "from": "file:./moc/agent/unified_retrieval.py",
+      "to": "file:./moc/agent/store.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/store.py"
     },
     {
       "from": "file:./moc/knowledge/README.md",
