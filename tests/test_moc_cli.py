@@ -45,6 +45,10 @@ class MocAuditCliTests(unittest.TestCase):
             with self.subTest(flag=flag):
                 result, report = self._run_audit(flag)
                 self.assertIsInstance(report, dict)
+                if flag == "--vietnamese-writing-lessons":
+                    self.assertEqual(report["version"], "moc.vietnamese-writing-lessons.v1")
+                    self.assertEqual(report["count"], len(report["lessons"]))
+                    self.assertEqual(report["policy"], "read_only_catalogue_no_auto_correction")
                 self.assertNotIn("Mộc Local Agent — nhập câu hỏi", result.stdout)
 
     def test_one_shot_query_bootstraps_before_returning_an_answer(self):
