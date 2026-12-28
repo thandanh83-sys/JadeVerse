@@ -9487,8 +9487,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 23271,
-      "sha256": "d4412f1cf3ae07a83e3f2c1ca8647db0ead54def835540f02132839500c5448f"
+      "bytes": 24225,
+      "sha256": "e896914407cf2fe668581b26cf49e22fbbcb38c22839a7cda18c87843572cd37"
     },
     {
       "id": "file:./moc/agent/security_skills/LICENSE-APACHE-2.0",
@@ -11531,8 +11531,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 66290,
-      "sha256": "321d5009e85ea017a19511ff7419326f9a75d9cec6fc6493bf67133b95b5f891"
+      "bytes": 67547,
+      "sha256": "d5c8587bdf0588ef904abe95f7691509e4dcf1eb403905a8dc157b2d810c7f5c"
     },
     {
       "id": "file:./tests/test_moc_local_server.py",
