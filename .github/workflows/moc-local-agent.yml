@@ -185,6 +185,26 @@ jobs:
         run: |
           python tools/audit_moc_data_integrity.py --db /tmp/moc-full-data.sqlite3 --repo-root . --strict > moc-data-integrity-report.json
           cat moc-data-integrity-report.json
+      - name: Audit source inventory coverage without mutating literary records
+        run: |
+          python tools/audit_moc_data_integrity.py --db /tmp/moc-full-data.sqlite3 --repo-root . --source-inventory > moc-source-inventory-report.json
+          cat moc-source-inventory-report.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("moc-source-inventory-report.json").read_text(encoding="utf-8"))
+          inventory = report["source_inventory"]
+          assert inventory["read_only"] is True, inventory
+          assert inventory["parse_error_count"] == 0, inventory
+          print({
+              "files_scanned": inventory["files_scanned"],
+              "expected_source_records": inventory["expected_source_records"],
+              "stored_source_identities": inventory["stored_source_identities"],
+              "missing_from_store_count": inventory["missing_from_store_count"],
+              "stale_in_store_count": inventory["stale_in_store_count"],
+              "policy": inventory["policy"],
+          })
+          PY
       - name: Validate full catalogue, authors, genres and content references
         run: |
           python -m unittest discover -s tests -p "test_validate_data.py" -v
