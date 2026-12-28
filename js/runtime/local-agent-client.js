@@ -6,16 +6,16 @@ let token = null;
 let unavailableUntil = 0;
 let pendingSession = null;
 
-async function getSession(signal) {
+async function getSession() {
     if (token) return token;
     if (Date.now() < unavailableUntil) return null;
     if (pendingSession) return pendingSession;
     pendingSession = (async () => {
+        // Session negotiation is shared by concurrent asks. Do not bind this
+        // shared request to the first caller's AbortSignal: cancelling that
+        // caller must not cancel every other request waiting for the token.
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), SESSION_TIMEOUT_MS);
-        const relayAbort = () => controller.abort();
-        if (signal?.aborted) controller.abort();
-        else signal?.addEventListener?.('abort', relayAbort, { once: true });
         try {
             const response = await fetch(ENDPOINT + '/v1/session', {
                 method: 'GET', mode: 'cors', credentials: 'omit', cache: 'no-store',
@@ -36,7 +36,6 @@ async function getSession(signal) {
             return null;
         } finally {
             clearTimeout(timeout);
-            signal?.removeEventListener?.('abort', relayAbort);
             pendingSession = null;
         }
     })();
@@ -57,7 +56,7 @@ export const LocalAgentClient = Object.freeze({
         if (typeof query !== 'string' || !query.trim() || Array.from(query).length > 5000) return null;
         if (!inputContract || inputContract.version !== 'moc.input.v2' ||
             inputContract.original_query !== query) return null;
-        const session = await getSession(signal);
+        const session = await getSession();
         if (!session || signal?.aborted) return null;
         try {
             const response = await fetch(ENDPOINT + '/v1/ask', {
