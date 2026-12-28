@@ -1,23 +1,12 @@
 name: Live Browser E2E — GitHub Pages
 
 on:
-  push:
+  # Run only after the matching main-branch Pages deployment has completed.
+  # This avoids racing the CDN while gh-pages is still being published.
+  workflow_run:
+    workflows: ["Deploy to GitHub Pages"]
+    types: [completed]
     branches: [main]
-    paths:
-      - "index.html"
-      - "js/**"
-      - "css/**"
-      - "data/**"
-      - "assets/**"
-      - "sw.js"
-      - "tests/browser-smoke.mjs"
-      - "moc/agent/**"
-      - "tests/test_moc_*.py"
-      - ".github/workflows/moc-local-agent.yml"
-      - ".github/workflows/validate-runtime.yml"
-      - ".github/workflows/browser-e2e.yml"
-      - ".github/workflows/live-browser-e2e.yml"
-      - ".github/workflows/validate-data.yml"
   workflow_dispatch:
 
 permissions:
@@ -38,7 +27,9 @@ jobs:
       - name: Checkout the exact deployed source commit
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
+          # workflow_run must test the exact source commit that triggered deploy;
+          # workflow_dispatch falls back to the current default-branch SHA.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           fetch-depth: 1
 
       - name: Set up Node.js
