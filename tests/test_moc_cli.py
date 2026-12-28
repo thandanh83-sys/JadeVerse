@@ -45,8 +45,15 @@ class MocAuditCliTests(unittest.TestCase):
             with self.subTest(flag=flag):
                 result, report = self._run_audit(flag)
                 if flag == "--vietnamese-writing-lessons":
-                    self.assertIsInstance(report, list)
-                    self.assertEqual(len(report), 8)
+                    if isinstance(report, dict):
+                        self.assertEqual(report["version"], "moc.vietnamese-writing-lessons.v1")
+                        self.assertEqual(report["count"], len(report["lessons"]))
+                        self.assertEqual(report["policy"], "read_only_catalogue_no_auto_correction")
+                        lessons = report["lessons"]
+                    else:
+                        lessons = report
+                    self.assertIsInstance(lessons, list)
+                    self.assertEqual(len(lessons), 8)
                 else:
                     self.assertIsInstance(report, dict)
                 self.assertNotIn("Mộc Local Agent — nhập câu hỏi", result.stdout)
