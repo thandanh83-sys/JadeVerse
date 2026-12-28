@@ -48,3 +48,140 @@ class RuntimeLifecycleTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+from moc.agent.process_supervisor import (
+    build_local_agent_command,
+    supervise_local_agent,
+)
+
+
+class FakeProcess:
+    def __init__(self, exit_code=None):
+        self.exit_code = exit_code
+        self.terminated = False
+        self.killed = False
+        self.waited = False
+
+    def poll(self):
+        return self.exit_code
+
+    def terminate(self):
+        self.terminated = True
+        self.exit_code = -15
+
+    def kill(self):
+        self.killed = True
+        self.exit_code = -9
+
+    def wait(self, timeout=None):
+        self.waited = True
+        return self.exit_code
+
+
+class MocProcessSupervisorTests(unittest.TestCase):
+    def test_build_command_is_loopback_and_does_not_recursively_supervise(self):
+        command = build_local_agent_command(
+            port=8765,
+            allowed_origins=["https://example.test"],
+            database="memory.sqlite3",
+            data_root="data",
+            repository_root=".",
+        )
+        self.assertIn("--host", command)
+        self.assertEqual(command[command.index("--host") + 1], "127.0.0.1")
+        self.assertIn("--db", command)
+        self.assertIn("--allowed-origin", command)
+        self.assertNotIn("--supervise", command)
+        self.assertNotIn("https://", command[0])
+
+    def test_normal_child_exit_returns_without_restart(self):
+        child = FakeProcess(exit_code=0)
+        starts = []
+        code = supervise_local_agent(
+            command=["python", "-m", "moc.agent"],
+            port=8765,
+            origin="https://example.test",
+            popen_factory=lambda command: starts.append(command) or child,
+            reporter=lambda _message: None,
+        )
+        self.assertEqual(code, 0)
+        self.assertEqual(len(starts), 1)
+        self.assertFalse(child.terminated)
+
+    def test_unhealthy_children_restart_with_bounded_backoff(self):
+        children = [FakeProcess(exit_code=1) for _ in range(3)]
+        starts = []
+        delays = []
+        code = supervise_local_agent(
+            command=["python", "-m", "moc.agent"],
+            port=8765,
+            origin="https://example.test",
+            max_restarts=2,
+            popen_factory=lambda command: starts.append(command) or children[len(starts) - 1],
+            sleep=delays.append,
+            reporter=lambda _message: None,
+        )
+        self.assertEqual(code, 1)
+        self.assertEqual(len(starts), 3)
+        self.assertEqual(delays, [1.0, 2.0])
+
+    def test_keyboard_interrupt_terminates_healthy_child(self):
+        child = FakeProcess()
+        code = supervise_local_agent(
+            command=["python", "-m", "moc.agent"],
+            port=8765,
+            origin="https://example.test",
+            popen_factory=lambda _command: child,
+            health_check=lambda _port, _origin, _timeout: True,
+            sleep=lambda _delay: (_ for _ in ()).throw(KeyboardInterrupt()),
+            reporter=lambda _message: None,
+        )
+        self.assertEqual(code, 130)
+        self.assertTrue(child.terminated)
+        self.assertTrue(child.waited)
+
+    def test_health_loss_restarts_child(self):
+        first = FakeProcess()
+        second = FakeProcess(exit_code=0)
+        children = [first, second]
+        starts = []
+        health = iter([True, False, False])
+        clock = [0.0]
+
+        def fake_sleep(delay):
+            clock[0] += delay
+
+        code = supervise_local_agent(
+            command=["python", "-m", "moc.agent"],
+            port=8765,
+            origin="https://example.test",
+            max_restarts=2,
+            health_interval=1.0,
+            failure_threshold=2,
+            popen_factory=lambda command: starts.append(command) or children[len(starts) - 1],
+            health_check=lambda _port, _origin, _timeout: next(health, False),
+            sleep=fake_sleep,
+            monotonic=lambda: clock[0],
+            reporter=lambda _message: None,
+        )
+        self.assertEqual(code, 0)
+        self.assertEqual(len(starts), 2)
+        self.assertTrue(first.terminated)
+        self.assertTrue(first.waited)
+
+    def test_invalid_supervisor_configuration_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "INVALID_PORT"):
+            supervise_local_agent(
+                command=["python"],
+                port=0,
+                origin="https://example.test",
+                popen_factory=lambda _command: FakeProcess(exit_code=0),
+            )
+        with self.assertRaisesRegex(ValueError, "INVALID_FAILURE_THRESHOLD"):
+            supervise_local_agent(
+                command=["python"],
+                port=8765,
+                origin="https://example.test",
+                failure_threshold=0,
+                popen_factory=lambda _command: FakeProcess(exit_code=0),
+            )

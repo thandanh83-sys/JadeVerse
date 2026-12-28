@@ -160,6 +160,16 @@ def main() -> int:
     parser.add_argument("--host", default="127.0.0.1", help="API chỉ hỗ trợ 127.0.0.1")
     parser.add_argument("--port", type=int, default=8765, help="Cổng loopback mặc định: 8765")
     parser.add_argument("--allowed-origin", action="append", default=[], help="Origin trình duyệt được phép; không dùng wildcard")
+    parser.add_argument("--supervise", action="store_true",
+                        help="Giám sát Local HTTP bridge, kiểm tra health và khởi động lại có giới hạn")
+    parser.add_argument("--supervisor-max-restarts", type=int, default=5,
+                        help="Số lần khởi động lại tối đa; 0 nghĩa là không giới hạn")
+    parser.add_argument("--supervisor-startup-timeout", type=float, default=120.0,
+                        help="Thời gian tối đa chờ bridge READY, tính bằng giây")
+    parser.add_argument("--supervisor-health-interval", type=float, default=3.0,
+                        help="Chu kỳ kiểm tra /v1/health, tính bằng giây")
+    parser.add_argument("--supervisor-failure-threshold", type=int, default=3,
+                        help="Số lần health check lỗi liên tiếp trước khi khởi động lại")
     parser.add_argument("--unified-search", help="Truy xuất hợp nhất và xuất EvidencePack JSON (văn học/tệp nội bộ/hội thoại)")
     parser.add_argument("--evaluate-retrieval", action="store_true",
                         help="Chạy benchmark truy xuất offline từ bộ nhãn JSONL (DataHub bật)")
@@ -219,6 +229,14 @@ def main() -> int:
         parser.error("--lifelong-knowledge-path yêu cầu --lifelong-knowledge-domain")
     if args.lifelong_knowledge_path and args.lifelong_knowledge_stage:
         parser.error("--lifelong-knowledge-path không dùng cùng --lifelong-knowledge-stage")
+    if args.supervise and not args.serve:
+        parser.error("--supervise chỉ dùng cùng --serve")
+    if args.supervisor_max_restarts < 0:
+        parser.error("--supervisor-max-restarts phải >= 0")
+    if args.supervisor_startup_timeout <= 0 or args.supervisor_health_interval <= 0:
+        parser.error("Các timeout/interval của supervisor phải > 0")
+    if args.supervisor_failure_threshold < 1:
+        parser.error("--supervisor-failure-threshold phải >= 1")
     if args.serve and not args.allowed_origin:
         parser.error("--serve yêu cầu ít nhất một --allowed-origin chính xác")
     if args.serve and args.host != "127.0.0.1":
@@ -237,6 +255,25 @@ def main() -> int:
         args.once is not None or args.unified_search is not None
     ):
         parser.error("Benchmark không dùng đồng thời với --once/--unified-search")
+
+    if args.supervise:
+        from .process_supervisor import build_local_agent_command, supervise_local_agent
+        command = build_local_agent_command(
+            port=args.port,
+            allowed_origins=args.allowed_origin,
+            database=args.db,
+            data_root=args.data_root,
+            repository_root=args.repository_root,
+        )
+        return supervise_local_agent(
+            command=command,
+            port=args.port,
+            origin=args.allowed_origin[0],
+            max_restarts=args.supervisor_max_restarts,
+            startup_timeout=args.supervisor_startup_timeout,
+            health_interval=args.supervisor_health_interval,
+            failure_threshold=args.supervisor_failure_threshold,
+        )
 
     agent = MocLocalAgent(args.db)
     try:
