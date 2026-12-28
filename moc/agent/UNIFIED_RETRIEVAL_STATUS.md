@@ -463,3 +463,13 @@ This batch leaves the frozen Store v1.2 scoring contract, existing RAG/DataHub r
 - Auto Update Manifests #4340 is **IN_PROGRESS** after the latest checkpoint/documentation write. Its eventual generated-map SHA is not assumed here.
 - No score is published until the main-branch Hugging Face runner and report artifact complete. These capped retrieval diagnostics cannot close the independent 1,000-case human-review gate.
 
+---
+
+## Private mirror and final CI reconciliation — 2026-12-28
+
+- Private archive index `dhains/moc-benchmark-suite` and all 11 `dhains/moc-bench-*` repositories were metadata-verified as private. Exact revision SHAs and license labels are pinned in the Hugging Face manifest. The live runner still uses the pinned public upstreams listed under `retrieval_adapters`; it does not access private mirrors.
+- Latest verified repository-map commit: `c73f2191864115de5fd7771d82d418667fcec5a7`; 793 files, 110 directories, 2,311 static reference edges, zero unresolved, two optional.
+- Mộc Local Agent #1153 is running the live four-source Hugging Face benchmark after 30 successful preceding steps. Follow-up run #1159 is running the legacy retrieval baseline after 27 successful steps. Neither has produced a final Hugging Face report yet.
+- Validate Data #6395, Focused RAG/DataHub #4285, Browser E2E #1793 and Pages Deploy #5598 passed.
+- Live Browser E2E #785 failed its Chromium journey after exact Pages source hashes passed; the failure was a 15-second timeout waiting for the first encyclopedia card. Artifact `18055835686` preserves the report. A job rerun is underway and is not yet accepted.
+
