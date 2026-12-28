@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 793,
     "directoryCount": 110,
-    "referenceEdgeCount": 2301,
+    "referenceEdgeCount": 2302,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -1270,8 +1270,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 5284,
-      "sha256": "a8a8b9a6073bfc19805f5746b70a6109be328b991ab6270990f06577d81ac4cf"
+      "bytes": 5333,
+      "sha256": "f1cb6551f549a3af2a6455fada07cd807f5ce2eabcdb13e45de4659177fb6b63"
     },
     {
       "id": "file:./.github/workflows/live-browser-e2e.yml",
@@ -9489,8 +9489,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 51044,
-      "sha256": "a63efbc0ab0e6975147193f2699e98d2d350540c6cb66d36da4752ec89798fb8"
+      "bytes": 52707,
+      "sha256": "0703a8317ab0a3143d822e99e8179152e5d98251cc862ca5803f8a45a57e1358"
     },
     {
       "id": "file:./moc/agent/retrieval_algorithms.py",
@@ -9727,8 +9727,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 27647,
-      "sha256": "36e73dbd7e36d24b6b4d743f6cad53466eb6113e438c97d93c5fe9e43a6b6d1e"
+      "bytes": 29602,
+      "sha256": "13564560f990f7fd6ceef4e06c4cba7de053ef20f543ed3f7021caf7c4c4e1e6"
     },
     {
       "id": "file:./moc/agent/system_graph.py",
@@ -12681,6 +12681,12 @@
       "to": "file:./.github/workflows/deploy.yml",
       "relation": "workflow-path-literal",
       "specifier": ".github/workflows/deploy.yml"
+    },
+    {
+      "from": "file:./.github/workflows/deploy.yml",
+      "to": "file:./.github/workflows/live-browser-e2e.yml",
+      "relation": "workflow-path-literal",
+      "specifier": ".github/workflows/live-browser-e2e.yml"
     },
     {
       "from": "file:./.github/workflows/deploy.yml",
