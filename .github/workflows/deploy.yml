@@ -1,26 +1,14 @@
 # =====================================================================
-# JADEVERSE - GITHUB ACTION: DEPLOY TO GITHUB PAGES
-# Tên file: .github/workflows/deploy.yml
-# Version: 0.0.0 (Direct publish; no JSON minification)
+# JADEVERSE — OFFICIAL GITHUB PAGES ARTIFACT DEPLOYMENT
 # =====================================================================
-# Tác giả: Ngọc Thanh
-#
-# TRIẾT LÝ THIẾT KẾ:
-# 1. TRIỂN KHAI TRỰC TIẾP:
-#    Publish nội dung hiện có trong PUBLISH_DIR; không chạy bước nén JSON.
-# 2. TRIỂN KHAI GITHUB PAGES:
-#    Dùng peaceiris/actions-gh-pages@v4 để publish lên nhánh gh-pages.
-# 3. XẾP HÀNG AN TOÀN:
-#    Giữ các lượt deploy trong hàng đợi; không hủy lượt đang chạy.
-# 4. PRE-FLIGHT CHECK:
-#    Verify các file tối thiểu (index.html, sw.js...) trước khi deploy.
+# Publish only the browser-facing files enumerated by the generated static
+# asset manifest. Python agent source, tests, checkpoints, docs and tooling
+# are deliberately excluded from the public Pages artifact.
 # =====================================================================
 
 name: Deploy to GitHub Pages
 
 on:
-  # Publish every accepted source, corpus, or runtime change on main. Live Browser E2E
-  # is gated on this workflow_run completing successfully.
   push:
     branches: [main]
     paths:
@@ -41,112 +29,133 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
+  pages: write
+  id-token: write
 
 concurrency:
-  group: "gh-pages-deploy-main"
+  group: "github-pages-main"
   cancel-in-progress: false
-
-env:
-  PUBLISH_BRANCH: 'gh-pages'
-  PUBLISH_DIR: './'
 
 jobs:
   deploy:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
-      - name: '1. Checkout validated commit'
+      - name: Checkout validated source commit
         uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
           fetch-depth: 1
 
-      - name: '2. Verify environment'
+      - name: Verify required browser entry points
         run: |
-          echo "=== Thông tin môi trường ==="
-          echo "Workspace: ${{ github.workspace }}"
-          echo "Commit SHA: ${{ github.sha }}"
-          echo "Branch: ${{ github.ref_name }}"
-          echo ""
-          echo "=== Cấu trúc thư mục gốc (tóm tắt) ==="
-          ls -la | head -n 25
-
-      - name: '3. Preflight check'
-        id: preflight
-        run: |
-          echo "=== Preflight check ==="
-          MISSING_CRITICAL=0
-          MISSING_WARN=0
-
-          if [ ! -f "index.html" ]; then
-            echo "❌ CRITICAL: Thiếu index.html — KHÔNG THỂ deploy."
-            MISSING_CRITICAL=$((MISSING_CRITICAL + 1))
-          else
-            echo "✅ index.html tồn tại."
-          fi
-
-          for FILE in "manifest.json" "sw.js" ".nojekyll" \
-                      "data/manifests/static-assets.json"; do
-            if [ ! -f "$FILE" ]; then
-              echo "⚠️  WARNING: Thiếu $FILE (không chặn deploy)."
-              MISSING_WARN=$((MISSING_WARN + 1))
-            else
-              echo "✅ $FILE tồn tại."
-            fi
+          set -euo pipefail
+          for file in index.html manifest.json sw.js data/manifests/static-assets.json; do
+            test -f "$file" || { echo "Missing required Pages input: $file"; exit 1; }
           done
+          echo "Source commit: ${{ github.sha }}"
+          echo "Repository visibility: private; only the curated browser asset manifest is published."
 
-          echo "missing_critical=$MISSING_CRITICAL" >> $GITHUB_OUTPUT
-          echo "missing_warn=$MISSING_WARN" >> $GITHUB_OUTPUT
-
-          if [ $MISSING_CRITICAL -gt 0 ]; then
-            exit 1
-          fi
-
-      - name: '4. Create .nojekyll file'
+      - name: Prepare curated Pages artifact
+        env:
+          SITE_DIR: ${{ runner.temp }}/jadeverse-pages
         run: |
-          touch .nojekyll
-          echo "✅ Đã tạo file .nojekyll (rỗng)."
+          python - <<'PY'
+          import json
+          import os
+          import shutil
+          from pathlib import Path, PurePosixPath
 
-      - name: '5. Deploy to gh-pages branch'
-        uses: peaceiris/actions-gh-pages@v4
+          repo = Path.cwd().resolve()
+          site = Path(os.environ["SITE_DIR"]).resolve()
+          manifest_path = repo / "data/manifests/static-assets.json"
+          manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+
+          published = {"index.html", "manifest.json", "sw.js", ".nojekyll"}
+          for group, entries in manifest.items():
+              if not isinstance(entries, list):
+                  continue
+              for item in entries:
+                  if not isinstance(item, str) or not item.startswith("./"):
+                      raise RuntimeError(f"Invalid static asset path in {group}: {item!r}")
+                  relative = item[2:]
+                  if relative in {"", "."}:
+                      continue
+                  path = PurePosixPath(relative)
+                  if path.is_absolute() or ".." in path.parts:
+                      raise RuntimeError(f"Unsafe static asset path: {item!r}")
+                  source = repo.joinpath(*path.parts)
+                  if source.is_symlink() or not source.is_file():
+                      raise RuntimeError(f"Missing or symlinked static asset: {relative}")
+                  published.add(relative)
+
+          shutil.rmtree(site, ignore_errors=True)
+          site.mkdir(parents=True)
+          for relative in sorted(published):
+              source = repo / relative
+              if source.is_symlink() or not source.is_file():
+                  raise RuntimeError(f"Required Pages input is missing or unsafe: {relative}")
+              destination = site / relative
+              destination.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copy2(source, destination)
+
+          required = {"index.html", "manifest.json", "sw.js", ".nojekyll"}
+          actual = {p.relative_to(site).as_posix() for p in site.rglob("*") if p.is_file()}
+          missing = sorted(required - actual)
+          if missing:
+              raise RuntimeError(f"Pages artifact is missing required files: {missing}")
+
+          forbidden_roots = (
+              ".git", ".github", "benchmarks", "docs", "moc", "node_modules",
+              "tests", "tools", "requirements.txt", "README.md", "SECURITY.md",
+          )
+          leaked = [name for name in forbidden_roots if (site / name).exists()]
+          if leaked:
+              raise RuntimeError(f"Non-browser repository content entered Pages artifact: {leaked}")
+
+          print(json.dumps({
+              "artifact_root": str(site),
+              "files": len(actual),
+              "static_manifest_entries": len(published),
+              "excluded_internal_roots": list(forbidden_roots),
+              "required_files": sorted(required),
+              "source_manifest": "data/manifests/static-assets.json",
+          }, ensure_ascii=False, indent=2))
+          PY
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload curated Pages artifact
+        uses: actions/upload-pages-artifact@v4
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ${{ env.PUBLISH_DIR }}
-          publish_branch: ${{ env.PUBLISH_BRANCH }}
-          commit_message: "deploy: ${{ github.event.head_commit.message || 'manual deploy' }}"
+          path: ${{ runner.temp }}/jadeverse-pages
+          include-hidden-files: true
 
-      - name: '6. Summary'
+      - name: Deploy Pages artifact
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Deployment summary
         if: always()
+        env:
+          DEPLOY_STATUS: ${{ job.status }}
+          PAGES_URL: ${{ steps.deployment.outputs.page_url }}
         run: |
-          REPO="${{ github.repository }}"
-          OWNER=$(echo "$REPO" | cut -d'/' -f1)
-          REPO_NAME=$(echo "$REPO" | cut -d'/' -f2)
-          PAGES_URL="https://${OWNER}.github.io/${REPO_NAME}/"
-
           {
-            echo "## 🚀 JadeVerse Deploy to GitHub Pages"
+            echo "## JadeVerse — GitHub Pages deployment"
             echo ""
-            echo "| Hạng mục | Giá trị |"
+            echo "| Field | Value |"
             echo "|---|---|"
-            echo "| Trạng thái | `${{ job.status }}` |"
-            echo "| Commit SHA | `${{ github.sha }}` |"
-            echo "| Trigger bởi | `${{ github.event_name }}` |"
-            echo "| URL dự kiến | [$PAGES_URL]($PAGES_URL) |"
-            echo ""
-            echo "### Preflight check"
-            echo "- File bắt buộc thiếu: `${{ steps.preflight.outputs.missing_critical || 'N/A' }}`"
-            echo "- File khuyến nghị thiếu: `${{ steps.preflight.outputs.missing_warn || 'N/A' }}`"
-            echo ""
-            if [ "${{ job.status }}" = "success" ]; then
-              echo "### ✅ Deploy thành công"
-              echo "Web mới nhất đã có tại: **[$PAGES_URL]($PAGES_URL)**"
-              echo ""
-              echo "> ⏱️ GitHub Pages có thể mất 30-60 giây để CDN cập nhật."
-            else
-              echo "### ❌ Deploy thất bại"
-              echo "Hãy kiểm tra log bước 5 (Deploy) để xem chi tiết."
-            fi
-          } >> $GITHUB_STEP_SUMMARY
+            echo "| Job | `$DEPLOY_STATUS` |"
+            echo "| Source commit | `${{ github.sha }}` |"
+            echo "| Pages URL | ${PAGES_URL:-not-returned} |"
+            echo "| Publish scope | Curated frontend manifest only |"
+            echo "| Internal Python/tests/checkpoints | Excluded |"
+          } >> "$GITHUB_STEP_SUMMARY"
