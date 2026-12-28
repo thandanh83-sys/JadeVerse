@@ -195,6 +195,7 @@ jobs:
           report = json.loads(Path("moc-source-inventory-report.json").read_text(encoding="utf-8"))
           inventory = report["source_inventory"]
           assert inventory["read_only"] is True, inventory
+          assert inventory["ok"] is True, inventory
           assert inventory["parse_error_count"] == 0, inventory
           print({
               "files_scanned": inventory["files_scanned"],
