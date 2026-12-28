@@ -1,5 +1,104 @@
 # CHECKPOINT — Mộc Native Cognitive Agent (nguồn sự thật hiện hành)
 
+
+---
+
+# VERIFIED CHECKPOINT — DIRECT MAIN HUGGING FACE RETRIEVAL INTEGRATION (2026-12-28)
+
+**This is the newest authoritative state section.** Earlier checkpoint entries are retained as history; where a branch, HEAD, PR, map count or CI status differs, this section and the current GitHub Actions run records take precedence.
+
+## 1. Repository and direct-main state
+
+- Repository: `thandanh83-sys/JadeVerse`; active/default branch: `main`.
+- Latest functional integration commit: `30974760488ddd8d629b52eb6c2f6f6e6219f9bf`.
+- Latest generated-manifest HEAD observed after that integration: `e8cd1277aee7fee4a166a85ead2299dccf614045` (2026-12-28 13:38 UTC).
+- Manifest commit message: `chore: auto-update Mộc capability and repository manifests`. It updates the generated `docs/repository-file-map.json`; it does not modify the benchmark runner, benchmark adapters or Store v1.2.
+- Repository-map blob at that HEAD: `94949ce8e569f71aa3ea23537196d47ef082ca5a`.
+- Latest map summary: **793 tracked files**, **110 directories**, **2,308 static reference edges**, **0 unresolved static references**, **2 optional references**; all 793 tracked files have a Mộc footprint. This is a repository map, not a claim that 793 files were semantically read or decoded.
+- PR #23 (`feat/moc-huggingface-benchmark-suite`) is **CLOSED and NOT MERGED**. It was superseded by explicit direct commits to `main`; no open PR is required for this work. Historical PR URL: https://github.com/thandanh83-sys/JadeVerse/pull/23.
+- The PR's earlier workflow run is historical branch evidence only, not acceptance evidence for `main`.
+
+## 2. Direct-main commits and files
+
+The following files were committed directly to `main`:
+
+| Commit | File | Purpose |
+|---|---|---|
+| `6521ffedfd24cd23ddd90623653642b956c30474` | `tools/run_moc_hf_benchmarks.py` | Runner for the existing Python Local Agent retrieval/evaluation path |
+| `97f7aeba710ecd78eebdac6461419363236a1d5c` | `tests/test_moc_hf_benchmark_runner.py` | Offline unit tests for the four adapters |
+| `47bcf2e3cd68827e46f249807008bea5b642f005` | `benchmarks/huggingface/README.md` | Run instructions, benchmark scope and limits |
+| `645edb65808ff35ba38d279fa6fbd3e39aa8139f` | `benchmarks/huggingface/manifest.json` | Pinned source repositories, revisions, splits, licenses and evaluation policy |
+| `30974760488ddd8d629b52eb6c2f6f6e6219f9bf` | `.github/workflows/moc-local-agent.yml` | Adapter tests, optional dataset-reader install and benchmark execution in CI |
+
+No second retrieval engine, ranker or scoring formula was added. The runner calls `MocLocalAgent.unified_search()` and the existing `moc.agent.evaluation.evaluate_retrieval()`. `moc/agent/store.py` and Store v1.2 ranking weights/formulas were not changed.
+
+## 3. Upstream benchmark sources checked and pinned
+
+The four Hugging Face repositories were checked against their dataset metadata, source revision SHA, license and actual Dataset Viewer split/schema before being pinned.
+
+| Adapter | Repository / pinned revision | Split and available labels | License |
+|---|---|---|---|
+| ViFactCheck | `tranthaihoa/vifactcheck` @ `2df623632299a3459ad95feeff9ac67d7205a42a` | `default/test`; 1,447 rows | MIT |
+| FastViLR / UIT-ViQuAD2.0 | `noname002/taidng-UIT-ViQuAD2.0` @ `a1111c64264d2561fbd67293ad6db9d6f335c10a` | `corpus/test`, `queries/test`, `qrels/test`; 7,301 rows in each config | Apache-2.0 |
+| RAGBench HotpotQA config | `galileo-ai/ragbench` @ `97808f3e5fd16ede40bbff6c2949af8139b2eb7b` | `hotpotqa/test`; 390 rows, sentence-support annotations | CC-BY-4.0 |
+| HotpotQA | `hotpotqa/hotpot_qa` @ `1908d6afbbead072334abe2965f91bd2709910ab` | `distractor/validation`; 7,405 rows with supporting facts | CC-BY-SA-4.0 |
+
+Adapter semantics are intentionally distinct:
+- ViFactCheck measures retrieval of the article associated with each Vietnamese claim; it does **not** measure whether the claim is true or false.
+- FastViLR uses the dataset's corpus, query and positive qrels.
+- RAGBench derives relevant document IDs from supporting sentence keys.
+- HotpotQA maps gold supporting-fact titles to context documents. The labelled validation split is used because the public test split does not expose the gold supporting-fact labels used by this adapter.
+
+## 4. Isolation, sampling and evaluation boundary
+
+- Default CI sample: up to **100 queries per adapter**, deterministically shuffled with a fixed seed. FastViLR loads the full test corpus and qrels while selecting a bounded query sample.
+- Each adapter uses a fresh temporary SQLite database and a temporary JSONL corpus; the temporary directory is discarded after evaluation.
+- The runner does not write to the production `data/` tree or persistent `~/.moc` database.
+- DataHub policy is `mandatory_on`; no ordinary DataHub-off production path is introduced.
+- No model-weight training, remote AI inference, or raw benchmark-data upload as a CI artifact is added.
+- The report explicitly labels the result `diagnostic_sample_not_independent_acceptance`. A capped sample is not the independently reviewed 1,000-case acceptance benchmark.
+- Deferred rather than mis-scored: RAGTruth (generated-response hallucination spans), MemoryBench (episodic/cross-session temporal memory), SciFact (verified qrels not established for the mirrored suite), GSM8K (open-ended word-problem evaluation), MMLU-Pro (model-knowledge/generation evaluation), and IFStruct (structured generation evaluation).
+
+## 5. Verified main-branch Actions state at this checkpoint
+
+All statuses below refer to the push-triggered workflow runs associated with integration SHA `30974760488ddd8d629b52eb6c2f6f6e6219f9bf`, not PR #23's earlier branch run.
+
+| Workflow | Run | State at last inspection | Evidence / note |
+|---|---:|---|---|
+| Focused RAG and DataHub validation | #4274 / `52306531232` | **SUCCESS** | 9/9 job steps completed |
+| Validate Data | #6388 / `52306531145` | **SUCCESS** | 15/15 job steps completed |
+| Deploy to GitHub Pages | #5594 / `52306531139` | **SUCCESS** | Deployment job completed |
+| Auto Update Manifests | #4336 / `52306531209` | **SUCCESS** | Generated manifest commit `e8cd127...` |
+| Mộc Local Agent | #1153 / `52306531108` | **IN PROGRESS** | 27 steps completed; retrieval baseline step `Measure labelled retrieval benchmark` was active; no failed steps observed |
+| Browser E2E | #1789 / `52306531149` | **IN PROGRESS** | Browser dependency install active; preceding input/RAG and Service Worker checks passed |
+| Live Browser E2E — GitHub Pages | #781 / `52306531208` | **IN PROGRESS** | Real Chromium journey active; exact Pages checked-out commit verification passed |
+
+At the last inspection, the Mộc workflow had completed its earlier steps successfully, including source/map rebuild, repository-body coverage audit, JavaScript regression suite, defensive skills, Python Local Agent tests, Python tool syntax, architecture audit, full repository reflection, preflight checks, full data ingestion, ID/path integrity, source inventory, catalogue validation, Typed Graph audit/export, review-ledger check, feedback audit, source-attribution audit, Chinh Phụ Ngâm diagnostics and isolated repository indexing. The active retrieval baseline step had not yet completed, so the later Hugging Face adapter tests, dataset download/evaluation, paired DataHub ablation, report upload and final Nguyễn Trãi smoke test were not yet confirmed in this run.
+
+**No Hugging Face retrieval score is recorded here** because the main-branch benchmark report had not been produced at the last inspection. Do not copy a score from the old PR branch run into this main checkpoint.
+
+## 6. Existing Mộc state and acceptance gates preserved
+
+- DataHub remains mandatory ON in normal retrieval. The DataHub-OFF path remains controlled CI ablation only.
+- Python Local Agent and browser JavaScript remain distinct runtimes; the local bridge is opt-in and localhost-only.
+- Literary evidence, internal repository references and conversation context remain isolated lanes.
+- Store v1.2-FINAL-MASTER remains frozen. No ranking weight, scoring formula or source corpus was changed by this benchmark integration.
+- The current data checkpoint records 254 Quốc Âm Thi Tập poem IDs. Three known transcription gaps remain source gaps: `nhan-tran` (poem 249, line 7), `tru` (poem 252, line 6), and `nghien-trung-nguu` (poem 254, final two lines). They must not be reconstructed.
+- Earlier functional full-store audit baseline: 944 source records, 1,167 Typed Graph nodes, 31,591 edges, 944/944 record-node coverage and 0 structural violations. **1,016 edges remain unverified** and six disputed-attribution markers remain unresolved; no automated approval is permitted.
+- Feedback audit baseline: 0 real feedback entries and 0 targets. No live feedback learning gain is claimed.
+- Semantic entailment, cross-source contradiction adjudication, human review of disputed authorship, independent security review and complete same-SHA acceptance remain open.
+- The independent human-reviewed 1,000-case benchmark remains unpopulated. The new four-source Hugging Face diagnostic does not close that gate.
+
+## 7. Next evidence required before full acceptance
+
+1. Finish Mộc Local Agent run #1153 and inspect the Hugging Face report. Record per-adapter query count, corpus count, MRR, Recall@1/@3, latency, failure details and DataHub policy exactly as emitted.
+2. Inspect the benchmark artifact and review any adapter/data/schema errors before calling the diagnostic usable.
+3. Confirm Browser E2E and Live Browser E2E outcomes on the integration SHA.
+4. Re-run or inspect complete acceptance workflows on one exact code SHA; generated manifest commits must be recorded as separate derived-map heads.
+5. Keep the 1,016 Graph-edge reviews, six attribution decisions, 1,000-case independent benchmark, semantic entailment, feedback evidence and security acceptance open until actual reviewer-backed evidence exists.
+
+**Checkpoint policy:** historical entries below are retained for traceability. This section is the latest verified integration snapshot and must be refreshed when the currently running main-branch workflows finish. No pending check is treated as success, no missing score is inferred, and no human-review gate is closed by automation.
+
 ## Verified update — 2026-12-26, source conflict scan and latest CI
 
 - Current branch HEAD at documentation refresh: `4cfd3084efa91175124b473c5527d40d6fdde4a9` (manifest-generated commit).
