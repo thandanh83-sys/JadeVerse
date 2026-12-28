@@ -256,11 +256,51 @@ def _field_terms(value: Any) -> tuple[Counter[str], int]:
     return terms, len(tokens)
 
 
+def prepare_bm25_corpus(
+    rows: Sequence[Mapping[str, Any]],
+) -> tuple[dict[str, dict[str, tuple[Counter[str], int]]], dict[str, float]]:
+    """Pre-tokenize the corpus once and derive the exact v1.2 BM25 corpus stats.
+
+    This is a cacheable preparation step only. It does not calculate scores or
+    change Store v1.2 weights, term frequency, document frequency, or IDF.
+    """
+    fields = ("title", "author", "body")
+    documents: dict[str, dict[str, tuple[Counter[str], int]]] = {}
+    totals = {field: 0 for field in fields}
+    document_frequency: Counter[str] = Counter()
+
+    for row in rows:
+        record_id = str(_get(row, "id", ""))
+        per_field: dict[str, tuple[Counter[str], int]] = {}
+        present: set[str] = set()
+        for field in fields:
+            tokens = tokenize_text(str(_get(row, field, "") or ""))
+            terms = Counter(tokens)
+            for index in range(len(tokens) - 1):
+                terms[BIGRAM_SEPARATOR.join(tokens[index:index + 2])] += 1
+            per_field[field] = (terms, len(tokens))
+            totals[field] += len(tokens)
+            present.update(tokens)
+        documents[record_id] = per_field
+        document_frequency.update(present)
+
+    n_docs = len(rows)
+    stats: dict[str, float] = {"N": float(n_docs)}
+    for field in fields:
+        stats[f"avgdl_{field}"] = max(totals[field] / max(n_docs, 1), 1.0)
+    stats.update({
+        f"df:{term}": float(count)
+        for term, count in document_frequency.items()
+    })
+    return documents, stats
+
+
 def bm25_mml_scores(
     rows: Sequence[Mapping[str, Any]],
     query: str,
     candidate_ids: set[str] | None = None,
     corpus_stats: Mapping[str, float] | None = None,
+    prepared_documents: Mapping[str, Mapping[str, tuple[Counter[str], int]]] | None = None,
 ) -> dict[str, float]:
     """Per-field BM25-MML with corpus-wide N, df and average field lengths."""
     if not rows:
@@ -274,22 +314,27 @@ def bm25_mml_scores(
 
     fields = ("title", "author", "body")
     weights = {"title": W_FIELD_TITLE, "author": W_FIELD_AUTHOR, "body": W_FIELD_BODY}
-    documents: dict[str, dict[str, tuple[Counter[str], int]]] = {}
     df: Counter[str] = Counter()
     lengths = {field: 0 for field in fields}
 
-    for row in rows:
-        record_id = str(_get(row, "id", ""))
-        per_field = {}
-        present: set[str] = set()
-        for field in fields:
-            counts, length = _field_terms(_get(row, field, ""))
-            per_field[field] = (counts, length)
-            lengths[field] += length
-            present.update(term for term in query_terms if counts.get(term, 0) > 0)
-        documents[record_id] = per_field
-        for term in present:
-            df[term] += 1
+    if prepared_documents is not None and corpus_stats is not None:
+        # The caller owns the revision-checked cache lifecycle. Use immutable
+        # prepared term counters while retaining the exact scoring loop below.
+        documents = prepared_documents
+    else:
+        documents: dict[str, dict[str, tuple[Counter[str], int]]] = {}
+        for row in rows:
+            record_id = str(_get(row, "id", ""))
+            per_field = {}
+            present: set[str] = set()
+            for field in fields:
+                counts, length = _field_terms(_get(row, field, ""))
+                per_field[field] = (counts, length)
+                lengths[field] += length
+                present.update(term for term in query_terms if counts.get(term, 0) > 0)
+            documents[record_id] = per_field
+            for term in present:
+                df[term] += 1
 
     n_docs = int((corpus_stats or {}).get("N", len(rows)))
     average_lengths = {
