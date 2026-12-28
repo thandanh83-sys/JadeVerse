@@ -20,8 +20,11 @@ from html import unescape
 from pathlib import Path
 from typing import Any
 
-from .security import (LiteraryOnlyPolicy, OutputAttestor, SecuritySkillRegistry,
-                       ToolInvocationPolicy, UntrustedContentScanner)
+from .security import (
+    LiteraryOnlyPolicy, OutputAttestor, SecuritySkillRegistry,
+    ToolInvocationPolicy, UntrustedContentScanner,
+    attestation_key_from_environment,
+)
 from .store import (
     completeness_status, compute_flags_static, normalize_text as store_normalize,
     sha256_record, simhash64, source_quality, verification_status,
@@ -2290,7 +2293,16 @@ class MocLocalAgent:
         )
         self._cognitive_graph_ready = self.cognition.graph_summary()["node_count"] > 0
         self.security_policy = LiteraryOnlyPolicy()
-        self.output_attestor = OutputAttestor()
+        attestation_key = attestation_key_from_environment()
+        nonce_db_path = (
+            self.store.path
+            if attestation_key is not None and str(self.store.path) != ":memory:"
+            else None
+        )
+        self.output_attestor = OutputAttestor(
+            key=attestation_key,
+            nonce_db_path=nonce_db_path,
+        )
         self.security_skill_registry = SecuritySkillRegistry(attestor=self.output_attestor)
         self.security_skills = self.security_skill_registry.load_all()
         self.untrusted_content_scanner = UntrustedContentScanner()
