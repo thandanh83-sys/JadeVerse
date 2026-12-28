@@ -3,6 +3,7 @@ import json
 import sqlite3
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from moc.agent.local_agent import IntentEngine, MocLocalAgent
@@ -1196,6 +1197,29 @@ class OutputAttestorTests(unittest.TestCase):
         attestation = attestor.issue("câu trả lời", "request-4", ["work-id-1"])
         self.assertFalse(attestor.verify("câu trả lời", "request-4", attestation, ["work-id-2"]))
         self.assertTrue(attestor.verify("câu trả lời", "request-4", attestation, ["work-id-1"]))
+
+    def test_expired_used_nonces_are_pruned(self):
+        attestor = OutputAttestor(key=b"p" * 32, ttl_seconds=10)
+        with patch("moc.agent.security.time.time", side_effect=[100.0, 100.0]):
+            expired = attestor.issue("câu trả lời cũ", "request-old")
+            self.assertTrue(attestor.verify("câu trả lời cũ", "request-old", expired))
+        self.assertIn(expired.nonce, attestor._used_nonces)
+
+        with patch("moc.agent.security.time.time", return_value=111.0):
+            current = attestor.issue("câu trả lời mới", "request-new")
+            self.assertTrue(attestor.verify("câu trả lời mới", "request-new", current))
+        self.assertNotIn(expired.nonce, attestor._used_nonces)
+        self.assertIn(current.nonce, attestor._used_nonces)
+
+    def test_explicit_empty_attestation_key_is_rejected(self):
+        with self.assertRaises(ValueError):
+            OutputAttestor(key=b"")
+
+    def test_attestation_ttl_must_be_a_positive_integer(self):
+        for invalid_ttl in (0, -1, True, 1.5):
+            with self.subTest(ttl=invalid_ttl):
+                with self.assertRaises(ValueError):
+                    OutputAttestor(key=b"t" * 32, ttl_seconds=invalid_ttl)
 
 
 
