@@ -54,10 +54,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Rebuild canonical repository and data maps for this exact checkout
+      - name: Rebuild canonical data and repository maps for this exact checkout
         run: |
-          python tools/build_repository_map.py
           python tools/build_data_map.py
+          python tools/build_repository_map.py --strict
+          python tools/build_data_map.py --check
+          python tools/build_repository_map.py --check --strict
       - name: Audit exact repository-body coverage before agent tests
         run: |
           python - <<'PY'
