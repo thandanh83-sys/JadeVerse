@@ -73,7 +73,7 @@ The following run was triggered by the provenance hardening/test commits, source
 | Workflow | Run | State at this checkpoint |
 |---|---:|---|
 | Mộc Local Agent | `52332386178` | **IN PROGRESS** — 30 steps completed; pinned Hugging Face benchmark step active; 0 failures observed. The adapter unit tests and optional `datasets` install have passed. |
-| Live Browser E2E — GitHub Pages | `52332386077` | **IN PROGRESS** at last inspection; no failure observed. |
+| Live Browser E2E — GitHub Pages | `52332386077` | **FAILURE** — Pages returned HTTP 404 on repeated requests to the base URL; exact deployed source could not be verified and the Chromium journey was skipped. |
 | Browser E2E — Mộc and public UI | `52332385904` | **SUCCESS** |
 | Focused RAG and DataHub validation | `52332386040` | **SUCCESS** |
 | Deploy to GitHub Pages | `52332386026` | **SUCCESS** |
@@ -95,11 +95,7 @@ The prior completed benchmark run #52307674113 and its report above are valid co
 
 ---
 
-
-
----
-
-# VERIFIED CHECKPOINT — DIRECT MAIN HUGGING FACE RETRIEVAL INTEGRATION (2026-12-28)
+# HISTORICAL CHECKPOINT — DIRECT MAIN HUGGING FACE RETRIEVAL INTEGRATION (2026-12-28)
 
 This earlier section is retained for traceability. The CURRENT VERIFIED CHECKPOINT above supersedes its branch, HEAD, map and CI-status observations.
 
