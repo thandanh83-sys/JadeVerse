@@ -1,3 +1,21 @@
+# Latest Actions poll — benchmark and live-browser rerun (2026-12-28)
+
+**Latest direct documentation commit:** `7db8379e0dbc835322621999a7fce64a6288b197`  
+**Latest generated repository-map commit:** `75b3ed309e3a8d5948d3a8f639f693acd053c939`  
+**Repository-map blob:** `fb56740c28a3f77e5a356928daeb2598eda7aa25` — 793 files, 110 dirs, 2,311 references, 0 unresolved.
+
+- Private HF mirror metadata is pinned: one private index plus 11 private datasets. Default CI still reads pinned public upstream revisions.
+- Mộc Local Agent #1153 (`52306531108`) and #1159 (`52307700168`) are both IN_PROGRESS at the live Hugging Face runner step; each has 30 preceding steps completed, including adapter tests and dataset-reader installation; no failures were observed.
+- Mộc #1161 (`52308308251`) is IN_PROGRESS at the Python Local Agent test step (9 earlier steps completed).
+- Validate Data #6400 (`52308308178`), Focused RAG/DataHub #4292 (`52308308396`) and Deploy Pages #5600 (`52308308291`) are IN_PROGRESS. Earlier follow-up runs Validate Data #6395, Focused RAG/DataHub #4285 and Deploy Pages #5598 completed SUCCESS.
+- Browser E2E #1795 and Live Browser E2E #787 are pending. Browser E2E #1793 had already completed SUCCESS (16/16).
+- Live Browser E2E #785's first Chromium journey failed after exact Pages core-file hashes matched, due a 15-second timeout waiting for the first encyclopedia card. Artifact `18055835686`. A job rerun is IN_PROGRESS at the Pages-source verification stage; its final outcome is still unknown. Earlier Live Browser E2E #781 completed SUCCESS on the functional integration SHA.
+- Auto Update Manifests #4347 (`52308308366`) is pending for the newest direct documentation commit; the latest verified map is #75b3 until a newer generated map is confirmed.
+
+The HF report is still pending; no per-adapter score is recorded. Keep the rerun failure visible until a rerun completes successfully, and keep every human-review acceptance gate open.
+
+---
+
 # Latest reconciliation — private HF mirrors and final CI follow-up (2026-12-28)
 
 **Latest direct checkpoint commit:** `45c09a25628d2fa6cd4b3e6cb176574bf027059e`  
