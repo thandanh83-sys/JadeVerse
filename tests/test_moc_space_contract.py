@@ -81,7 +81,7 @@ class MocHuggingFaceSpaceContractTests(unittest.TestCase):
 
         parser = ScriptCollector()
         parser.feed(self.html)
-        script = "\\n".join(parser.parts)
+        script = "\n".join(parser.parts)
         self.assertTrue(script.strip())
         with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as handle:
             handle.write(script)
