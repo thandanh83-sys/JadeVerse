@@ -376,6 +376,13 @@ class LocalStore:
                 byte_size INTEGER NOT NULL, redactions INTEGER NOT NULL DEFAULT 0,
                 indexed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
             );
+            CREATE TABLE IF NOT EXISTS internal_repository_state (
+                id INTEGER PRIMARY KEY CHECK(id=1),
+                root_path TEXT NOT NULL,
+                inventory_sha256 TEXT NOT NULL,
+                file_count INTEGER NOT NULL,
+                synced_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            );
         """)
         columns = {row["name"] for row in self.db.execute("PRAGMA table_info(knowledge)")}
         if "record_kind" not in columns:
@@ -905,6 +912,17 @@ class LocalStore:
 
         # Git's tracked-file manifest defines the repository payload. In a
         # non-Git test fixture, recursively enumerate every file except .git.
+        state = self.db.execute(
+            "SELECT root_path FROM internal_repository_state WHERE id=1"
+        ).fetchone()
+        if state and str(state["root_path"]) != str(base):
+            raise ValueError(
+                "Internal repository index is bound to a different root; "
+                "use a separate SQLite database for each repository."
+            )
+
+        # A successful empty git ls-files result is a valid empty inventory.
+        # Fall back to recursive discovery only outside Git or when Git fails.
         try:
             listing = subprocess.run(
                 ["git", "-C", str(base), "ls-files", "-z"],
@@ -912,9 +930,6 @@ class LocalStore:
             ).stdout
             paths = [base / item.decode("utf-8", "surrogateescape")
                      for item in listing.split(b"\0") if item]
-            if not paths:
-                paths = [p for p in base.rglob("*")
-                         if p.is_file() and ".git" not in p.relative_to(base).parts]
         except (OSError, subprocess.CalledProcessError):
             paths = [p for p in base.rglob("*")
                      if p.is_file() and ".git" not in p.relative_to(base).parts]
@@ -939,112 +954,166 @@ class LocalStore:
         )
 
         indexed = redactions = binary_files = unreadable = 0
-        for path in sorted(paths, key=lambda p: p.as_posix()):
-            relative = path.relative_to(base).as_posix()
-            try:
-                if path.is_symlink():
-                    raw = os.readlink(path).encode("utf-8", "surrogateescape")
-                    link_target = os.readlink(path)
-                    source_override = f"[SYMLINK] {relative} -> {link_target}"
-                elif path.is_dir():
-                    # Git submodules are tree entries rather than ordinary
-                    # files; index their gitlink commit instead of skipping.
-                    entry = subprocess.run(
-                        ["git", "-C", str(base), "ls-files", "-s", "--", relative],
-                        check=False, capture_output=True, text=True,
-                    ).stdout.strip()
-                    raw = entry.encode("utf-8")
-                    source_override = f"[GITLINK/SUBMODULE]\npath={relative}\n{entry}"
-                else:
-                    raw = path.read_bytes()  # No size-based omission.
-                    source_override = None
-                size = len(raw)
-                digest = hashlib.sha256(raw).hexdigest()
-                is_sensitive_path = bool(secret_name.search(relative))
-                is_binary = b"\x00" in raw
-                file_redactions = 0
+        stale_files_removed = 0
+        self.db.execute("SAVEPOINT moc_ingest_repository")
+        try:
+            for path in sorted(paths, key=lambda p: p.as_posix()):
+                relative = path.relative_to(base).as_posix()
+                try:
+                    if path.is_symlink():
+                        raw = os.readlink(path).encode("utf-8", "surrogateescape")
+                        link_target = os.readlink(path)
+                        source_override = f"[SYMLINK] {relative} -> {link_target}"
+                    elif path.is_dir():
+                        # Git submodules are tree entries rather than ordinary
+                        # files; index their gitlink commit instead of skipping.
+                        entry = subprocess.run(
+                            ["git", "-C", str(base), "ls-files", "-s", "--", relative],
+                            check=False, capture_output=True, text=True,
+                        ).stdout.strip()
+                        raw = entry.encode("utf-8")
+                        source_override = f"[GITLINK/SUBMODULE]\npath={relative}\n{entry}"
+                    else:
+                        raw = path.read_bytes()  # No size-based omission.
+                        source_override = None
+                    size = len(raw)
+                    digest = hashlib.sha256(raw).hexdigest()
+                    is_sensitive_path = bool(secret_name.search(relative))
+                    is_binary = b"\x00" in raw
+                    file_redactions = 0
 
-                if is_sensitive_path:
-                    clean = (
-                        f"[SENSITIVE FILE REDACTED]\n"
-                        f"path={relative}\nbytes={size}\nsha256={digest}"
-                    )
-                    file_redactions = 1
-                elif source_override is not None:
-                    clean = source_override
-                else:
-                    try:
-                        decoded = raw.decode("utf-8-sig")
-                        # Binary formats without NUL bytes are still detected
-                        # by decoding failure or known binary signatures below.
-                        binary_signatures = (
-                            b"PK\x03\x04", b"\x7fELF", b"MZ",
-                            b"\x89PNG", b"\xff\xd8\xff", b"GIF8",
-                            b"%PDF-", b"\x1f\x8b",
+                    if is_sensitive_path:
+                        clean = (
+                            f"[SENSITIVE FILE REDACTED]\n"
+                            f"path={relative}\nbytes={size}\nsha256={digest}"
                         )
-                        is_binary = is_binary or raw.startswith(binary_signatures)
-                        source = decoded
-                    except UnicodeError:
-                        is_binary = True
-                        source = ""
+                        file_redactions = 1
+                    elif source_override is not None:
+                        clean = source_override
+                    else:
+                        try:
+                            decoded = raw.decode("utf-8-sig")
+                            # Binary formats without NUL bytes are still detected
+                            # by decoding failure or known binary signatures below.
+                            binary_signatures = (
+                                b"PK\x03\x04", b"\x7fELF", b"MZ",
+                                b"\x89PNG", b"\xff\xd8\xff", b"GIF8",
+                                b"%PDF-", b"\x1f\x8b",
+                            )
+                            is_binary = is_binary or raw.startswith(binary_signatures)
+                            source = decoded
+                        except UnicodeError:
+                            is_binary = True
+                            source = ""
 
-                    if is_binary:
-                        binary_files += 1
-                        # Preserve printable UTF-8/ASCII runs for semantic
-                        # inspection while retaining the full-file digest.
-                        runs = re.findall(rb"[\x20-\x7e]{4,}", raw)
-                        printable = "\n".join(
-                            run.decode("utf-8", "replace") for run in runs
-                        )
-                        source = (
-                            f"[BINARY FILE: printable strings extracted]\n"
-                            f"path={relative}\nbytes={size}\nsha256={digest}\n"
-                            f"{printable}"
-                        )
+                        if is_binary:
+                            binary_files += 1
+                            # Preserve printable UTF-8/ASCII runs for semantic
+                            # inspection while retaining the full-file digest.
+                            runs = re.findall(rb"[\x20-\x7e]{4,}", raw)
+                            printable = "\n".join(
+                                run.decode("utf-8", "replace") for run in runs
+                            )
+                            source = (
+                                f"[BINARY FILE: printable strings extracted]\n"
+                                f"path={relative}\nbytes={size}\nsha256={digest}\n"
+                                f"{printable}"
+                            )
 
-                    clean, count = secret_assignment.subn(r"\1[REDACTED]", source)
-                    file_redactions += count
-                    for pattern in token_patterns:
-                        clean, count = pattern.subn("[REDACTED_SECRET]", clean)
+                        clean, count = secret_assignment.subn(r"\1[REDACTED]", source)
                         file_redactions += count
+                        for pattern in token_patterns:
+                            clean, count = pattern.subn("[REDACTED_SECRET]", clean)
+                            file_redactions += count
 
-                redactions += file_redactions
-                content_digest = hashlib.sha256(clean.encode("utf-8")).hexdigest()
-                extension = path.suffix.lower() or (
-                    "[special]" if path.name.lower() in {
-                        "makefile", "dockerfile", "license", "readme"
-                    } else "[no-extension]"
-                )
-                self.db.execute(
-                    """INSERT INTO internal_files
-                       (path,extension,content,content_sha256,byte_size,redactions)
-                       VALUES(?,?,?,?,?,?)
-                       ON CONFLICT(path) DO UPDATE SET
-                         extension=excluded.extension, content=excluded.content,
-                         content_sha256=excluded.content_sha256,
-                         byte_size=excluded.byte_size, redactions=excluded.redactions,
-                         indexed_at=CURRENT_TIMESTAMP""",
-                    (relative, extension, clean, content_digest, size, file_redactions),
-                )
-                indexed += 1
-            except OSError as exc:
-                unreadable += 1
-                marker = f"[READ ERROR: {type(exc).__name__}: {exc}] path={relative}"
-                marker_digest = hashlib.sha256(marker.encode("utf-8")).hexdigest()
-                self.db.execute(
-                    """INSERT INTO internal_files
-                       (path,extension,content,content_sha256,byte_size,redactions)
-                       VALUES(?,?,?,?,?,?)
-                       ON CONFLICT(path) DO UPDATE SET
-                         extension=excluded.extension, content=excluded.content,
-                         content_sha256=excluded.content_sha256,
-                         byte_size=excluded.byte_size, redactions=excluded.redactions,
-                         indexed_at=CURRENT_TIMESTAMP""",
-                    (relative, path.suffix.lower(), marker, marker_digest, 0, 0),
-                )
-                indexed += 1
+                    redactions += file_redactions
+                    content_digest = hashlib.sha256(clean.encode("utf-8")).hexdigest()
+                    extension = path.suffix.lower() or (
+                        "[special]" if path.name.lower() in {
+                            "makefile", "dockerfile", "license", "readme"
+                        } else "[no-extension]"
+                    )
+                    self.db.execute(
+                        """INSERT INTO internal_files
+                           (path,extension,content,content_sha256,byte_size,redactions)
+                           VALUES(?,?,?,?,?,?)
+                           ON CONFLICT(path) DO UPDATE SET
+                             extension=excluded.extension, content=excluded.content,
+                             content_sha256=excluded.content_sha256,
+                             byte_size=excluded.byte_size, redactions=excluded.redactions,
+                             indexed_at=CURRENT_TIMESTAMP""",
+                        (relative, extension, clean, content_digest, size, file_redactions),
+                    )
+                    indexed += 1
+                except OSError as exc:
+                    unreadable += 1
+                    marker = f"[READ ERROR: {type(exc).__name__}: {exc}] path={relative}"
+                    marker_digest = hashlib.sha256(marker.encode("utf-8")).hexdigest()
+                    self.db.execute(
+                        """INSERT INTO internal_files
+                           (path,extension,content,content_sha256,byte_size,redactions)
+                           VALUES(?,?,?,?,?,?)
+                           ON CONFLICT(path) DO UPDATE SET
+                             extension=excluded.extension, content=excluded.content,
+                             content_sha256=excluded.content_sha256,
+                             byte_size=excluded.byte_size, redactions=excluded.redactions,
+                             indexed_at=CURRENT_TIMESTAMP""",
+                        (relative, path.suffix.lower(), marker, marker_digest, 0, 0),
+                    )
+                    indexed += 1
 
-        self.db.commit()
+            # Replace the live internal-file inventory only after every current
+            # path has been inspected. Historical reflection rows are retained.
+            self.db.execute("""
+                CREATE TEMP TABLE IF NOT EXISTS moc_current_internal_paths (
+                    path TEXT PRIMARY KEY
+                )
+            """)
+            self.db.execute("DELETE FROM moc_current_internal_paths")
+            current_paths = sorted({
+                path.relative_to(base).as_posix() for path in paths
+            })
+            self.db.executemany(
+                "INSERT INTO moc_current_internal_paths(path) VALUES(?)",
+                [(path,) for path in current_paths],
+            )
+            stale_files_removed = max(0, self.db.execute("""
+                DELETE FROM internal_files
+                WHERE NOT EXISTS (
+                    SELECT 1 FROM moc_current_internal_paths current
+                    WHERE current.path=internal_files.path
+                )
+            """).rowcount)
+
+            inventory = hashlib.sha256()
+            inventory_count = 0
+            for row in self.db.execute(
+                "SELECT path,content_sha256,byte_size FROM internal_files ORDER BY path"
+            ):
+                inventory.update(str(row["path"]).encode("utf-8", "replace"))
+                inventory.update(b"\\0")
+                inventory.update(str(row["content_sha256"]).encode("ascii", "replace"))
+                inventory.update(b"\\0")
+                inventory.update(str(int(row["byte_size"] or 0)).encode("ascii"))
+                inventory.update(b"\\n")
+                inventory_count += 1
+            self.db.execute("""
+                INSERT INTO internal_repository_state
+                    (id,root_path,inventory_sha256,file_count,synced_at)
+                VALUES (1,?,?,?,CURRENT_TIMESTAMP)
+                ON CONFLICT(id) DO UPDATE SET
+                    root_path=excluded.root_path,
+                    inventory_sha256=excluded.inventory_sha256,
+                    file_count=excluded.file_count,
+                    synced_at=CURRENT_TIMESTAMP
+            """, (str(base), inventory.hexdigest(), inventory_count))
+            self.db.execute("RELEASE SAVEPOINT moc_ingest_repository")
+            self.db.commit()
+        except BaseException:
+            self.db.execute("ROLLBACK TO SAVEPOINT moc_ingest_repository")
+            self.db.execute("RELEASE SAVEPOINT moc_ingest_repository")
+            raise
+        return {
         return {
             "repository_files_found": len(paths),
             "internal_files_indexed": indexed,
@@ -1055,6 +1124,8 @@ class LocalStore:
             "secret_values_redacted": redactions,
             "internal_files_in_store": self.db.execute(
                 "SELECT COUNT(*) FROM internal_files").fetchone()[0],
+            "stale_files_removed": stale_files_removed,
+            "inventory_sha256": inventory.hexdigest(),
         }
 
     def rebuild_retrieval_indexes(self) -> dict[str, int]:
