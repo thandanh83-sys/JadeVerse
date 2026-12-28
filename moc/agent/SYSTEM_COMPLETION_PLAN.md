@@ -1,3 +1,19 @@
+# Latest reconciliation — private HF mirrors and final CI follow-up (2026-12-28)
+
+**Latest direct checkpoint commit:** `45c09a25628d2fa6cd4b3e6cb176574bf027059e`  
+**Latest generated map verified:** `c73f2191864115de5fd7771d82d418667fcec5a7` (map blob `6f9b3f4986e44b6db94d176afc2765081b854500`)  
+**Functional benchmark implementation:** `30974760488ddd8d629b52eb6c2f6f6e6219f9bf`
+
+- The private Hugging Face archive index and all 11 `dhains/moc-bench-*` dataset mirrors were checked using Hugging Face metadata. All 12 repositories are `private`; their commit revisions and license labels are now pinned in `benchmarks/huggingface/manifest.json` (manifest commit `5afe63b1b846af25bde5e9c4caceb55b88fdc716`). The README clarifies that CI loads the separately pinned public upstreams, not private mirrors.
+- Auto Update Manifests #4344 succeeded and produced map commit `c73f219...`. Auto Update #4345 (`52308187544`) is IN_PROGRESS after the latest checkpoint write; its resulting map commit remains pending.
+- Mộc Local Agent #1153 (`52306531108`) remains IN_PROGRESS at the live Hugging Face dataset benchmark step; 30 preceding steps passed, including six adapter tests and dependency installation. Mộc #1159 (`52307700168`) is IN_PROGRESS at the existing retrieval baseline; 27 preceding steps passed, including data ingest, provenance, graph and source audits.
+- Validate Data #6395 and Focused RAG/DataHub #4285 succeeded (15/15 and 9/9). Browser E2E #1793 succeeded (16/16). Pages Deploy #5598 succeeded (9/9).
+- Live Browser E2E #785 first failed after the exact deployed `index.html`, `js/main.js` and `sw.js` hashes matched, because Chromium timed out waiting for `#encyclopedia-container summary.ency-card-summary`. Artifact ID: `18055835686`. A rerun of that failed job has started; at the last poll it was re-verifying Pages source, with no rerun conclusion yet.
+
+No score is inferred for the live HF benchmark until a report artifact exists. The failed Live Browser journey is not marked green; the rerun is tracked separately. All human-review and semantic acceptance gates remain unchanged.
+
+---
+
 # Latest CI poll — 2026-12-28 (main Hugging Face benchmark run)
 
 **Code SHA under test:** `30974760488ddd8d629b52eb6c2f6f6e6219f9bf`  
