@@ -1468,3 +1468,69 @@ Repository map trong cùng lần cập nhật manifest báo cáo **656 tracked f
 - Same-SHA Mộc Local Agent workflow run `52519367735` completed with failure before any job step ran: `runner_id=0`, no step records, no logs and no artifacts. The cause is not established; do not classify this as a test assertion failure or a passing verification.
 - The public GitHub status page reported Actions operational and no incident for 2026-12-29. The repository-level runner/job failure therefore remains unresolved and must be investigated separately from source-code correctness.
 - No `moc-full-store-main` SQLite artifact was produced by this run. Deployment is not verified.
+
+
+---
+
+# PRE-WORK CHECKPOINT — DANH215 DIRECT-MAIN IMPLEMENTATION PLAN (2026-12-29)
+
+**Repository:** `thandanh83-sys/JadeVerse`  
+**Branch:** `main`  
+**Authenticated GitHub identity:** `thandanh215-sourse`  
+**Account ID:** `375223132`  
+**Repository permissions observed through this connection:** `push=true`, `admin=false`  
+**Base commit SHA:** `6b8d4ccad2ef0e39998d7b699265450353d83689`  
+**Checkpoint note purpose:** record the current source of truth and implementation scope before changing application code.
+
+## 1. Current verified architecture
+
+- Python Local Agent and static Browser Runtime are separate executables. They share input, identity, evidence and provenance contracts, but do not share one executable ranker.
+- Python `moc/agent/store.py` is the canonical Store v1.2-FINAL-MASTER scorer. It is frozen; FTS5 generates candidates only, Python computes BM25-MML, exact/Levenshtein/graph signals, quality, energy, verification/completeness, bounded feedback and final ranking.
+- Browser retrieval uses `VDSearchEngine`; DataHub is a lookup/hydration/provenance facade, not a second ranking engine.
+- The Mộc-only Python control-plane consolidation and RAG terminal-state integrity fixes are present on `main` at the base SHA. They must be reviewed as current code, not re-created.
+- The repository tree at the base snapshot contains 906 Git tree entries and 13 workflow files. The previous quick inventory of 794 referred to blob files, not all tree entries.
+- The full Store v1.2 SQLite deployment workflow exists, but the checkpoint does not contain a verified `moc-full-store-main` artifact for the latest code.
+
+## 2. Current CI blocker — facts, not inferred cause
+
+- Latest main SHA is `6b8d4ccad2ef0e39998d7b699265450353d83689`.
+- Recent Validate Data, Mộc Local Agent, Focused RAG/DataHub, Browser E2E, Deploy and Auto Update Manifests runs on nearby same-head commits report failure with jobs assigned `runner_id=0`, no executed steps, no step logs and no artifacts.
+- Example: Validate Data run `52519089947`; Auto Update Manifests run `52519510392`.
+- The latest Graph Update workflow run `52557265825` completed successfully, but it is not evidence that the main-branch test/deploy workflows executed.
+- Public Actions status was reported operational in the prior checkpoint. The repository-level failure cause remains unestablished. Do not mislabel this as a test assertion failure or pass.
+
+## 3. Known open acceptance gates
+
+These remain open unless new, source-backed evidence closes them:
+
+1. Human review of 1,016 unverified Graph edges using the versioned review queue and review ledger.
+2. Independent human review of the 1,000-case retrieval benchmark with immutable labels, source excerpts, reviewer attestations and fixture hash.
+3. Six disputed attribution markers and other unresolved author/work references; no automatic winner selection.
+4. Semantic claim entailment and contradiction validation; lexical overlap or structural source mapping is not proof of entailment.
+5. Real feedback efficacy on a held-out human-labelled set.
+6. Python/Browser semantic and ranking parity plus timeout, cancellation, corrupted-store, restart and recovery parity.
+7. Independent security review and staged reduction of high-complexity functions.
+8. Same-SHA acceptance for Local Agent, RAG/DataHub, data validation, Browser E2E, Pages deployment/live E2E and the full Store artifact.
+
+Human review, missing source texts, legal rights decisions and independent ground-truth labels cannot be fabricated or closed by code changes alone.
+
+## 4. Implementation order for this work session
+
+- Re-audit the latest main code and open checkpointed findings before editing.
+- Diagnose Actions job provisioning at the workflow/repository boundary using available run metadata and logs; change workflow YAML only when a concrete, reproducible defect is found. Do not change workflow permissions or weaken validation merely to force green.
+- Review the RAG terminal-state guard, DataHub hydration/error semantics, request context, evidence provenance and cancellation behavior; repair only demonstrated defects and add focused regression tests.
+- Review Python Store/retrieval/evaluation integration without changing frozen Store v1.2 equations, corpus records, author attributions or graph verification state.
+- Review the Browser DataHub/RAG pipeline and close safe contract gaps without claiming scorer parity unless a shared deterministic specification and tests prove it.
+- Check benchmark adapters and reporting against the current pinned inventory; keep each evaluator's scope and limitations explicit.
+- Run all locally executable, read-only and focused tests available in this environment; use GitHub Actions only for remote checks, and report runner provisioning failures separately.
+- Update manifests/checkpoint only after their inputs are stable; verify exact commit, commit identity, changed paths, workflow results and generated artifacts.
+
+## 5. Non-negotiable constraints
+
+- Use the connected `thandanh215-sourse` identity for all commits and writes to `main`.
+- No external AI inference/API, no model-weight training, no invented sources, no synthetic human approvals, no changes to Store v1.2 weights, no silent changes to production literary data.
+- Preserve provenance, IDs, paths, rights metadata, source text and incomplete-text markers.
+- Do not delete or disable regression gates to make CI pass.
+- Any acceptance statement must be scoped to the exact commit and the tests/artifacts actually observed.
+
+**Status at note creation:** pre-work inventory recorded; no application-code change has been made by this work session. This checkpoint note itself is the first intended write.
