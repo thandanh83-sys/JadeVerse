@@ -42,6 +42,29 @@
       "url": "https://huggingface.co/datasets/hotpotqa/hotpot_qa",
       "adapter": "hotpotqa",
       "purpose": "multi-hop supporting-document retrieval; validation selected because public test has no gold supporting-fact labels"
+    },
+    "scifact": {
+      "repository": "BeIR/scifact",
+      "revision": "b3b5335604bf5ee3c4447671af975ea25143d4f5",
+      "corpus": {
+        "config": "corpus",
+        "split": "corpus"
+      },
+      "queries": {
+        "config": "queries",
+        "split": "queries"
+      },
+      "qrels": {
+        "repository": "BeIR/scifact-qrels",
+        "revision": "2938d17dc3b09882fdb8c12bbbe2e2dc0e75a029",
+        "config": "default",
+        "split": "test"
+      },
+      "license": "CC-BY-SA-4.0",
+      "url": "https://huggingface.co/datasets/BeIR/scifact",
+      "qrelsUrl": "https://huggingface.co/datasets/BeIR/scifact-qrels",
+      "adapter": "scifact",
+      "purpose": "Scientific claim-to-abstract retrieval scored with official BEIR test qrels"
     }
   },
   "private_mirrors": {
@@ -135,7 +158,6 @@
   "deferred": {
     "RAGTruth": "Requires a response-generation/hallucination-span evaluation adapter; not scored as retrieval.",
     "MemoryBench": "Requires a dedicated episodic, cross-session and temporal-memory adapter.",
-    "SciFact": "The suite currently lacks a verified qrels test artifact; do not calculate ranking metrics without it.",
     "GSM8K": "Open-ended arithmetic word-problem solving is not the same as the explicit deterministic computation route.",
     "MMLU-Pro": "Broad answer-generation/model-knowledge benchmark, not a pure retrieval metric.",
     "IFStruct": "Structured generation compliance is outside the existing retrieval evaluator."
@@ -194,10 +216,10 @@
     },
     "scifact": {
       "category": "scientific_evidence_retrieval",
-      "status": "blocked_missing_verified_qrels",
+      "status": "supported",
       "evaluator": "qrels_document_retrieval",
       "score": "MRR/Recall@K/nDCG",
-      "why": "A verified query-to-document qrels artifact for the pinned split is not currently available in the checked mirror."
+      "why": "Official BEIR corpus, query and test qrels are pinned separately and schema-checked."
     },
     "gsm8k": {
       "category": "deterministic_reasoning",
