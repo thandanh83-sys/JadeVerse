@@ -45,7 +45,7 @@ The `all` option executes the five supported retrieval adapters and includes fiv
 
 - Validate Data run `52447101750`: **SUCCESS** after the report syntax correction.
 - Auto Update Manifests run `52447101728`: **SUCCESS**; generated commit `10fa2d1...`.
-- Mộc Local Agent run `52447101794`: **IN PROGRESS**, no failed steps observed at last poll; active at `Measure labelled retrieval benchmark`. The SciFact/HF suite stage had not yet produced a report artifact.
+- Mộc Local Agent run `52447101794`: **IN PROGRESS**, no failed steps observed at last poll; active at `Run pinned Hugging Face retrieval benchmarks in isolated temporary stores`. No aggregate HF report artifact was available at the last poll.
 - A second Mộc Local Agent run `52447263411` was triggered by the README update and was still running at `Test Mộc local agent`; no failed steps observed at last poll.
 - Focused RAG/DataHub validation succeeded on the preceding workflow event. Pages deployment run `52446968552` failed at GitHub Pages configuration because the repository Pages site returned Not Found; this is separate from the benchmark runner.
 - The earlier failed syntax run is historical and superseded by the successful Validate Data run above.
