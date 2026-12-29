@@ -21,12 +21,13 @@ Use `--limit-per-benchmark 0` to evaluate every available labelled query in the 
 | FastViLR / UIT-ViQuAD2.0 | test | Corpus/query/qrels retrieval; report Recall@K, MRR and nDCG from existing evaluator. |
 | RAGBench (HotpotQA config) | test | Retrieve documents identified by upstream supporting-sentence annotations. |
 | HotpotQA | distractor / validation | Multi-hop supporting-document retrieval. The public test split does not expose the gold supporting-fact labels used by this adapter. |
+| SciFact | corpus + queries / official qrels test | Scientific claim-to-abstract retrieval using the official BEIR test relevance labels. |
 
 Source repository IDs, commit revisions, split names and license identifiers are pinned in `manifest.json`.
 
 ## Deferred benchmarks
 
-RAGTruth requires generated-response hallucination evaluation; MemoryBench needs a dedicated multi-session and temporal-memory adapter; GSM8K and IFStruct require computation/schema evaluators; MMLU-Pro is not applicable to a model-free runtime. SciFact is now supported through the official pinned BEIR test qrels. These are listed as deferred in both the manifest and generated report rather than assigned fabricated results.
+RAGTruth requires generated-response hallucination evaluation; MemoryBench needs a dedicated multi-session and temporal-memory adapter; GSM8K and IFStruct require computation/schema evaluators; MMLU-Pro is not applicable to a model-free runtime. SciFact is now supported through the official pinned BEIR test qrels. These are recorded as separate evaluator requirements in the manifest and generated report rather than assigned fabricated retrieval scores.
 
 
 ## Full benchmark classification
