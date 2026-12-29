@@ -1448,3 +1448,15 @@ Repository map trong cùng lần cập nhật manifest báo cáo **656 tracked f
 - Data lanes remain isolated. Store v1.2 ranking formula is unchanged; DataHub remains mandatory ON; repository/internal files and conversation context are not literary evidence.
 - Added regression coverage for the browser no-model dispatch and Python single-lane precedence, plus control-plane route contracts.
 - Verification status at checkpoint: GitHub Actions for commit `6ed710f36c94efb2b76d7dc2640c72014b1d23f6` were created but remain queued/pending at the latest inspection. No new full-store artifact has been verified. Do not mark this consolidation or Store deployment CI-complete until the corresponding tests, repository reflection, graph checks, SQLite integrity check and `moc-full-store-main` artifact all complete successfully.
+
+---
+
+# 2026-12-29 — RAG abstention integrity and workflow correction
+
+- Direct-main commits: `c34a5b4` and `e7c8faa` prevent catalog metadata reconciliation from replacing terminal RAG outcomes (`moc-rag-empty`, `moc-rag-error`, `moc-rag-degraded`, invalid input, empty and generic error). In particular, a critical DataHub failure must remain an abstention; a title-only catalogue record cannot be used to upgrade it into a factual answer.
+- `moc-rag-degraded` is now non-persistable and is treated by `DialogueEngine` as a knowledge gap with no suggested follow-up. The output layer labels degraded, cancelled and invalid-input states consistently as Mộc.
+- Added regression coverage in `tests/moc-ledger-and-cancellation.test.mjs` for preserving terminal RAG outcomes, preventing a second catalogue lookup and avoiding persistence; added coverage for degraded-source knowledge-gap handling.
+- Fixed the malformed Node regex in `tests/agentic-rag.test.mjs` and corrected the Graph-review shell line continuations in `.github/workflows/moc-local-agent.yml`. A scan of all 13 workflow YAML files found no other multi-backslash line endings.
+- Latest code/test checkpoint: `6ad8fee7ab2122123bcfe13a4b4bd0a87e0bd57e`. The source edits are on `main`; no PR was created.
+- **CI verification remains blocked:** same-head workflow jobs are completing as failure with zero executed steps and `runner_id=0`; workflow logs are unavailable because no runner executed the job. The Mộc Local Agent run `52519119818` has been re-run (attempt 2) and is queued. No test pass, deployment pass or Store artifact is claimed until a runner executes the workflows.
+- The latest available Hugging Face diagnostic artifact was produced on earlier commit `446927dde711d58436fde5c4beb707db6519e51c`, not this checkpoint. It is not same-SHA acceptance evidence. Store v1.2 ranking remains frozen; low external-corpus retrieval metrics remain diagnostic work and must not be "fixed" by changing the v1.2 formula or inventing semantic evidence.
