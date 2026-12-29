@@ -19,6 +19,7 @@ import argparse
 import hashlib
 import json
 import re
+import random
 import sys
 import tempfile
 from collections import defaultdict
@@ -33,7 +34,7 @@ if str(ROOT) not in sys.path:
 from fractions import Fraction
 
 from moc.agent.evaluation import evaluate_retrieval
-from moc.agent.local_agent import MocLocalAgent
+from moc.agent.local_agent import AgentResult, MocLocalAgent
 from moc.agent.reasoning_dispatch import dispatch_computation
 
 SUITE_VERSION = "moc.huggingface-retrieval.v1"
@@ -101,6 +102,29 @@ SOURCES = {
         "url": "https://huggingface.co/datasets/noname002/taidng-UIT-ViQuAD2.0",
         "purpose": "Corpus/query/qrels document retrieval; query language follows the published split",
     },
+    "ragtruth": {
+        "repo": "flowaicom/RAGTruth_test",
+        "revision": "325973ebb4778f85557635e865811c1f2d6ba837",
+        "config": "default", "splits": ["qa", "summarization", "data2txt"],
+        "license": "MIT",
+        "url": "https://huggingface.co/datasets/flowaicom/RAGTruth_test",
+        "purpose": "Response-level hallucination labels plus Mộc's out-of-domain abstention and lexical grounding diagnostic; not semantic span F1",
+    },
+    "memorybench": {
+        "repo": "THUIR/MemoryBench",
+        "revision": "3acd60a4bd35b43b408f0e6db4c5f1e88df5e96d",
+        "configs": [f"Locomo-{index}" for index in range(10)],
+        "split": "test", "license": "MIT",
+        "url": "https://huggingface.co/datasets/THUIR/MemoryBench",
+        "purpose": "LOCOMO episodic conversation evidence retrieval through Mộc's isolated SQLite conversation-memory lane",
+    },
+    "ifstruct": {
+        "repo": "LiquidAI/ifstruct-v1.0",
+        "revision": "2e342ca5f2673fb1287411fdbadcdfde82b35682",
+        "config": "default", "split": "test", "license": "Apache-2.0",
+        "url": "https://huggingface.co/datasets/LiquidAI/ifstruct-v1.0",
+        "purpose": "Actual Mộc output validation against official JSON/YAML schemas and sampled structural constraints",
+    },
     "ragbench-hotpotqa": {
         "repo": "galileo-ai/ragbench",
         "revision": "97808f3e5fd16ede40bbff6c2949af8139b2eb7b",
@@ -145,15 +169,15 @@ BENCHMARK_CLASSIFICATION = {
         "evaluator": "supporting_document_retrieval",
         "reason": "The validation split exposes supporting facts; the public test split does not.",
     },
-    "RAGTruth": {
-        "category": "hallucination_and_grounding", "status": "requires_adapter",
-        "evaluator": "response_span_hallucination",
-        "reason": "Requires Mộc response generation plus annotated response-span scoring; retrieval metrics are invalid.",
+    "ragtruth": {
+        "category": "hallucination_and_grounding", "status": "supported",
+        "evaluator": "response_level_reference_labels_and_lexical_grounding",
+        "reason": "Runs Mộc's real answer path on out-of-domain prompts, measures abstention and lexical support, and reports official response-level reference labels separately. Lexical overlap is a proxy, not semantic entailment or span F1.",
     },
-    "MemoryBench": {
-        "category": "personal_memory", "status": "requires_adapter",
-        "evaluator": "episodic_temporal_memory",
-        "reason": "Requires isolated cross-session memory tasks, temporal updates and consent/privacy checks; dialogue is not literary evidence.",
+    "memorybench": {
+        "category": "episodic_memory", "status": "supported",
+        "evaluator": "locomo_conversation_evidence_retrieval",
+        "reason": "Seeds isolated conversation turns through Mộc's remember_turn API and evaluates whether unified_search retrieves annotated evidence turns. This is a LOCOMO retrieval slice, not the full MemoryBench answer-quality suite.",
     },
     "nfcorpus": {
         "category": "biomedical_evidence_retrieval", "status": "supported",
@@ -175,10 +199,10 @@ BENCHMARK_CLASSIFICATION = {
         "evaluator": "deterministic_computation_exact_match",
         "reason": "Runs the existing model-free computation dispatcher on official test questions; unsupported natural-language word problems count as abstentions, not fabricated answers.",
     },
-    "IFStruct": {
-        "category": "instruction_and_structured_output", "status": "requires_adapter",
-        "evaluator": "schema_and_constraint_validation",
-        "reason": "Requires schema/constraint validation of Mộc outputs, not retrieval ranking metrics.",
+    "ifstruct": {
+        "category": "instruction_and_structured_output", "status": "supported",
+        "evaluator": "json_yaml_schema_and_constraint_validation",
+        "reason": "Validates actual Mộc answer-path outputs against official JSON Schema and IFStruct presentation constraints. This measures format compliance only, not content quality or general generation ability.",
     },
 }
 
@@ -586,9 +610,568 @@ def run_gsm8k(limit: int | None) -> dict[str, Any]:
     }
 
 
+
+
+_ABSTENTION_RE = re.compile(
+    r"(?:chưa tìm thấy|không đủ (?:bằng chứng|dữ liệu|thông tin)|"
+    r"không thể xác minh|không có (?:bằng chứng|dữ liệu)|"
+    r"unable to answer|cannot answer|insufficient evidence|"
+    r"not enough information)",
+    re.IGNORECASE,
+)
+_CONTENT_STOPWORDS = {
+    "the", "and", "for", "that", "with", "from", "this", "were", "was",
+    "are", "has", "have", "had", "not", "but", "you", "your", "they",
+    "their", "there", "then", "than", "when", "where", "which", "what",
+    "who", "how", "why", "about", "into", "onto", "also", "can", "could",
+    "would", "should", "will", "shall", "may", "might", "must", "some",
+    "any", "all", "one", "two", "three", "its", "our", "out", "use",
+    "used", "using", "based", "given", "following", "answer", "please",
+}
+
+
+def _mapping(value: Any) -> dict[str, Any]:
+    if isinstance(value, Mapping):
+        return dict(value)
+    if isinstance(value, str):
+        try:
+            parsed = json.loads(value)
+            return dict(parsed) if isinstance(parsed, Mapping) else {}
+        except (TypeError, ValueError, json.JSONDecodeError):
+            return {}
+    return {}
+
+
+def _flatten_strings(value: Any) -> str:
+    if isinstance(value, str):
+        return value
+    if isinstance(value, Mapping):
+        return " ".join(_flatten_strings(item) for item in value.values())
+    if isinstance(value, (list, tuple)):
+        return " ".join(_flatten_strings(item) for item in value)
+    return ""
+
+
+def _content_tokens(value: str) -> set[str]:
+    return {
+        token for token in re.findall(r"[a-z0-9]{2,}", _text(value).casefold())
+        if token not in _CONTENT_STOPWORDS
+    }
+
+
+def evaluate_ragtruth_outputs(
+    rows: Iterable[Mapping[str, Any]],
+    candidate_responses: Mapping[str, str],
+) -> dict[str, Any]:
+    """Score Mộc outputs with response-level labels and an explicitly lexical proxy.
+
+    RAGTruth_test exposes binary response labels, not annotated character spans.
+    Lexical overlap is therefore reported as a diagnostic only, never semantic
+    entailment, hallucination-span precision/recall, or an official RAGTruth score.
+    """
+    cases: list[dict[str, Any]] = []
+    reference_hallucinations = 0
+    reference_label_count = 0
+    abstained = 0
+    claim_count = 0
+    supported_claim_count = 0
+    unsupported_claim_count = 0
+    for index, row in enumerate(rows):
+        case_id = str(row.get("id") if row.get("id") is not None else index)
+        response = str(candidate_responses.get(case_id, "") or "").strip()
+        info = _mapping(row.get("source_info"))
+        context = _flatten_strings({
+            key: value for key, value in info.items()
+            if key not in {"question", "query"}
+        })
+        if not context:
+            context = _text(row.get("source"))
+        try:
+            gold = int(row.get("score"))
+        except (TypeError, ValueError):
+            gold = None
+        if gold in (0, 1):
+            reference_label_count += 1
+            reference_hallucinations += int(gold == 0)
+        is_abstention = not response or bool(_ABSTENTION_RE.search(response))
+        abstained += int(is_abstention)
+        sentences = [
+            part.strip() for part in re.split(r"(?<=[.!?])\s+|\n+", response)
+            if part.strip() and not _ABSTENTION_RE.search(part)
+        ]
+        context_tokens = _content_tokens(context)
+        sentence_scores = []
+        for sentence in sentences:
+            claim_tokens = _content_tokens(sentence)
+            if not claim_tokens:
+                continue
+            overlap = len(claim_tokens & context_tokens) / len(claim_tokens) if context_tokens else 0.0
+            supported = overlap >= 0.35
+            claim_count += 1
+            supported_claim_count += int(supported)
+            unsupported_claim_count += int(not supported)
+            sentence_scores.append(round(overlap, 4))
+        cases.append({
+            "case_id": case_id,
+            "task_type": str(row.get("task_type") or ""),
+            "reference_hallucination_label": (
+                "hallucinated" if gold == 0 else "faithful" if gold == 1 else "unlabelled"
+            ),
+            "moc_abstained": is_abstention,
+            "moc_response_present": bool(response),
+            "lexical_support_scores": sentence_scores,
+            "unsupported_claim_count": sum(score < 0.35 for score in sentence_scores),
+        })
+    total = len(cases)
+    return {
+        "metrics": {
+            "query_count": total,
+            "reference_label_count": reference_label_count,
+            "reference_hallucination_rate": (
+                reference_hallucinations / reference_label_count if reference_label_count else 0.0
+            ),
+            "moc_abstained_count": abstained,
+            "moc_abstention_rate": abstained / total if total else 0.0,
+            "moc_claim_sentence_count": claim_count,
+            "lexically_supported_claim_count": supported_claim_count,
+            "lexically_unsupported_claim_count": unsupported_claim_count,
+            "lexical_support_rate": (
+                supported_claim_count / claim_count if claim_count else 0.0
+            ),
+            "lexical_proxy_threshold": 0.35,
+        },
+        "scope": "response_level_reference_labels_plus_lexical_overlap_proxy; not semantic entailment or span F1",
+        "cases": cases,
+    }
+
+
+def _parse_locomo_turns(prompt: str) -> list[dict[str, str]]:
+    pattern = re.compile(
+        r"Speaker\s+([^\n:]+?)\s*says\s*:\s*(.*?)"
+        r"(?=\n\s*Speaker\s+[^\n:]+?\s*says\s*:|\n\s*Question:|\Z)",
+        re.IGNORECASE | re.DOTALL,
+    )
+    turns = []
+    for match in pattern.finditer(str(prompt or "")):
+        speaker = _text(match.group(1))
+        body = _text(match.group(2))
+        if speaker and body:
+            turns.append({"speaker": speaker, "text": body})
+    return turns
+
+
+def evaluate_memorybench_retrieval(
+    rows: Iterable[Mapping[str, Any]],
+    retrieved_by_case: Mapping[str, list[Mapping[str, Any]]],
+    *,
+    k: int = 5,
+) -> dict[str, Any]:
+    """Evaluate whether Mộc retrieves the annotated LOCOMO evidence turns."""
+    cases = []
+    evidence_total = 0
+    evidence_retrieved = 0
+    reciprocal_ranks = []
+    query_hits = 0
+    for index, row in enumerate(rows):
+        case_id = str(row.get("test_idx") if row.get("test_idx") is not None else index)
+        info = _mapping(row.get("info"))
+        evidence = info.get("evidence", [])
+        evidence_texts = [
+            _text(item.get("text")) for item in evidence
+            if isinstance(item, Mapping) and _text(item.get("text"))
+        ] if isinstance(evidence, list) else []
+        retrieved = list(retrieved_by_case.get(case_id, []))[:max(1, k)]
+        retrieved_texts = []
+        for item in retrieved:
+            record = item.get("record") if isinstance(item.get("record"), Mapping) else item
+            retrieved_texts.append(_text(record.get("query")) + " " + _text(record.get("answer")))
+        matched_ranks = []
+        for expected in evidence_texts:
+            evidence_total += 1
+            expected_norm = normalize(expected)
+            rank = next((
+                rank for rank, actual in enumerate(retrieved_texts, 1)
+                if expected_norm and expected_norm in normalize(actual)
+            ), None)
+            if rank is not None:
+                evidence_retrieved += 1
+                matched_ranks.append(rank)
+        first_rank = min(matched_ranks) if matched_ranks else None
+        if first_rank is not None:
+            query_hits += 1
+            reciprocal_ranks.append(1.0 / first_rank)
+        cases.append({
+            "case_id": case_id,
+            "dataset_name": str(row.get("dataset_name") or ""),
+            "category": info.get("category"),
+            "gold_evidence_count": len(evidence_texts),
+            "retrieved_evidence_count": len(matched_ranks),
+            "first_evidence_rank": first_rank,
+            "retrieved_turn_count_at_k": len(retrieved_texts),
+        })
+    total_queries = len(cases)
+    return {
+        "metrics": {
+            "query_count": total_queries,
+            "gold_evidence_count": evidence_total,
+            "retrieved_evidence_count": evidence_retrieved,
+            "evidence_recall_at_k": evidence_retrieved / evidence_total if evidence_total else 0.0,
+            "query_evidence_hit_rate_at_k": query_hits / total_queries if total_queries else 0.0,
+            "evidence_mrr_at_k": sum(reciprocal_ranks) / total_queries if total_queries else 0.0,
+            "k": max(1, k),
+        },
+        "scope": "LOCOMO evidence-turn retrieval only; not full MemoryBench answer-quality or feedback-learning evaluation",
+        "cases": cases,
+    }
+
+
+def _schema_errors(value: Any, schema: Mapping[str, Any], path: str = "$") -> list[str]:
+    errors: list[str] = []
+    if "$ref" in schema:
+        return [f"{path}: $ref is not supported by the deterministic IFStruct validator"]
+    expected_type = schema.get("type")
+    allowed_types = expected_type if isinstance(expected_type, list) else [expected_type]
+    if expected_type:
+        def matches_type(item: Any, kind: Any) -> bool:
+            return {
+                "object": lambda x: isinstance(x, dict),
+                "array": lambda x: isinstance(x, list),
+                "string": lambda x: isinstance(x, str),
+                "integer": lambda x: isinstance(x, int) and not isinstance(x, bool),
+                "number": lambda x: isinstance(x, (int, float)) and not isinstance(x, bool),
+                "boolean": lambda x: isinstance(x, bool),
+                "null": lambda x: x is None,
+            }.get(kind, lambda _x: False)(item)
+        if not any(matches_type(value, kind) for kind in allowed_types):
+            return [f"{path}: expected type {expected_type}"]
+    if "enum" in schema and value not in schema["enum"]:
+        errors.append(f"{path}: value is not in enum")
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        for key, predicate in (
+            ("minimum", lambda x, b: x >= b),
+            ("maximum", lambda x, b: x <= b),
+            ("exclusiveMinimum", lambda x, b: x > b),
+            ("exclusiveMaximum", lambda x, b: x < b),
+        ):
+            if key in schema and not predicate(value, schema[key]):
+                errors.append(f"{path}: violates {key}")
+    if isinstance(value, str):
+        if "minLength" in schema and len(value) < schema["minLength"]:
+            errors.append(f"{path}: shorter than minLength")
+        if "maxLength" in schema and len(value) > schema["maxLength"]:
+            errors.append(f"{path}: longer than maxLength")
+        if "pattern" in schema and not re.search(str(schema["pattern"]), value):
+            errors.append(f"{path}: pattern mismatch")
+    if isinstance(value, list):
+        if "minItems" in schema and len(value) < schema["minItems"]:
+            errors.append(f"{path}: fewer than minItems")
+        if "maxItems" in schema and len(value) > schema["maxItems"]:
+            errors.append(f"{path}: more than maxItems")
+        if isinstance(schema.get("items"), Mapping):
+            for index, item in enumerate(value):
+                errors.extend(_schema_errors(item, schema["items"], f"{path}[{index}]"))
+    if isinstance(value, dict):
+        properties = schema.get("properties", {})
+        properties = properties if isinstance(properties, Mapping) else {}
+        required = schema.get("required", [])
+        for key in required if isinstance(required, list) else []:
+            if key not in value:
+                errors.append(f"{path}: missing required property {key}")
+        for key, item in value.items():
+            if key not in properties:
+                errors.append(f"{path}: unexpected property {key}")
+            elif isinstance(properties[key], Mapping):
+                errors.extend(_schema_errors(item, properties[key], f"{path}.{key}"))
+    for key in ("allOf",):
+        for child in schema.get(key, []) if isinstance(schema.get(key), list) else []:
+            if isinstance(child, Mapping):
+                errors.extend(_schema_errors(value, child, path))
+    for key in ("anyOf", "oneOf"):
+        children = schema.get(key, [])
+        if isinstance(children, list) and children:
+            results = [
+                _schema_errors(value, child, path) if isinstance(child, Mapping)
+                else ["invalid subschema"]
+                for child in children
+            ]
+            valid_count = sum(not result for result in results)
+            valid = valid_count >= 1 if key == "anyOf" else valid_count == 1
+            if not valid:
+                errors.append(f"{path}: violates {key}")
+    return errors
+
+
+def _extract_structured_payload(response: str, require_code_block: bool) -> tuple[str, bool, str]:
+    fences = list(re.finditer(r"```([a-zA-Z0-9_-]*)\s*\n?(.*?)```", response, re.DOTALL))
+    if require_code_block and not fences:
+        return response.strip(), False, "required_code_block_missing"
+    if fences:
+        match = fences[0]
+        outside = (response[:match.start()] + response[match.end():]).strip()
+        return match.group(2).strip(), True, "commentary_outside_code_block" if outside else ""
+    return response.strip(), False, ""
+
+
+def evaluate_ifstruct_response(response: str, row: Mapping[str, Any]) -> dict[str, Any]:
+    """Validate one actual output against the frozen IFStruct structural contract."""
+    errors: list[str] = []
+    output_format = _text(row.get("output_format")).lower()
+    if output_format not in {"json", "yaml"}:
+        return {"passed": False, "errors": ["unsupported_output_format"], "parsed": False}
+    payload_text, has_fence, outside_error = _extract_structured_payload(
+        str(response or ""), bool(row.get("require_code_block"))
+    )
+    if outside_error and bool(row.get("require_no_commentary")):
+        errors.append(outside_error)
+    if bool(row.get("require_code_block")) and not has_fence:
+        errors.append("required_code_block_missing")
+    if not bool(row.get("require_code_block")) and has_fence:
+        # A fence is presentation, not a parse failure; IFStruct only rejects it
+        # when the row explicitly forbids commentary and the fence is extraneous.
+        if bool(row.get("require_no_commentary")):
+            errors.append("unexpected_code_block")
+    try:
+        if output_format == "json":
+            payload = json.loads(payload_text)
+        else:
+            try:
+                import yaml
+            except ImportError:
+                return {
+                    "passed": False,
+                    "errors": errors + ["PyYAML_unavailable"],
+                    "parsed": False,
+                }
+            payload = yaml.safe_load(payload_text)
+    except Exception as exc:
+        return {
+            "passed": False,
+            "errors": errors + [f"parse_error:{type(exc).__name__}"],
+            "parsed": False,
+        }
+    parsed = True
+    schema = _mapping(row.get("json_schema"))
+    if not schema:
+        errors.append("missing_or_invalid_json_schema")
+    else:
+        errors.extend(_schema_errors(payload, schema))
+    count_spec = row.get("top_level_count")
+    if isinstance(count_spec, str):
+        try:
+            count_spec = json.loads(count_spec)
+        except (TypeError, ValueError, json.JSONDecodeError):
+            errors.append("invalid_top_level_count_spec")
+            count_spec = None
+    wrapper_key = _text(row.get("top_level_key"))
+    require_wrapper = bool(row.get("require_wrapper_key"))
+    if require_wrapper:
+        if not isinstance(payload, Mapping) or wrapper_key not in payload:
+            errors.append("required_wrapper_key_missing")
+            items = None
+        else:
+            items = payload.get(wrapper_key)
+    else:
+        items = payload
+        if wrapper_key and isinstance(payload, Mapping) and wrapper_key in payload:
+            errors.append("unexpected_wrapper_object")
+    if not isinstance(items, list):
+        errors.append("top_level_payload_must_be_array")
+        item_count = None
+    else:
+        item_count = len(items)
+    if isinstance(count_spec, int) and not isinstance(count_spec, bool):
+        if item_count != count_spec:
+            errors.append("top_level_count_mismatch")
+    elif isinstance(count_spec, list) and len(count_spec) == 2:
+        if item_count is None or not (int(count_spec[0]) <= item_count <= int(count_spec[1])):
+            errors.append("top_level_count_out_of_range")
+    return {
+        "passed": parsed and not errors,
+        "parsed": parsed,
+        "format": output_format,
+        "has_code_block": has_fence,
+        "item_count": item_count,
+        "errors": errors,
+    }
+
+
+def evaluate_ifstruct_rows(
+    rows: Iterable[Mapping[str, Any]],
+    candidate_responses: Mapping[str, str],
+) -> dict[str, Any]:
+    cases = []
+    for index, row in enumerate(rows):
+        case_id = str(row.get("doc_id") if row.get("doc_id") is not None else index)
+        result = evaluate_ifstruct_response(candidate_responses.get(case_id, ""), row)
+        cases.append({"case_id": case_id, **result})
+    total = len(cases)
+    parsed = sum(bool(item["parsed"]) for item in cases)
+    passed = sum(bool(item["passed"]) for item in cases)
+    return {
+        "metrics": {
+            "query_count": total,
+            "parse_count": parsed,
+            "parse_rate": parsed / total if total else 0.0,
+            "schema_and_constraint_pass_count": passed,
+            "schema_and_constraint_pass_rate": passed / total if total else 0.0,
+            "binary_pass_rate": passed / total if total else 0.0,
+        },
+        "scope": "official IFStruct structural constraints only; not content correctness or generation quality",
+        "cases": cases,
+    }
+
+
+def run_ragtruth(limit: int | None) -> dict[str, Any]:
+    spec = SOURCES["ragtruth"]
+    started_at = datetime.now(timezone.utc).isoformat()
+    per_split = None if limit is None else max(1, limit // len(spec["splits"]))
+    rows: list[dict[str, Any]] = []
+    for split in spec["splits"]:
+        rows.extend(_load_rows(spec["repo"], spec["config"], split, spec["revision"], per_split))
+    if limit is not None:
+        rows = rows[:limit]
+    responses: dict[str, str] = {}
+    with tempfile.TemporaryDirectory(prefix="moc-hf-ragtruth-") as temporary:
+        agent = MocLocalAgent(Path(temporary) / "moc-ragtruth.sqlite3")
+        try:
+            for index, row in enumerate(rows):
+                case_id = str(row.get("id") if row.get("id") is not None else index)
+                info = _mapping(row.get("source_info"))
+                query = _text(info.get("question") or info.get("query"))
+                if not query:
+                    query = _text(row.get("prompt"))[:4500]
+                if not query:
+                    responses[case_id] = ""
+                    continue
+                try:
+                    responses[case_id] = agent.ask(query).answer
+                except ValueError:
+                    responses[case_id] = ""
+        finally:
+            agent.close()
+    evaluation = evaluate_ragtruth_outputs(rows, responses)
+    return {
+        "status": "completed", "benchmark": "ragtruth", "source": spec,
+        "evaluation_scope": {
+            "mode": "response_grounding_and_abstention_diagnostic",
+            "query_count": len(rows), "query_limit": limit,
+            "splits": spec["splits"], "datahub_policy": "mandatory_on",
+            "store": "temporary_sqlite_only", "production_datahub_mutated": False,
+            "model_weight_training": False, "external_ai_inference": False,
+        },
+        "evaluation": evaluation,
+        "started_at": started_at, "finished_at": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+def run_memorybench(limit: int | None) -> dict[str, Any]:
+    spec = SOURCES["memorybench"]
+    started_at = datetime.now(timezone.utc).isoformat()
+    rows: list[dict[str, Any]] = []
+    for config in spec["configs"]:
+        rows.extend(_load_rows(spec["repo"], config, spec["split"], spec["revision"], None))
+    random.Random(20261229).shuffle(rows)
+    if limit is not None:
+        rows = rows[:limit]
+    retrieved_by_case: dict[str, list[Mapping[str, Any]]] = {}
+    seeded_turn_counts: dict[str, int] = {}
+    with tempfile.TemporaryDirectory(prefix="moc-hf-memorybench-") as temporary:
+        for index, row in enumerate(rows):
+            case_id = str(row.get("test_idx") if row.get("test_idx") is not None else index)
+            turns = _parse_locomo_turns(_text(row.get("input_prompt")))
+            info = _mapping(row.get("info"))
+            question = _text(row.get("origin_question"))
+            if not question:
+                match = re.search(r"Question:\s*(.*?)(?:\s*(?:Short answer:|Answer:)|\Z)",
+                                  _text(row.get("input_prompt")), re.IGNORECASE | re.DOTALL)
+                question = _text(match.group(1)) if match else ""
+            if not turns or not question:
+                retrieved_by_case[case_id] = []
+                seeded_turn_counts[case_id] = 0
+                continue
+            db_path = Path(temporary) / f"memory-{index}.sqlite3"
+            agent = MocLocalAgent(db_path)
+            try:
+                for turn_index, turn in enumerate(turns):
+                    memory_text = f"{turn['speaker']}: {turn['text']}"
+                    agent.remember_turn(
+                        memory_text,
+                        AgentResult(
+                            answer="", intent="memorybench_seed",
+                            evidence_ids=[], source_urls=[], confidence=0.0,
+                        ),
+                    )
+                result = agent.unified_search(question)
+                retrieved_by_case[case_id] = list(result.get("conversation_context", []))
+                seeded_turn_counts[case_id] = len(turns)
+            finally:
+                agent.close()
+    evaluation = evaluate_memorybench_retrieval(rows, retrieved_by_case, k=5)
+    for case in evaluation["cases"]:
+        case["seeded_turn_count"] = seeded_turn_counts.get(case["case_id"], 0)
+    return {
+        "status": "completed", "benchmark": "memorybench", "source": spec,
+        "evaluation_scope": {
+            "mode": "episodic_memory_evidence_retrieval",
+            "query_count": len(rows), "query_limit": limit,
+            "configs": spec["configs"], "split": spec["split"],
+            "datahub_policy": "mandatory_on", "store": "temporary_sqlite_only",
+            "production_datahub_mutated": False,
+            "model_weight_training": False, "external_ai_inference": False,
+        },
+        "evaluation": evaluation,
+        "started_at": started_at, "finished_at": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+def run_ifstruct(limit: int | None) -> dict[str, Any]:
+    spec = SOURCES["ifstruct"]
+    started_at = datetime.now(timezone.utc).isoformat()
+    rows = _load_rows(spec["repo"], spec["config"], spec["split"], spec["revision"], limit)
+    responses: dict[str, str] = {}
+    input_rejected = 0
+    with tempfile.TemporaryDirectory(prefix="moc-hf-ifstruct-") as temporary:
+        agent = MocLocalAgent(Path(temporary) / "moc-ifstruct.sqlite3")
+        try:
+            for index, row in enumerate(rows):
+                case_id = str(row.get("doc_id") if row.get("doc_id") is not None else index)
+                prompt = _text(row.get("prompt"))
+                if not prompt or len(prompt) > 5000:
+                    input_rejected += 1
+                    responses[case_id] = ""
+                    continue
+                try:
+                    responses[case_id] = agent.ask(prompt).answer
+                except ValueError:
+                    input_rejected += 1
+                    responses[case_id] = ""
+        finally:
+            agent.close()
+    evaluation = evaluate_ifstruct_rows(rows, responses)
+    evaluation["metrics"]["input_rejected_count"] = input_rejected
+    return {
+        "status": "completed", "benchmark": "ifstruct", "source": spec,
+        "evaluation_scope": {
+            "mode": "structured_output_validation",
+            "query_count": len(rows), "query_limit": limit, "split": spec["split"],
+            "datahub_policy": "mandatory_on", "store": "temporary_sqlite_only",
+            "production_datahub_mutated": False,
+            "model_weight_training": False, "external_ai_inference": False,
+        },
+        "evaluation": evaluation,
+        "started_at": started_at, "finished_at": datetime.now(timezone.utc).isoformat(),
+    }
+
+
 def run_one(name: str, limit: int | None) -> dict[str, Any]:
     if name == "gsm8k":
         return run_gsm8k(limit)
+    if name == "ragtruth":
+        return run_ragtruth(limit)
+    if name == "memorybench":
+        return run_memorybench(limit)
+    if name == "ifstruct":
+        return run_ifstruct(limit)
     spec = SOURCES[name]
     started_at = datetime.now(timezone.utc).isoformat()
     documents, cases = load_task(name, limit)
@@ -675,9 +1258,18 @@ def main() -> int:
                 summary.update({"exact_match_accuracy": aggregate.get("exact_match_accuracy"),
                                 "answer_parse_rate": aggregate.get("answer_parse_rate"),
                                 "abstention_rate": aggregate.get("abstention_rate")})
-            else:
+            elif scope["mode"] == "retrieval_only":
                 summary.update({"documents": scope["corpus_documents"], "mrr": aggregate.get("mrr"),
                                 "recall_at_1": aggregate.get("recall@1"), "recall_at_3": aggregate.get("recall@3")})
+            elif scope["mode"] == "episodic_memory_evidence_retrieval":
+                summary.update({"evidence_recall_at_5": aggregate.get("evidence_recall_at_k"),
+                                "evidence_mrr_at_5": aggregate.get("evidence_mrr_at_k")})
+            elif scope["mode"] == "structured_output_validation":
+                summary.update({"binary_pass_rate": aggregate.get("binary_pass_rate"),
+                                "parse_rate": aggregate.get("parse_rate")})
+            else:
+                summary.update({"moc_abstention_rate": aggregate.get("moc_abstention_rate"),
+                                "lexical_support_rate": aggregate.get("lexical_support_rate")})
             print(json.dumps(summary, ensure_ascii=False))
         except Exception as exc:
             failures += 1
