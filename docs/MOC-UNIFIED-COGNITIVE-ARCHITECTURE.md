@@ -18,6 +18,32 @@ Mộc has one product identity and one set of evidence, safety and authority rul
 
 These are execution adapters for one logical Mộc identity, not separate personas or collaborating AI agents. They are not yet one process and do not share one executable ranking implementation. The cross-runtime contracts preserve request/evidence identity, but ranking parity must not be claimed unless separately measured.
 
+## 1A. Mộc-only control plane contract
+
+The only production answer authorities are the Mộc dispatch boundaries. UI, HTTP and CLI are transports; capability, retrieval, graph, memory, curriculum, computation and validation modules are subordinate services. None may independently create a competing agent, persona, answer router or fallback answer authority.
+
+Canonical request lifecycle:
+
+- Browser/PWA: `ask-dao.js → MocAI.processQuery() → MocAI.dispatch() → input understanding → Mộc-owned capability or Native RAG/DataHub → evidence/output gates → UI renderer`.
+- Python local: `HTTP /v1/ask or CLI --once → MocLocalAgent.ask() → CognitiveOrchestrator + bounded domain/retrieval adapters → evidence/output gates → AgentResult`.
+- The Python `CognitiveOrchestrator` is the only dispatcher for Python cognitive stages. `MocLocalAgent.ask()` is the request boundary and owns the security, lane-selection and persistence lifecycle. The JavaScript `MocAI.dispatch()` is the only browser answer dispatcher; `processQuery()` is its UI adapter.
+
+This is one **logical Mộc authority**, not yet one executable process: the browser and Python adapters still execute separately and do not share one ranking implementation. Do not describe them as a single binary/runtime or claim ranking parity. The next consolidation boundary is the shared request/evidence contract; replacing one adapter with the other requires measured parity for intent, evidence IDs, lane isolation, abstention, rights handling, output validation, cancellation and latency. Until those gates pass, preserve both adapters while keeping decision authority exclusively inside Mộc.
+
+Control rules:
+
+1. Every user-facing answer must enter through one of the two canonical Mộc request boundaries above. Legacy aliases may forward only; they may not classify, retrieve, rank or compose answers independently.
+2. DataHub and retrieval engines return candidates and source metadata. They do not decide final intent, evidence truth, answer scope or whether a request may be answered.
+3. Store v1.2 remains the literary ranking authority; its formula is immutable during control-plane consolidation. DataHub remains mandatory ON in the Python production retrieval path.
+4. Literary, educational, internal-repository, graph and conversation lanes remain isolated. Internal code/docs and chat may inform engineering/context tasks, never literary claims.
+5. Graphs provide provenance-bearing context only. Unverified edges cannot become evidence or grant execution authority.
+6. Domain solvers return bounded deterministic results to Mộc. Unsupported input abstains; no external LLM, hosted inference or model-weight fallback is allowed in the canonical route.
+7. Tests, benchmarks, audits and deployment jobs are maintenance workflows, not answer dispatchers; benchmark stores must remain isolated from production Store.
+8. OM-0/native-model experiments are not part of the canonical production control plane.
+
+A regression contract test in `tests/test_moc_control_plane_contract.py` guards the browser and Python entry paths against accidental parallel dispatchers. Passing it proves route wiring only; it does not prove that the two execution adapters have been merged into one process or that their outputs are semantically equivalent.
+
+
 ## 2. Canonical Python cognitive dispatch
 
 `CognitiveOrchestrator` composes the existing engines through one dispatch boundary:
