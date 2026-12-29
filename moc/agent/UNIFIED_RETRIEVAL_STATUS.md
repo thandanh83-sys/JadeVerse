@@ -13,6 +13,16 @@ Target branch: `main`
 - Active inventory: 8 supported / 3 requiring dedicated evaluators / 0 not applicable. RAGTruth, MemoryBench and IFStruct remain explicitly unscored until their own evaluators exist.
 - Live dataset execution and CI reports are pending; adding a pinned adapter does not constitute a benchmark pass.
 
+## Dedicated evaluator implementation — 2026-12-29
+
+Three previously deferred task families now have separate deterministic evaluators and pinned public test sources:
+
+- **RAGTruth:** `flowaicom/RAGTruth_test` revision `325973ebb4778f85557635e865811c1f2d6ba837`, test splits `qa`, `summarization`, `data2txt`. The runner calls Mộc's actual answer path on the out-of-domain query and measures abstention plus a lexical-overlap support proxy. Official binary labels for the dataset's reference responses are reported separately. The public mirror does not expose annotated character spans; no semantic-entailment or span-F1 claim is made.
+- **MemoryBench:** `THUIR/MemoryBench` revision `3acd60a4bd35b43b408f0e6db4c5f1e88df5e96d`, LOCOMO-0 through LOCOMO-9 test configs. Each case seeds dialogue turns through `remember_turn()` in its own temporary SQLite database, then uses `unified_search()` to measure annotated evidence-turn Recall@5 and MRR. This tests the current episodic retrieval lane, not the full continual-feedback or answer-generation suite.
+- **IFStruct:** `LiquidAI/ifstruct-v1.0` revision `2e342ca5f2673fb1287411fdbadcdfde82b35682`, default/test. The runner calls Mộc's actual answer path and checks JSON/YAML parsing, JSON Schema types/enums/required fields/numeric and array bounds, exact top-level wrapper/count, code fences and commentary constraints. It measures structural compliance only.
+
+All three use the ordinary Local Agent constructor with DataHub mandatory ON. Their data and memory are isolated in disposable SQLite stores; no benchmark dialogue enters production memory or literary evidence. The YAML parser is installed in CI with PyYAML. No model weights or external AI inference are used.
+
 ## Current verified policy and benchmark classification
 
 ### DataHub policy — mandatory ON
@@ -35,11 +45,11 @@ Target branch: `main`
 | NFCorpus | Biomedical / nutrition evidence retrieval | Supported | Official BEIR test qrels; not medical advice evaluation |
 | FiQA | Financial question-to-article retrieval | Supported | Official BEIR test qrels; not financial advice evaluation |
 | GSM8K | Deterministic computation | Supported | Exact-match, parse rate and abstention using existing dispatcher; not full natural-language reasoning |
-| RAGTruth | Response hallucination / grounding | Requires dedicated evaluator | Run actual Mộc response composition and compare annotated response spans; never score as retrieval |
-| MemoryBench | Episodic / temporal personal memory | Requires dedicated evaluator | Isolated multi-session memory, temporal updates, consent and privacy; never import dialogue as literary evidence |
-| IFStruct | Structured-output instruction following | Requires dedicated evaluator | Validate actual Mộc output against JSON/YAML schema and presentation constraints; no fabricated generation |
+| RAGTruth | Response grounding / abstention | Supported | Actual Mộc answer path, reference response-level labels and lexical-support proxy; not semantic span F1 |
+| MemoryBench | Episodic conversation memory | Supported | LOCOMO test-slice evidence-turn Recall@5 and MRR through remember_turn + unified_search |
+| IFStruct | Structured-output instruction following | Supported | Actual Mộc output validated against JSON Schema, JSON/YAML and presentation constraints |
 
-**Classification: 8 supported / 3 require dedicated evaluators / 0 not applicable.** A supported evaluator means the adapter exists; it does not mean the runtime has passed the benchmark or reached an acceptance threshold.
+**Classification: 11 supported evaluator adapters / 0 deferred / 0 not applicable.** Evaluator coverage does not imply benchmark quality or acceptance; see the explicit scope limits below.
 
 ### Latest completed Hugging Face retrieval diagnostic
 
