@@ -1648,8 +1648,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 5350,
-      "sha256": "89d93814f4386a600a1d9a3f0df8408f0d9cb952d20d437df55a95ae7599db32"
+      "bytes": 7078,
+      "sha256": "23d76758dbaec3b692dc23d9d5cf2c4aee3b7a2c9117187914a6472f9529a132"
     },
     {
       "id": "file:./benchmarks/huggingface/manifest.json",
@@ -8803,8 +8803,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 132214,
-      "sha256": "2aa7fc2be88883e61145cf54d2c607cca46bba1b8a5d7e7112581b8979403903"
+      "bytes": 137202,
+      "sha256": "cc30d9f53daa079b03245e9e2ca02519ba522f315c998cf1dc34c207d0e109e2"
     },
     {
       "id": "file:./moc/CONTINUOUS_COLLABORATION_PROTOCOL.md",
