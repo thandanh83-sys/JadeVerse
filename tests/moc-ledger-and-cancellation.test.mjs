@@ -179,32 +179,49 @@ test('MocAI preserves RAG abstention and never replaces it with catalog metadata
     const originalSave = MemoryEngine.saveTurn;
     const forbiddenCalls = [];
     const statuses = ['moc-rag-empty', 'moc-rag-error', 'moc-rag-degraded'];
+    let ragCompleted = false;
 
     DataHub.resolveIdFromQuery = async (...args) => {
-        forbiddenCalls.push(['resolveIdFromQuery', ...args]);
-        return { id: 'work-a', group: 'tinh-hoa' };
+        if (ragCompleted) {
+            forbiddenCalls.push(['resolveIdFromQuery', ...args]);
+            return { id: 'work-a', group: 'tinh-hoa' };
+        }
+        return originalResolve.apply(DataHub, args);
     };
-    DataHub.getMetadata = async (...args) => {
-        forbiddenCalls.push(['getMetadata', ...args]);
-        return { id: 'work-a', group: 'tinh-hoa', data: { id: 'work-a', title: 'Truyện Kiều' } };
+    DataHub.getMetadata = (...args) => {
+        if (ragCompleted) {
+            forbiddenCalls.push(['getMetadata', ...args]);
+            return { id: 'work-a', group: 'tinh-hoa', data: { id: 'work-a', title: 'Truyện Kiều' } };
+        }
+        return originalMetadata.apply(DataHub, args);
     };
-    DataHub.getDetail = async (...args) => {
-        forbiddenCalls.push(['getDetail', ...args]);
-        return { content: 'Nội dung chi tiết' };
+    DataHub.getDetail = (...args) => {
+        if (ragCompleted) {
+            forbiddenCalls.push(['getDetail', ...args]);
+            return { content: 'Nội dung chi tiết' };
+        }
+        return originalDetail.apply(DataHub, args);
     };
-    MemoryEngine.saveTurn = () => {
-        forbiddenCalls.push(['saveTurn']);
-        return true;
+    MemoryEngine.saveTurn = (...args) => {
+        if (ragCompleted) {
+            forbiddenCalls.push(['saveTurn']);
+            return true;
+        }
+        return originalSave.apply(MemoryEngine, args);
     };
 
     try {
         for (const source of statuses) {
-            RagEngine.prototype.ask = async () => ({
-                answer: 'Không đủ bằng chứng để xác minh Truyện Kiều.',
-                source,
-                meta: [],
-                ...(source === 'moc-rag-degraded' ? { datahubStatus: 'degraded' } : {})
-            });
+            ragCompleted = false;
+            RagEngine.prototype.ask = async () => {
+                ragCompleted = true;
+                return {
+                    answer: 'Không đủ bằng chứng để xác minh Truyện Kiều.',
+                    source,
+                    meta: [],
+                    ...(source === 'moc-rag-degraded' ? { datahubStatus: 'degraded' } : {})
+                };
+            };
             const result = await MocAI.dispatch('Nguồn nào xác nhận Truyện Kiều?');
             assert.equal(result.source, source, source);
         }
