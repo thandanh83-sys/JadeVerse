@@ -22,9 +22,8 @@ class HuggingFaceBenchmarkAdapterTests(unittest.TestCase):
         self.assertEqual(by_name["scifact"]["status"], "supported")
         self.assertEqual(by_name["nfcorpus"]["evaluator"], "qrels_document_retrieval")
         self.assertEqual(by_name["fiqa"]["evaluator"], "qrels_document_retrieval")
-        self.assertEqual(by_name["GSM8K"]["status"], "supported")
-        self.assertEqual(by_name["GSM8K"]["evaluator"], "deterministic_computation_exact_match")
-        self.assertEqual(by_name["GSM8K"]["evaluator"], "deterministic_computation_exact_match")
+        self.assertEqual(by_name["gsm8k"]["status"], "supported")
+        self.assertEqual(by_name["gsm8k"]["evaluator"], "deterministic_computation_exact_match")
         self.assertEqual(by_name["IFStruct"]["evaluator"], "schema_and_constraint_validation")
         self.assertEqual(
             sum(row["status"] == "supported" for row in rows), 8
