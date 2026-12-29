@@ -1648,8 +1648,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 5180,
-      "sha256": "7614fcbfb03eaaf5ff4f4d7da15929bd5a5cbd7209a8785ceaf5feb0944f6773"
+      "bytes": 5350,
+      "sha256": "89d93814f4386a600a1d9a3f0df8408f0d9cb952d20d437df55a95ae7599db32"
     },
     {
       "id": "file:./benchmarks/huggingface/manifest.json",
