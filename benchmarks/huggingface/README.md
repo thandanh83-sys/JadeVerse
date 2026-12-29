@@ -33,9 +33,9 @@ Source repository IDs, commit revisions, split names and license identifiers are
 
 ## Dedicated evaluator contracts
 
-- **RAGTruth:** the public test mirror supplies binary response-level reference labels, not character-span annotations. Mộc's answer path is executed on the benchmark prompts; the evaluator reports Mộc's abstention and a deterministic lexical-overlap support proxy. It does not claim semantic entailment or span-level hallucination F1.
-- **MemoryBench:** the adapter runs the LOCOMO test configurations in isolated SQLite databases. It seeds conversation utterances through Mộc's own `remember_turn()` API and measures annotated evidence-turn Recall@5 and MRR from `unified_search()`. This is a memory-retrieval slice, not the full answer-quality or continual-feedback suite.
-- **IFStruct:** the adapter runs the actual deterministic Mộc answer path on each prompt and validates the returned output against the official JSON Schema and presentation constraints. It measures structural compliance only; it does not imply general-purpose generation capability.
+- **RAGTruth:** the public test mirror supplies binary response-level reference labels, not character-span annotations. Its documented convention is score 0 = hallucinated / not faithful and score 1 = faithful. These labels describe the original benchmark responses, not Mộc's newly generated outputs. Mộc is run on the supplied prompts as an out-of-domain abstention diagnostic; lexical overlap is a transparent heuristic proxy only when Mộc emits claims. No semantic entailment, Mộc hallucination rate or span-level F1 is claimed.
+- **MemoryBench:** the adapter runs the LOCOMO test configurations in isolated SQLite databases. It seeds conversation utterances through Mộc's `remember_turn()` API and measures exact normalized annotated evidence-turn Recall@5, Precision@5, query hit rate and query-level MRR from `unified_search()`. Each retrieved turn can satisfy at most one gold evidence item; MRR and hit rate use only queries with gold evidence. This is a memory-retrieval slice, not the full answer-quality, temporal-update or continual-feedback suite.
+- **IFStruct:** the adapter runs the actual deterministic Mộc answer path on each prompt and validates the returned output against the official schema and presentation constraints. The local validator implements an explicit subset of JSON Schema; unsupported validation keywords and `$ref` are reported as errors rather than silently accepted. It measures structural compliance only, not content correctness or general-purpose generation capability.
 
 ## Full benchmark classification
 
@@ -52,7 +52,7 @@ The suite is classified by the capability each dataset actually measures. `--ben
 | FiQA | Financial question-to-article retrieval | Supported | Official BEIR test qrels |
 | GSM8K | Deterministic arithmetic computation | Supported | Exact numeric match, parse rate and abstention |
 | RAGTruth | Hallucination / grounded response | Supported | Reference-label distribution, Mộc abstention and lexical support proxy; not semantic span F1 |
-| MemoryBench | Episodic conversation memory | Supported | LOCOMO evidence-turn Recall@5 and MRR |
+| MemoryBench | Episodic conversation memory | Supported | LOCOMO evidence-turn Recall@5, Precision@5, query hit rate and MRR |
 | IFStruct | Instruction and structured output | Supported | Actual-output JSON/YAML schema and presentation validation |
 
 The statuses are not quality scores. A benchmark is only run when its labels and evaluator match the capability under test. Retrieval metrics cannot stand in for hallucination, memory, arithmetic or schema-compliance evaluation.
@@ -62,7 +62,7 @@ The statuses are not quality scores. A benchmark is only run when its labels and
 - Benchmark data is never copied to JadeVerse's production `data/` folder or persistent Mộc memory.
 - A fresh temporary SQLite database is created for each dataset and discarded after the run.
 - DataHub stays enabled; Store v1.2 and ranking weights are not changed.
-- The run keeps task-specific metrics separate. RAGTruth lexical overlap is not semantic entailment; the MemoryBench adapter measures LOCOMO evidence retrieval rather than full continual learning; IFStruct measures structure, not content correctness or general generation.
+- The run keeps task-specific metrics separate. RAGTruth's official labels describe original reference responses and are not scores for Mộc; its lexical overlap is not semantic entailment. MemoryBench measures LOCOMO evidence retrieval rather than full continual learning. IFStruct's local validator supports a documented subset of JSON Schema, not the entire specification.
 - The capped CI sample is diagnostic only. It is not the independent human-reviewed 1,000-case acceptance benchmark and cannot close that gate.
 - Upstream data attribution and license terms remain applicable. The workflow does not publish or upload raw benchmark samples as GitHub artifacts; it uploads aggregate evaluation JSON only.
 
