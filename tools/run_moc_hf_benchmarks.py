@@ -34,7 +34,7 @@ if str(ROOT) not in sys.path:
 from fractions import Fraction
 
 from moc.agent.evaluation import evaluate_retrieval
-from moc.agent.local_agent import AgentResult, MocLocalAgent
+from moc.agent.local_agent import AgentResult, MocLocalAgent, normalize
 from moc.agent.reasoning_dispatch import dispatch_computation
 
 SUITE_VERSION = "moc.huggingface-retrieval.v1"
