@@ -905,6 +905,8 @@ def _extract_structured_payload(response: str, require_code_block: bool) -> tupl
     if fences:
         match = fences[0]
         outside = (response[:match.start()] + response[match.end():]).strip()
+        if len(fences) > 1:
+            return match.group(2).strip(), True, "multiple_code_blocks"
         return match.group(2).strip(), True, "commentary_outside_code_block" if outside else ""
     return response.strip(), False, ""
 
@@ -923,10 +925,7 @@ def evaluate_ifstruct_response(response: str, row: Mapping[str, Any]) -> dict[st
     if bool(row.get("require_code_block")) and not has_fence:
         errors.append("required_code_block_missing")
     if not bool(row.get("require_code_block")) and has_fence:
-        # A fence is presentation, not a parse failure; IFStruct only rejects it
-        # when the row explicitly forbids commentary and the fence is extraneous.
-        if bool(row.get("require_no_commentary")):
-            errors.append("unexpected_code_block")
+        errors.append("unexpected_code_block")
     try:
         if output_format == "json":
             payload = json.loads(payload_text)
