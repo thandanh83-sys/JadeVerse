@@ -843,6 +843,13 @@ def _schema_errors(value: Any, schema: Mapping[str, Any], path: str = "$") -> li
     errors: list[str] = []
     if "$ref" in schema:
         return [f"{path}: $ref is not supported by the deterministic IFStruct validator"]
+    unsupported_keywords = {
+        "contains", "minContains", "maxContains", "dependentRequired",
+        "dependentSchemas", "if", "then", "else", "propertyNames",
+        "unevaluatedProperties", "unevaluatedItems", "prefixItems",
+    }
+    for keyword in sorted(unsupported_keywords.intersection(schema)):
+        errors.append(f"{path}: unsupported JSON Schema keyword {keyword}")
     expected_type = schema.get("type")
     allowed_types = expected_type if isinstance(expected_type, list) else [expected_type]
     if expected_type:
