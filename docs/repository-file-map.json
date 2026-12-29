@@ -1298,8 +1298,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 27303,
-      "sha256": "b0c7c838433a499fcedfcec6bd2613d33b54f1d9c93b2003502a2171c469ac7a"
+      "bytes": 27714,
+      "sha256": "016a7a41acf2f13e96f02fda8bfbb9e21941300a4b696fb377feb4f5fc6240ee"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -1648,8 +1648,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 7078,
-      "sha256": "23d76758dbaec3b692dc23d9d5cf2c4aee3b7a2c9117187914a6472f9529a132"
+      "bytes": 7349,
+      "sha256": "c94203b106a53694c459d074a54e4b073fa948c9b313e271a5cb67a681b7b950"
     },
     {
       "id": "file:./benchmarks/huggingface/manifest.json",
@@ -1662,8 +1662,8 @@
         "runtime": "configuration"
       },
       "format": "json",
-      "bytes": 9956,
-      "sha256": "ae96ac2ac140dc3245d73a2e492020d1a967fac45cbfad5cf54ea697aff369d6"
+      "bytes": 10328,
+      "sha256": "cffaddc0af14a20574cd6d9438123ca4b0ae9c1cdc1932698a95f4cfe3ddc8fb"
     },
     {
       "id": "file:./css/base.css",
@@ -11575,8 +11575,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 6136,
-      "sha256": "9f14e17c16161215e27031844bee6e9694f79981eb95de22a8e87b82a6612732"
+      "bytes": 7511,
+      "sha256": "f2447ef5810593d1b3a58703f0742331cffe9c0f3aeb531f8acc9cb02df5c953"
     },
     {
       "id": "file:./tests/test_moc_human_cognition.py",
@@ -12177,8 +12177,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 24509,
-      "sha256": "bb76738034072700277fd447e7927eae2cf9d76146cb561ed0faeb4b8ed64ca3"
+      "bytes": 29518,
+      "sha256": "0d37f159840f2f26b2a1ce6e18a1331ed80cb761022d70714819fe8e5c18c339"
     },
     {
       "id": "file:./tools/split_authors.py",
