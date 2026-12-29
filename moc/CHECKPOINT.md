@@ -1,3 +1,34 @@
+# CHECKPOINT ADDENDUM — RETIRE MMLU-PRO / ADD BEIR NFCORPUS + FIQA (2026-12-29)
+
+**Repository:** `thandanh83-sys/JadeVerse`  
+**Branch:** `main`
+
+## Direct-main changes
+
+- Retired MMLU-Pro from the active benchmark suite because its closed-book model-knowledge target is incompatible with Mộc's model-free, evidence-first retrieval scope. Removed its active classification and private mirror entry.
+- Added BEIR NFCorpus and FiQA with immutable source revisions and separately pinned official test-qrels revisions:
+  - NFCorpus: `BeIR/nfcorpus` at `b5026a0e96e8a7ac4f95f482a596389289d46269`; qrels at `a451b3b26d3ae1358f259c1a3a4dd61fcea35a65`.
+  - FiQA: `BeIR/fiqa` at `979c07a7cb5ccc6ca009792241fa1250b98055dd`; qrels at `252958f2d646e22cab6d0c72dd3f0d5de6d0655a`.
+- Both datasets use corpus/query split configs plus official `default/test` qrels. NFCorpus extends biomedical/nutrition evidence retrieval; FiQA extends financial question-to-document retrieval.
+- Reused the existing BEIR qrels builder, Local Agent `unified_search()`, evaluator and frozen Store v1.2 scoring. No second ranker or scoring formula was introduced.
+- DataHub remains mandatory ON; each corpus is isolated in temporary SQLite. No production DataHub or literary-data writes, model-weight training or external AI inference.
+- Added offline tests for positive qrels, zero-score exclusion, string/numeric ID normalization and dataset-specific query groups.
+- Updated the Mộc Local Agent workflow inventory assertions to require 8 supported adapters, 3 dedicated-evaluator tasks and 11 total inventory rows.
+
+## Active suite
+
+**8 supported / 3 require dedicated evaluators / 0 not applicable.**
+
+Supported: ViFactCheck, FastViLR, RAGBench/HotpotQA, HotpotQA, SciFact, NFCorpus, FiQA and GSM8K.
+
+Requires dedicated evaluators: RAGTruth, MemoryBench and IFStruct. These remain unscored; no retrieval metrics are substituted for response-span grounding, episodic memory or schema compliance.
+
+## Verification boundary
+
+The source revisions, schemas and qrels splits were inspected. Offline adapter tests and live CI still need to complete on this change. Do not claim the new datasets have passed retrieval until the Actions report is successful and its aggregate metrics are inspected. The previous benchmark scores remain historical and are not transferred to NFCorpus or FiQA.
+
+---
+
 # CHECKPOINT ADDENDUM — DATAHUB POLICY + BENCHMARK CLASSIFICATION RECONCILIATION (2026-12-29)
 
 **Repository:** `thandanh83-sys/JadeVerse`  
