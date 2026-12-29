@@ -148,5 +148,77 @@
     "external_ai_inference": false,
     "ranking_formula_changes": false,
     "acceptance": "Capped CI sample is diagnostic only; the separately reviewed 1,000-case acceptance benchmark remains governed by moc/agent/REVIEW_PROTOCOL.md."
+  },
+  "benchmark_classification": {
+    "vifactcheck": {
+      "category": "retrieval",
+      "status": "supported",
+      "evaluator": "document_retrieval",
+      "score": "MRR/Recall@K/nDCG",
+      "why": "Retrieve the source article for a Vietnamese claim; this is not claim-veracity classification."
+    },
+    "fastvilr": {
+      "category": "retrieval",
+      "status": "supported",
+      "evaluator": "qrels_document_retrieval",
+      "score": "MRR/Recall@K/nDCG",
+      "why": "Corpus/query/qrels provide explicit relevance labels."
+    },
+    "ragbench_hotpotqa": {
+      "category": "grounded_retrieval",
+      "status": "supported",
+      "evaluator": "annotated_supporting_document_retrieval",
+      "score": "MRR/Recall@K/nDCG",
+      "why": "Supporting-sentence keys identify relevant documents; current adapter measures retrieval only."
+    },
+    "hotpotqa": {
+      "category": "multi_hop_retrieval",
+      "status": "supported",
+      "evaluator": "supporting_document_retrieval",
+      "score": "MRR/Recall@K/nDCG",
+      "why": "Validation split exposes supporting facts; public test does not expose equivalent gold labels."
+    },
+    "ragtruth": {
+      "category": "hallucination_and_grounding",
+      "status": "requires_adapter",
+      "evaluator": "response_span_hallucination",
+      "score": "span_precision/recall/F1 plus abstention calibration",
+      "why": "Requires running Mộc's answer composer against contexts and comparing generated response spans with annotations; retrieval scores are invalid."
+    },
+    "memorybench": {
+      "category": "personal_memory",
+      "status": "requires_adapter",
+      "evaluator": "episodic_temporal_memory",
+      "score": "fact_recall/temporal_accuracy/update_and_forget_accuracy",
+      "why": "Requires isolated multi-session memory scenarios and explicit user-consent/privacy checks; dialogue is never literary evidence."
+    },
+    "scifact": {
+      "category": "scientific_evidence_retrieval",
+      "status": "blocked_missing_verified_qrels",
+      "evaluator": "qrels_document_retrieval",
+      "score": "MRR/Recall@K/nDCG",
+      "why": "A verified query-to-document qrels artifact for the pinned split is not currently available in the checked mirror."
+    },
+    "gsm8k": {
+      "category": "deterministic_reasoning",
+      "status": "requires_adapter",
+      "evaluator": "exact_arithmetic_reasoning",
+      "score": "exact_match/answer_parse_rate/abstention",
+      "why": "Must test Mộc's own deterministic arithmetic route; do not treat it as an LLM generation benchmark."
+    },
+    "mmlu_pro": {
+      "category": "closed_book_knowledge",
+      "status": "not_applicable",
+      "evaluator": "none_for_model_free_runtime",
+      "score": "not_scored",
+      "why": "Measures broad closed-book model knowledge; Mộc is model-free and must retrieve evidence or abstain."
+    },
+    "ifstruct": {
+      "category": "instruction_and_structured_output",
+      "status": "requires_adapter",
+      "evaluator": "schema_and_constraint_validation",
+      "score": "schema_validity/constraint_satisfaction",
+      "why": "Can test deterministic response formatting, but not with the retrieval evaluator."
+    }
   }
 }
