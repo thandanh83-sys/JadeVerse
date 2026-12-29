@@ -171,6 +171,53 @@ test('MocAI.dispatch does not persist moc-rag-error results into MemoryEngine', 
     }
 });
 
+test('MocAI preserves RAG abstention and never replaces it with catalog metadata', async () => {
+    const originalAsk = RagEngine.prototype.ask;
+    const originalResolve = DataHub.resolveIdFromQuery;
+    const originalMetadata = DataHub.getMetadata;
+    const originalDetail = DataHub.getDetail;
+    const originalSave = MemoryEngine.saveTurn;
+    const forbiddenCalls = [];
+    const statuses = ['moc-rag-empty', 'moc-rag-error', 'moc-rag-degraded'];
+
+    DataHub.resolveIdFromQuery = async (...args) => {
+        forbiddenCalls.push(['resolveIdFromQuery', ...args]);
+        return { id: 'work-a', group: 'tinh-hoa' };
+    };
+    DataHub.getMetadata = async (...args) => {
+        forbiddenCalls.push(['getMetadata', ...args]);
+        return { id: 'work-a', group: 'tinh-hoa', data: { id: 'work-a', title: 'Truyện Kiều' } };
+    };
+    DataHub.getDetail = async (...args) => {
+        forbiddenCalls.push(['getDetail', ...args]);
+        return { content: 'Nội dung chi tiết' };
+    };
+    MemoryEngine.saveTurn = () => {
+        forbiddenCalls.push(['saveTurn']);
+        return true;
+    };
+
+    try {
+        for (const source of statuses) {
+            RagEngine.prototype.ask = async () => ({
+                answer: 'Không đủ bằng chứng để kết luận.',
+                source,
+                meta: [],
+                ...(source === 'moc-rag-degraded' ? { datahubStatus: 'degraded' } : {})
+            });
+            const result = await MocAI.dispatch('Phân tích Truyện Kiều');
+            assert.equal(result.source, source, source);
+        }
+        assert.deepEqual(forbiddenCalls, [], 'abstention results must not be upgraded from a title-only catalogue lookup or saved as answers');
+    } finally {
+        RagEngine.prototype.ask = originalAsk;
+        DataHub.resolveIdFromQuery = originalResolve;
+        DataHub.getMetadata = originalMetadata;
+        DataHub.getDetail = originalDetail;
+        MemoryEngine.saveTurn = originalSave;
+    }
+});
+
 test('SmartInputParser.parse forwards options (mocServices) to character specialDetector', () => {
     const info = MocCapabilityRegistry.getCapabilityInfo('character');
     const original = info.specialDetector;
