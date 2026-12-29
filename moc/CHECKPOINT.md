@@ -1,3 +1,49 @@
+# BENCHMARK CLASSIFICATION UPDATE — 2026-12-29
+
+## GSM8K deterministic evaluator added
+
+- Added a pinned public source adapter for `openai/gsm8k`, config `main`, split `test`, revision `740312add88f781978c0658806c59bc2815b9866`, MIT license.
+- The evaluator calls the existing `moc.agent.reasoning_dispatch.dispatch_computation()`; it does not add a new solver, use model weights, call external AI inference, or infer missing steps.
+- It extracts the official final numeric label after `####`, compares exact rational values, and reports exact-match accuracy, answer-parse rate and abstention rate separately.
+- Unsupported natural-language word problems are counted as abstentions. This is an honest measurement of the current deterministic computation lane, not a claim that Mộc solves the full multi-step GSM8K task.
+- Added offline tests for exact answers, fraction/decimal equivalence and abstention accounting.
+- Updated the benchmark manifest, README and CI assertions to expect six supported evaluators.
+
+## Current classification
+
+| Benchmark | Status |
+|---|---|
+| ViFactCheck | Supported — source-article retrieval |
+| FastViLR / UIT-ViQuAD2.0 | Supported — qrels document retrieval |
+| RAGBench HotpotQA | Supported — annotated supporting-document retrieval |
+| HotpotQA | Supported — multi-hop supporting-document retrieval |
+| SciFact | Supported — official BEIR qrels retrieval |
+| GSM8K | Supported — deterministic computation exact-match / abstention |
+| RAGTruth | Requires response-span hallucination evaluator |
+| MemoryBench | Requires isolated episodic/temporal-memory evaluator |
+| IFStruct | Requires schema/constraint evaluator |
+| MMLU-Pro | Not applicable to model-free closed-book knowledge evaluation |
+
+Current target: **6 supported / 3 require dedicated evaluators / 1 not applicable**.
+
+## Verification trail
+
+- Implementation commits: `bcf6dc496f580ac1755b39c2101613943ccbc006`, `38b18a20c7fda2a7949b1868d7a59e9b5ed29bd8`, `500545d2eee9b7759e1dab90a634c00575908616`, `a3f06d6d64ec4f05b46c159ff7d1657960def2ba`, `f209740e7d201d821ab19e954633c316bb50b424`.
+- The first full CI attempt found one stale unit-test expectation that still expected the old GSM8K evaluator identifier. The classification and new evaluator logic were not the cause of that failure.
+- Corrected the stale assertion in commit `bd99b8480e5a18cd83b0366bc827f6e35b6e5f60`.
+- The correction commit did not produce a push-triggered Actions run immediately; this checkpoint update is intended to trigger the full verification against the corrected test file. Do not mark the new evaluator CI-verified until the run finishes and its report is inspected.
+
+## Unchanged constraints
+
+- Store v1.2 and its ranking weights remain frozen.
+- DataHub remains mandatory ON for retrieval; the deterministic computation lane bypasses retrieval.
+- Benchmark data stays outside production literary data and persistent memory.
+- RAGTruth, MemoryBench and IFStruct remain unscored until their own matching evaluators are implemented.
+- MMLU-Pro remains not applicable; do not train weights or introduce external AI inference.
+- The independent human-reviewed 1,000-case acceptance gate remains open.
+
+---
+
 # VERIFIED BENCHMARK UPDATE — 2026-12-29
 
 ## Latest completed CI evidence
