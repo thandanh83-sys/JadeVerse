@@ -1,3 +1,32 @@
+# CHECKPOINT ADDENDUM — DEDICATED RAGTRUTH / MEMORYBENCH / IFSTRUCT EVALUATORS (2026-12-29)
+
+**Repository:** `thandanh83-sys/JadeVerse`  
+**Branch:** `main`
+
+## Direct-main implementation
+
+- Added RAGTruth response-grounding/abstention evaluator using pinned public `flowaicom/RAGTruth_test` revision `325973ebb4778f85557635e865811c1f2d6ba837` across `qa`, `summarization`, and `data2txt`.
+  - Runs Mộc's actual answer path on out-of-domain prompts.
+  - Reports Mộc abstention and lexical-overlap support proxy separately from official response-level reference labels.
+  - Explicit limitation: public test data has binary response-level labels, not character-span labels. Lexical overlap is not semantic entailment or official span F1.
+- Added MemoryBench LOCOMO evidence-retrieval evaluator using pinned `THUIR/MemoryBench` revision `3acd60a4bd35b43b408f0e6db4c5f1e88df5e96d`, configs `Locomo-0` through `Locomo-9`, test split.
+  - Seeds dialogue turns through Mộc's existing `remember_turn()` API in one temporary SQLite database per case.
+  - Queries Mộc's existing `unified_search()` conversation-memory lane and scores annotated evidence-turn Recall@5/MRR.
+  - Explicit limitation: this is the LOCOMO evidence retrieval slice, not full MemoryBench answer quality, feedback learning, temporal update or forget evaluation.
+- Added IFStruct v1.0 evaluator using pinned `LiquidAI/ifstruct-v1.0` revision `2e342ca5f2673fb1287411fdbadcdfde82b35682`, default/test split.
+  - Runs the actual Mộc answer path and validates JSON/YAML parsing, schema types/enums/required fields/numeric and array bounds, extra keys, wrapper shape, item count, code fences and commentary constraints.
+  - Explicit limitation: structural compliance only; not content correctness, reasoning or general-purpose generation.
+- Added offline unit tests for all three evaluator contracts, including response abstention, evidence-turn recall, JSON Schema, YAML parsing and presentation constraints.
+- Updated the manifest with immutable public dataset revisions and separate `evaluation_adapters`; active inventory is now **11 supported evaluator adapters / 0 deferred / 0 not applicable**.
+- Updated the Mộc Local Agent CI workflow to install `datasets` and `PyYAML`, execute all 11 adapters, require all to complete, and assert each evaluator's scope plus DataHub mandatory ON.
+- All benchmark memory/corpus state is isolated in temporary SQLite; production literary data and persistent user memory are not mutated. No model training or external AI inference is introduced.
+
+## Verification boundary
+
+Implementation and unit tests are committed; the new push-triggered CI run must complete before declaring the three live evaluators successful. Do not report benchmark scores until the Actions artifact is inspected. Evaluator coverage is not an acceptance pass, and the independent human-reviewed 1,000-case gate remains separate.
+
+---
+
 # CHECKPOINT ADDENDUM — RETIRE MMLU-PRO / ADD BEIR NFCORPUS + FIQA (2026-12-29)
 
 **Repository:** `thandanh83-sys/JadeVerse`  
