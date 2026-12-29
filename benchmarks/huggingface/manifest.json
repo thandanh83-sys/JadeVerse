@@ -239,15 +239,15 @@
       "category": "hallucination_and_grounding",
       "status": "supported",
       "evaluator": "response_level_reference_labels_and_lexical_grounding",
-      "score": "moc_abstention_rate/lexical_support_rate/reference_hallucination_rate",
-      "why": "Public response-level labels are separate from Mộc output; lexical support is a proxy, not semantic entailment or span F1."
+      "score": "moc_abstention_rate/lexical_support_rate/reference_label_distribution (descriptive only)",
+      "why": "Binary labels describe original reference responses, not Mộc; Mộc is assessed for abstention and lexical overlap proxy only, not semantic hallucination detection."
     },
     "memorybench": {
       "category": "personal_memory",
       "status": "supported",
       "evaluator": "locomo_conversation_evidence_retrieval",
-      "score": "evidence_recall_at_5/evidence_MRR_at_5",
-      "why": "Uses LOCOMO test configs as an isolated memory retrieval slice; not the full MemoryBench continual-learning suite."
+      "score": "evidence_recall_at_5/evidence_precision_at_5/query_hit_rate_at_5/query_MRR_at_5",
+      "why": "Uses exact normalized annotated evidence-turn matches with unique retrieved-turn assignment; not the full MemoryBench continual-learning suite."
     },
     "scifact": {
       "category": "scientific_evidence_retrieval",
@@ -328,7 +328,7 @@
       "url": "https://huggingface.co/datasets/THUIR/MemoryBench",
       "evaluator": "locomo_conversation_evidence_retrieval",
       "scope": "Seeds conversation utterances via Mộc remember_turn in isolated SQLite and measures annotated evidence-turn recall/MRR through unified_search",
-      "limitation": "LOCOMO evidence retrieval slice only; not full MemoryBench answer generation, feedback learning, temporal-update or forget evaluation."
+      "limitation": "LOCOMO evidence retrieval slice only; exact normalized evidence-text matching with one retrieved turn assigned to at most one gold item; not full answer generation, feedback learning, temporal-update or forget evaluation."
     },
     "ifstruct": {
       "repository": "LiquidAI/ifstruct-v1.0",
@@ -339,7 +339,7 @@
       "url": "https://huggingface.co/datasets/LiquidAI/ifstruct-v1.0",
       "evaluator": "json_yaml_schema_and_constraint_validation",
       "scope": "Validates actual Mộc answer-path output against JSON Schema and official presentation constraints",
-      "limitation": "Structural validity only; not content correctness, extraction accuracy, reasoning or general generation quality."
+      "limitation": "Structural validity only; local validator implements a documented JSON Schema subset and reports unsupported keywords; not content correctness, extraction accuracy, reasoning or general generation quality."
     }
   }
 }
