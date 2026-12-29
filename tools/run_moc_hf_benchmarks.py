@@ -170,7 +170,7 @@ BENCHMARK_CLASSIFICATION = {
         "evaluator": "qrels_document_retrieval",
         "reason": "Official BEIR corpus, query and test qrels are pinned separately and schema-checked.",
     },
-    "GSM8K": {
+    "gsm8k": {
         "category": "deterministic_reasoning", "status": "supported",
         "evaluator": "deterministic_computation_exact_match",
         "reason": "Runs the existing model-free computation dispatcher on official test questions; unsupported natural-language word problems count as abstentions, not fabricated answers.",
