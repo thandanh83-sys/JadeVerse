@@ -786,12 +786,12 @@ def evaluate_memorybench_retrieval(
         for item in retrieved:
             record = item.get("record") if isinstance(item.get("record"), Mapping) else item
             retrieved_texts.append(_text(record.get("query")) + " " + _text(record.get("answer")))
-        retrieved_total += len(retrieved_texts)
         evidence_total += len(evidence_texts)
         if not evidence_texts:
             no_gold_evidence_queries += 1
         else:
             eligible_queries += 1
+            retrieved_total += len(retrieved_texts)
         used_ranks: set[int] = set()
         matched_ranks = []
         for expected in evidence_texts:
