@@ -22,7 +22,7 @@ class HuggingFaceBenchmarkAdapterTests(unittest.TestCase):
         self.assertEqual(by_name["scifact"]["status"], "supported")
         self.assertEqual(by_name["GSM8K"]["status"], "supported")
         self.assertEqual(by_name["GSM8K"]["evaluator"], "deterministic_computation_exact_match")
-        self.assertEqual(by_name["GSM8K"]["evaluator"], "exact_arithmetic_reasoning")
+        self.assertEqual(by_name["GSM8K"]["evaluator"], "deterministic_computation_exact_match")
         self.assertEqual(by_name["MMLU-Pro"]["status"], "not_applicable")
         self.assertEqual(by_name["IFStruct"]["evaluator"], "schema_and_constraint_validation")
         self.assertEqual(
