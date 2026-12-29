@@ -29,8 +29,11 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from fractions import Fraction
+
 from moc.agent.evaluation import evaluate_retrieval
 from moc.agent.local_agent import MocLocalAgent
+from moc.agent.reasoning_dispatch import dispatch_computation
 
 SUITE_VERSION = "moc.huggingface-retrieval.v1"
 CORPUS_PATH = "corpus.jsonl"
@@ -43,6 +46,13 @@ SOURCES = {
         "config": "default", "split": "test", "license": "mit",
         "url": "https://huggingface.co/datasets/tranthaihoa/vifactcheck",
         "purpose": "Vietnamese claim-to-originating-article retrieval",
+    },
+    "gsm8k": {
+        "repo": "openai/gsm8k",
+        "revision": "740312add88f781978c0658806c59bc2815b9866",
+        "config": "main", "split": "test", "license": "mit",
+        "url": "https://huggingface.co/datasets/openai/gsm8k",
+        "purpose": "Exact-match evaluation of Mộc deterministic computation dispatch on multi-step arithmetic word problems; abstentions are measured explicitly",
     },
     "scifact": {
         "repo": "BeIR/scifact",
@@ -83,7 +93,6 @@ SOURCES = {
 DEFERRED = {
     "RAGTruth": "Its labels judge hallucination spans in generated responses. The current Local Agent evaluator measures retrieval, not response-span hallucination.",
     "MemoryBench": "Requires a dedicated multi-session/temporal memory adapter; importing dialogue transcripts as literary evidence would violate Mộc's lane boundaries.",
-    "GSM8K": "Open-ended arithmetic word-problem evaluation is not equivalent to Mộc's explicit-formula computation lane.",
     "MMLU-Pro": "Broad model knowledge and answer-generation evaluation is not a pure retrieval metric for this model-free RAG runtime.",
     "IFStruct": "Free-form schema-following generation is outside the current retrieval evaluator's contract.",
 }
@@ -126,9 +135,9 @@ BENCHMARK_CLASSIFICATION = {
         "reason": "Official BEIR corpus, query and test qrels are pinned separately and schema-checked.",
     },
     "GSM8K": {
-        "category": "deterministic_reasoning", "status": "requires_adapter",
-        "evaluator": "exact_arithmetic_reasoning",
-        "reason": "Must test Mộc's deterministic computation route, not an LLM generation evaluator.",
+        "category": "deterministic_reasoning", "status": "supported",
+        "evaluator": "deterministic_computation_exact_match",
+        "reason": "Runs the existing model-free computation dispatcher on official test questions; unsupported natural-language word problems count as abstentions, not fabricated answers.",
     },
     "MMLU-Pro": {
         "category": "closed_book_knowledge", "status": "not_applicable",
@@ -444,7 +453,109 @@ def load_task(name: str, limit: int | None) -> tuple[list[dict[str, Any]], list[
     raise ValueError(f"Unknown benchmark adapter: {name}")
 
 
+
+
+_GSM8K_GOLD = re.compile(r"####\s*([-+]?\d[\d,]*(?:\.\d+)?(?:/\d+)?)\s*$")
+
+
+def _numeric_fraction(value: Any) -> Fraction | None:
+    text = _text(value).replace(",", "")
+    if not text:
+        return None
+    try:
+        return Fraction(text)
+    except (ValueError, ZeroDivisionError, TypeError):
+        return None
+
+
+def _gsm8k_gold(answer: Any) -> Fraction | None:
+    match = _GSM8K_GOLD.search(_text(answer))
+    return _numeric_fraction(match.group(1)) if match else None
+
+
+def _dispatch_numeric_answer(dispatch: Mapping[str, Any]) -> Fraction | None:
+    if dispatch.get("status") != "completed" or dispatch.get("route") != "exact_arithmetic":
+        return None
+    result = dispatch.get("result")
+    if not isinstance(result, Mapping):
+        return None
+    return _numeric_fraction(result.get("exact"))
+
+
+def evaluate_gsm8k_rows(rows: Iterable[Mapping[str, Any]]) -> dict[str, Any]:
+    """Score only the existing deterministic dispatcher; never use a model or infer steps."""
+    cases: list[dict[str, Any]] = []
+    skipped_labels = 0
+    for index, row in enumerate(rows):
+        question = _text(row.get("question"))
+        gold = _gsm8k_gold(row.get("answer"))
+        if not question or gold is None:
+            skipped_labels += 1
+            continue
+        dispatch = dispatch_computation(question)
+        prediction = _dispatch_numeric_answer(dispatch)
+        answered = prediction is not None
+        correct = bool(answered and prediction == gold)
+        cases.append({
+            "case_id": str(row.get("id") or index),
+            "question": question,
+            "gold_answer": str(gold),
+            "predicted_answer": str(prediction) if prediction is not None else None,
+            "dispatch_status": str(dispatch.get("status") or "unknown"),
+            "dispatch_route": str(dispatch.get("route") or ""),
+            "answered": answered,
+            "exact_match": correct,
+        })
+    total = len(cases)
+    answered_count = sum(item["answered"] for item in cases)
+    exact_count = sum(item["exact_match"] for item in cases)
+    abstained_count = total - answered_count
+    metrics = {
+        "query_count": total,
+        "answered_count": answered_count,
+        "abstained_count": abstained_count,
+        "exact_match_count": exact_count,
+        "answer_parse_rate": answered_count / total if total else 0.0,
+        "exact_match_accuracy": exact_count / total if total else 0.0,
+        "exact_match_on_answered": exact_count / answered_count if answered_count else 0.0,
+        "abstention_rate": abstained_count / total if total else 0.0,
+        "unscored_label_count": skipped_labels,
+    }
+    return {"metrics": metrics, "cases": cases}
+
+
+def run_gsm8k(limit: int | None) -> dict[str, Any]:
+    """Evaluate Mộc's deterministic arithmetic lane against the official GSM8K test split."""
+    spec = SOURCES["gsm8k"]
+    started_at = datetime.now(timezone.utc).isoformat()
+    rows = _load_rows(spec["repo"], spec["config"], spec["split"], spec["revision"], limit)
+    evaluation = evaluate_gsm8k_rows(rows)
+    if not evaluation["metrics"]["query_count"]:
+        raise RuntimeError("gsm8k: no rows with parseable final numeric gold labels were produced")
+    return {
+        "status": "completed",
+        "benchmark": "gsm8k",
+        "source": spec,
+        "evaluation_scope": {
+            "mode": "deterministic_computation",
+            "query_count": evaluation["metrics"]["query_count"],
+            "query_limit": limit,
+            "split": spec["split"],
+            "datahub_policy": "not_applicable_computation_lane",
+            "store": "none",
+            "production_datahub_mutated": False,
+            "model_weight_training": False,
+            "external_ai_inference": False,
+        },
+        "evaluation": evaluation,
+        "started_at": started_at,
+        "finished_at": datetime.now(timezone.utc).isoformat(),
+    }
+
+
 def run_one(name: str, limit: int | None) -> dict[str, Any]:
+    if name == "gsm8k":
+        return run_gsm8k(limit)
     spec = SOURCES[name]
     started_at = datetime.now(timezone.utc).isoformat()
     documents, cases = load_task(name, limit)
@@ -523,17 +634,18 @@ def main() -> int:
             result = run_one(name, limit)
             result["classification"] = BENCHMARK_CLASSIFICATION[name]
             results.append(result)
-            aggregate = result["evaluation"]["metrics"]
-            print(json.dumps({
-                "benchmark": name,
-                "status": result["status"],
-                "queries": result["evaluation_scope"]["query_count"],
-                "documents": result["evaluation_scope"]["corpus_documents"],
-                "mrr": aggregate.get("mrr"),
-                "recall_at_1": aggregate.get("recall@1"),
-                "recall_at_3": aggregate.get("recall@3"),
-                "datahub_policy": result["evaluation"]["datahub_policy"],
-            }, ensure_ascii=False))
+            aggregate = result["evaluation"].get("metrics", {})
+            scope = result["evaluation_scope"]
+            summary = {"benchmark": name, "status": result["status"], "mode": scope["mode"],
+                       "queries": scope["query_count"], "datahub_policy": scope["datahub_policy"]}
+            if scope["mode"] == "deterministic_computation":
+                summary.update({"exact_match_accuracy": aggregate.get("exact_match_accuracy"),
+                                "answer_parse_rate": aggregate.get("answer_parse_rate"),
+                                "abstention_rate": aggregate.get("abstention_rate")})
+            else:
+                summary.update({"documents": scope["corpus_documents"], "mrr": aggregate.get("mrr"),
+                                "recall_at_1": aggregate.get("recall@1"), "recall_at_3": aggregate.get("recall@3")})
+            print(json.dumps(summary, ensure_ascii=False))
         except Exception as exc:
             failures += 1
             result = {
@@ -559,7 +671,7 @@ def main() -> int:
 
     report = {
         "schema_version": SUITE_VERSION,
-        "agent": "MocLocalAgent / UnifiedRetrieval",
+        "agent": "MocLocalAgent / UnifiedRetrieval + deterministic computation dispatcher",
         "created_at": datetime.now(timezone.utc).isoformat(),
         "run_kind": "diagnostic_sample_not_independent_acceptance",
         "limit_per_benchmark": args.limit_per_benchmark,
@@ -575,11 +687,12 @@ def main() -> int:
         "deferred_benchmarks": DEFERRED,
         "results": results,
         "interpretation": (
-            "Scores are document-retrieval diagnostics on the stated source splits. "
-            "They do not certify answer truth, open-ended generation, hallucination refusal, "
-            "long-term memory, or the browser JavaScript runtime. Unsupported benchmark families "
-            "are explicitly classified and left unscored until a matching evaluator and verified labels exist. "
-            "A capped sample is not independent human-reviewed acceptance."
+            "Retrieval adapters report document-ranking diagnostics on their stated source splits. "
+            "GSM8K separately measures exact numeric answers and abstentions from Mộc's existing deterministic "
+            "computation dispatcher; it does not use model generation or infer missing reasoning steps. "
+            "These results do not certify semantic entailment, hallucination refusal, long-term memory, "
+            "or the browser JavaScript runtime. Unsupported benchmark families remain unscored until "
+            "a matching evaluator and verified labels exist. A capped sample is not independent human-reviewed acceptance."
         ),
     }
     encoded = json.dumps(report, ensure_ascii=False, indent=2)
