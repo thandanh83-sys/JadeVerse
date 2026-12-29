@@ -1298,8 +1298,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 27799,
-      "sha256": "7d993f4689704fecd2ceb958ebd88aa3e26b204ed08821baa762d5267769cdf8"
+      "bytes": 28111,
+      "sha256": "8cdf597fca99073e5c6e69db800c34cd2385cffd2eec07a47ddf9d224ab5637d"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -1662,8 +1662,8 @@
         "runtime": "configuration"
       },
       "format": "json",
-      "bytes": 10328,
-      "sha256": "cffaddc0af14a20574cd6d9438123ca4b0ae9c1cdc1932698a95f4cfe3ddc8fb"
+      "bytes": 11862,
+      "sha256": "49dd7246d4602f77fa2d78d39e86840d7d5cef9dc4a95aef55efe59bd29cf524"
     },
     {
       "id": "file:./css/base.css",
@@ -11575,8 +11575,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 7522,
-      "sha256": "0b710f7cb0bba85049abba7a09435e56d3cfaa3cdb1b381dfb990279102d1d6d"
+      "bytes": 9479,
+      "sha256": "db98fa36b14081acb4ea782ef348e8e93bf8e979f8c75053e5d8eacfdb36972a"
     },
     {
       "id": "file:./tests/test_moc_human_cognition.py",
@@ -12177,8 +12177,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 29518,
-      "sha256": "0d37f159840f2f26b2a1ce6e18a1331ed80cb761022d70714819fe8e5c18c339"
+      "bytes": 31253,
+      "sha256": "b0746fc3b5a0538b44214d93ef63685fc6330d0fd6d440f5d16aa7f37f7c88ab"
     },
     {
       "id": "file:./tools/split_authors.py",
