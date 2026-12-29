@@ -921,7 +921,9 @@ def evaluate_ifstruct_response(response: str, row: Mapping[str, Any]) -> dict[st
     payload_text, has_fence, outside_error = _extract_structured_payload(
         str(response or ""), bool(row.get("require_code_block"))
     )
-    if outside_error and bool(row.get("require_no_commentary")):
+    if outside_error == "multiple_code_blocks":
+        errors.append(outside_error)
+    elif outside_error and bool(row.get("require_no_commentary")):
         errors.append(outside_error)
     if bool(row.get("require_code_block")) and not has_fence:
         errors.append("required_code_block_missing")
