@@ -310,8 +310,9 @@ def build_scifact(
     source_url: str,
     qrels_url: str,
     query_limit: int | None,
+    group: str = "scifact-scientific-claim-retrieval",
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    """Build BEIR SciFact test cases from its separately published official qrels."""
+    """Build BEIR test cases from the separately published official qrels."""
     docs: list[dict[str, Any]] = []
     valid_ids: set[str] = set()
     for row in corpus_rows:
@@ -341,7 +342,7 @@ def build_scifact(
     for row in selected:
         query_id = _text(row.get("_id"))
         query = _text(row.get("text"))
-        item = _case(query_id, query, qrels.get(query_id, set()), "scifact-scientific-claim-retrieval")
+        item = _case(query_id, query, qrels.get(query_id, set()), group)
         if item:
             cases.append(item)
     return docs, cases
@@ -469,7 +470,8 @@ def load_task(name: str, limit: int | None) -> tuple[list[dict[str, Any]], list[
             spec["qrels_revision"], None
         )
         return build_scifact(
-            corpus, queries, qrels, spec["url"], spec["qrels_url"], limit
+            corpus, queries, qrels, spec["url"], spec["qrels_url"], limit,
+            group=f"{name}-official-test-qrels",
         )
     if name == "fastvilr":
         corpus = _load_rows(repo, "corpus", "test", revision, None)
