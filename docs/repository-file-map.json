@@ -6982,8 +6982,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 16888,
-      "sha256": "abddd72b26dc8b870653e766197df31f9ed89afee1e7501f9650df7870a852c4"
+      "bytes": 17139,
+      "sha256": "3de0bb1234f0570e73c9d282ccfa97793e97a62e18ef2c74db8f47f4fd2568af"
     },
     {
       "id": "file:./docs/MOC_PERSONALITY_CHARTER.md",
@@ -8803,8 +8803,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 151639,
-      "sha256": "4af6c37c7a547285e3ac84edd663df1f2216e1ce03fc430f06bc2b5794d40db3"
+      "bytes": 153529,
+      "sha256": "e9aa4be1db9e0a8227b03b59bbbfb12f068c9e441fb48362a2fa44a243a69011"
     },
     {
       "id": "file:./moc/CONTINUOUS_COLLABORATION_PROTOCOL.md",
@@ -9041,8 +9041,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 13626,
-      "sha256": "e847b684a9f9196cee991e28fc7add42f243b3960a555aa68c34557b7cc71733"
+      "bytes": 14477,
+      "sha256": "b8f88cdfbf05cbf71200e52530866d1d74ead8c4aa588ce470258afa46d30202"
     },
     {
       "id": "file:./moc/agent/cognitive_reasoning.py",
@@ -9307,8 +9307,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 189583,
-      "sha256": "09a05d29701eb672da2e77b87049bcae3836cbec7bc0c97abb68e2fe81a83d24"
+      "bytes": 189427,
+      "sha256": "69d3ec9d0183af46793c17f4792c01ba53a1e2ba357a90b4b35add7162accbc4"
     },
     {
       "id": "file:./moc/agent/lower_secondary_curriculum.py",
@@ -11407,8 +11407,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 10626,
-      "sha256": "dca3b7594fba457ee57a8517435e3b04f8cc79a697fcace38315d3b3d96f25dd"
+      "bytes": 11711,
+      "sha256": "1df61c305c10237a54d94b62f93547a002344a6ea89e168e597dc2bb9592b06d"
     },
     {
       "id": "file:./tests/test_moc_cognitive_reasoning.py",
@@ -11449,8 +11449,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 2426,
-      "sha256": "074f73bb35c91dd5b0b5766b482edd3a1327f11aaf2d2fdc9d1f6096e2996539"
+      "bytes": 2585,
+      "sha256": "74123aa491fa8863525360c91542875f794070a7ea15a04fab77cae27fc5cb8e"
     },
     {
       "id": "file:./tests/test_moc_data_integrity_audit.py",
