@@ -1437,3 +1437,14 @@ Repository map trong cùng lần cập nhật manifest báo cáo **656 tracked f
 - Added CLI/API regression tests for successful deployment and incomplete-index/body rejection.
 - Added a CI build step that creates \`build/moc-store/moc-store.sqlite3\`, runs SQLite integrity checks, records table counts and SHA-256, then uploads \`moc-full-store-main\` as a 90-day GitHub Actions artifact after successful workflow completion.
 - **Verification boundary:** code and workflow updates are committed; full CI, generated database integrity and artifact upload remain pending until the new main-branch workflow completes successfully.
+
+
+# 2026-12-29 — Mộc-only control plane consolidation
+
+- Direct production changes on `main`: `ce79520f68459ed85fabbe05b65a4ea0f27af54b` disables model inference in the browser `MocAI.dispatch()` path. The canonical browser answer route is model-free; OM-0 adapter APIs remain isolated experimental interfaces and cannot modify production answers.
+- Direct production changes on `main`: `6ed710f36c94efb2b76d7dc2640c72014b1d23f6` adds `CognitiveOrchestrator.route_request()` as the one Python lane selector. `MocLocalAgent.ask()` delegates the blocked/computation/education/literary decision to it exactly once.
+- Browser route remains `ask-dao.js → MocAI.processQuery() → MocAI.dispatch()`; Python route remains `HTTP/CLI → MocLocalAgent.ask() → CognitiveOrchestrator.route_request()`. Legacy Hybrid is forward-only. The browser and Python runtimes are still separate processes; this checkpoint does not claim a single executable or ranking parity.
+- Model weights and external AI inference are disabled in the canonical Mộc production answer path. OM-0 source files remain research-only and are not a production answer fallback.
+- Data lanes remain isolated. Store v1.2 ranking formula is unchanged; DataHub remains mandatory ON; repository/internal files and conversation context are not literary evidence.
+- Added regression coverage for the browser no-model dispatch and Python single-lane precedence, plus control-plane route contracts.
+- Verification status at checkpoint: GitHub Actions for commit `6ed710f36c94efb2b76d7dc2640c72014b1d23f6` were created but remain queued/pending at the latest inspection. No new full-store artifact has been verified. Do not mark this consolidation or Store deployment CI-complete until the corresponding tests, repository reflection, graph checks, SQLite integrity check and `moc-full-store-main` artifact all complete successfully.

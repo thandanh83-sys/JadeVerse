@@ -129,6 +129,7 @@ class CognitiveOrchestratorTests(unittest.TestCase):
         manifest = self.orchestrator.manifest()
         self.assertEqual(manifest["version"], "moc.cognitive-orchestrator.v1")
         self.assertEqual(manifest["mode"], "single_deterministic_orchestrator")
+        self.assertEqual(manifest["components"]["request_lane_dispatch"], "CognitiveOrchestrator.route_request")
         self.assertFalse(manifest["model_weights"])
         self.assertFalse(manifest["external_inference"])
         self.assertEqual(manifest["authority"]["literary_content_and_ranking"], "current_retrieval_adapter")
