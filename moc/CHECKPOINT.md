@@ -1,3 +1,59 @@
+# CURRENT VERIFIED CHECKPOINT — COMPLETE BENCHMARK INVENTORY + SCIFACT ADAPTER (2026-12-29)
+
+**This section supersedes the 2026-12-28 benchmark checkpoint below.** It records implementation facts separately from pending live benchmark results.
+
+## 1. Direct-main changes
+
+- Repository: `thandanh83-sys/JadeVerse`; branch: `main`; no PR was opened.
+- `443155b`: added capability-specific classification metadata for the complete 10-benchmark suite.
+- `6e1ab14`: documented evaluator classes and unscored statuses.
+- `d75662c`: runner now supports `--benchmarks all`, executes every valid retrieval adapter, and reports other suite entries explicitly as unscored rather than assigning invalid retrieval scores.
+- `8964e5a`: added the official BEIR SciFact adapter using a separately pinned corpus/query dataset and official test qrels.
+- `009f603`: pinned SciFact corpus and qrels revisions in the manifest.
+- `b497f31`: added SciFact adapter regression tests.
+- `e3287cd`: CI now invokes `--benchmarks all` and checks inventory counts.
+- `eff0a2e`: fixed a Python syntax error in the report interpretation string; subsequent Validate Data run succeeded.
+- `e518298`: synchronized README's supported-adapter table and status text.
+- The generated manifest refresh was observed as commit `10fa2d133c4815786cea42581dcaefa032051727`.
+
+## 2. Full benchmark classification
+
+| Benchmark | Category | Status | Evaluation contract |
+|---|---|---|---|
+| ViFactCheck | Vietnamese source retrieval | Supported | Retrieve source article; not claim-truth classification |
+| FastViLR / UIT-ViQuAD2.0 | qrels document retrieval | Supported | MRR, Recall@K, nDCG |
+| RAGBench / HotpotQA config | Grounded retrieval | Supported | Annotated supporting-document ranking |
+| HotpotQA | Multi-hop retrieval | Supported | Supporting-document ranking on labelled validation |
+| SciFact | Scientific evidence retrieval | Supported | Official BEIR test qrels |
+| RAGTruth | Hallucination/grounded response | Requires response-span evaluator | Not scored as retrieval |
+| MemoryBench | Episodic/temporal personal memory | Requires multi-session memory evaluator | No dialogue imported as literary evidence |
+| GSM8K | Deterministic arithmetic reasoning | Requires computation evaluator | Not scored as LLM generation |
+| MMLU-Pro | Closed-book model knowledge | Not applicable | Invalid target for model-free evidence-first runtime |
+| IFStruct | Instruction/structured output | Requires schema validator | Not scored as retrieval |
+
+The `all` option executes the five supported retrieval adapters and includes five explicitly unscored classification rows. It does not claim that the other five datasets have been evaluated.
+
+## 3. SciFact source pinning and adapter
+
+- Corpus/query repository: `BeIR/scifact`, revision `b3b5335604bf5ee3c4447671af975ea25143d4f5`; configs/splits `corpus/corpus` and `queries/queries`.
+- Official qrels repository: `BeIR/scifact-qrels`, revision `2938d17dc3b09882fdb8c12bbbe2e2dc0e75a029`; config/split `default/test`.
+- License metadata: CC-BY-SA-4.0.
+- Adapter uses positive qrels, validates relevant corpus IDs, and delegates ranking to the existing `MocLocalAgent.unified_search()` and `evaluate_retrieval()`.
+- No new ranker, Store v1.2 scoring formula, model weights, remote AI inference, production DataHub write, or persistent-memory write was added.
+
+## 4. Verification status at checkpoint write
+
+- Validate Data run `52447101750`: **SUCCESS** after the report syntax correction.
+- Auto Update Manifests run `52447101728`: **SUCCESS**; generated commit `10fa2d1...`.
+- Mộc Local Agent run `52447101794`: **IN PROGRESS**, no failed steps observed at last poll; active at `Measure labelled retrieval benchmark`. The SciFact/HF suite stage had not yet produced a report artifact.
+- A second Mộc Local Agent run `52447263411` was triggered by the README update and was still running at `Test Mộc local agent`; no failed steps observed at last poll.
+- Focused RAG/DataHub validation succeeded on the preceding workflow event. Pages deployment run `52446968552` failed at GitHub Pages configuration because the repository Pages site returned Not Found; this is separate from the benchmark runner.
+- The earlier failed syntax run is historical and superseded by the successful Validate Data run above.
+
+**Do not publish new SciFact or aggregate benchmark metrics until the Mộc Local Agent run finishes and the report artifact is inspected.** The five unsupported/not-applicable datasets remain unscored pending matching evaluators and verified labels. The independent human-reviewed 1,000-case acceptance gate and all existing human-review gates remain open.
+
+---
+
 # CHECKPOINT — Mộc Native Cognitive Agent (nguồn sự thật hiện hành)
 
 ---
