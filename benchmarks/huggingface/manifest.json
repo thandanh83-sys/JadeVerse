@@ -74,6 +74,52 @@
       "url": "https://huggingface.co/datasets/openai/gsm8k",
       "adapter": "gsm8k",
       "purpose": "Exact numeric match and abstention evaluation of Mộc's existing deterministic computation dispatcher on multi-step arithmetic word problems"
+    },
+    "nfcorpus": {
+      "repository": "BeIR/nfcorpus",
+      "revision": "b5026a0e96e8a7ac4f95f482a596389289d46269",
+      "corpus": {
+        "config": "corpus",
+        "split": "corpus"
+      },
+      "queries": {
+        "config": "queries",
+        "split": "queries"
+      },
+      "qrels": {
+        "repository": "BeIR/nfcorpus-qrels",
+        "revision": "a451b3b26d3ae1358f259c1a3a4dd61fcea35a65",
+        "config": "default",
+        "split": "test"
+      },
+      "license": "CC-BY-SA-4.0",
+      "url": "https://huggingface.co/datasets/BeIR/nfcorpus",
+      "qrelsUrl": "https://huggingface.co/datasets/BeIR/nfcorpus-qrels",
+      "adapter": "beir-qrels",
+      "purpose": "Biomedical and nutrition evidence retrieval using official BEIR test qrels"
+    },
+    "fiqa": {
+      "repository": "BeIR/fiqa",
+      "revision": "979c07a7cb5ccc6ca009792241fa1250b98055dd",
+      "corpus": {
+        "config": "corpus",
+        "split": "corpus"
+      },
+      "queries": {
+        "config": "queries",
+        "split": "queries"
+      },
+      "qrels": {
+        "repository": "BeIR/fiqa-qrels",
+        "revision": "252958f2d646e22cab6d0c72dd3f0d5de6d0655a",
+        "config": "default",
+        "split": "test"
+      },
+      "license": "CC-BY-SA-4.0",
+      "url": "https://huggingface.co/datasets/BeIR/fiqa",
+      "qrelsUrl": "https://huggingface.co/datasets/BeIR/fiqa-qrels",
+      "adapter": "beir-qrels",
+      "purpose": "Financial question-to-article retrieval using official BEIR test qrels"
     }
   },
   "private_mirrors": {
@@ -149,13 +195,6 @@
         "lastModified": "2026-12-28T13:10:18Z"
       },
       {
-        "repository": "dhains/moc-bench-mmlu-pro",
-        "revision": "239eeedc784788399d30491c4c1ed846cb2626d9",
-        "visibility": "private",
-        "license": "MIT",
-        "lastModified": "2026-12-28T13:10:20Z"
-      },
-      {
         "repository": "dhains/moc-bench-ifstruct",
         "revision": "2d3f224b14414fa0a4a6a40729a7b31e9748ba74",
         "visibility": "private",
@@ -167,7 +206,6 @@
   "deferred": {
     "RAGTruth": "Requires a response-generation/hallucination-span evaluation adapter; not scored as retrieval.",
     "MemoryBench": "Requires a dedicated episodic, cross-session and temporal-memory adapter.",
-    "MMLU-Pro": "Broad answer-generation/model-knowledge benchmark, not a pure retrieval metric.",
     "IFStruct": "Structured generation compliance is outside the existing retrieval evaluator."
   },
   "policy": {
@@ -236,19 +274,26 @@
       "score": "exact_match_accuracy/answer_parse_rate/abstention_rate",
       "why": "Runs Mộc's current deterministic computation dispatcher on official test questions. Unsupported word-problem forms count as abstentions, not guessed answers."
     },
-    "mmlu_pro": {
-      "category": "closed_book_knowledge",
-      "status": "not_applicable",
-      "evaluator": "none_for_model_free_runtime",
-      "score": "not_scored",
-      "why": "Measures broad closed-book model knowledge; Mộc is model-free and must retrieve evidence or abstain."
-    },
     "ifstruct": {
       "category": "instruction_and_structured_output",
       "status": "requires_adapter",
       "evaluator": "schema_and_constraint_validation",
       "score": "schema_validity/constraint_satisfaction",
       "why": "Can test deterministic response formatting, but not with the retrieval evaluator."
+    },
+    "nfcorpus": {
+      "category": "biomedical_evidence_retrieval",
+      "status": "supported",
+      "evaluator": "qrels_document_retrieval",
+      "score": "MRR/Recall@K/nDCG",
+      "why": "Official BEIR NFCorpus corpus, queries and test qrels; measures biomedical/nutrition document retrieval, not medical advice quality."
+    },
+    "fiqa": {
+      "category": "financial_evidence_retrieval",
+      "status": "supported",
+      "evaluator": "qrels_document_retrieval",
+      "score": "MRR/Recall@K/nDCG",
+      "why": "Official BEIR FiQA corpus, queries and test qrels; measures financial document retrieval, not financial advice quality."
     }
   }
 }
