@@ -28,6 +28,26 @@ Source repository IDs, commit revisions, split names and license identifiers are
 
 RAGTruth requires generated-response hallucination evaluation; MemoryBench needs a dedicated multi-session and temporal-memory adapter; SciFact requires a verified qrels artifact; GSM8K/MMLU-Pro/IFStruct are not retrieval metrics and cannot be treated as valid scores for Mộc's current model-free RAG runtime. These are listed as deferred in both the manifest and generated report rather than assigned fabricated results.
 
+
+## Full benchmark classification
+
+The suite is classified by the capability each dataset actually measures. `--benchmarks all` runs every currently valid retrieval adapter and emits explicit `not_applicable` / `requires_adapter` / `blocked` rows for the other benchmark families; it never converts them into retrieval scores.
+
+| Benchmark | Capability class | Current status | Correct evaluator |
+|---|---|---|---|
+| ViFactCheck | Vietnamese source retrieval | Supported | Article retrieval from claim |
+| FastViLR / UIT-ViQuAD2.0 | Labelled document retrieval | Supported | qrels ranking metrics |
+| RAGBench HotpotQA | Grounded supporting-document retrieval | Supported | Supporting-document ranking |
+| HotpotQA | Multi-hop supporting-document retrieval | Supported | Supporting-document ranking |
+| RAGTruth | Hallucination / grounded response | Requires adapter | Response-span precision/recall/F1 and abstention calibration |
+| MemoryBench | Personal episodic and temporal memory | Requires adapter | Cross-session recall, temporal updates, and privacy/consent checks |
+| SciFact | Scientific evidence retrieval | Blocked: verified qrels missing | qrels ranking metrics |
+| GSM8K | Deterministic arithmetic reasoning | Requires adapter | Exact answer, parsing and abstention checks against Mộc's computation route |
+| MMLU-Pro | Closed-book model knowledge | Not applicable | No valid score for a model-free evidence-first runtime |
+| IFStruct | Instruction and structured output | Requires adapter | Schema validity and constraint satisfaction |
+
+The statuses are not quality scores. A benchmark is only run when its labels and evaluator match the capability under test. In particular, MMLU-Pro cannot be used to claim a model-free RAG system has broad parametric knowledge, and a retrieval metric cannot stand in for hallucination, memory, arithmetic or schema-compliance evaluation.
+
 ## Evaluation boundaries
 
 - Benchmark data is never copied to JadeVerse's production `data/` folder or persistent Mộc memory.
