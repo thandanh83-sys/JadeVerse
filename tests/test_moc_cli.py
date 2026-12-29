@@ -185,6 +185,9 @@ class MocFullStoreDeploymentTests(unittest.TestCase):
             repository_root=None,
             synchronize=Mock(return_value=body_report),
         )
+        agent.store = SimpleNamespace(
+            unified_retrieval=SimpleNamespace(include_datahub_metadata=True)
+        )
         agent.stats = Mock(return_value={
             "knowledge_records": 7,
             "internal_files": internal_files,
@@ -203,6 +206,7 @@ class MocFullStoreDeploymentTests(unittest.TestCase):
         self.assertTrue(report["verification"]["repository_reflection_complete"])
         self.assertTrue(report["verification"]["repository_index_count_matches_reflection"])
         self.assertTrue(report["verification"]["system_graph_integrity_ok"])
+        self.assertTrue(report["verification"]["datahub_mandatory_on"])
         self.assertTrue(report["verification"]["literary_and_internal_lanes_separate"])
         self.assertFalse(report["verification"]["store_v1_2_ranking_modified"])
         agent.ingest_all.assert_called_once_with("data")
