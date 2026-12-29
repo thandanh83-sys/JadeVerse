@@ -3,6 +3,7 @@ from __future__ import annotations
 import ast
 import inspect
 import unittest
+from unittest import mock
 
 from moc.agent.cognitive_orchestrator import CognitiveOrchestrator
 
@@ -154,6 +155,23 @@ class CognitiveOrchestratorTests(unittest.TestCase):
         self.assertEqual(equation["result"]["exact"], "4")
         literary = self.orchestrator.dispatch_query("Phân tích hình tượng người lính")
         self.assertEqual(literary["route"], "normal_reasoning")
+
+    def test_route_request_selects_one_lane_with_security_precedence(self):
+        blocked = self.orchestrator.route_request("Tính 2 + 2", blocked=True)
+        self.assertEqual(blocked, {"lane": "blocked", "route": None, "reason": "security_gate"})
+
+        computation = self.orchestrator.route_request("Tính 9 nhân 7")
+        self.assertEqual(computation["lane"], "computation")
+        self.assertEqual(computation["route"]["result"]["exact"], "63")
+
+        education = self.orchestrator.route_request("đạo hàm")
+        self.assertEqual(education["lane"], "education")
+        self.assertEqual(education["route"]["query"], "đạo hàm")
+
+        with mock.patch.object(self.orchestrator, "resolve_education", return_value=None):
+            literary = self.orchestrator.route_request("Phân tích hình tượng người lính")
+        self.assertEqual(literary["lane"], "literary")
+        self.assertIsNone(literary["route"])
 
     def test_plan_and_empty_evidence_are_deterministic(self):
         first = self.orchestrator.plan("định nghĩa quang hợp", "lookup")

@@ -3355,12 +3355,10 @@ class MocLocalAgent:
         if not query:
             raise ValueError("Câu hỏi không được để trống")
         query_inspection = body_input["security"]
-        computation_route = (
-            None if query_inspection.suspicious
-            else self.cognition.dispatch_query(query)
+        request_route = self.cognition.route_request(
+            query, blocked=query_inspection.suspicious
         )
-        education_route = None if query_inspection.suspicious else self.cognition.resolve_education(query)
-        if query_inspection.suspicious:
+        if request_route["lane"] == "blocked":
             self.store.record_security_event(
                 "suspicious_user_input", "user-query", query_inspection.digest,
                 "blocked", ",".join(query_inspection.indicators),
@@ -3372,10 +3370,10 @@ class MocLocalAgent:
                 source_urls=[],
                 confidence=0.0,
             )
-        elif computation_route is not None and computation_route.get("status") != "no_computation_intent":
-            return self._ask_computation(original_query, computation_route, input_contract)
-        elif education_route is not None:
-            return self._ask_education(original_query, education_route, body_input=body_input)
+        elif request_route["lane"] == "computation":
+            return self._ask_computation(original_query, request_route["route"], input_contract)
+        elif request_route["lane"] == "education":
+            return self._ask_education(original_query, request_route["route"], body_input=body_input)
         elif not self.security_policy.allows_query(query) and not self.store.has_exact_literary_match(query):
             result = AgentResult(
                 answer=LiteraryOnlyPolicy.REFUSAL,

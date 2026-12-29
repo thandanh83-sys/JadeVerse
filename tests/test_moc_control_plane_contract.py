@@ -30,9 +30,11 @@ class MocControlPlaneContractTests(unittest.TestCase):
         self.assertIn("self.server.agent.ask(query, input_contract=input_contract)", server)
         self.assertIn("agent.ask(args.once)", cli)
         ask_start = agent.index("    def ask(\n", agent.index("class MocLocalAgent"))
-        self.assertIn("self.cognition.dispatch_query(query)", agent[ask_start:])
-        self.assertIn("self.cognition.resolve_education(query)", agent[ask_start:])
+        self.assertIn("self.cognition.route_request(", agent[ask_start:])
+        self.assertNotIn("self.cognition.dispatch_query(", agent[ask_start:])
+        self.assertNotIn("self.cognition.resolve_education(", agent[ask_start:])
         self.assertIn("self.body.sense(original_query)", agent[ask_start:])
+        self.assertIn("def route_request(", source("moc/agent/cognitive_orchestrator.py"))
 
     def test_python_cognitive_stages_have_one_orchestrator_owner(self):
         orchestrator = source("moc/agent/cognitive_orchestrator.py")

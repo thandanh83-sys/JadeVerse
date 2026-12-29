@@ -140,6 +140,18 @@ class CognitiveOrchestrator:
     def assess_evidence(records: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
         return CognitiveCore.assess_evidence(records)
 
+    def route_request(self, query: str, *, blocked: bool = False) -> dict[str, Any]:
+        """Choose exactly one Python request lane before any lane executes."""
+        if blocked:
+            return {"lane": "blocked", "route": None, "reason": "security_gate"}
+        computation = self.dispatch_query(query)
+        if computation is not None and computation.get("status") != "no_computation_intent":
+            return {"lane": "computation", "route": computation, "reason": "explicit_computation_intent"}
+        education = self.resolve_education(query)
+        if education is not None:
+            return {"lane": "education", "route": education, "reason": "curriculum_match"}
+        return {"lane": "literary", "route": None, "reason": "default_evidence_lane"}
+
     @staticmethod
     def think_and_calculate(
         *, facts: Sequence[str] = (), rules: Sequence[Any] = (),
