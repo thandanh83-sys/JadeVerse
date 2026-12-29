@@ -5,11 +5,28 @@ import unittest
 
 from tools.run_moc_hf_benchmarks import (
     build_fastvilr, build_hotpotqa, build_ragbench, build_vifactcheck,
-    ragbench_relevant_indexes,
+    ragbench_relevant_indexes, benchmark_classification_rows,
 )
 
 
 class HuggingFaceBenchmarkAdapterTests(unittest.TestCase):
+
+    def test_complete_inventory_classifies_all_ten_benchmarks_without_fake_scores(self):
+        rows = benchmark_classification_rows()
+        self.assertEqual(len(rows), 10)
+        by_name = {row["benchmark"]: row for row in rows}
+        self.assertEqual(by_name["vifactcheck"]["status"], "supported")
+        self.assertEqual(by_name["fastvilr"]["evaluator"], "qrels_document_retrieval")
+        self.assertEqual(by_name["RAGTruth"]["status"], "requires_adapter")
+        self.assertEqual(by_name["MemoryBench"]["category"], "personal_memory")
+        self.assertEqual(by_name["SciFact"]["status"], "blocked_missing_verified_qrels")
+        self.assertEqual(by_name["GSM8K"]["evaluator"], "exact_arithmetic_reasoning")
+        self.assertEqual(by_name["MMLU-Pro"]["status"], "not_applicable")
+        self.assertEqual(by_name["IFStruct"]["evaluator"], "schema_and_constraint_validation")
+        self.assertEqual(
+            sum(row["status"] == "supported" for row in rows), 4
+        )
+
     def test_vifactcheck_deduplicates_source_articles(self):
         rows = [
             {"annotation_id": 10, "Url": "https://example.org/a",
