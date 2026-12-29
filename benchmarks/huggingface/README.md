@@ -7,11 +7,11 @@ The repository maintains private archival/import mirrors under `dhains/moc-bench
 Python Local Agent uses the repository's existing `MocLocalAgent.unified_search()` and `moc.agent.evaluation.evaluate_retrieval()`. No new retriever, scorer or ranking formula is introduced.
 
 ```bash
-python -m pip install datasets
+python -m pip install datasets PyYAML
 python tools/run_moc_hf_benchmarks.py --limit-per-benchmark 100 --output moc-hf-benchmark-report.json
 ```
 
-Use `--limit-per-benchmark 0` to evaluate every available labelled query in the supported adapters. FastViLR loads the full test corpus and qrels even when the query count is capped. The default CI run uses a deterministic shuffled sample of 100 queries per adapter.
+Use `--limit-per-benchmark 0` to evaluate every available labelled query in all adapters. FastViLR and BEIR adapters load their full test corpus and qrels even when the query count is capped. The default CI run uses a deterministic shuffled sample of up to 100 queries per adapter.
 
 ## Current adapters
 
@@ -25,17 +25,21 @@ Use `--limit-per-benchmark 0` to evaluate every available labelled query in the 
 | NFCorpus | corpus + queries / official qrels test | Biomedical and nutrition evidence-document retrieval; not medical advice evaluation. |
 | FiQA | corpus + queries / official qrels test | Financial question-to-article retrieval; not financial advice evaluation. |
 | GSM8K | main / test | Exact numeric match and abstention rate from Mộc's existing deterministic computation dispatcher; no generated reasoning is fabricated. |
+| RAGTruth | qa / summarization / data2txt test | Runs Mộc's real answer path on out-of-domain prompts; reports abstention and lexical support proxy separately from the dataset's official response-level reference labels. |
+| MemoryBench (LOCOMO-0…9) | test | Seeds isolated conversation turns through `remember_turn()`; measures whether `unified_search()` retrieves annotated evidence turns. |
+| IFStruct v1.0 | test | Validates actual Mộc outputs against JSON Schema, JSON/YAML parsing, wrapper shape, item count, code-block and no-commentary constraints. |
 
 Source repository IDs, commit revisions, split names and license identifiers are pinned in `manifest.json`.
 
-## Deferred benchmarks
+## Dedicated evaluator contracts
 
-RAGTruth requires generated-response hallucination evaluation; MemoryBench needs a dedicated multi-session and temporal-memory adapter; IFStruct requires schema/constraint validation. These remain unscored until matching evaluators exist. NFCorpus, FiQA and SciFact use official BEIR test qrels; GSM8K separately measures exact-match/abstention in the existing deterministic computation dispatcher.
-
+- **RAGTruth:** the public test mirror supplies binary response-level reference labels, not character-span annotations. Mộc's answer path is executed on the benchmark prompts; the evaluator reports Mộc's abstention and a deterministic lexical-overlap support proxy. It does not claim semantic entailment or span-level hallucination F1.
+- **MemoryBench:** the adapter runs the LOCOMO test configurations in isolated SQLite databases. It seeds conversation utterances through Mộc's own `remember_turn()` API and measures annotated evidence-turn Recall@5 and MRR from `unified_search()`. This is a memory-retrieval slice, not the full answer-quality or continual-feedback suite.
+- **IFStruct:** the adapter runs the actual deterministic Mộc answer path on each prompt and validates the returned output against the official JSON Schema and presentation constraints. It measures structural compliance only; it does not imply general-purpose generation capability.
 
 ## Full benchmark classification
 
-The suite is classified by the capability each dataset actually measures. `--benchmarks all` runs every valid adapter and emits explicit `requires_adapter` / `blocked` rows for capabilities without a matching evaluator; it never converts them into retrieval scores.
+The suite is classified by the capability each dataset actually measures. `--benchmarks all` runs all eleven evaluator adapters; retrieval, response-grounding, episodic-memory, structured-output and deterministic-computation metrics remain separate.
 
 | Benchmark | Capability class | Current status | Correct evaluator |
 |---|---|---|---|
@@ -47,9 +51,9 @@ The suite is classified by the capability each dataset actually measures. `--ben
 | NFCorpus | Biomedical/nutrition evidence retrieval | Supported | Official BEIR test qrels |
 | FiQA | Financial question-to-article retrieval | Supported | Official BEIR test qrels |
 | GSM8K | Deterministic arithmetic computation | Supported | Exact numeric match, parse rate and abstention |
-| RAGTruth | Hallucination / grounded response | Requires adapter | Response-span precision/recall/F1 and abstention calibration |
-| MemoryBench | Personal episodic and temporal memory | Requires adapter | Cross-session recall, temporal updates, and privacy/consent checks |
-| IFStruct | Instruction and structured output | Requires adapter | Schema validity and constraint satisfaction |
+| RAGTruth | Hallucination / grounded response | Supported | Reference-label distribution, Mộc abstention and lexical support proxy; not semantic span F1 |
+| MemoryBench | Episodic conversation memory | Supported | LOCOMO evidence-turn Recall@5 and MRR |
+| IFStruct | Instruction and structured output | Supported | Actual-output JSON/YAML schema and presentation validation |
 
 The statuses are not quality scores. A benchmark is only run when its labels and evaluator match the capability under test. Retrieval metrics cannot stand in for hallucination, memory, arithmetic or schema-compliance evaluation.
 
@@ -58,7 +62,7 @@ The statuses are not quality scores. A benchmark is only run when its labels and
 - Benchmark data is never copied to JadeVerse's production `data/` folder or persistent Mộc memory.
 - A fresh temporary SQLite database is created for each dataset and discarded after the run.
 - DataHub stays enabled; Store v1.2 and ranking weights are not changed.
-- The run reports retrieval only. It does not claim to measure semantic entailment, final-answer correctness, browser JavaScript RAG parity or model capability.
+- The run keeps task-specific metrics separate. RAGTruth lexical overlap is not semantic entailment; the MemoryBench adapter measures LOCOMO evidence retrieval rather than full continual learning; IFStruct measures structure, not content correctness or general generation.
 - The capped CI sample is diagnostic only. It is not the independent human-reviewed 1,000-case acceptance benchmark and cannot close that gate.
 - Upstream data attribution and license terms remain applicable. The workflow does not publish or upload raw benchmark samples as GitHub artifacts; it uploads aggregate evaluation JSON only.
 
@@ -79,4 +83,4 @@ FastViLR is the clearest quality/latency weakness in this sample. SciFact has on
 
 The paired DataHub ablation's 40-case fixture reports perfect metrics, but its labels are explicitly not independently human-reviewed. Treat it as a harness/fixture diagnostic, not a corpus-wide quality claim.
 
-The current suite has **8 supported / 3 requiring dedicated evaluators / 0 not applicable**. RAGTruth, MemoryBench and IFStruct remain unscored until matching evaluators are implemented. Arithmetic, memory and response-grounding must use their own evaluator contracts, never retrieval metrics. Store v1.2, DataHub policy, and the independent 1,000-case acceptance gate are unchanged.
+The current suite has **11 supported evaluator adapters / 0 deferred / 0 not applicable**. This is evaluator coverage, not a quality pass: each benchmark still needs a successful live run and its own metrics review. Store v1.2, DataHub policy, and the independent 1,000-case acceptance gate are unchanged.
