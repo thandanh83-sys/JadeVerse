@@ -12177,8 +12177,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 24508,
-      "sha256": "9342d688e7725deb484e6a905060d3dedef10fa71136e0032ffad384f526c7ef"
+      "bytes": 24509,
+      "sha256": "bb76738034072700277fd447e7927eae2cf9d76146cb561ed0faeb4b8ed64ca3"
     },
     {
       "id": "file:./tools/split_authors.py",
