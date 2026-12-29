@@ -5,6 +5,7 @@ benchmark rows to JadeVerse's production data/ tree or a persistent ~/.moc DB.
 
 Supported adapters:
 - FastViLR: full corpus + qrels; bounded query sample.
+- BEIR NFCorpus and FiQA: full corpus + official test qrels; bounded query sample.
 - ViFactCheck: claim-to-originating-article retrieval on test.
 - RAGBench/HotpotQA config: annotated supporting-document retrieval on test.
 - HotpotQA: multi-hop supporting-document retrieval on validation (the public
@@ -54,6 +55,32 @@ SOURCES = {
         "url": "https://huggingface.co/datasets/openai/gsm8k",
         "purpose": "Exact-match evaluation of Mộc deterministic computation dispatch on multi-step arithmetic word problems; abstentions are measured explicitly",
     },
+    "nfcorpus": {
+        "repo": "BeIR/nfcorpus",
+        "revision": "b5026a0e96e8a7ac4f95f482a596389289d46269",
+        "corpus_config": "corpus", "corpus_split": "corpus",
+        "query_config": "queries", "query_split": "queries",
+        "qrels_repo": "BeIR/nfcorpus-qrels",
+        "qrels_revision": "a451b3b26d3ae1358f259c1a3a4dd61fcea35a65",
+        "qrels_config": "default", "qrels_split": "test",
+        "license": "CC-BY-SA-4.0",
+        "url": "https://huggingface.co/datasets/BeIR/nfcorpus",
+        "qrels_url": "https://huggingface.co/datasets/BeIR/nfcorpus-qrels",
+        "purpose": "Biomedical and nutrition evidence retrieval scored with official BEIR test qrels",
+    },
+    "fiqa": {
+        "repo": "BeIR/fiqa",
+        "revision": "979c07a7cb5ccc6ca009792241fa1250b98055dd",
+        "corpus_config": "corpus", "corpus_split": "corpus",
+        "query_config": "queries", "query_split": "queries",
+        "qrels_repo": "BeIR/fiqa-qrels",
+        "qrels_revision": "252958f2d646e22cab6d0c72dd3f0d5de6d0655a",
+        "qrels_config": "default", "qrels_split": "test",
+        "license": "CC-BY-SA-4.0",
+        "url": "https://huggingface.co/datasets/BeIR/fiqa",
+        "qrels_url": "https://huggingface.co/datasets/BeIR/fiqa-qrels",
+        "purpose": "Financial question-to-article retrieval scored with official BEIR test qrels",
+    },
     "scifact": {
         "repo": "BeIR/scifact",
         "revision": "b3b5335604bf5ee3c4447671af975ea25143d4f5",
@@ -93,7 +120,6 @@ SOURCES = {
 DEFERRED = {
     "RAGTruth": "Its labels judge hallucination spans in generated responses. The current Local Agent evaluator measures retrieval, not response-span hallucination.",
     "MemoryBench": "Requires a dedicated multi-session/temporal memory adapter; importing dialogue transcripts as literary evidence would violate Mộc's lane boundaries.",
-    "MMLU-Pro": "Broad model knowledge and answer-generation evaluation is not a pure retrieval metric for this model-free RAG runtime.",
     "IFStruct": "Free-form schema-following generation is outside the current retrieval evaluator's contract.",
 }
 
@@ -129,6 +155,16 @@ BENCHMARK_CLASSIFICATION = {
         "evaluator": "episodic_temporal_memory",
         "reason": "Requires isolated cross-session memory tasks, temporal updates and consent/privacy checks; dialogue is not literary evidence.",
     },
+    "nfcorpus": {
+        "category": "biomedical_evidence_retrieval", "status": "supported",
+        "evaluator": "qrels_document_retrieval",
+        "reason": "Official BEIR NFCorpus corpus, queries and test qrels; biomedical/nutrition retrieval only, not medical advice quality.",
+    },
+    "fiqa": {
+        "category": "financial_evidence_retrieval", "status": "supported",
+        "evaluator": "qrels_document_retrieval",
+        "reason": "Official BEIR FiQA corpus, queries and test qrels; financial document retrieval only, not financial advice quality.",
+    },
     "scifact": {
         "category": "scientific_evidence_retrieval", "status": "supported",
         "evaluator": "qrels_document_retrieval",
@@ -138,11 +174,6 @@ BENCHMARK_CLASSIFICATION = {
         "category": "deterministic_reasoning", "status": "supported",
         "evaluator": "deterministic_computation_exact_match",
         "reason": "Runs the existing model-free computation dispatcher on official test questions; unsupported natural-language word problems count as abstentions, not fabricated answers.",
-    },
-    "MMLU-Pro": {
-        "category": "closed_book_knowledge", "status": "not_applicable",
-        "evaluator": None,
-        "reason": "Closed-book model-knowledge scores are not valid for a model-free, evidence-first runtime.",
     },
     "IFStruct": {
         "category": "instruction_and_structured_output", "status": "requires_adapter",
@@ -426,7 +457,7 @@ def load_task(name: str, limit: int | None) -> tuple[list[dict[str, Any]], list[
     if name == "vifactcheck":
         rows = _load_rows(repo, spec["config"], spec["split"], revision, limit)
         return build_vifactcheck(rows, spec["url"])
-    if name == "scifact":
+    if name in {"scifact", "nfcorpus", "fiqa"}:
         corpus = _load_rows(
             repo, spec["corpus_config"], spec["corpus_split"], revision, None
         )
