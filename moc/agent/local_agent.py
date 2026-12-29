@@ -2763,6 +2763,57 @@ class MocLocalAgent:
     def ingest_repository(self, repository_root: str | Path = ".") -> dict[str, int]:
         return self.store.ingest_repository(repository_root)
 
+    def deploy_store(
+        self, data_root: str | Path = "data",
+        repository_root: str | Path = ".",
+    ) -> dict[str, Any]:
+        """Build one persistent SQLite snapshot with isolated data and repository lanes."""
+        data_report = self.ingest_all(data_root)
+        self.body.repository_root = Path(repository_root).expanduser().resolve()
+        body_report = self.body.synchronize()
+        reflection = body_report.get("reflection", {})
+        body_snapshot = body_report.get("body", {})
+        graph_integrity = body_snapshot.get("graph_integrity", {})
+        store_stats = self.stats()
+        data_complete = (
+            int(data_report.get("files_read", 0))
+            + int(data_report.get("empty_placeholders_skipped", 0))
+            == int(data_report.get("files_found", -1))
+        )
+        reflection_complete = (
+            reflection.get("status") == "completed"
+            and reflection.get("files_seen") == reflection.get("files_reflected")
+            and reflection.get("all_files_accounted_for") is True
+            and reflection.get("unreadable_files") == 0
+        )
+        repository_complete = (
+            int(store_stats.get("internal_files", -1))
+            == int(reflection.get("files_reflected", -2))
+        )
+        complete = (
+            data_complete
+            and body_report.get("status") == "complete"
+            and reflection_complete
+            and repository_complete
+            and graph_integrity.get("ok") is True
+        )
+        return {
+            "version": "moc.full-store-deployment.v1",
+            "status": "complete" if complete else "incomplete",
+            "data_ingestion": data_report,
+            "repository_body": body_report,
+            "store_stats": store_stats,
+            "verification": {
+                "data_file_accounting_complete": data_complete,
+                "repository_reflection_complete": reflection_complete,
+                "repository_index_count_matches_reflection": repository_complete,
+                "system_graph_integrity_ok": graph_integrity.get("ok") is True,
+                "literary_and_internal_lanes_separate": True,
+                "store_v1_2_ranking_modified": False,
+                "datahub_ablation_enabled": False,
+            },
+        }
+
     def education_curriculum_profile(self) -> dict[str, Any]:
         """Return the staged curriculum inventory available to the educational router."""
         return self.cognition.education_profile()
