@@ -48,6 +48,19 @@ CLI kiểm toán:
 python -m moc.agent --system-graph-audit --repository-root .
 ```
 
+## Triển khai toàn bộ repository vào một SQLite Store
+
+Tạo một database bền vững chứa các lane riêng biệt của Mộc: dữ liệu văn học trong Store v1.2, chỉ mục nội bộ của mọi file Git-tracked, Repository Reflection, System Graph và Cognitive Graph. Không nhập mã nguồn/hội thoại vào bằng chứng văn học; không thay đổi công thức xếp hạng.
+
+\`\`\`powershell
+python -m moc.agent --deploy-store --db "$HOME\.moc\jadeverse-full.sqlite3" --data-root data --repository-root .
+python -m moc.agent --db "$HOME\.moc\jadeverse-full.sqlite3" --stats
+\`\`\`
+
+Lệnh chỉ báo \`complete\` khi toàn bộ file dữ liệu được kiểm kê (file rỗng được phân loại riêng), toàn bộ file Git-tracked được phản ánh, số file trong internal index khớp số file đã phản ánh và System Graph đạt integrity. Nếu thiếu nguồn hoặc sai độ phủ, lệnh trả mã thoát khác 0 và trạng thái \`incomplete\`; không tự bỏ qua lỗi để báo thành công.
+
+GitHub Actions tạo thêm artifact \`moc-full-store-main\` từ cùng lệnh và chỉ upload sau khi toàn bộ job kiểm thử thành công. Artifact chứa SQLite database cùng báo cáo/hash để có thể triển khai trên máy local. Database không được commit vào Git; benchmark corpora vẫn ở các SQLite tạm riêng, không đi vào Store production.
+
 ## Giám sát Local HTTP bridge
 
 Bridge Python vẫn là tiến trình riêng với UI; muốn chạy cùng trình duyệt ở máy local, bật giám sát tường minh:
