@@ -1411,3 +1411,16 @@ Repository map trong cùng lần cập nhật manifest báo cáo **656 tracked f
 - Do not train weights, activate OM-0 or add external AI APIs under the current model-free requirement.
 - Prefer extending existing modules and contracts; do not create duplicate frameworks or ranking engines.
 - Treat this section as the latest verified snapshot. Update it only after reading current GitHub files, commit SHAs and completed workflow results; retain older checkpoint entries as history.
+
+
+---
+
+## VERIFIED CHECKPOINT ADDENDUM — HF EVALUATOR HARDENING (2026-12-29)
+
+- Updated directly on `main`; no PR created.
+- RAGTruth: aligned per-case unsupported-claim counts with the aggregate lexical-support threshold (0.75). Kept the original dataset's response-level label distribution separate from Mộc's outputs; this is not a semantic hallucination detector.
+- MemoryBench / LOCOMO: added evidence Precision@5, eligible-query count, no-gold-evidence count and retrieved-turn count. A retrieved turn can match at most one gold evidence item, duplicate gold text is deduplicated, and query-level MRR / hit-rate denominators exclude queries without gold evidence.
+- IFStruct: corrected JSON Schema object semantics so additional properties are permitted by default and rejected only when `additionalProperties: false` is explicit. Added support for `const`, `multipleOf`, `uniqueItems`, object property bounds, `patternProperties`, tuple-style `items`, and `not`. Explicitly reports unsupported validation keywords and `$ref` rather than silently treating them as valid.
+- Added regression tests for the metric changes, default/explicit additional-property behavior and unsupported schema keywords.
+- DataHub remains mandatory ON for the benchmark runtime; all evaluation stores are temporary SQLite; no production data, Store v1.2 ranking formula, model weights or external AI APIs are modified.
+- CI and live dataset execution are pending; do not mark the evaluator suite accepted until the new workflow runs complete and reports are inspected.
