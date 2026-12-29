@@ -578,8 +578,8 @@ def main() -> int:
             "Scores are document-retrieval diagnostics on the stated source splits. "
             "They do not certify answer truth, open-ended generation, hallucination refusal, "
             "long-term memory, or the browser JavaScript runtime. Unsupported benchmark families "
-            "are explicitly classified and left unscored until a matching evaluator and verified labels exist. A capped sample is not 
-            "independent human-reviewed acceptance."
+            "are explicitly classified and left unscored until a matching evaluator and verified labels exist. "
+            "A capped sample is not independent human-reviewed acceptance."
         ),
     }
     encoded = json.dumps(report, ensure_ascii=False, indent=2)
