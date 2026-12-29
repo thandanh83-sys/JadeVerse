@@ -19,8 +19,8 @@ class HuggingFaceBenchmarkAdapterTests(unittest.TestCase):
         by_name = {row["benchmark"]: row for row in rows}
         self.assertEqual(by_name["vifactcheck"]["status"], "supported")
         self.assertEqual(by_name["fastvilr"]["evaluator"], "qrels_document_retrieval")
-        self.assertEqual(by_name["RAGTruth"]["status"], "requires_adapter")
-        self.assertEqual(by_name["MemoryBench"]["category"], "personal_memory")
+        self.assertEqual(by_name["ragtruth"]["status"], "supported")
+        self.assertEqual(by_name["memorybench"]["category"], "episodic_memory")
         self.assertEqual(by_name["scifact"]["status"], "supported")
         self.assertEqual(by_name["nfcorpus"]["evaluator"], "qrels_document_retrieval")
         self.assertEqual(by_name["fiqa"]["evaluator"], "qrels_document_retrieval")
@@ -30,7 +30,7 @@ class HuggingFaceBenchmarkAdapterTests(unittest.TestCase):
         self.assertEqual(by_name["ragtruth"]["status"], "supported")
         self.assertEqual(by_name["memorybench"]["status"], "supported")
         self.assertEqual(
-            sum(row["status"] == "supported" for row in rows), 8
+            sum(row["status"] == "supported" for row in rows), 11
         )
 
     def test_ragtruth_evaluator_separates_reference_labels_from_moc_outputs(self):
