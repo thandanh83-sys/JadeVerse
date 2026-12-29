@@ -35,7 +35,7 @@ RAGTruth requires generated-response hallucination evaluation; MemoryBench needs
 
 ## Full benchmark classification
 
-The suite is classified by the capability each dataset actually measures. `--benchmarks all` runs every currently valid retrieval adapter and emits explicit `not_applicable` / `requires_adapter` / `blocked` rows for the other benchmark families; it never converts them into retrieval scores.
+The suite is classified by the capability each dataset actually measures. `--benchmarks all` runs every valid adapter and emits explicit `requires_adapter` / `blocked` rows for capabilities without a matching evaluator; it never converts them into retrieval scores.
 
 | Benchmark | Capability class | Current status | Correct evaluator |
 |---|---|---|---|
