@@ -106,7 +106,7 @@ class HuggingFaceBenchmarkAdapterTests(unittest.TestCase):
             "require_code_block": True, "require_no_commentary": True,
             "json_schema": '{"type":"array","items":{"type":"string"}}',
         }
-        result = evaluate_ifstruct_response("```yaml\\n- valid\\n```", row)
+        result = evaluate_ifstruct_response(chr(10).join(("```yaml", "- valid", "```")), row)
         self.assertTrue(result["passed"], result)
 
     def test_ifstruct_rejects_unrequested_code_fences(self):
@@ -116,7 +116,7 @@ class HuggingFaceBenchmarkAdapterTests(unittest.TestCase):
             "require_code_block": False, "require_no_commentary": False,
             "json_schema": '{"type":"array","items":{"type":"string"}}',
         }
-        result = evaluate_ifstruct_response("```json\\n[\"ok\"]\\n```", row)
+        result = evaluate_ifstruct_response(chr(10).join(("```json", '["ok"]', "```")), row)
         self.assertFalse(result["passed"])
         self.assertIn("unexpected_code_block", result["errors"])
 
