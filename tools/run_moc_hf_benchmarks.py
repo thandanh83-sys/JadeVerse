@@ -44,6 +44,19 @@ SOURCES = {
         "url": "https://huggingface.co/datasets/tranthaihoa/vifactcheck",
         "purpose": "Vietnamese claim-to-originating-article retrieval",
     },
+    "scifact": {
+        "repo": "BeIR/scifact",
+        "revision": "b3b5335604bf5ee3c4447671af975ea25143d4f5",
+        "corpus_config": "corpus", "corpus_split": "corpus",
+        "query_config": "queries", "query_split": "queries",
+        "qrels_repo": "BeIR/scifact-qrels",
+        "qrels_revision": "2938d17dc3b09882fdb8c12bbbe2e2dc0e75a029",
+        "qrels_config": "default", "qrels_split": "test",
+        "license": "CC-BY-SA-4.0",
+        "url": "https://huggingface.co/datasets/BeIR/scifact",
+        "qrels_url": "https://huggingface.co/datasets/BeIR/scifact-qrels",
+        "purpose": "Scientific claim-to-abstract retrieval scored with the official BEIR test qrels",
+    },
     "fastvilr": {
         "repo": "noname002/taidng-UIT-ViQuAD2.0",
         "revision": "a1111c64264d2561fbd67293ad6db9d6f335c10a",
@@ -70,7 +83,6 @@ SOURCES = {
 DEFERRED = {
     "RAGTruth": "Its labels judge hallucination spans in generated responses. The current Local Agent evaluator measures retrieval, not response-span hallucination.",
     "MemoryBench": "Requires a dedicated multi-session/temporal memory adapter; importing dialogue transcripts as literary evidence would violate Mộc's lane boundaries.",
-    "SciFact": "The corpus/query mirror is not accompanied by a verified qrels test artifact in the mirrored suite; no ranking score is reported without qrels.",
     "GSM8K": "Open-ended arithmetic word-problem evaluation is not equivalent to Mộc's explicit-formula computation lane.",
     "MMLU-Pro": "Broad model knowledge and answer-generation evaluation is not a pure retrieval metric for this model-free RAG runtime.",
     "IFStruct": "Free-form schema-following generation is outside the current retrieval evaluator's contract.",
@@ -108,10 +120,10 @@ BENCHMARK_CLASSIFICATION = {
         "evaluator": "episodic_temporal_memory",
         "reason": "Requires isolated cross-session memory tasks, temporal updates and consent/privacy checks; dialogue is not literary evidence.",
     },
-    "SciFact": {
-        "category": "scientific_evidence_retrieval", "status": "blocked_missing_verified_qrels",
+    "scifact": {
+        "category": "scientific_evidence_retrieval", "status": "supported",
         "evaluator": "qrels_document_retrieval",
-        "reason": "No verified query-to-document qrels artifact is currently pinned for the checked split.",
+        "reason": "Official BEIR corpus, query and test qrels are pinned separately and schema-checked.",
     },
     "GSM8K": {
         "category": "deterministic_reasoning", "status": "requires_adapter",
@@ -250,6 +262,51 @@ def build_fastvilr(
     return docs, cases
 
 
+
+def build_scifact(
+    corpus_rows: Iterable[Mapping[str, Any]],
+    query_rows: Iterable[Mapping[str, Any]],
+    qrel_rows: Iterable[Mapping[str, Any]],
+    source_url: str,
+    qrels_url: str,
+    query_limit: int | None,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Build BEIR SciFact test cases from its separately published official qrels."""
+    docs: list[dict[str, Any]] = []
+    valid_ids: set[str] = set()
+    for row in corpus_rows:
+        doc_id = _text(row.get("_id"))
+        body = _text(row.get("text"))
+        title = _text(row.get("title")) or doc_id
+        if not doc_id or not body:
+            continue
+        valid_ids.add(doc_id)
+        docs.append(_doc(doc_id, title, body, "CC-BY-SA-4.0", source_url))
+
+    qrels: dict[str, set[str]] = defaultdict(set)
+    for row in qrel_rows:
+        query_id = _text(row.get("query-id"))
+        doc_id = _text(row.get("corpus-id"))
+        try:
+            score = float(row.get("score", 0))
+        except (TypeError, ValueError):
+            score = 0.0
+        if query_id and doc_id in valid_ids and score > 0:
+            qrels[query_id].add(doc_id)
+
+    selected = list(query_rows)
+    if query_limit is not None:
+        selected = selected[:query_limit]
+    cases: list[dict[str, Any]] = []
+    for row in selected:
+        query_id = _text(row.get("_id"))
+        query = _text(row.get("text"))
+        item = _case(query_id, query, qrels.get(query_id, set()), "scifact-scientific-claim-retrieval")
+        if item:
+            cases.append(item)
+    return docs, cases
+
+
 def ragbench_relevant_indexes(row: Mapping[str, Any], document_count: int) -> set[int]:
     indexes: set[int] = set()
     keys: list[str] = []
@@ -360,6 +417,20 @@ def load_task(name: str, limit: int | None) -> tuple[list[dict[str, Any]], list[
     if name == "vifactcheck":
         rows = _load_rows(repo, spec["config"], spec["split"], revision, limit)
         return build_vifactcheck(rows, spec["url"])
+    if name == "scifact":
+        corpus = _load_rows(
+            repo, spec["corpus_config"], spec["corpus_split"], revision, None
+        )
+        queries = _load_rows(
+            repo, spec["query_config"], spec["query_split"], revision, limit
+        )
+        qrels = _load_rows(
+            spec["qrels_repo"], spec["qrels_config"], spec["qrels_split"],
+            spec["qrels_revision"], None
+        )
+        return build_scifact(
+            corpus, queries, qrels, spec["url"], spec["qrels_url"], limit
+        )
     if name == "fastvilr":
         corpus = _load_rows(repo, "corpus", "test", revision, None)
         queries = _load_rows(repo, "queries", "test", revision, limit)
