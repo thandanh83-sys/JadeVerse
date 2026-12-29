@@ -1298,8 +1298,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 28111,
-      "sha256": "8ac3a6d505b569cd53986c99397694786d8279bcd04bbb786e1e1097c587bcbe"
+      "bytes": 29220,
+      "sha256": "9fa39c37e102c688a1a6ca739c090f0016467e3002b4e0380bf1488c1c6ed162"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -1648,8 +1648,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 7386,
-      "sha256": "298dd647f0f4f20f8e8489290f90cf104f6f2ca49420f7c643e3e61b2a27f76d"
+      "bytes": 8558,
+      "sha256": "719c04ab5402216e558ee73035c8cfbc83ad95d4fb98b7d9585c96a4582f0b65"
     },
     {
       "id": "file:./benchmarks/huggingface/manifest.json",
@@ -1662,8 +1662,8 @@
         "runtime": "configuration"
       },
       "format": "json",
-      "bytes": 11862,
-      "sha256": "0256da1a4eca3a9af996f835ba6752adc2e36b7581eba7a31d6c7d0cc0b5758a"
+      "bytes": 13749,
+      "sha256": "cfabde7e13c3290efc5150caae6d45fd213ab5ca68ca29ea6c5ef26f90f33967"
     },
     {
       "id": "file:./css/base.css",
@@ -8901,8 +8901,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 35707,
-      "sha256": "ddbc1d34d1c7463d849366fbed0c753637f66bf4e753482b4b7ea1ea23cc119b"
+      "bytes": 37297,
+      "sha256": "69879b9230da5e49a4ea6d1ef9682636db58db40e641a565f58e649665196b13"
     },
     {
       "id": "file:./moc/agent/__init__.py",
@@ -12177,8 +12177,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 58075,
-      "sha256": "1e0205aabde21136c59e43e317a371e521173f7ebbd62383c7ff71cc1eda16e3"
+      "bytes": 58175,
+      "sha256": "90d6cb510438485658d8567b3a5fa7718ec1ca34fd8caab423ef8489bacfc8c6"
     },
     {
       "id": "file:./tools/split_authors.py",
