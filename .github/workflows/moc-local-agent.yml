@@ -269,8 +269,8 @@ jobs:
           ledger="moc/reviews/graph-review.jsonl"
           if [ -s "$ledger" ]; then
             python tools/validate_moc_graph_review.py \
-              --queue moc-graph-unverified-review.json \\
-              --ledger "$ledger" \\
+              --queue moc-graph-unverified-review.json \
+              --ledger "$ledger" \
               --repo-root .
           else
             echo "No human Graph review ledger is committed; all exported edges remain unverified."
