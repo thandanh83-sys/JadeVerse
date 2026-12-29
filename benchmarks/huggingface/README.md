@@ -26,7 +26,7 @@ Source repository IDs, commit revisions, split names and license identifiers are
 
 ## Deferred benchmarks
 
-RAGTruth requires generated-response hallucination evaluation; MemoryBench needs a dedicated multi-session and temporal-memory adapter; SciFact requires a verified qrels artifact; GSM8K/MMLU-Pro/IFStruct are not retrieval metrics and cannot be treated as valid scores for Mộc's current model-free RAG runtime. These are listed as deferred in both the manifest and generated report rather than assigned fabricated results.
+RAGTruth requires generated-response hallucination evaluation; MemoryBench needs a dedicated multi-session and temporal-memory adapter; GSM8K and IFStruct require computation/schema evaluators; MMLU-Pro is not applicable to a model-free runtime. SciFact is now supported through the official pinned BEIR test qrels. These are listed as deferred in both the manifest and generated report rather than assigned fabricated results.
 
 
 ## Full benchmark classification
@@ -41,7 +41,7 @@ The suite is classified by the capability each dataset actually measures. `--ben
 | HotpotQA | Multi-hop supporting-document retrieval | Supported | Supporting-document ranking |
 | RAGTruth | Hallucination / grounded response | Requires adapter | Response-span precision/recall/F1 and abstention calibration |
 | MemoryBench | Personal episodic and temporal memory | Requires adapter | Cross-session recall, temporal updates, and privacy/consent checks |
-| SciFact | Scientific evidence retrieval | Blocked: verified qrels missing | qrels ranking metrics |
+| SciFact | Scientific evidence retrieval | Supported | Official BEIR qrels ranking metrics |
 | GSM8K | Deterministic arithmetic reasoning | Requires adapter | Exact answer, parsing and abstention checks against Mộc's computation route |
 | MMLU-Pro | Closed-book model knowledge | Not applicable | No valid score for a model-free evidence-first runtime |
 | IFStruct | Instruction and structured output | Requires adapter | Schema validity and constraint satisfaction |
