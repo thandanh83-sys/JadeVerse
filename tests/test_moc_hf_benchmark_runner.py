@@ -5,7 +5,7 @@ import unittest
 
 from tools.run_moc_hf_benchmarks import (
     build_fastvilr, build_hotpotqa, build_ragbench, build_scifact, build_vifactcheck,
-    ragbench_relevant_indexes, benchmark_classification_rows,
+    evaluate_gsm8k_rows, ragbench_relevant_indexes, benchmark_classification_rows,
 )
 
 
@@ -20,12 +20,37 @@ class HuggingFaceBenchmarkAdapterTests(unittest.TestCase):
         self.assertEqual(by_name["RAGTruth"]["status"], "requires_adapter")
         self.assertEqual(by_name["MemoryBench"]["category"], "personal_memory")
         self.assertEqual(by_name["scifact"]["status"], "supported")
+        self.assertEqual(by_name["GSM8K"]["status"], "supported")
+        self.assertEqual(by_name["GSM8K"]["evaluator"], "deterministic_computation_exact_match")
         self.assertEqual(by_name["GSM8K"]["evaluator"], "exact_arithmetic_reasoning")
         self.assertEqual(by_name["MMLU-Pro"]["status"], "not_applicable")
         self.assertEqual(by_name["IFStruct"]["evaluator"], "schema_and_constraint_validation")
         self.assertEqual(
-            sum(row["status"] == "supported" for row in rows), 5
+            sum(row["status"] == "supported" for row in rows), 6
         )
+
+    def test_gsm8k_scores_dispatcher_answers_and_abstentions_separately(self):
+        rows = [
+            {"id": "supported", "question": "What is 6+4?", "answer": "6+4=10\\n#### 10"},
+            {"id": "unsupported", "question": "A word problem with several steps.", "answer": "#### 21"},
+        ]
+        result = evaluate_gsm8k_rows(rows)
+        metrics = result["metrics"]
+        self.assertEqual(metrics["query_count"], 2)
+        self.assertEqual(metrics["answered_count"], 1)
+        self.assertEqual(metrics["abstained_count"], 1)
+        self.assertEqual(metrics["exact_match_count"], 1)
+        self.assertEqual(metrics["exact_match_accuracy"], 0.5)
+        self.assertEqual(metrics["answer_parse_rate"], 0.5)
+        self.assertEqual(result["cases"][1]["dispatch_status"], "no_computation_intent")
+
+    def test_gsm8k_gold_parser_handles_commas_and_fractions(self):
+        result = evaluate_gsm8k_rows([
+            {"question": "Calculate 1/2", "answer": "#### 0.5"},
+            {"question": "What is 1+1?", "answer": "#### 2"},
+        ])
+        self.assertEqual(result["metrics"]["query_count"], 2)
+        self.assertEqual(result["metrics"]["exact_match_count"], 2)
 
     def test_vifactcheck_deduplicates_source_articles(self):
         rows = [
