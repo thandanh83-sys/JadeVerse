@@ -492,6 +492,60 @@ jobs:
           if-no-files-found: ignore
           retention-days: 30
       # Execute a real unified retrieval query against the freshly ingested corpus.
+      - name: Build and verify one full Mộc SQLite Store
+        run: |
+          mkdir -p build/moc-store
+          python -m moc.agent --deploy-store --db build/moc-store/moc-store.sqlite3 --data-root data --repository-root . > build/moc-store/deployment.json
+          python - <<'PY'
+          import hashlib
+          import json
+          import sqlite3
+          from pathlib import Path
+
+          root = Path("build/moc-store")
+          database = root / "moc-store.sqlite3"
+          report_path = root / "deployment.json"
+          report = json.loads(report_path.read_text(encoding="utf-8"))
+          assert report["version"] == "moc.full-store-deployment.v1", report
+          assert report["status"] == "complete", report
+          assert report["verification"]["data_file_accounting_complete"], report
+          assert report["verification"]["repository_reflection_complete"], report
+          assert report["verification"]["repository_index_count_matches_reflection"], report
+          assert report["verification"]["system_graph_integrity_ok"], report
+          assert report["verification"]["literary_and_internal_lanes_separate"], report
+          assert not report["verification"]["store_v1_2_ranking_modified"], report
+          assert report["verification"]["datahub_ablation_enabled"] is False, report
+          with sqlite3.connect(database) as db:
+              integrity = db.execute("PRAGMA integrity_check").fetchone()[0]
+              assert integrity == "ok", integrity
+              counts = {
+                  "knowledge": db.execute("SELECT COUNT(*) FROM knowledge").fetchone()[0],
+                  "internal_files": db.execute("SELECT COUNT(*) FROM internal_files").fetchone()[0],
+                  "repository_reflections": db.execute("SELECT COUNT(*) FROM repository_file_reflections").fetchone()[0],
+              }
+          assert counts["internal_files"] == report["repository_body"]["reflection"]["files_reflected"], counts
+          report["sqlite_integrity_check"] = integrity
+          report["sqlite_table_counts"] = counts
+          report["sqlite_sha256"] = hashlib.sha256(database.read_bytes()).hexdigest()
+          report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          print(json.dumps({
+              "status": report["status"],
+              "sqlite_sha256": report["sqlite_sha256"],
+              "sqlite_table_counts": counts,
+              "sqlite_integrity_check": integrity,
+          }, ensure_ascii=False, indent=2))
+          PY
+      - name: Upload deployable full Mộc Store
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: moc-full-store-main
+          path: |
+            build/moc-store/moc-store.sqlite3
+            build/moc-store/deployment.json
+          if-no-files-found: error
+          retention-days: 90
+
       - name: Run Mộc unified retrieval for Nguyễn Trãi
         run: |
           python - <<'PY'
