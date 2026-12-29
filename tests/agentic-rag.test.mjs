@@ -158,7 +158,7 @@ test('Canonical MocAI dispatch remains deterministic and never invokes model wei
     const end = source.indexOf('    verifyResult(result)', start);
     assert.ok(start >= 0 && end > start, 'Mộc dispatch boundary must exist');
     const dispatch = source.slice(start, end);
-    assert.doesNotMatch(dispatch, /invokeLocalModel\\s*\\(/);
+    assert.doesNotMatch(dispatch, /invokeLocalModel\s*\(/);
     assert.doesNotMatch(dispatch, /buildLocalGenerationRequest|claimSingleGeneration|preservesEvidenceCitations/);
     assert.match(dispatch, /reason: 'canonical-model-free-runtime'/);
     assert.match(dispatch, /modelWeights: false/);
