@@ -11,22 +11,23 @@ from tools.run_moc_hf_benchmarks import (
 
 class HuggingFaceBenchmarkAdapterTests(unittest.TestCase):
 
-    def test_complete_inventory_classifies_all_ten_benchmarks_without_fake_scores(self):
+    def test_complete_inventory_classifies_all_eleven_benchmarks_without_fake_scores(self):
         rows = benchmark_classification_rows()
-        self.assertEqual(len(rows), 10)
+        self.assertEqual(len(rows), 11)
         by_name = {row["benchmark"]: row for row in rows}
         self.assertEqual(by_name["vifactcheck"]["status"], "supported")
         self.assertEqual(by_name["fastvilr"]["evaluator"], "qrels_document_retrieval")
         self.assertEqual(by_name["RAGTruth"]["status"], "requires_adapter")
         self.assertEqual(by_name["MemoryBench"]["category"], "personal_memory")
         self.assertEqual(by_name["scifact"]["status"], "supported")
+        self.assertEqual(by_name["nfcorpus"]["evaluator"], "qrels_document_retrieval")
+        self.assertEqual(by_name["fiqa"]["evaluator"], "qrels_document_retrieval")
         self.assertEqual(by_name["GSM8K"]["status"], "supported")
         self.assertEqual(by_name["GSM8K"]["evaluator"], "deterministic_computation_exact_match")
         self.assertEqual(by_name["GSM8K"]["evaluator"], "deterministic_computation_exact_match")
-        self.assertEqual(by_name["MMLU-Pro"]["status"], "not_applicable")
         self.assertEqual(by_name["IFStruct"]["evaluator"], "schema_and_constraint_validation")
         self.assertEqual(
-            sum(row["status"] == "supported" for row in rows), 6
+            sum(row["status"] == "supported" for row in rows), 8
         )
 
     def test_gsm8k_scores_dispatcher_answers_and_abstentions_separately(self):
@@ -108,6 +109,45 @@ class HuggingFaceBenchmarkAdapterTests(unittest.TestCase):
         self.assertEqual(len(cases), 1)
         self.assertEqual(cases[0]["relevant_records"][0]["id"], "101")
         self.assertEqual(docs[0]["rightsNote"], "Evaluation-only snapshot; upstream license: CC-BY-SA-4.0")
+
+
+    def test_beir_nfcorpus_uses_official_test_qrels_and_string_ids(self):
+        corpus = [
+            {"_id": "MED-1", "title": "Nutrition paper", "text": "Nutritional evidence"},
+            {"_id": "MED-2", "title": "Other paper", "text": "Unrelated evidence"},
+        ]
+        queries = [{"_id": "PLAIN-2", "text": "What is the nutrition evidence?"}]
+        qrels = [
+            {"query-id": "PLAIN-2", "corpus-id": "MED-1", "score": 2},
+            {"query-id": "PLAIN-2", "corpus-id": "MED-2", "score": 0},
+        ]
+        docs, cases = build_scifact(
+            corpus, queries, qrels, "https://example.org/nfcorpus",
+            "https://example.org/nfcorpus-qrels", 1, group="nfcorpus-official-test-qrels",
+        )
+        self.assertEqual(len(docs), 2)
+        self.assertEqual(len(cases), 1)
+        self.assertEqual(cases[0]["group"], "nfcorpus-official-test-qrels")
+        self.assertEqual(cases[0]["relevant_records"][0]["id"], "MED-1")
+
+    def test_beir_fiqa_normalizes_numeric_qrels_ids(self):
+        corpus = [
+            {"_id": 566392, "title": "Finance article", "text": "Financial document"},
+            {"_id": 65404, "title": "Other article", "text": "Unrelated document"},
+        ]
+        queries = [{"_id": 8, "text": "A financial question"}]
+        qrels = [
+            {"query-id": 8, "corpus-id": 566392, "score": 1},
+            {"query-id": 8, "corpus-id": 65404, "score": 0},
+        ]
+        docs, cases = build_scifact(
+            corpus, queries, qrels, "https://example.org/fiqa",
+            "https://example.org/fiqa-qrels", 1, group="fiqa-official-test-qrels",
+        )
+        self.assertEqual(len(docs), 2)
+        self.assertEqual(len(cases), 1)
+        self.assertEqual(cases[0]["group"], "fiqa-official-test-qrels")
+        self.assertEqual(cases[0]["relevant_records"][0]["id"], "566392")
 
     def test_ragbench_sentence_keys_resolve_to_document_indexes(self):
         row = {
