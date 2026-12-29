@@ -1,3 +1,41 @@
+# CHECKPOINT ADDENDUM — DATAHUB POLICY + BENCHMARK CLASSIFICATION RECONCILIATION (2026-12-29)
+
+**Repository:** `thandanh83-sys/JadeVerse`  
+**Branch:** `main`  
+**Latest status-document commit:** `2289e259dfa69a994545ab77780c5157691c7c1b`
+
+## Confirmed state
+
+- Normal Python `UnifiedRetrieval` construction keeps DataHub metadata ON. The only OFF path is the explicit `datahub_ablation=True` instance reserved for paired CI ablation; the runtime property is read-only.
+- Hugging Face benchmark runs use mandatory DataHub ON, temporary SQLite stores, no production literary-data writes, no model-weight training and no external AI inference.
+- JavaScript RAG resolves and hydrates through DataHub. Critical source hydration / graph failures stop synthesis; missing evidence is not replaced with invented content.
+- Store v1.2 ranking and weights remain frozen.
+
+## Reconciled full-suite classification
+
+- **6 supported:** ViFactCheck, FastViLR / UIT-ViQuAD2.0, RAGBench HotpotQA, HotpotQA, SciFact, GSM8K.
+- **3 require dedicated evaluators:** RAGTruth (response-span hallucination), MemoryBench (episodic/temporal memory), IFStruct (JSON/YAML schema and presentation constraints).
+- **1 not applicable:** MMLU-Pro (closed-book model knowledge is not a valid target for this model-free evidence-first runtime).
+
+GSM8K is supported only as a deterministic computation exact-match / abstention diagnostic using the existing dispatcher. It is not evidence that Mộc solves all multi-step natural-language word problems.
+
+## Latest completed retrieval diagnostic
+
+Runs [#52447101794](https://github.com/thandanh83-sys/JadeVerse/actions/runs/52447101794) and [#52447263411](https://github.com/thandanh83-sys/JadeVerse/actions/runs/52447263411) completed SUCCESS. Measured results are recorded in `benchmarks/huggingface/README.md` and `moc/agent/UNIFIED_RETRIEVAL_STATUS.md`: ViFactCheck MRR 0.7717; SciFact 0.2000; FastViLR 0.1211; RAGBench/HotpotQA 0.2663; HotpotQA 0.3987. These are capped retrieval diagnostics, not answer-correctness results or independent acceptance.
+
+## Remaining work — not marked complete
+
+1. Implement/test RAGTruth response-span evaluation against actual Mộc outputs.
+2. Implement/test isolated MemoryBench episodic and temporal evaluation with privacy/consent boundaries.
+3. Implement/test IFStruct's actual-output JSON/YAML validator; do not generate synthetic responses or use external AI inference.
+4. Diagnose FastViLR latency/recall and SciFact/RAGBench/HotpotQA zero-evidence behavior before altering the frozen ranker.
+5. Re-run and inspect all supported benchmark reports with DataHub ON.
+6. Keep the independent human-reviewed 1,000-case acceptance gate, 1,016 unverified graph edges, six disputed-attribution markers and known poem-text gaps open until separately verified.
+
+The documentation reconciliation itself is not a code-runtime verification. Do not claim new CI success until the push-triggered workflows finish and their reports are inspected.
+
+---
+
 # BENCHMARK CLASSIFICATION UPDATE — 2026-12-29
 
 ## GSM8K deterministic evaluator added
