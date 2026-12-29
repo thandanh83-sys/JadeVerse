@@ -203,11 +203,7 @@
       }
     ]
   },
-  "deferred": {
-    "RAGTruth": "Requires a response-generation/hallucination-span evaluation adapter; not scored as retrieval.",
-    "MemoryBench": "Requires a dedicated episodic, cross-session and temporal-memory adapter.",
-    "IFStruct": "Structured generation compliance is outside the existing retrieval evaluator."
-  },
+  "deferred": {},
   "policy": {
     "datahub": "mandatory_on",
     "production_data_write": false,
@@ -241,17 +237,17 @@
     },
     "ragtruth": {
       "category": "hallucination_and_grounding",
-      "status": "requires_adapter",
-      "evaluator": "response_span_hallucination",
-      "score": "span_precision/recall/F1 plus abstention calibration",
-      "why": "Requires running Mộc's answer composer against contexts and comparing generated response spans with annotations; retrieval scores are invalid."
+      "status": "supported",
+      "evaluator": "response_level_reference_labels_and_lexical_grounding",
+      "score": "moc_abstention_rate/lexical_support_rate/reference_hallucination_rate",
+      "why": "Public response-level labels are separate from Mộc output; lexical support is a proxy, not semantic entailment or span F1."
     },
     "memorybench": {
       "category": "personal_memory",
-      "status": "requires_adapter",
-      "evaluator": "episodic_temporal_memory",
-      "score": "fact_recall/temporal_accuracy/update_and_forget_accuracy",
-      "why": "Requires isolated multi-session memory scenarios and explicit user-consent/privacy checks; dialogue is never literary evidence."
+      "status": "supported",
+      "evaluator": "locomo_conversation_evidence_retrieval",
+      "score": "evidence_recall_at_5/evidence_MRR_at_5",
+      "why": "Uses LOCOMO test configs as an isolated memory retrieval slice; not the full MemoryBench continual-learning suite."
     },
     "scifact": {
       "category": "scientific_evidence_retrieval",
@@ -269,10 +265,10 @@
     },
     "ifstruct": {
       "category": "instruction_and_structured_output",
-      "status": "requires_adapter",
-      "evaluator": "schema_and_constraint_validation",
-      "score": "schema_validity/constraint_satisfaction",
-      "why": "Can test deterministic response formatting, but not with the retrieval evaluator."
+      "status": "supported",
+      "evaluator": "json_yaml_schema_and_constraint_validation",
+      "score": "parse_rate/binary_pass_rate",
+      "why": "Validates actual Mộc outputs structurally; does not measure content quality or reasoning."
     },
     "nfcorpus": {
       "category": "biomedical_evidence_retrieval",
@@ -294,6 +290,56 @@
       "evaluator": "annotated_supporting_document_retrieval",
       "score": "MRR/Recall@K/nDCG",
       "why": "Supporting-sentence keys identify relevant documents; current adapter measures retrieval only."
+    }
+  },
+  "evaluation_adapters": {
+    "ragtruth": {
+      "repository": "flowaicom/RAGTruth_test",
+      "revision": "325973ebb4778f85557635e865811c1f2d6ba837",
+      "config": "default",
+      "splits": [
+        "qa",
+        "summarization",
+        "data2txt"
+      ],
+      "license": "MIT",
+      "url": "https://huggingface.co/datasets/flowaicom/RAGTruth_test",
+      "evaluator": "response_level_reference_labels_and_lexical_grounding",
+      "scope": "Mộc answer-path abstention plus lexical support proxy; reference response-level labels are reported separately",
+      "limitation": "The public test mirror has binary response labels, not character-span annotations. Lexical overlap is not semantic entailment or official span F1."
+    },
+    "memorybench": {
+      "repository": "THUIR/MemoryBench",
+      "revision": "3acd60a4bd35b43b408f0e6db4c5f1e88df5e96d",
+      "configs": [
+        "Locomo-0",
+        "Locomo-1",
+        "Locomo-2",
+        "Locomo-3",
+        "Locomo-4",
+        "Locomo-5",
+        "Locomo-6",
+        "Locomo-7",
+        "Locomo-8",
+        "Locomo-9"
+      ],
+      "split": "test",
+      "license": "MIT",
+      "url": "https://huggingface.co/datasets/THUIR/MemoryBench",
+      "evaluator": "locomo_conversation_evidence_retrieval",
+      "scope": "Seeds conversation utterances via Mộc remember_turn in isolated SQLite and measures annotated evidence-turn recall/MRR through unified_search",
+      "limitation": "LOCOMO evidence retrieval slice only; not full MemoryBench answer generation, feedback learning, temporal-update or forget evaluation."
+    },
+    "ifstruct": {
+      "repository": "LiquidAI/ifstruct-v1.0",
+      "revision": "2e342ca5f2673fb1287411fdbadcdfde82b35682",
+      "config": "default",
+      "split": "test",
+      "license": "Apache-2.0",
+      "url": "https://huggingface.co/datasets/LiquidAI/ifstruct-v1.0",
+      "evaluator": "json_yaml_schema_and_constraint_validation",
+      "scope": "Validates actual Mộc answer-path output against JSON Schema and official presentation constraints",
+      "limitation": "Structural validity only; not content correctness, extraction accuracy, reasoning or general generation quality."
     }
   }
 }
