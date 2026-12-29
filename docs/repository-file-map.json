@@ -8803,8 +8803,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 137202,
-      "sha256": "cc30d9f53daa079b03245e9e2ca02519ba522f315c998cf1dc34c207d0e109e2"
+      "bytes": 140407,
+      "sha256": "6f907e311bfd9975c813e58769f9c91686660bea9d0d7af872a02fd1594b25e7"
     },
     {
       "id": "file:./moc/CONTINUOUS_COLLABORATION_PROTOCOL.md",
@@ -11575,8 +11575,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 7511,
-      "sha256": "f2447ef5810593d1b3a58703f0742331cffe9c0f3aeb531f8acc9cb02df5c953"
+      "bytes": 7522,
+      "sha256": "0b710f7cb0bba85049abba7a09435e56d3cfaa3cdb1b381dfb990279102d1d6d"
     },
     {
       "id": "file:./tests/test_moc_human_cognition.py",
