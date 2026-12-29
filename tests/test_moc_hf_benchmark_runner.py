@@ -103,6 +103,27 @@ class HuggingFaceBenchmarkAdapterTests(unittest.TestCase):
         self.assertFalse(failed["passed"])
         self.assertTrue(any("unexpected property" in error for error in failed["errors"]))
 
+    def test_ifstruct_yaml_code_block_is_parsed_and_validated(self):
+        row = {
+            "doc_id": 4, "output_format": "yaml", "top_level_count": "1",
+            "top_level_key": "", "require_wrapper_key": False,
+            "require_code_block": True, "require_no_commentary": True,
+            "json_schema": '{"type":"array","items":{"type":"string"}}',
+        }
+        result = evaluate_ifstruct_response("```yaml\\n- valid\\n```", row)
+        self.assertTrue(result["passed"], result)
+
+    def test_ifstruct_rejects_unrequested_code_fences(self):
+        row = {
+            "doc_id": 5, "output_format": "json", "top_level_count": "1",
+            "top_level_key": "", "require_wrapper_key": False,
+            "require_code_block": False, "require_no_commentary": False,
+            "json_schema": '{"type":"array","items":{"type":"string"}}',
+        }
+        result = evaluate_ifstruct_response("```json\\n[\"ok\"]\\n```", row)
+        self.assertFalse(result["passed"])
+        self.assertIn("unexpected_code_block", result["errors"])
+
     def test_ifstruct_rows_report_binary_pass_rate(self):
         rows = [{
             "doc_id": 3, "output_format": "json", "top_level_count": "1",
