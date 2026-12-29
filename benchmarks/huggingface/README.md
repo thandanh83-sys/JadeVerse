@@ -57,3 +57,22 @@ The statuses are not quality scores. A benchmark is only run when its labels and
 - The run reports retrieval only. It does not claim to measure semantic entailment, final-answer correctness, browser JavaScript RAG parity or model capability.
 - The capped CI sample is diagnostic only. It is not the independent human-reviewed 1,000-case acceptance benchmark and cannot close that gate.
 - Upstream data attribution and license terms remain applicable. The workflow does not publish or upload raw benchmark samples as GitHub artifacts; it uploads aggregate evaluation JSON only.
+
+
+## Latest completed CI diagnostic (2026-12-29)
+
+Mộc Local Agent run [#52447101794](https://github.com/thandanh83-sys/JadeVerse/actions/runs/52447101794) completed successfully. The report is a capped diagnostic sample (up to 100 queries per adapter), not independent acceptance.
+
+| Adapter | Queries | Corpus docs | MRR | Recall@1 | Recall@3 | Coverage | Zero-evidence | Mean latency |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| ViFactCheck | 100 | 93 | 0.7717 | 0.7600 | 0.7800 | 0.79 | 0.21 | 232 ms |
+| SciFact | 30 | 5,183 | 0.2000 | 0.2000 | 0.2000 | 0.20 | 0.80 | 3,546 ms |
+| FastViLR | 100 | 7,301 | 0.1211 | 0.0500 | 0.1600 | 0.28 | 0.72 | 17,631 ms |
+| RAGBench / HotpotQA | 100 | 399 | 0.2663 | 0.1208 | 0.1592 | 0.29 | 0.71 | 868 ms |
+| HotpotQA | 100 | 985 | 0.3987 | 0.1750 | 0.2750 | 0.46 | 0.54 | 360 ms |
+
+FastViLR is the clearest quality/latency weakness in this sample. SciFact has only 30 labelled queries and an 80% zero-evidence rate, so its ingestion/retrieval compatibility needs investigation. RAGBench and HotpotQA also show substantial zero-evidence rates. These are retrieval results only, not answer-truth or semantic-entailment scores.
+
+The paired DataHub ablation's 40-case fixture reports perfect metrics, but its labels are explicitly not independently human-reviewed. Treat it as a harness/fixture diagnostic, not a corpus-wide quality claim.
+
+The full suite remains **5 supported / 4 require dedicated evaluators / 1 not applicable**. RAGTruth, MemoryBench, GSM8K and IFStruct must not be scored with retrieval metrics. MMLU-Pro remains not applicable to the model-free evidence-first runtime. Store v1.2, DataHub policy, and the independent 1,000-case acceptance gate are unchanged.
