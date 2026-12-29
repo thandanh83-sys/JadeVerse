@@ -29,9 +29,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 793,
+    "fileCount": 794,
     "directoryCount": 110,
-    "referenceEdgeCount": 2304,
+    "referenceEdgeCount": 2305,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -45,7 +45,7 @@
       "native-model-runtime": 11,
       "root-or-configuration": 96,
       "styles": 6,
-      "tests": 138
+      "tests": 139
     },
     "filesByMocRole": {
       "application-organ": 6,
@@ -67,10 +67,10 @@
       "shared-capability-semantics": 1,
       "system-configuration": 94,
       "system-maintenance": 16,
-      "verification": 138,
+      "verification": 139,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 793
+    "filesWithMocFootprint": 794
   },
   "directories": [
     {
@@ -1298,8 +1298,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 29361,
-      "sha256": "50c4ee3fa7929bcb65b3081d5307bd2693b587c4c617f4f24e006d63e9eb8270"
+      "bytes": 32324,
+      "sha256": "b9307315931e12fa41b0082b6f89f9b6f2860fe50ff73456fc294130ddcae660"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -6954,8 +6954,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 9089,
-      "sha256": "7b85045d2f9e4b4e9069b9b2b83889066d4da9befd640ff25f47739fab1ea37b"
+      "bytes": 9365,
+      "sha256": "714ff4fd9caeb89d77794da713bb9ed8a447d1d48c9d53a20fff6140ef5fe539"
     },
     {
       "id": "file:./docs/MOC-SPACEFLIGHT-PATTERN-ADAPTATION.md",
@@ -6982,8 +6982,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 13431,
-      "sha256": "9ccad93cdd6affee1e38dbb8af0d88d43b8df0f983c3b28e703c7d7a04c8dcd8"
+      "bytes": 16757,
+      "sha256": "3958ee64da37df07cd83935a06cbde29197185730cdbba5f6b20f3aca9cde646"
     },
     {
       "id": "file:./docs/MOC_PERSONALITY_CHARTER.md",
@@ -8803,8 +8803,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 150252,
-      "sha256": "bee7d369f5dce71b8b73382c5d103734e45db54efe168ed113170edd43db7cbc"
+      "bytes": 151639,
+      "sha256": "4af6c37c7a547285e3ac84edd663df1f2216e1ce03fc430f06bc2b5794d40db3"
     },
     {
       "id": "file:./moc/CONTINUOUS_COLLABORATION_PROTOCOL.md",
@@ -8859,8 +8859,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 46451,
-      "sha256": "855d82d8c662a42c2ffd3621754234797a72c6323b1d1468dac25c9d22b8a4f1"
+      "bytes": 47887,
+      "sha256": "d1b0851d22323b98fb750b6940e3e7e674674bb95c369f0641f193a91151e6d8"
     },
     {
       "id": "file:./moc/agent/REVIEW_PROTOCOL.md",
@@ -8901,8 +8901,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 37334,
-      "sha256": "c0cc78484dbb59cfa10fcee4ced4c836c37507567f8647736b23355e151f96c8"
+      "bytes": 38456,
+      "sha256": "a19507b4ff1e3ac593528feb033e2df482f7b4aa2f9e4c6e0305001f2913098a"
     },
     {
       "id": "file:./moc/agent/__init__.py",
@@ -8929,8 +8929,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 57799,
-      "sha256": "9414fe4661db92fca2da189bb40355d4b9019ebda33dfe7ee006283504a5f246"
+      "bytes": 58549,
+      "sha256": "527f974b661acd4633d9469b981b51d8130c971e2e6c976bad3553cb76bdf0a9"
     },
     {
       "id": "file:./moc/agent/algorithm_catalog.py",
@@ -9307,8 +9307,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 187022,
-      "sha256": "0cc455191feb8c1f42a8f3b5a24aa99a3e478375351fa0cf3c53f0c2aba1582b"
+      "bytes": 189583,
+      "sha256": "09a05d29701eb672da2e77b87049bcae3836cbec7bc0c97abb68e2fe81a83d24"
     },
     {
       "id": "file:./moc/agent/lower_secondary_curriculum.py",
@@ -11351,8 +11351,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 7556,
-      "sha256": "16ac55e6f6da8536187f879ef3d67defe077fd56470987eb2ccf5320d7f7be3c"
+      "bytes": 10459,
+      "sha256": "63b6c60e455d73306ad3d398f3fce167dcf39cdc3710a03004a27ddc31b4ee48"
     },
     {
       "id": "file:./tests/test_moc_cognitive_algorithms.py",
@@ -11437,6 +11437,20 @@
       "format": "py",
       "bytes": 3350,
       "sha256": "eea096fd7935169fecf95997a44edf020db8e4401192d32e703690cc11e96981"
+    },
+    {
+      "id": "file:./tests/test_moc_control_plane_contract.py",
+      "path": "./tests/test_moc_control_plane_contract.py",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 2426,
+      "sha256": "074f73bb35c91dd5b0b5766b482edd3a1327f11aaf2d2fdc9d1f6096e2996539"
     },
     {
       "id": "file:./tests/test_moc_data_integrity_audit.py",
@@ -21621,6 +21635,12 @@
       "to": "file:./tests/test_moc_cognitive_reasoning.py",
       "relation": "markdown-code-path",
       "specifier": "tests/test_moc_cognitive_reasoning.py"
+    },
+    {
+      "from": "file:./docs/MOC-UNIFIED-COGNITIVE-ARCHITECTURE.md",
+      "to": "file:./tests/test_moc_control_plane_contract.py",
+      "relation": "markdown-code-path",
+      "specifier": "tests/test_moc_control_plane_contract.py"
     },
     {
       "from": "file:./docs/MOC-UNIFIED-COGNITIVE-ARCHITECTURE.md",
