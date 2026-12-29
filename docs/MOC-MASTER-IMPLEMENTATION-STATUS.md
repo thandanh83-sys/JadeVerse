@@ -10,11 +10,11 @@ This is an implementation ledger, not a certification statement. Each item disti
 
 | Area | Current state | Remaining work |
 |---|---|---|
-| Dual runtime | Browser/PWA runtime and Python local agent exist as separate modules; a thread-safe lifecycle state machine is wired into bridge construction, health and shutdown | A process supervisor/installer that launches and monitors the Python runtime remains separate work |
-| Master orchestration | Native Mộc core, RAG planner and task/capability registries exist | Keep one canonical dispatch owner; continue contract-parity tests |
-| Input contract | Versioned moc.input.v2 validation exists on the Python bridge | Expand shared golden fixtures and schema compatibility tests |
+| Dual runtime | Browser/PWA and Python Local Agent remain separate; an optional loopback bridge and user-launched supervisor with bounded restart/backoff and health-based recovery exist | Installer/service packaging, automatic startup, session rotation and one-process operation remain out of scope or unverified; GitHub Pages cannot launch local Python |
+| Master orchestration | Python CognitiveOrchestrator and browser MocAI dispatch are the canonical dispatchers for their separate runtimes | Continue semantic InputUnderstanding parity and same-scenario cross-runtime acceptance; do not claim one process or identical rankers |
+| Input contract | moc.input.v2 is implemented on the browser and Python bridge with shared golden-field and transport regression tests | Complete dialect, abbreviation, correction and ambiguous-reference parity on a reviewed shared scenario matrix |
 | Evidence contract | Versioned moc.evidence.v2 and claim/evidence validation exist | Keep semantic entailment marked unproven unless independently established |
-| Attestation | HMAC-SHA256 contract exists | Durable key management, rotation and cross-runtime verification are not yet established |
+| Attestation | HMAC-SHA256 contract exists; optional stable-key configuration uses MOC_ATTESTATION_KEY_HEX with a file-backed SQLite nonce registry; ephemeral process key remains default | Key rotation, OS-keystore integration and independently reviewed cross-runtime verifier semantics remain open; never put signing secrets in browser code or the repository |
 | Store v1.2 | Frozen BM25-MML, graph and ranking implementation exists | Do not alter scoring constants without a new version and acceptance baseline |
 | Full Store deployment | `--deploy-store` builds one SQLite snapshot with literary and internal lanes isolated; repository reflection and System Graph are included | Verify same-SHA CI build, SQLite integrity and uploaded deployment artifact before treating it as released |
 | DataHub | Mandatory-on retrieval and paired CI ablation exist | Continue measuring on the same corpus snapshot and preserve reports |

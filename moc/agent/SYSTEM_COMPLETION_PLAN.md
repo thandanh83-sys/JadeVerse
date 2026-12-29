@@ -863,3 +863,45 @@ Metrics are now aggregated according to each case's declared `evidence_mode` (`r
 5. The current repository index sync covers the internal code/document index; it does not destructively reconcile literary knowledge records when their source JSON files disappear. A separate, non-destructive source-record reconciliation design is still required.
 
 Do not mark final system acceptance complete until these human-evidence and source-reconciliation gates are closed on one reviewed commit.
+
+
+---
+
+# CURRENT WORK SESSION — DANH215 MAIN AUDIT AND FULL-PIPELINE TRIGGER (2026-12-29)
+
+**Repository:** `thandanh83-sys/JadeVerse`  
+**Base SHA:** `3bc731df1f13d9ee02b496e32af60d1b5c361d4b`  
+**GitHub identity used for this work:** `thandanh215-sourse` (repository permission observed: Write/push)  
+**Pre-work note:** `moc/CHECKPOINT.md`, commit `76ebdc801cc92d257f127029fba9697fa0d1e0de`.
+
+## Findings confirmed before this documentation update
+
+- No other Git branches containing integration work and no open pull requests were visible to the connected account; only `main` and `gh-pages` were listed. This does not reveal any developer's unpushed local working tree.
+- The earlier burst of failed Actions jobs had `runner_id=0` and no executed steps; it was not an assertion/test failure. Later runs now execute: Auto Update Manifests, Validate Data and Focused RAG/DataHub have succeeded on the same generated-map SHA above.
+- The latest full Mộc Local Agent / benchmark suite and the full Store artifact have not yet been verified on the current same SHA.
+- The optional process supervisor, browser memory migration, RAG abstention preservation, Mộc-only control-plane boundaries and the three dedicated evaluator implementations already exist. They are not being duplicated.
+- The former architecture/status documents contained stale statements about the process supervisor and the evaluator backlog; those statements are being reconciled with the code and checkpoint evidence.
+
+## What this commit is intended to verify
+
+Updating this file under `moc/agent/**` intentionally triggers the existing main-branch validation workflows. The new workflow reports must be inspected by exact head SHA. Passing the workflow is necessary for automated implementation confidence but is not a substitute for any human acceptance gate.
+
+## Implementation disposition
+
+- **No Store v1.2 formula/weight change:** frozen mathematical contract remains authoritative.
+- **No ranking-parity shortcut:** browser `VDSearchEngine` and Python Store v1.2 remain separate until a reviewed parity contract and same-scenario benchmarks prove compatibility.
+- **No invented semantic truth:** claim/evidence structure, lexical overlap, source hashes and HMAC attestations do not prove entailment.
+- **No synthetic feedback or approvals:** genuine user feedback and human graph/benchmark reviews are required.
+- **No unverified source repair:** rights, disputed attribution and missing poem lines stay unresolved without supporting sources.
+- **No external AI inference, weight training or added parallel framework.**
+
+## Remaining engineering work after automated revalidation
+
+1. Review full Mộc Local Agent and Store deployment artifacts on the new main SHA.
+2. Review Browser E2E, Pages and Live Browser E2E on the exact same SHA; resolve only reproducible failures.
+3. Extend the reviewed shared InputUnderstanding matrix for dialect, abbreviations, corrections and ambiguity; do not mark semantic parity from unit tests alone.
+4. Add only bounded, test-backed contradiction/recovery handling where the current memory data model supports explicit facts; conversation summaries are not to be promoted into literary evidence.
+5. Profile the zero-evidence/latency benchmarks using the report artifacts before optimizing candidate generation.
+6. Keep the human Graph, disputed attribution, 1,000-case benchmark, semantic adjudication, real feedback and independent security gates visibly OPEN.
+
+**Status:** source audit and documentation reconciliation are prepared. Automated same-SHA verification is pending the new push-triggered workflow results; final acceptance is not asserted.

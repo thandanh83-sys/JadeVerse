@@ -16,7 +16,7 @@
 Start on Windows with `.\Start-Moc-Agent.ps1 -Serve -AllowedOrigin "https://<exact-origin>"`. The origin must exactly match the actual PWA origin; wildcard origins are not accepted. Then explicitly opt in on the browser by opening the PWA with `?mocLocalAgent=1` (or setting `globalThis.MOC_LOCAL_AGENT_ENABLED = true` in an approved app configuration). Without that opt-in, the browser does not probe localhost.
 
 **Cross-runtime input contract:** the browser resolves the parser output and conversation referent before choosing the local route. `LocalAgentClient` sends the complete bounded `moc.input.v2` object in the `input_contract` envelope; Python validates it against the original query before retrieval. Current-request entities remain in `entities`; prior-turn referents are represented separately in `context_entities`. A uniquely resolved referent may be prefixed to the subject retrieval query, while the original user wording remains unchanged. These context fields help locate the referent only: they are not inserted into `moc.evidence.v2`, do not count as literary evidence and cannot authorize output. Contract parity and transport regression tests cover this boundary.
-The runtimes are still separate processes. There is not yet a lifecycle supervisor with automatic restart, health-driven recovery or session rotation. This is an operational optional route, not proof of a single always-on master process.
+The runtimes are still separate processes. The repository now includes an optional user-launched supervisor in `moc/agent/process_supervisor.py`, with bounded restart/backoff, health-based recovery, loopback-only readiness checks that reject redirects and ignore proxy settings, CLI integration and `Start-Moc-Agent.ps1 -Supervise -MaxRestarts N`. This does not provide automatic website startup, session rotation or a single always-on master process; GitHub Pages cannot launch a local Python process.
 
 ## 2. Contracts
 
@@ -46,7 +46,7 @@ The Python local agent emits a versioned structure containing:
 - answer_sha256, context_sha256
 - signature
 
-The HMAC key is generated in the running process. Verification is therefore scoped to that process and its TTL; this is an integrity/replay control, not a durable signature, hardware attestation, user identity proof, or external trust certificate. The ordinary public projection omits request_id, nonce and context digest.
+The default HMAC key is generated in the running process. An optional stable-key mode accepts `MOC_ATTESTATION_KEY_HEX` and uses a file-backed SQLite nonce registry. Neither mode is a hardware attestation, user-identity proof or external trust certificate. Stable-key mode still requires secure deployment/rotation policy and an independently reviewed verifier contract. The ordinary public projection omits request_id, nonce and context digest.
 
 ## 3. Three-lane isolation
 
@@ -118,9 +118,9 @@ Recommended event names: request.accepted, retrieval.started, retrieval.complete
 
 - The Python and browser output paths both enforce the five-state rights policy. The internal `moc.evidence.v2` retains source identifiers and paths for audit; public UI/export/logging sinks must continue to use the display-safe projection.
 - The loopback bridge is opt-in, localhost-only, exact-Origin allowlisted and Bearer-token protected. It provides no file retrieval, source-ID lookup, all-lane diagnostic or download endpoint.
-- The HMAC key is process-local. The public attestation exposes a signature but omits nonce, request identifier and context digest. Durable verification requires explicit key management and verifier semantics.
+- Default HMAC keying is process-local; optional stable-key mode is configured outside the repository through `MOC_ATTESTATION_KEY_HEX` with a file-backed SQLite nonce registry. Rotation, OS-keystore integration and cross-runtime verifier acceptance remain open.
 - CI emits an observational architecture audit for cyclomatic complexity, statically resolved coupling and source-pattern review. This is not full SAST/DAST, penetration testing or proof of ISO/NASA/OWASP conformity.
-- DAST against a deployed target, independent security review, session lifecycle management, complete input-contract transport and a production process supervisor remain separate deliverables.
+- DAST against a deployed target, independent security review, session rotation, OS-keystore/key-rotation policy and full cross-runtime semantic acceptance remain separate deliverables. The optional local process supervisor is implemented and tested, but must be explicitly launched by the user.
 
 
 ## 3. Unified deterministic cognitive dispatch

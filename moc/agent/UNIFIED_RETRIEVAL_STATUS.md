@@ -575,3 +575,50 @@ This batch leaves the frozen Store v1.2 scoring contract, existing RAG/DataHub r
 - CI now builds a deployable SQLite snapshot and publishes its database, deployment report and SHA-256 as \`moc-full-store-main\` (90-day retention) only after the workflow succeeds.
 - Hugging Face benchmark corpora remain isolated in disposable benchmark databases and are not part of the production Store.
 - The artifact is not considered released until the same-SHA Mộc Local Agent workflow succeeds and the SQLite integrity report/artifact are verified.
+
+
+---
+
+## Main-branch reconciliation — implementation inventory and current verification boundary (2026-12-29)
+
+**Audit account:** `thandanh215-sourse`  
+**Base main commit inspected:** `3bc731df1f13d9ee02b496e32af60d1b5c361d4b`  
+**Scope:** source-backed review of Store v1.2, Python Unified Retrieval, Browser RAG/DataHub, evaluation adapters and current CI evidence.
+
+### Dedicated evaluators — implementation now present
+
+The earlier “Next implementation gates” that called for RAGTruth, MemoryBench and IFStruct adapters are superseded by the 2026-12-29 implementation:
+
+- RAGTruth: actual Mộc answer-path abstention plus a lexical-support proxy and reference response-level labels. The pinned test mirror does not provide character-span annotation; semantic entailment/span-F1 is not claimed.
+- MemoryBench: isolated LOCOMO test sessions seed turns through `remember_turn()`; the existing conversation-memory retrieval lane is measured with evidence-turn Recall@5/MRR. This is not full temporal-update, forget or answer-quality acceptance.
+- IFStruct: actual Mộc outputs are checked for JSON/YAML parsing, schema types/enums/required fields/bounds, wrapper/count, code-fence and commentary constraints. This is structural compliance only.
+- Together with the existing retrieval/computation adapters, the manifest and runner classify 11 supported evaluator adapters. The runner and offline tests exist; live benchmark quality and final acceptance remain dependent on a successful full Mộc workflow and inspection of its artifact.
+
+### Latest verified Actions on the inspected main lineage
+
+- Auto Update Manifests run `52563017705`: SUCCESS; it generated commit `3bc731df1f13d9ee02b496e32af60d1b5c361d4b`.
+- Validate Data run `52563108322`: SUCCESS on `3bc731df1f13d9ee02b496e32af60d1b5c361d4b`.
+- Focused RAG/DataHub run `52563178097`: SUCCESS on the same commit.
+- The latest full Mộc Local Agent run, full Store artifact, Browser E2E, Pages deployment and Live Browser E2E have not yet been observed on that same SHA in this audit. Do not infer their success from the focused run.
+
+### Reconciled implementation facts
+
+- Store v1.2 remains the sole canonical Python literary scorer and its equations/weights remain frozen.
+- DataHub is mandatory ON in normal production retrieval; its OFF mode is confined to the paired CI ablation.
+- Python and Browser runtimes remain separate; input/evidence contracts exist, but semantic intent parity and ranking parity are not established.
+- The optional local process supervisor, bounded restart/backoff, loopback health probe and PowerShell/CLI integration already exist and have tests. They remain an explicit user-launched local route.
+- Browser memory migration from legacy `vandao_ai_memory` to `vandao_memory_v2` and the ambiguous-entity fallback guard already exist with regression tests. This does not resolve contradictions between remembered facts.
+- Optional stable HMAC configuration exists outside source control; key rotation, OS-keystore integration and independently accepted cross-runtime verification remain open.
+
+### Open gates — do not auto-close
+
+1. Human review of the 1,016 unverified Graph edges and six disputed attribution markers.
+2. The independent, human-reviewed 1,000-case retrieval benchmark with immutable source-backed labels and reviewer attestations.
+3. Semantic claim entailment, cross-source contradiction adjudication and rights decisions; structural provenance, lexical overlap and HMAC are not semantic proof.
+4. Real feedback efficacy; the feedback audit has no genuine target events to evaluate.
+5. Full cross-runtime parity and adversarial/recovery acceptance, including restart, corrupt-store, timeout, cancellation and memory contradiction semantics.
+6. Independent security review, DAST and key rotation/OS-keystore policy.
+7. Same-SHA acceptance for Mộc Local Agent, Runtime, Data, Browser E2E, Pages deployment, Live Browser E2E and the full `moc-full-store-main` artifact.
+8. FastViLR/SciFact/RAGBench/HotpotQA latency and zero-evidence diagnosis before any ranking change.
+
+No new ranking formula, model weight, external AI API, synthetic feedback, human approval or literary source is introduced by this documentation reconciliation.
