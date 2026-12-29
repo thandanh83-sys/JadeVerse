@@ -67,7 +67,7 @@ class HuggingFaceBenchmarkAdapterTests(unittest.TestCase):
         self.assertEqual(result["cases"][0]["retrieved_evidence_count"], 1)
 
     def test_locomo_turn_parser_extracts_speaker_messages(self):
-        prompt = "\\n".join((
+        prompt = "\n".join((
             "Conversation:",
             "Speaker Caroline says : I paint every week.",
             "Speaker Melanie says : I read books.",
