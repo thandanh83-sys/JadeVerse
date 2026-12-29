@@ -6,6 +6,8 @@ import unittest
 from tools.run_moc_hf_benchmarks import (
     build_fastvilr, build_hotpotqa, build_ragbench, build_scifact, build_vifactcheck,
     evaluate_gsm8k_rows, ragbench_relevant_indexes, benchmark_classification_rows,
+    evaluate_ragtruth_outputs, evaluate_memorybench_retrieval,
+    evaluate_ifstruct_response, evaluate_ifstruct_rows, _parse_locomo_turns,
 )
 
 
@@ -24,10 +26,92 @@ class HuggingFaceBenchmarkAdapterTests(unittest.TestCase):
         self.assertEqual(by_name["fiqa"]["evaluator"], "qrels_document_retrieval")
         self.assertEqual(by_name["gsm8k"]["status"], "supported")
         self.assertEqual(by_name["gsm8k"]["evaluator"], "deterministic_computation_exact_match")
-        self.assertEqual(by_name["IFStruct"]["evaluator"], "schema_and_constraint_validation")
+        self.assertEqual(by_name["ifstruct"]["evaluator"], "json_yaml_schema_and_constraint_validation")
+        self.assertEqual(by_name["ragtruth"]["status"], "supported")
+        self.assertEqual(by_name["memorybench"]["status"], "supported")
         self.assertEqual(
             sum(row["status"] == "supported" for row in rows), 8
         )
+
+    def test_ragtruth_evaluator_separates_reference_labels_from_moc_outputs(self):
+        rows = [
+            {"id": 1, "score": 0, "task_type": "QA",
+             "source_info": '{"question":"Where?","passages":"The capital of France is Paris."}'},
+            {"id": 2, "score": 1, "task_type": "QA",
+             "source_info": '{"question":"What?","passages":"Water freezes at zero degrees Celsius."}'},
+        ]
+        result = evaluate_ragtruth_outputs(rows, {
+            "1": "The capital of France is Berlin.",
+            "2": "Mộc chưa tìm thấy bằng chứng phù hợp.",
+        })
+        metrics = result["metrics"]
+        self.assertEqual(metrics["query_count"], 2)
+        self.assertEqual(metrics["reference_hallucination_rate"], 0.5)
+        self.assertEqual(metrics["moc_abstention_rate"], 0.5)
+        self.assertEqual(metrics["lexically_unsupported_claim_count"], 1)
+        self.assertIn("not semantic entailment", result["scope"])
+
+    def test_memorybench_evaluator_scores_exact_annotated_turn_recall(self):
+        rows = [{
+            "test_idx": 9, "dataset_name": "Locomo-0",
+            "info": '{"category":4,"evidence":[{"dia_id":"D2:3","text":"I play the violin every day."}]}',
+        }]
+        retrieved = {
+            "Locomo-0:9": [
+                {"record": {"query": "Caroline: I play the violin every day.", "answer": ""}}
+            ]
+        }
+        result = evaluate_memorybench_retrieval(rows, retrieved, k=5)
+        self.assertEqual(result["metrics"]["evidence_recall_at_k"], 1.0)
+        self.assertEqual(result["metrics"]["evidence_mrr_at_k"], 1.0)
+        self.assertEqual(result["cases"][0]["retrieved_evidence_count"], 1)
+
+    def test_locomo_turn_parser_extracts_speaker_messages(self):
+        prompt = (
+            "Conversation:\\nSpeaker Caroline says : I paint every week.\\n"
+            "Speaker Melanie says : I read books.\\nQuestion: What does Caroline do?"
+        )
+        turns = _parse_locomo_turns(prompt)
+        self.assertEqual(len(turns), 2)
+        self.assertEqual(turns[0]["speaker"], "Caroline")
+        self.assertEqual(turns[1]["text"], "I read books.")
+
+    def test_ifstruct_validator_checks_schema_wrapper_count_and_extra_keys(self):
+        schema = {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {"name": {"type": "string"}},
+                        "required": ["name"],
+                    },
+                }
+            },
+            "required": ["items"],
+        }
+        row = {
+            "doc_id": 7, "output_format": "json",
+            "top_level_count": "[1, 2]", "top_level_key": "items",
+            "require_wrapper_key": True, "require_code_block": False,
+            "require_no_commentary": True, "json_schema": schema,
+        }
+        passed = evaluate_ifstruct_response('{"items":[{"name":"Mộc"}]}', row)
+        failed = evaluate_ifstruct_response('{"items":[{"name":"Mộc","extra":true}]}', row)
+        self.assertTrue(passed["passed"], passed)
+        self.assertFalse(failed["passed"])
+        self.assertTrue(any("unexpected property" in error for error in failed["errors"]))
+
+    def test_ifstruct_rows_report_binary_pass_rate(self):
+        rows = [{
+            "doc_id": 3, "output_format": "json", "top_level_count": "1",
+            "top_level_key": "", "require_wrapper_key": False,
+            "require_code_block": False, "require_no_commentary": True,
+            "json_schema": '{"type":"array","items":{"type":"string"}}',
+        }]
+        result = evaluate_ifstruct_rows(rows, {"3": '["ok"]'})
+        self.assertEqual(result["metrics"]["binary_pass_rate"], 1.0)
 
     def test_gsm8k_scores_dispatcher_answers_and_abstentions_separately(self):
         rows = [
