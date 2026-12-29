@@ -618,6 +618,7 @@ _ABSTENTION_RE = re.compile(
 _CONTENT_STOPWORDS = {
     "the", "and", "for", "that", "with", "from", "this", "were", "was",
     "are", "has", "have", "had", "not", "but", "you", "your", "they",
+    "of", "is", "in", "on", "at", "as", "by", "to", "a", "an", "it", "be",
     "their", "there", "then", "than", "when", "where", "which", "what",
     "who", "how", "why", "about", "into", "onto", "also", "can", "could",
     "would", "should", "will", "shall", "may", "might", "must", "some",
@@ -702,7 +703,7 @@ def evaluate_ragtruth_outputs(
             if not claim_tokens:
                 continue
             overlap = len(claim_tokens & context_tokens) / len(claim_tokens) if context_tokens else 0.0
-            supported = overlap >= 0.35
+            supported = overlap >= 0.75
             claim_count += 1
             supported_claim_count += int(supported)
             unsupported_claim_count += int(not supported)
@@ -734,7 +735,7 @@ def evaluate_ragtruth_outputs(
             "lexical_support_rate": (
                 supported_claim_count / claim_count if claim_count else 0.0
             ),
-            "lexical_proxy_threshold": 0.35,
+            "lexical_proxy_threshold": 0.75,
         },
         "scope": "response_level_reference_labels_plus_lexical_overlap_proxy; not semantic entailment or span F1",
         "cases": cases,
@@ -949,8 +950,6 @@ def evaluate_ifstruct_response(response: str, row: Mapping[str, Any]) -> dict[st
     schema = _mapping(row.get("json_schema"))
     if not schema:
         errors.append("missing_or_invalid_json_schema")
-    else:
-        errors.extend(_schema_errors(payload, schema))
     count_spec = row.get("top_level_count")
     if isinstance(count_spec, str):
         try:
@@ -975,6 +974,8 @@ def evaluate_ifstruct_response(response: str, row: Mapping[str, Any]) -> dict[st
         item_count = None
     else:
         item_count = len(items)
+    if schema and items is not None:
+        errors.extend(_schema_errors(items, schema))
     if isinstance(count_spec, int) and not isinstance(count_spec, bool):
         if item_count != count_spec:
             errors.append("top_level_count_mismatch")
