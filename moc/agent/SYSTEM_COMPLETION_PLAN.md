@@ -1,3 +1,18 @@
+# Latest implementation — dedicated benchmark evaluator coverage (2026-12-29)
+
+**Repository:** `thandanh83-sys/JadeVerse`  
+**Branch:** `main`
+
+- Added and pinned three dedicated evaluation adapters: RAGTruth response-grounding/abstention diagnostic, MemoryBench LOCOMO evidence-turn retrieval, and IFStruct JSON/YAML schema and presentation validation.
+- Active evaluator inventory: **11 supported / 0 deferred / 0 not applicable**. The evaluator contracts and dataset revisions are documented in `benchmarks/huggingface/manifest.json` and `benchmarks/huggingface/README.md`.
+- RAGTruth uses public binary response-level labels plus lexical overlap as a proxy; it does not claim semantic entailment or span-level F1.
+- MemoryBench measures LOCOMO evidence-turn retrieval through `remember_turn()` and `unified_search()`; it is not the full continual-learning suite.
+- IFStruct measures structural output compliance only; it does not establish general text-generation capability.
+- The runner uses temporary SQLite and DataHub mandatory ON. No production literary data or persistent personal memory is modified; no model training or external AI inference is used.
+- CI runs were triggered after the changes. Their final status and live evaluator metrics remain pending; no new benchmark pass is claimed until the report artifact is inspected.
+
+---
+
 # Latest Actions poll — benchmark and live-browser rerun (2026-12-28)
 
 **Latest direct documentation commit:** `7db8379e0dbc835322621999a7fce64a6288b197`  
