@@ -10,8 +10,8 @@ Target branch: `main`
 - Added pinned BEIR NFCorpus and FiQA datasets, each with separate pinned corpus/query and official test-qrels revisions. NFCorpus expands biomedical/nutrition retrieval coverage; FiQA adds financial question-to-article retrieval.
 - Both adapters reuse the existing qrels builder, Local Agent unified retrieval, Store v1.2 scorer and evaluator. No new ranker or score formula was added.
 - NFCorpus and FiQA use isolated temporary SQLite corpora with DataHub mandatory ON. Their domain scores measure document retrieval only, not medical or financial advice correctness.
-- Active inventory: 8 supported / 3 requiring dedicated evaluators / 0 not applicable. RAGTruth, MemoryBench and IFStruct remain explicitly unscored until their own evaluators exist.
-- Live dataset execution and CI reports are pending; adding a pinned adapter does not constitute a benchmark pass.
+- At this earlier checkpoint the inventory was 8 supported / 3 requiring dedicated evaluators. The later dedicated-evaluator section below supersedes this intermediate status.
+- The NFCorpus/FiQA additions did not constitute a benchmark pass until their live reports completed.
 
 ## Dedicated evaluator implementation — 2026-12-29
 
@@ -518,7 +518,7 @@ also supported by exact contiguous body-phrase evidence.
 - The default CI run selects up to 100 queries per adapter with a fixed shuffle seed. FastViLR loads the full test corpus/qrels. All benchmark corpora are isolated in disposable temporary SQLite stores, not the canonical literary Store or persistent Mộc memory.
 - DataHub remains mandatory ON; normal production retrieval is unchanged. The paired OFF mode remains exclusively the existing CI ablation.
 - Upstream repository revisions and licenses are recorded in `benchmarks/huggingface/manifest.json`. Adapter tests are offline unit tests; CI separately installs the optional `datasets` reader before the live dataset benchmark step.
-- Deferred tasks are not assigned retrieval scores: RAGTruth, MemoryBench, SciFact, GSM8K, MMLU-Pro and IFStruct require different generation, temporal-memory, qrels or structured-output evaluators.
+- Retrieval, response-grounding, episodic-memory, structured-output and deterministic-computation tasks use separate evaluator contracts. Current dedicated RAGTruth, LOCOMO MemoryBench and IFStruct implementations and their limitations are recorded above.
 
 ### Main CI status at the last verified poll
 
