@@ -69,6 +69,26 @@ class HuggingFaceBenchmarkAdapterTests(unittest.TestCase):
         self.assertEqual(result["metrics"]["eligible_query_count"], 1)
         self.assertEqual(result["cases"][0]["retrieved_evidence_count"], 1)
 
+    def test_memorybench_excludes_unlabelled_queries_from_precision_denominator(self):
+        rows = [
+            {
+                "test_idx": 1, "dataset_name": "Locomo-0",
+                "info": '{"evidence":[{"text":"gold evidence"}]}',
+            },
+            {
+                "test_idx": 2, "dataset_name": "Locomo-0",
+                "info": '{"evidence":[]}',
+            },
+        ]
+        retrieved = {
+            "Locomo-0:1": [{"record": {"query": "gold evidence", "answer": ""}}],
+            "Locomo-0:2": [{"record": {"query": "unlabelled distractor", "answer": ""}}],
+        }
+        result = evaluate_memorybench_retrieval(rows, retrieved, k=5)
+        self.assertEqual(result["metrics"]["evidence_precision_at_k"], 1.0)
+        self.assertEqual(result["metrics"]["eligible_query_count"], 1)
+        self.assertEqual(result["metrics"]["no_gold_evidence_query_count"], 1)
+
     def test_locomo_turn_parser_extracts_speaker_messages(self):
         prompt = "\n".join((
             "Conversation:",
