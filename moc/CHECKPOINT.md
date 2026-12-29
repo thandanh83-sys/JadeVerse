@@ -1,3 +1,62 @@
+# VERIFIED BENCHMARK UPDATE — 2026-12-29
+
+## Latest completed CI evidence
+
+- Repository: `thandanh83-sys/JadeVerse`, branch `main`.
+- Mộc Local Agent run **#52447101794** completed **SUCCESS**. Its benchmark, report-upload and full-data audit steps all completed successfully.
+- Follow-up run **#52447263411** also completed **SUCCESS** after documentation synchronization.
+- Retrieval report artifact: `moc-retrieval-benchmark-reports`, artifact ID `18116695022`, generated from source commit `eff0a2eb89d7f1afff686ab9cad344ac5bacf833`.
+- The runner is explicitly diagnostic (`diagnostic_sample_not_independent_acceptance`), with a 100-query cap per applicable adapter, DataHub mandatory ON, temporary SQLite only, no production DataHub mutation, no model-weight training and no external AI inference.
+
+## Latest measured retrieval results
+
+| Benchmark | Queries | Corpus docs | MRR | Recall@1 | Recall@3 | Coverage | Zero-evidence | Mean latency |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| ViFactCheck | 100 | 93 | 0.7717 | 0.7600 | 0.7800 | 0.79 | 0.21 | 232 ms |
+| SciFact | 30 | 5,183 | 0.2000 | 0.2000 | 0.2000 | 0.20 | 0.80 | 3,546 ms |
+| FastViLR | 100 | 7,301 | 0.1211 | 0.0500 | 0.1600 | 0.28 | 0.72 | 17,631 ms |
+| RAGBench / HotpotQA | 100 | 399 | 0.2663 | 0.1208 | 0.1592 | 0.29 | 0.71 | 868 ms |
+| HotpotQA | 100 | 985 | 0.3987 | 0.1750 | 0.2750 | 0.46 | 0.54 | 360 ms |
+
+Interpretation and next priorities:
+- FastViLR has the weakest measured retrieval and highest latency; investigate candidate-generation cost and corpus/query normalization before changing any rank formula.
+- SciFact has only 30 labelled queries in this sampled run and 80% zero-evidence rate; inspect its query/corpus ingestion and retrieval compatibility before drawing conclusions from its score.
+- RAGBench and HotpotQA also have high zero-evidence rates. Preserve the distinction between missing retrieval evidence and answer truth.
+- ViFactCheck remains source-article retrieval only; its score does not classify claims as true or false.
+- These measurements are sampled retrieval diagnostics, not full-corpus acceptance, semantic entailment, answer correctness or hallucination-refusal results.
+
+## Full suite classification — current
+
+| Benchmark | Capability | Status | Evaluator / next action |
+|---|---|---|---|
+| ViFactCheck | Vietnamese claim-to-source retrieval | Supported | Document retrieval |
+| FastViLR / UIT-ViQuAD2.0 | Labelled document retrieval | Supported | Official qrels ranking |
+| RAGBench HotpotQA | Grounded supporting-document retrieval | Supported | Annotated supporting-document ranking |
+| HotpotQA | Multi-hop supporting-document retrieval | Supported | Supporting-fact document ranking |
+| SciFact | Scientific evidence retrieval | Supported | Official BEIR qrels ranking |
+| RAGTruth | Response hallucination / grounding | Requires adapter | Evaluate Mộc's actual composed responses against annotated response spans; retrieval metrics are invalid |
+| MemoryBench | Episodic and temporal personal memory | Requires adapter | Isolated multi-session memory tasks, temporal updates, privacy and consent checks; never import dialogue as literary evidence |
+| GSM8K | Multi-step arithmetic reasoning | Requires adapter | Must test the existing deterministic computation route; current explicit-expression and bounded solver coverage is not equivalent to GSM8K word-problem solving |
+| MMLU-Pro | Closed-book model knowledge | Not applicable | No valid closed-book score for a model-free, evidence-first runtime |
+| IFStruct | Structured instruction following | Requires adapter | Validate actual Mộc outputs against schemas and constraints; retrieval scores are invalid |
+
+The supported adapters are 5/10. The remaining four evaluator adapters are not silently treated as supported; MMLU-Pro remains not applicable. Do not report the suite as fully implemented until each applicable evaluator has a matching adapter, tests and a completed CI report.
+
+## DataHub ablation interpretation
+
+The paired DataHub ablation report contains 40 diagnostic fixture cases and reports perfect fixture metrics with DataHub ON. Its label policy explicitly says the seed fixture is not independently human-reviewed. This result validates the paired test harness and fixture behavior only; it is not evidence of corpus-wide 100% retrieval quality or a reason to alter Store v1.2.
+
+## Preserved constraints
+
+- Store v1.2 scoring and ranking weights remain frozen.
+- DataHub remains mandatory ON in normal runtime.
+- Benchmark corpora remain isolated from production literary data and persistent memory.
+- No external AI inference, model-weight training, fabricated labels, or automatic literary attribution decisions.
+- The independent human-reviewed 1,000-case acceptance gate remains open.
+- Existing human-review gates remain open: 1,016 unverified graph edges and six disputed-attribution markers; known poem-text gaps remain unfilled unless supported by a source.
+
+---
+
 # CURRENT VERIFIED CHECKPOINT — COMPLETE BENCHMARK INVENTORY + SCIFACT ADAPTER (2026-12-29)
 
 **This section supersedes the 2026-12-28 benchmark checkpoint below.** It records implementation facts separately from pending live benchmark results.
