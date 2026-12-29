@@ -60,7 +60,6 @@ import { createMocLiteratureGamesCapability } from './capabilities/literature-ga
 import { VDSearchEngine } from '../search.js';
 import { escapeHTML, stripHtml, normalizeRouteText } from '../utils.js';
 import { RagEngine } from '../runtime/rag-engine.js';
-import { buildLocalGenerationRequest, claimSingleGeneration, preservesEvidenceCitations } from '../runtime/agentic-rag.js';
 import { sanitizeHTML } from './html-sanitizer.js';
 import { buildWorkAttributionNote } from './capabilities/semantics.js';
 import { validateCapabilitySkillRegistry, runNativeSkill, getNativeSkillInfo, runCapability as runCoreCapability, SkillEngine } from './skills-engine.js';
@@ -2685,114 +2684,15 @@ export const MocAI = {
                 };
             }
 
-            // Local LLM chỉ diễn đạt bằng chứng đã có. Một RequestContext chỉ được
-            // cấp đúng một lượt suy luận, kể cả khi dispatch phải chạy lại bước kiểm chứng.
-            const modelStatus = this.getModelRuntimeStatus();
-            const contextWindowReady = !Number.isInteger(modelStatus.contextWindow)
-                || modelStatus.contextWindow >= 2048;
-            const nonGenerativeSources = new Set([
-                'dialogue-social', 'dialogue-empathy', 'dialogue-clarification', 'out-of-domain',
-                'moc-input-out-of-domain', 'creative-boundary', 'context-update',
-                'moc-rag-cancelled', 'moc-answer-unavailable', 'error', 'moc-rag-empty', 'moc-rag-error'
-            ]);
-            if (modelStatus.connected && contextWindowReady
-                && Array.isArray(result?.meta) && result.meta.length
-                && !nonGenerativeSources.has(result.source)
-                && !options?.signal?.aborted) {
-                if (!claimSingleGeneration(requestContext)) {
-                    requestContext.trace.push({
-                        stage: 'om0-generation',
-                        status: 'skipped',
-                        reason: 'single-generation-already-claimed',
-                        modelId: modelStatus.modelId
-                    });
-                } else {
-                    try {
-                        const generationInput = buildLocalGenerationRequest({
-                            query,
-                            result,
-                            requestContext,
-                            plan: requestContext.agenticPlan,
-                            contextWindow: modelStatus.contextWindow
-                        });
-                        const generated = await this.invokeLocalModel(
-                            'moc-response',
-                            generationInput,
-                            { signal: options?.signal }
-                        );
-                        const generatedText = generated?.status === 'ok'
-                            ? (generated.result?.text ?? generated.result?.content)
-                            : null;
-                        const validText = typeof generatedText === 'string'
-                            && generatedText.trim()
-                            && generatedText.length <= 8000
-                            && preservesEvidenceCitations(generatedText, result.answer, result.meta);
-                        if (validText) {
-                            const candidate = {
-                                ...result,
-                                answer: generatedText.trim(),
-                                source: 'moc-om0-grounded',
-                                detail: [
-                                    result.detail,
-                                    'Diễn đạt bằng mô hình Mộc Native Model cục bộ trên bằng chứng của pipeline.'
-                                ].filter(Boolean).join(' ')
-                            };
-                            const consistency = verifyMocAnswerAgainstRequest(candidate, query, requestContext);
-                            if (consistency.ok) {
-                                result = candidate;
-                                requestContext.trace.push({
-                                    stage: 'om0-generation',
-                                    status: 'completed',
-                                    modelId: modelStatus.modelId,
-                                    evidenceCount: result.meta.length,
-                                    calls: 1
-                                });
-                            } else {
-                                requestContext.trace.push({
-                                    stage: 'om0-generation',
-                                    status: 'rejected',
-                                    reason: consistency.reason,
-                                    fallback: 'pipeline-answer-retained',
-                                    modelId: modelStatus.modelId,
-                                    calls: 1
-                                });
-                            }
-                        } else {
-                            requestContext.trace.push({
-                                stage: 'om0-generation',
-                                status: generated?.status || 'empty-invalid-or-uncited-output',
-                                modelId: modelStatus.modelId,
-                                fallback: 'pipeline-answer-retained',
-                                calls: 1
-                            });
-                        }
-                    } catch (error) {
-                        if (options?.signal?.aborted || error?.name === 'AbortError') {
-                            requestContext.stage = 'cancelled';
-                            requestContext.trace.push({ stage: 'om0-generation', status: 'cancelled', calls: 1 });
-                            return { answer: '', source: 'moc-rag-cancelled', meta: [] };
-                        }
-                        requestContext.trace.push({
-                            stage: 'om0-generation',
-                            status: 'failed',
-                            modelId: modelStatus.modelId,
-                            fallback: 'pipeline-answer-retained',
-                            calls: 1,
-                            reason: String(error?.message || 'om0-inference-failed').slice(0, 240)
-                        });
-                    }
-                }
-            } else if (modelStatus.connected && Number.isInteger(modelStatus.contextWindow)
-                && modelStatus.contextWindow < 2048
-                && Array.isArray(result?.meta) && result.meta.length) {
-                requestContext.trace.push({
-                    stage: 'om0-generation',
-                    status: 'skipped',
-                    reason: 'context-window-too-small-for-grounded-prompt',
-                    contextWindow: modelStatus.contextWindow,
-                    minimumContextWindow: 2048
-                });
-            }
+            // Canonical Mộc is model-free: this dispatch never invokes model weights.
+            // OM-0 remains an isolated experiment and cannot change production answers.
+            requestContext.trace.push({
+                stage: 'model-inference',
+                status: 'disabled',
+                reason: 'canonical-model-free-runtime',
+                modelWeights: false,
+                externalInference: false
+            });
 
             if (options?.signal?.aborted
                 || (typeof options?.isCurrent === 'function' && !options.isCurrent())

@@ -66,11 +66,11 @@ Mộc không chỉ là một module hỏi đáp. Mộc là chủ thể điều p
 - `main.js` chỉ bootstrap ứng dụng và nối adapter. Phân tích, truy xuất hồ sơ, xây chỉ mục tìm kiếm và điều hướng đều đi qua API của Mộc.
 - Mọi file được đánh dấu bằng `mocFootprint` trong `docs/repository-file-map.json`; dấu chân xác định owner/role/relation/runtime, không ép tài nguyên tĩnh phải import Mộc.
 
-### Cổng mô hình riêng cho Ngọc Thanh
+### Luồng production model-free và ranh giới OM-0
 
-Mộc có hợp đồng `attachLocalModelRuntime()` / `invokeLocalModel()` để quản lý một runtime mô hình cục bộ dành riêng cho sản phẩm Ngọc Thanh. Adapter phải khai báo `kind: local`, `product: ngoc-thanh`, `modelId` và hàm `infer`. Mộc là nơi duy nhất gọi adapter này; kết quả vẫn phải đi qua các lớp căn cứ và kiểm chứng của Mộc. Không chấp nhận hosted inference endpoint trong hợp đồng này.
+Luồng production `MocAI.dispatch()` chỉ dùng điều phối xác định, RAG/DataHub, NativeMocCore, capability nội bộ và các cổng kiểm chứng. Nó không gọi `MocAI.invokeLocalModel()`, không nạp trọng số và không có hosted inference fallback. Thiếu bằng chứng thì Mộc áp dụng chính sách abstention hiện có.
 
-**Trạng thái hiện tại:** native CLI tại `moc/native/om0/` gắn adapter qua `MocAI.attachLocalModelRuntime()`; lượt sinh văn bản đi qua `MocAI.invokeLocalModel()` trước khi gọi worker Python/PyTorch cục bộ. PWA trên GitHub Pages vẫn dùng Native JavaScript Core và RAG, không tự khởi chạy tiến trình Node.js/Python trên máy người dùng. Chưa có checkpoint đã huấn luyện và đánh giá độc lập được xác nhận, vì vậy native model chưa được coi là sẵn sàng suy luận.
+`MocAI.attachLocalModelRuntime()` / `MocAI.invokeLocalModel()` được giữ làm giao diện tương thích cho nhánh nghiên cứu OM-0 tại `moc/native/om0/`; nhánh này không thuộc production dispatch và không thể thay đổi câu trả lời production. Repository chưa xác nhận checkpoint OM-0 được huấn luyện và đánh giá độc lập.
 
 ### Chống thực thi năng lực trùng
 

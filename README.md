@@ -180,11 +180,11 @@ Tài liệu chi tiết: [moc/agent/README.md — Education Knowledge](moc/agent/
 
 ### Mộc Native Runtime
 
-- `moc/native/om0/` là runtime mô hình bản địa thuộc Mộc, được quản lý và phát triển như một bộ phận của hệ thống Mộc trong Ngọc Thanh.
-- Mộc điều phối hội thoại qua `MocAI.attachLocalModelRuntime()` / `MocAI.invokeLocalModel()`; adapter native của Mộc chuyển yêu cầu tới worker Python/PyTorch qua stdin/stdout. Không mở HTTP inference server và không gọi API AI bên ngoài.
-- Đây là native host runtime; GitHub Pages không thể tự khởi chạy tiến trình Node.js/Python. Luồng PWA hiện vẫn dùng Native JavaScript Core và RAG.
-- Repository chưa có checkpoint native model đã huấn luyện và đánh giá độc lập. Mã nguồn đã tích hợp không đồng nghĩa mô hình đã sẵn sàng suy luận.
-- Không đưa trọng số, corpus riêng tư hoặc artifact huấn luyện vào Git. Chỉ huấn luyện với corpus có quyền sử dụng và manifest provenance được kiểm tra.
+- `moc/native/om0/` là nhánh nghiên cứu native-model tách biệt, không thuộc luồng trả lời production của Mộc.
+- Luồng production của Mộc là model-free: không nạp checkpoint, không gọi worker suy luận, không dùng trọng số mô hình và không gọi API AI bên ngoài. Mộc xử lý bằng điều phối xác định, RAG, DataHub, Store, các bộ giải quy tắc và kiểm chứng bằng chứng.
+- Các API `MocAI.attachLocalModelRuntime()` / `MocAI.invokeLocalModel()` chỉ phục vụ thử nghiệm OM-0 biệt lập; `MocAI.dispatch()` không gọi chúng và không nhận câu trả lời do model sinh.
+- GitHub Pages không thể tự khởi chạy tiến trình Node.js/Python. PWA production dùng Native JavaScript Core và RAG; Python Local Agent là adapter local riêng qua hợp đồng request/evidence đã kiểm tra.
+- Repository chưa có checkpoint OM-0 được huấn luyện và đánh giá độc lập. Không đưa trọng số hoặc corpus riêng tư vào Git.
 
 Hướng dẫn Mộc Native Runtime: [moc/native/om0/README.md](moc/native/om0/README.md).
 

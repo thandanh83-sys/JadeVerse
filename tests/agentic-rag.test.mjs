@@ -152,13 +152,17 @@ test('RagEngine applies the agentic plan and records bounded retrieval assessmen
     assert.ok(requestContext.trace.some(item => item.stage === 'agentic-rag-assessment'));
 });
 
-test('MocAI dispatch uses the one-shot claim before local inference', () => {
+test('Canonical MocAI dispatch remains deterministic and never invokes model weights', () => {
     const source = readFileSync(new URL('../js/ai/moc-master.js', import.meta.url), 'utf8');
-    const claim = source.indexOf('if (!claimSingleGeneration(requestContext))');
-    const invoke = source.indexOf("this.invokeLocalModel(\n                            'moc-response'", claim);
-    assert.ok(claim >= 0, 'dispatch must claim the request-scoped generation slot');
-    assert.ok(invoke > claim, 'local inference must happen only after the one-shot claim');
-    assert.match(source.slice(claim, invoke), /single-generation-already-claimed/);
+    const start = source.indexOf('    async dispatch(rawQuery, options = {})');
+    const end = source.indexOf('    verifyResult(result)', start);
+    assert.ok(start >= 0 && end > start, 'Mộc dispatch boundary must exist');
+    const dispatch = source.slice(start, end);
+    assert.doesNotMatch(dispatch, /invokeLocalModel\\s*\\(/);
+    assert.doesNotMatch(dispatch, /buildLocalGenerationRequest|claimSingleGeneration|preservesEvidenceCitations/);
+    assert.match(dispatch, /reason: 'canonical-model-free-runtime'/);
+    assert.match(dispatch, /modelWeights: false/);
+    assert.match(dispatch, /externalInference: false/);
 });
 
 

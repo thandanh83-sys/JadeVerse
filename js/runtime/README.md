@@ -26,23 +26,15 @@ Mỗi request đi qua một kế hoạch có giới hạn:
 
 Các giới hạn trên nhằm tránh truy xuất tràn lan, lặp truy vấn và làm tăng độ trễ không cần thiết. Agentic RAG không tự tạo thực thể, ID, đường dẫn hoặc quan hệ mới.
 
-## One-shot local generation
+## Canonical model-free request path
 
-- Mộc chỉ gọi `MocAI.invokeLocalModel()` sau khi có câu trả lời nền và evidence.
-- Một `RequestContext` chỉ được phép claim **một lần sinh**; retry kiểm chứng không gọi model lần thứ hai.
-- Prompt chứa input gốc, intent, đối tượng trọng tâm, câu trả lời nền và evidence JSON đã lọc theo allowlist.
-- Native worker công bố context window của checkpoint; Mộc bỏ qua suy luận nếu cửa sổ nhỏ hơn 2.048 byte-token và nén evidence để prompt vừa cửa sổ khi đủ lớn.
-- Giới hạn đầu ra theo loại yêu cầu; nhiệt độ mặc định thấp để ưu tiên tính ổn định.
-- Kết quả phải giữ nguyên các citation ID có trong câu trả lời nền và vượt qua kiểm tra nhất quán với input. Nếu model lỗi, rỗng, làm mất citation hoặc lệch đối tượng, Mộc giữ câu trả lời nền.
-- Không có evidence hoặc không có adapter thì không gọi model.
+- Production `MocAI.dispatch()` uses deterministic input understanding, Mộc-owned capabilities, RAG/DataHub, NativeMocCore and evidence/output gates.
+- It does not load checkpoints, call model workers, invoke `MocAI.invokeLocalModel()`, or fall back to hosted inference.
+- A missing or insufficient evidence set is handled by the existing abstention policy; model generation is not used to fill evidence gaps.
 
-## Local model boundary
+## Isolated OM-0 experiment
 
-`MocAI.attachLocalModelRuntime()` chỉ chấp nhận adapter có `kind: "local"`, `product: "ngoc-thanh"`, `modelId` và `infer()`. Mộc là chủ thể duy nhất gọi adapter. Không chấp nhận URL suy luận từ xa hoặc API key nhà cung cấp.
-
-OM-0 trong `moc/native/om0/` là kiến trúc Transformer byte-level do dự án tự triển khai, có worker Python/PyTorch qua stdin/stdout. Repository hiện chưa có checkpoint đã huấn luyện và đánh giá độc lập; vì vậy **chưa thể xác nhận OM-0 đang là một LLM đủ năng lực để sinh câu trả lời production**. Không được hiển thị trạng thái model sẵn sàng khi chưa nạp checkpoint hợp lệ.
-
-GitHub Pages không thể tự khởi chạy tiến trình Python/Node.js trên thiết bị người dùng. Website tiếp tục dùng NativeMocCore và RAG; local model chỉ hoạt động trong native host đã được người dùng khởi chạy.
+`MocAI.attachLocalModelRuntime()` and `MocAI.invokeLocalModel()` remain compatibility interfaces for the separate OM-0 native-host experiment. They are not reachable from the canonical `MocAI.dispatch()` request path. OM-0's worker and training files are research artifacts; the repository does not establish a trained, independently evaluated production checkpoint. GitHub Pages cannot launch a local Python/Node process.
 
 ## Public interfaces
 

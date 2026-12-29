@@ -123,7 +123,7 @@ These modules provide structured curricula and practice interfaces. Their presen
 
 The files under `moc/native/om0/` contain a separate experimental native-model and training implementation. They are retained as research/compatibility material, but are **not part of the canonical deterministic cognitive dispatch** described here.
 
-- The canonical Local Agent does not require, load or invoke an OM-0 checkpoint.
+- The canonical Local Agent and browser dispatch do not require, load or invoke an OM-0 checkpoint. Browser `MocAI.dispatch()` explicitly records model inference as disabled and never calls `invokeLocalModel()`.
 - No training or model inference occurs during a normal Mộc answer.
 - OM-0 must not be represented as a validated production capability; its documentation states that a reviewed, evaluated checkpoint is not established.
 - Reintegrating model weights would require an explicit architecture decision and new acceptance tests; it is outside the current 0-weight canonical design.
