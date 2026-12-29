@@ -22,12 +22,13 @@ Use `--limit-per-benchmark 0` to evaluate every available labelled query in the 
 | RAGBench (HotpotQA config) | test | Retrieve documents identified by upstream supporting-sentence annotations. |
 | HotpotQA | distractor / validation | Multi-hop supporting-document retrieval. The public test split does not expose the gold supporting-fact labels used by this adapter. |
 | SciFact | corpus + queries / official qrels test | Scientific claim-to-abstract retrieval using the official BEIR test relevance labels. |
+| GSM8K | main / test | Exact numeric match and abstention rate from Mộc's existing deterministic computation dispatcher; no generated reasoning is fabricated. |
 
 Source repository IDs, commit revisions, split names and license identifiers are pinned in `manifest.json`.
 
 ## Deferred benchmarks
 
-RAGTruth requires generated-response hallucination evaluation; MemoryBench needs a dedicated multi-session and temporal-memory adapter; GSM8K and IFStruct require computation/schema evaluators; MMLU-Pro is not applicable to a model-free runtime. SciFact is now supported through the official pinned BEIR test qrels. These are recorded as separate evaluator requirements in the manifest and generated report rather than assigned fabricated retrieval scores.
+RAGTruth requires generated-response hallucination evaluation; MemoryBench needs a dedicated multi-session and temporal-memory adapter; IFStruct requires schema/constraint validation; MMLU-Pro is not applicable to a model-free runtime. SciFact is supported through official BEIR test qrels, and GSM8K now has a dedicated exact-match/abstention evaluator for the existing deterministic computation dispatcher. These are recorded as separate evaluator requirements in the manifest and generated report rather than assigned fabricated retrieval scores.
 
 
 ## Full benchmark classification
@@ -43,7 +44,7 @@ The suite is classified by the capability each dataset actually measures. `--ben
 | RAGTruth | Hallucination / grounded response | Requires adapter | Response-span precision/recall/F1 and abstention calibration |
 | MemoryBench | Personal episodic and temporal memory | Requires adapter | Cross-session recall, temporal updates, and privacy/consent checks |
 | SciFact | Scientific evidence retrieval | Supported | Official BEIR qrels ranking metrics |
-| GSM8K | Deterministic arithmetic reasoning | Requires adapter | Exact answer, parsing and abstention checks against Mộc's computation route |
+| GSM8K | Deterministic arithmetic reasoning | Supported | Exact numeric match, answer-parse rate and abstention checks against Mộc's existing dispatcher |
 | MMLU-Pro | Closed-book model knowledge | Not applicable | No valid score for a model-free evidence-first runtime |
 | IFStruct | Instruction and structured output | Requires adapter | Schema validity and constraint satisfaction |
 
@@ -75,4 +76,4 @@ FastViLR is the clearest quality/latency weakness in this sample. SciFact has on
 
 The paired DataHub ablation's 40-case fixture reports perfect metrics, but its labels are explicitly not independently human-reviewed. Treat it as a harness/fixture diagnostic, not a corpus-wide quality claim.
 
-The full suite remains **5 supported / 4 require dedicated evaluators / 1 not applicable**. RAGTruth, MemoryBench, GSM8K and IFStruct must not be scored with retrieval metrics. MMLU-Pro remains not applicable to the model-free evidence-first runtime. Store v1.2, DataHub policy, and the independent 1,000-case acceptance gate are unchanged.
+The full suite now has **6 supported / 3 requiring dedicated evaluators / 1 not applicable**. RAGTruth, MemoryBench, GSM8K and IFStruct must not be scored with retrieval metrics. MMLU-Pro remains not applicable to the model-free evidence-first runtime. Store v1.2, DataHub policy, and the independent 1,000-case acceptance gate are unchanged.
