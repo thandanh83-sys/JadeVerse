@@ -200,7 +200,7 @@ test('MocAI preserves RAG abstention and never replaces it with catalog metadata
     try {
         for (const source of statuses) {
             RagEngine.prototype.ask = async () => ({
-                answer: 'Không đủ bằng chứng để kết luận.',
+                answer: 'Không đủ bằng chứng để xác minh Truyện Kiều.',
                 source,
                 meta: [],
                 ...(source === 'moc-rag-degraded' ? { datahubStatus: 'degraded' } : {})
