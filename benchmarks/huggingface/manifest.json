@@ -65,6 +65,15 @@
       "qrelsUrl": "https://huggingface.co/datasets/BeIR/scifact-qrels",
       "adapter": "scifact",
       "purpose": "Scientific claim-to-abstract retrieval scored with official BEIR test qrels"
+    },
+    "gsm8k": {
+      "repository": "openai/gsm8k",
+      "revision": "740312add88f781978c0658806c59bc2815b9866",
+      "split": "main/test",
+      "license": "MIT",
+      "url": "https://huggingface.co/datasets/openai/gsm8k",
+      "adapter": "gsm8k",
+      "purpose": "Exact numeric match and abstention evaluation of Mộc's existing deterministic computation dispatcher on multi-step arithmetic word problems"
     }
   },
   "private_mirrors": {
@@ -158,7 +167,6 @@
   "deferred": {
     "RAGTruth": "Requires a response-generation/hallucination-span evaluation adapter; not scored as retrieval.",
     "MemoryBench": "Requires a dedicated episodic, cross-session and temporal-memory adapter.",
-    "GSM8K": "Open-ended arithmetic word-problem solving is not the same as the explicit deterministic computation route.",
     "MMLU-Pro": "Broad answer-generation/model-knowledge benchmark, not a pure retrieval metric.",
     "IFStruct": "Structured generation compliance is outside the existing retrieval evaluator."
   },
@@ -223,10 +231,10 @@
     },
     "gsm8k": {
       "category": "deterministic_reasoning",
-      "status": "requires_adapter",
-      "evaluator": "exact_arithmetic_reasoning",
-      "score": "exact_match/answer_parse_rate/abstention",
-      "why": "Must test Mộc's own deterministic arithmetic route; do not treat it as an LLM generation benchmark."
+      "status": "supported",
+      "evaluator": "deterministic_computation_exact_match",
+      "score": "exact_match_accuracy/answer_parse_rate/abstention_rate",
+      "why": "Runs Mộc's current deterministic computation dispatcher on official test questions. Unsupported word-problem forms count as abstentions, not guessed answers."
     },
     "mmlu_pro": {
       "category": "closed_book_knowledge",
