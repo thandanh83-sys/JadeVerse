@@ -1648,8 +1648,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 7349,
-      "sha256": "c94203b106a53694c459d074a54e4b073fa948c9b313e271a5cb67a681b7b950"
+      "bytes": 7344,
+      "sha256": "cbbe7e8b877a080bc2953e0a4a84c689bddf6379963fc60bae3f499f894b27f6"
     },
     {
       "id": "file:./benchmarks/huggingface/manifest.json",
@@ -8803,8 +8803,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 143408,
-      "sha256": "484a8a347717ac52c33c5b097761661c8787000283f4fe4027fb6dc2bf6ba364"
+      "bytes": 145772,
+      "sha256": "c7ff9987e2004f4a16572f12b21472307ae27e6f230e3fed4e0eb52547ba8dd0"
     },
     {
       "id": "file:./moc/CONTINUOUS_COLLABORATION_PROTOCOL.md",
@@ -8901,8 +8901,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 34423,
-      "sha256": "f58daad99c084082fca487485d020daea1f512446f7ba30a435078971d0c0e3d"
+      "bytes": 35707,
+      "sha256": "ddbc1d34d1c7463d849366fbed0c753637f66bf4e753482b4b7ea1ea23cc119b"
     },
     {
       "id": "file:./moc/agent/__init__.py",
