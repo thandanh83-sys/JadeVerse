@@ -25,15 +25,6 @@
       "adapter": "fastvilr",
       "purpose": "document retrieval scored from qrels"
     },
-    "ragbench_hotpotqa": {
-      "repository": "galileo-ai/ragbench",
-      "revision": "97808f3e5fd16ede40bbff6c2949af8139b2eb7b",
-      "split": "hotpotqa/test",
-      "license": "CC-BY-4.0",
-      "url": "https://huggingface.co/datasets/galileo-ai/ragbench",
-      "adapter": "ragbench-hotpotqa",
-      "purpose": "supporting-document retrieval from annotated sentence keys"
-    },
     "hotpotqa": {
       "repository": "hotpotqa/hotpot_qa",
       "revision": "1908d6afbbead072334abe2965f91bd2709910ab",
@@ -120,6 +111,15 @@
       "qrelsUrl": "https://huggingface.co/datasets/BeIR/fiqa-qrels",
       "adapter": "beir-qrels",
       "purpose": "Financial question-to-article retrieval using official BEIR test qrels"
+    },
+    "ragbench-hotpotqa": {
+      "repository": "galileo-ai/ragbench",
+      "revision": "97808f3e5fd16ede40bbff6c2949af8139b2eb7b",
+      "split": "hotpotqa/test",
+      "license": "CC-BY-4.0",
+      "url": "https://huggingface.co/datasets/galileo-ai/ragbench",
+      "adapter": "ragbench-hotpotqa",
+      "purpose": "supporting-document retrieval from annotated sentence keys"
     }
   },
   "private_mirrors": {
