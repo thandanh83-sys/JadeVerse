@@ -16,6 +16,7 @@ This is an implementation ledger, not a certification statement. Each item disti
 | Evidence contract | Versioned moc.evidence.v2 and claim/evidence validation exist | Keep semantic entailment marked unproven unless independently established |
 | Attestation | HMAC-SHA256 contract exists | Durable key management, rotation and cross-runtime verification are not yet established |
 | Store v1.2 | Frozen BM25-MML, graph and ranking implementation exists | Do not alter scoring constants without a new version and acceptance baseline |
+| Full Store deployment | `--deploy-store` builds one SQLite snapshot with literary and internal lanes isolated; repository reflection and System Graph are included | Verify same-SHA CI build, SQLite integrity and uploaded deployment artifact before treating it as released |
 | DataHub | Mandatory-on retrieval and paired CI ablation exist | Continue measuring on the same corpus snapshot and preserve reports |
 | Three data lanes | Literary and internal data paths are separated in the local agent | Keep internal references out of public answer/evidence projections |
 | Protected vault | Python rights classification and public projection exist; browser fallback now has a normalized verbatim-source guard | Semantic paraphrase detection is not guaranteed; unknown rights must remain non-exportable; review every new output surface |
