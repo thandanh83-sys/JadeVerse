@@ -379,9 +379,11 @@ function createMocAbortError(message = 'The request was aborted.') {
 
 const NON_PERSISTABLE_SOURCES = new Set([
     'error',
+    'moc-input-invalid',
     'moc-rag-empty',
     'moc-rag-cancelled',
     'moc-rag-error',
+    'moc-rag-degraded',
     'moc-verification-fallback',
     'moc-answer-unavailable',
     'empty'
@@ -2627,8 +2629,10 @@ export const MocAI = {
                 // Pin factual output to a uniquely identified catalogue record.
                 const nonCatalogReplies = new Set([
                     'dialogue-social', 'dialogue-empathy', 'dialogue-clarification',
-                    'out-of-domain', 'moc-input-out-of-domain', 'creative-boundary',
-                    'context-update', 'moc-rag-cancelled', 'moc-answer-unavailable'
+                    'out-of-domain', 'moc-input-out-of-domain', 'moc-input-invalid',
+                    'creative-boundary', 'context-update', 'empty', 'error',
+                    'moc-rag-empty', 'moc-rag-error', 'moc-rag-degraded',
+                    'moc-rag-cancelled', 'moc-answer-unavailable'
                 ]);
                 if (!nonCatalogReplies.has(result?.source)
                     && (!Array.isArray(result?.meta) || result.meta.length <= 1)) {
