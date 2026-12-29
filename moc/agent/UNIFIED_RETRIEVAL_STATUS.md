@@ -1,8 +1,68 @@
 # MỘC UNIFIED RETRIEVAL — IMPLEMENTATION STATUS
 
-Updated: 2026-12-26  
-Repository: `thandanh83-sys/JadeVerse`  
+Updated: 2026-12-29
+Repository: `thandanh83-sys/JadeVerse`
 Target branch: `main`
+
+## Current verified policy and benchmark classification
+
+### DataHub policy — mandatory ON
+
+- Python `UnifiedRetrieval` defaults to `include_datahub_metadata=True`; its public property is read-only.
+- The only OFF path is the explicit `datahub_ablation=True` instance used by the paired CI ablation. It is not a production or normal benchmark option.
+- Hugging Face benchmark adapters use the normal Local Agent constructor and assert `datahub_policy=mandatory_on`; benchmark corpora remain isolated in temporary SQLite stores.
+- The JavaScript RAG path retrieves through the DataHub facade / Mộc capability gateway. Critical DataHub hydration or graph failures stop answer synthesis; retrieval infrastructure failure is not treated as a valid empty result.
+- Store v1.2 ranking weights remain frozen. DataHub enriches/constraints candidates; it does not create a second literary ranker.
+
+### Full benchmark inventory
+
+| Benchmark | Capability | Status | Evaluator contract |
+|---|---|---|---|
+| ViFactCheck | Vietnamese claim-to-source article retrieval | Supported | Article retrieval; not truth classification |
+| FastViLR / UIT-ViQuAD2.0 | Labelled document retrieval | Supported | Official qrels: MRR, Recall@K, nDCG |
+| RAGBench / HotpotQA | Grounded supporting-document retrieval | Supported | Annotated supporting-document ranking |
+| HotpotQA | Multi-hop supporting-document retrieval | Supported | Supporting-fact document ranking on labelled validation |
+| SciFact | Scientific evidence retrieval | Supported | Official BEIR test qrels |
+| GSM8K | Deterministic computation | Supported | Exact-match, parse rate and abstention using existing dispatcher; not full natural-language reasoning |
+| RAGTruth | Response hallucination / grounding | Requires dedicated evaluator | Run actual Mộc response composition and compare annotated response spans; never score as retrieval |
+| MemoryBench | Episodic / temporal personal memory | Requires dedicated evaluator | Isolated multi-session memory, temporal updates, consent and privacy; never import dialogue as literary evidence |
+| IFStruct | Structured-output instruction following | Requires dedicated evaluator | Validate actual Mộc output against JSON/YAML schema and presentation constraints; no fabricated generation |
+| MMLU-Pro | Closed-book model knowledge | Not applicable | Invalid target for model-free evidence-first runtime |
+
+**Classification: 6 supported / 3 require dedicated evaluators / 1 not applicable.** A supported evaluator means the adapter exists; it does not mean the runtime has passed the benchmark or reached an acceptance threshold.
+
+### Latest completed Hugging Face retrieval diagnostic
+
+Mộc Local Agent run [#52447101794](https://github.com/thandanh83-sys/JadeVerse/actions/runs/52447101794) and follow-up [#52447263411](https://github.com/thandanh83-sys/JadeVerse/actions/runs/52447263411) completed successfully. These are capped diagnostic samples, not independent acceptance.
+
+| Adapter | Queries | Corpus docs | MRR | Recall@1 | Recall@3 | Coverage | Zero-evidence | Mean latency |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| ViFactCheck | 100 | 93 | 0.7717 | 0.7600 | 0.7800 | 0.79 | 0.21 | 232 ms |
+| SciFact | 30 | 5,183 | 0.2000 | 0.2000 | 0.2000 | 0.20 | 0.80 | 3,546 ms |
+| FastViLR | 100 | 7,301 | 0.1211 | 0.0500 | 0.1600 | 0.28 | 0.72 | 17,631 ms |
+| RAGBench / HotpotQA | 100 | 399 | 0.2663 | 0.1208 | 0.1592 | 0.29 | 0.71 | 868 ms |
+| HotpotQA | 100 | 985 | 0.3987 | 0.1750 | 0.2750 | 0.46 | 0.54 | 360 ms |
+
+Priorities from measured evidence:
+1. FastViLR: weakest retrieval metrics and highest latency; inspect candidate generation and corpus/query normalization before changing ranking.
+2. SciFact: 30 labelled queries and 80% zero-evidence; inspect ingestion and query/corpus compatibility before interpreting its score.
+3. RAGBench and HotpotQA: investigate high zero-evidence rates and preserve the distinction between retrieval evidence and answer correctness.
+4. Add matching evaluators for RAGTruth, MemoryBench and IFStruct; do not assign retrieval scores to them.
+
+The paired DataHub ablation's 40-case fixture is a harness diagnostic only; its seed labels are not independently human-reviewed. The independent human-reviewed 1,000-case acceptance gate remains open.
+
+## Next implementation gates
+
+- [ ] Implement and test the RAGTruth response-span evaluator against Mộc's actual deterministic answer composer.
+- [ ] Implement and test isolated MemoryBench session/temporal-memory evaluation without mixing conversation data into literary evidence.
+- [ ] Implement IFStruct's JSON/YAML structural validator and evaluate only actual Mộc outputs; report unsupported formats/outputs as failures or abstentions, never synthesize model responses.
+- [ ] Re-run all six supported adapters with DataHub mandatory ON and inspect the generated aggregate report.
+- [ ] Improve FastViLR/SciFact/RAGBench/HotpotQA only after reproducing their candidate-generation and zero-evidence diagnostics.
+- [ ] Keep the independent 1,000-case human-reviewed acceptance gate and all provenance/graph review gates open until their own evidence passes.
+
+No model-weight training, external AI inference, fabricated labels, automatic literary attribution decisions, or production benchmark-data writes are permitted.
+
+---
 
 ## Architecture
 
