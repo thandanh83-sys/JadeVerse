@@ -32,6 +32,8 @@ def main() -> int:
     parser.add_argument("--body-profile", action="store_true", help="Hiển thị bản đồ cơ thể chức năng của Mộc")
     parser.add_argument("--body-sync", action="store_true",
                         help="Đồng bộ topology, kiểm toán, index và phản ánh toàn bộ file Git-tracked cho cơ thể Mộc")
+    parser.add_argument("--deploy-store", action="store_true",
+                        help="Nạp data và toàn bộ repository vào cùng SQLite DB, giữ các lane tách biệt và kiểm chứng độ phủ")
     parser.add_argument("--vietnamese-writing-profile", action="store_true", help="Hiển thị quy tắc chữ viết tiếng Việt và bảo vệ Unicode")
     parser.add_argument("--vietnamese-writing-review", metavar="TEXT", help="Kiểm tra Unicode, dấu, khoảng trắng và lỗi chính tả thường gặp trong văn bản")
     parser.add_argument("--vietnamese-writing-prepare", metavar="TEXT", help="Chuẩn hóa NFC và kiểm tra an toàn văn bản trước khi xuất")
@@ -237,6 +239,9 @@ def main() -> int:
         parser.error("Các timeout/interval của supervisor phải > 0")
     if args.supervisor_failure_threshold < 1:
         parser.error("--supervisor-failure-threshold phải >= 1")
+    if args.deploy_store and (args.serve or args.once is not None or args.unified_search is not None
+                             or args.evaluate_retrieval or args.evaluate_datahub_ablation):
+        parser.error("--deploy-store không dùng đồng thời với serve/query/benchmark")
     if args.serve and not args.allowed_origin:
         parser.error("--serve yêu cầu ít nhất một --allowed-origin chính xác")
     if args.serve and args.host != "127.0.0.1":
@@ -315,6 +320,11 @@ def main() -> int:
         if args.reflect_repository:
             print(json.dumps(agent.reflect_repository(args.repository_root),
                              ensure_ascii=False, indent=2))
+        if args.deploy_store:
+            report = agent.deploy_store(args.data_root, args.repository_root)
+            print(json.dumps(report, ensure_ascii=False, indent=2))
+            if report["status"] != "complete":
+                return 2
         if args.body_sync:
             print(json.dumps(agent.body.synchronize(), ensure_ascii=False, indent=2))
         if args.stats:
