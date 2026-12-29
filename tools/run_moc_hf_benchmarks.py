@@ -141,11 +141,7 @@ SOURCES = {
     },
 }
 
-DEFERRED = {
-    "RAGTruth": "Its labels judge hallucination spans in generated responses. The current Local Agent evaluator measures retrieval, not response-span hallucination.",
-    "MemoryBench": "Requires a dedicated multi-session/temporal memory adapter; importing dialogue transcripts as literary evidence would violate Mộc's lane boundaries.",
-    "IFStruct": "Free-form schema-following generation is outside the current retrieval evaluator's contract.",
-}
+DEFERRED: dict[str, str] = {}
 
 
 BENCHMARK_CLASSIFICATION = {
@@ -773,7 +769,7 @@ def evaluate_memorybench_retrieval(
     reciprocal_ranks = []
     query_hits = 0
     for index, row in enumerate(rows):
-        case_id = str(row.get("test_idx") if row.get("test_idx") is not None else index)
+        case_id = f"{_text(row.get('dataset_name'))}:{row.get('test_idx') if row.get('test_idx') is not None else index}"
         info = _mapping(row.get("info"))
         evidence = info.get("evidence", [])
         evidence_texts = [
