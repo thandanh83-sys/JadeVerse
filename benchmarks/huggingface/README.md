@@ -21,14 +21,16 @@ Use `--limit-per-benchmark 0` to evaluate every available labelled query in the 
 | FastViLR / UIT-ViQuAD2.0 | test | Corpus/query/qrels retrieval; report Recall@K, MRR and nDCG from existing evaluator. |
 | RAGBench (HotpotQA config) | test | Retrieve documents identified by upstream supporting-sentence annotations. |
 | HotpotQA | distractor / validation | Multi-hop supporting-document retrieval. The public test split does not expose the gold supporting-fact labels used by this adapter. |
-| SciFact | corpus + queries / official qrels test | Scientific claim-to-abstract retrieval using the official BEIR test relevance labels. |
+| SciFact | corpus + queries / official qrels test | Scientific claim-to-abstract retrieval using official BEIR test relevance labels. |
+| NFCorpus | corpus + queries / official qrels test | Biomedical and nutrition evidence-document retrieval; not medical advice evaluation. |
+| FiQA | corpus + queries / official qrels test | Financial question-to-article retrieval; not financial advice evaluation. |
 | GSM8K | main / test | Exact numeric match and abstention rate from Mộc's existing deterministic computation dispatcher; no generated reasoning is fabricated. |
 
 Source repository IDs, commit revisions, split names and license identifiers are pinned in `manifest.json`.
 
 ## Deferred benchmarks
 
-RAGTruth requires generated-response hallucination evaluation; MemoryBench needs a dedicated multi-session and temporal-memory adapter; IFStruct requires schema/constraint validation; MMLU-Pro is not applicable to a model-free runtime. SciFact is supported through official BEIR test qrels, and GSM8K now has a dedicated exact-match/abstention evaluator for the existing deterministic computation dispatcher. These are recorded as separate evaluator requirements in the manifest and generated report rather than assigned fabricated retrieval scores.
+RAGTruth requires generated-response hallucination evaluation; MemoryBench needs a dedicated multi-session and temporal-memory adapter; IFStruct requires schema/constraint validation. These remain unscored until matching evaluators exist. NFCorpus, FiQA and SciFact use official BEIR test qrels; GSM8K separately measures exact-match/abstention in the existing deterministic computation dispatcher.
 
 
 ## Full benchmark classification
@@ -41,14 +43,15 @@ The suite is classified by the capability each dataset actually measures. `--ben
 | FastViLR / UIT-ViQuAD2.0 | Labelled document retrieval | Supported | qrels ranking metrics |
 | RAGBench HotpotQA | Grounded supporting-document retrieval | Supported | Supporting-document ranking |
 | HotpotQA | Multi-hop supporting-document retrieval | Supported | Supporting-document ranking |
+| SciFact | Scientific evidence retrieval | Supported | Official BEIR qrels ranking metrics |
+| NFCorpus | Biomedical/nutrition evidence retrieval | Supported | Official BEIR test qrels |
+| FiQA | Financial question-to-article retrieval | Supported | Official BEIR test qrels |
+| GSM8K | Deterministic arithmetic computation | Supported | Exact numeric match, parse rate and abstention |
 | RAGTruth | Hallucination / grounded response | Requires adapter | Response-span precision/recall/F1 and abstention calibration |
 | MemoryBench | Personal episodic and temporal memory | Requires adapter | Cross-session recall, temporal updates, and privacy/consent checks |
-| SciFact | Scientific evidence retrieval | Supported | Official BEIR qrels ranking metrics |
-| GSM8K | Deterministic arithmetic reasoning | Supported | Exact numeric match, answer-parse rate and abstention checks against Mộc's existing dispatcher |
-| MMLU-Pro | Closed-book model knowledge | Not applicable | No valid score for a model-free evidence-first runtime |
 | IFStruct | Instruction and structured output | Requires adapter | Schema validity and constraint satisfaction |
 
-The statuses are not quality scores. A benchmark is only run when its labels and evaluator match the capability under test. In particular, MMLU-Pro cannot be used to claim a model-free RAG system has broad parametric knowledge, and a retrieval metric cannot stand in for hallucination, memory, arithmetic or schema-compliance evaluation.
+The statuses are not quality scores. A benchmark is only run when its labels and evaluator match the capability under test. Retrieval metrics cannot stand in for hallucination, memory, arithmetic or schema-compliance evaluation.
 
 ## Evaluation boundaries
 
@@ -76,4 +79,4 @@ FastViLR is the clearest quality/latency weakness in this sample. SciFact has on
 
 The paired DataHub ablation's 40-case fixture reports perfect metrics, but its labels are explicitly not independently human-reviewed. Treat it as a harness/fixture diagnostic, not a corpus-wide quality claim.
 
-The full suite now has **6 supported / 3 requiring dedicated evaluators / 1 not applicable**. RAGTruth, MemoryBench, GSM8K and IFStruct must not be scored with retrieval metrics. MMLU-Pro remains not applicable to the model-free evidence-first runtime. Store v1.2, DataHub policy, and the independent 1,000-case acceptance gate are unchanged.
+The current suite has **8 supported / 3 requiring dedicated evaluators / 0 not applicable**. RAGTruth, MemoryBench, GSM8K and IFStruct must not be scored with retrieval metrics. MMLU-Pro remains not applicable to the model-free evidence-first runtime. Store v1.2, DataHub policy, and the independent 1,000-case acceptance gate are unchanged.
