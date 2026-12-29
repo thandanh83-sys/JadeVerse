@@ -77,6 +77,68 @@ DEFERRED = {
 }
 
 
+BENCHMARK_CLASSIFICATION = {
+    "vifactcheck": {
+        "category": "retrieval", "status": "supported",
+        "evaluator": "document_retrieval",
+        "reason": "Retrieve the source article for a Vietnamese claim; not claim-veracity classification.",
+    },
+    "fastvilr": {
+        "category": "retrieval", "status": "supported",
+        "evaluator": "qrels_document_retrieval",
+        "reason": "Corpus/query/qrels provide explicit relevance labels.",
+    },
+    "ragbench-hotpotqa": {
+        "category": "grounded_retrieval", "status": "supported",
+        "evaluator": "annotated_supporting_document_retrieval",
+        "reason": "Supporting-sentence keys identify relevant documents; this adapter measures retrieval only.",
+    },
+    "hotpotqa": {
+        "category": "multi_hop_retrieval", "status": "supported",
+        "evaluator": "supporting_document_retrieval",
+        "reason": "The validation split exposes supporting facts; the public test split does not.",
+    },
+    "RAGTruth": {
+        "category": "hallucination_and_grounding", "status": "requires_adapter",
+        "evaluator": "response_span_hallucination",
+        "reason": "Requires Mộc response generation plus annotated response-span scoring; retrieval metrics are invalid.",
+    },
+    "MemoryBench": {
+        "category": "personal_memory", "status": "requires_adapter",
+        "evaluator": "episodic_temporal_memory",
+        "reason": "Requires isolated cross-session memory tasks, temporal updates and consent/privacy checks; dialogue is not literary evidence.",
+    },
+    "SciFact": {
+        "category": "scientific_evidence_retrieval", "status": "blocked_missing_verified_qrels",
+        "evaluator": "qrels_document_retrieval",
+        "reason": "No verified query-to-document qrels artifact is currently pinned for the checked split.",
+    },
+    "GSM8K": {
+        "category": "deterministic_reasoning", "status": "requires_adapter",
+        "evaluator": "exact_arithmetic_reasoning",
+        "reason": "Must test Mộc's deterministic computation route, not an LLM generation evaluator.",
+    },
+    "MMLU-Pro": {
+        "category": "closed_book_knowledge", "status": "not_applicable",
+        "evaluator": None,
+        "reason": "Closed-book model-knowledge scores are not valid for a model-free, evidence-first runtime.",
+    },
+    "IFStruct": {
+        "category": "instruction_and_structured_output", "status": "requires_adapter",
+        "evaluator": "schema_and_constraint_validation",
+        "reason": "Requires schema/constraint validation of Mộc outputs, not retrieval ranking metrics.",
+    },
+}
+
+
+def benchmark_classification_rows() -> list[dict[str, Any]]:
+    """Return the complete suite inventory without assigning scores to unsupported tasks."""
+    return [
+        {"benchmark": name, **spec}
+        for name, spec in BENCHMARK_CLASSIFICATION.items()
+    ]
+
+
 def _text(value: Any) -> str:
     if value is None:
         return ""
@@ -360,8 +422,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--benchmarks",
-        default="vifactcheck,fastvilr,ragbench-hotpotqa,hotpotqa",
-        help="Comma-separated supported retrieval adapters.",
+        default="all",
+        help="Comma-separated retrieval adapters, or all to run valid adapters and classify every other suite item.",
     )
     parser.add_argument(
         "--limit-per-benchmark",
@@ -375,6 +437,9 @@ def main() -> int:
         parser.error("--limit-per-benchmark must be >= 0")
 
     names = [value.strip() for value in args.benchmarks.split(",") if value.strip()]
+    run_all = names == ["all"]
+    if run_all:
+        names = list(SOURCES)
     unknown = sorted(set(names) - set(SOURCES))
     if unknown or not names:
         parser.error(f"Unknown or empty benchmark selection: {unknown or names}")
@@ -385,6 +450,7 @@ def main() -> int:
     for name in names:
         try:
             result = run_one(name, limit)
+            result["classification"] = BENCHMARK_CLASSIFICATION[name]
             results.append(result)
             aggregate = result["evaluation"]["metrics"]
             print(json.dumps({
@@ -409,6 +475,17 @@ def main() -> int:
             results.append(result)
             print(json.dumps(result, ensure_ascii=False), file=sys.stderr)
 
+    if run_all:
+        for name, reason in DEFERRED.items():
+            classification = BENCHMARK_CLASSIFICATION[name]
+            results.append({
+                "status": classification["status"],
+                "benchmark": name,
+                "classification": classification,
+                "reason": reason,
+                "evaluation_scope": {"mode": "not_run_no_valid_adapter"},
+            })
+
     report = {
         "schema_version": SUITE_VERSION,
         "agent": "MocLocalAgent / UnifiedRetrieval",
@@ -420,14 +497,17 @@ def main() -> int:
         "temporary_sqlite_only": True,
         "model_weight_training": False,
         "external_ai_inference": False,
+        "benchmark_inventory": benchmark_classification_rows(),
         "completed_count": sum(item.get("status") == "completed" for item in results),
+        "not_run_count": sum(item.get("evaluation_scope", {}).get("mode") == "not_run_no_valid_adapter" for item in results),
         "failed_count": failures,
         "deferred_benchmarks": DEFERRED,
         "results": results,
         "interpretation": (
             "Scores are document-retrieval diagnostics on the stated source splits. "
             "They do not certify answer truth, open-ended generation, hallucination refusal, "
-            "long-term memory, or the browser JavaScript runtime. A capped sample is not "
+            "long-term memory, or the browser JavaScript runtime. Unsupported benchmark families "
+            "are explicitly classified and left unscored until a matching evaluator and verified labels exist. A capped sample is not 
             "independent human-reviewed acceptance."
         ),
     }
