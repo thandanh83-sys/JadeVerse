@@ -4,7 +4,7 @@ from __future__ import annotations
 import unittest
 
 from tools.run_moc_hf_benchmarks import (
-    build_fastvilr, build_hotpotqa, build_ragbench, build_vifactcheck,
+    build_fastvilr, build_hotpotqa, build_ragbench, build_scifact, build_vifactcheck,
     ragbench_relevant_indexes, benchmark_classification_rows,
 )
 
@@ -19,12 +19,12 @@ class HuggingFaceBenchmarkAdapterTests(unittest.TestCase):
         self.assertEqual(by_name["fastvilr"]["evaluator"], "qrels_document_retrieval")
         self.assertEqual(by_name["RAGTruth"]["status"], "requires_adapter")
         self.assertEqual(by_name["MemoryBench"]["category"], "personal_memory")
-        self.assertEqual(by_name["SciFact"]["status"], "blocked_missing_verified_qrels")
+        self.assertEqual(by_name["scifact"]["status"], "supported")
         self.assertEqual(by_name["GSM8K"]["evaluator"], "exact_arithmetic_reasoning")
         self.assertEqual(by_name["MMLU-Pro"]["status"], "not_applicable")
         self.assertEqual(by_name["IFStruct"]["evaluator"], "schema_and_constraint_validation")
         self.assertEqual(
-            sum(row["status"] == "supported" for row in rows), 4
+            sum(row["status"] == "supported" for row in rows), 5
         )
 
     def test_vifactcheck_deduplicates_source_articles(self):
@@ -59,6 +59,30 @@ class HuggingFaceBenchmarkAdapterTests(unittest.TestCase):
         self.assertEqual({item["id"] for item in docs}, {"doc-1", "doc-2"})
         self.assertEqual(len(cases), 1)
         self.assertEqual(cases[0]["relevant_records"][0]["id"], "doc-1")
+
+
+    def test_scifact_uses_official_positive_test_qrels(self):
+        corpus = [
+            {"_id": "101", "title": "Paper A", "text": "Abstract A"},
+            {"_id": "102", "title": "Paper B", "text": "Abstract B"},
+        ]
+        queries = [
+            {"_id": "7", "text": "Claim about paper A"},
+            {"_id": "8", "text": "Claim about paper B"},
+        ]
+        qrels = [
+            {"query-id": 7, "corpus-id": 101, "score": 1},
+            {"query-id": 7, "corpus-id": 102, "score": 0},
+            {"query-id": 8, "corpus-id": 102, "score": 1},
+        ]
+        docs, cases = build_scifact(
+            corpus, queries, qrels, "https://example.org/corpus",
+            "https://example.org/qrels", 1,
+        )
+        self.assertEqual(len(docs), 2)
+        self.assertEqual(len(cases), 1)
+        self.assertEqual(cases[0]["relevant_records"][0]["id"], "101")
+        self.assertEqual(docs[0]["rightsNote"], "Evaluation-only snapshot; upstream license: CC-BY-SA-4.0")
 
     def test_ragbench_sentence_keys_resolve_to_document_indexes(self):
         row = {
