@@ -565,3 +565,13 @@ This batch leaves the frozen Store v1.2 scoring contract, existing RAG/DataHub r
 - Live Browser E2E #785 failed the first Chromium journey after exact Pages source hashes matched; the first encyclopedia card did not become visible within 15 seconds. Artifact `18055835686`. A retry is active at Pages source verification, and no pass is claimed until its conclusion is success.
 - Validate Data #6395, Focused RAG/DataHub #4285 and Pages Deploy #5598 passed; newer runs #6400, #4292 and #5600 are active after documentation refresh.
 
+
+
+## Full repository Store deployment — 2026-12-29
+
+- The canonical deployment path is \`python -m moc.agent --deploy-store --db <path> --data-root data --repository-root .\`.
+- It uses one SQLite file for the existing distinct lanes: literary knowledge, internal Git-tracked files, Repository Reflection, System Graph, Cognitive Graph and the existing memory/audit tables. It does not merge internal files or conversation turns into literary evidence.
+- The command fails closed unless data-file accounting reconciles, all tracked files are reflected with zero unreadable files, the internal index count matches reflection, and System Graph integrity passes.
+- CI now builds a deployable SQLite snapshot and publishes its database, deployment report and SHA-256 as \`moc-full-store-main\` (90-day retention) only after the workflow succeeds.
+- Hugging Face benchmark corpora remain isolated in disposable benchmark databases and are not part of the production Store.
+- The artifact is not considered released until the same-SHA Mộc Local Agent workflow succeeds and the SQLite integrity report/artifact are verified.
