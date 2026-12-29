@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 793,
     "directoryCount": 110,
-    "referenceEdgeCount": 2302,
+    "referenceEdgeCount": 2304,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -1270,8 +1270,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 5333,
-      "sha256": "f1cb6551f549a3af2a6455fada07cd807f5ce2eabcdb13e45de4659177fb6b63"
+      "bytes": 6126,
+      "sha256": "e0383e069f7fecd312fd6945a21316a8bd61983784f2cbad07b7f86703dbd9aa"
     },
     {
       "id": "file:./.github/workflows/live-browser-e2e.yml",
@@ -1298,8 +1298,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 27059,
-      "sha256": "452c9b541cb5802c3d604c5f433859221f53ff662cbf3ecf840471771ec0bef8"
+      "bytes": 27303,
+      "sha256": "1614af74f2123572b867e9b2ad147aa04a931d911ba0530477111121140b3c15"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -1648,8 +1648,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 3288,
-      "sha256": "eb391aed1a6d682829a2d114467799df6c569223a9b05f24a938d5ec2ceddfe9"
+      "bytes": 5184,
+      "sha256": "f45c7a3815a1daf218eff4522bbc0ef6f0558354ace0f53cf20f7702ebb41899"
     },
     {
       "id": "file:./benchmarks/huggingface/manifest.json",
@@ -1662,8 +1662,8 @@
         "runtime": "configuration"
       },
       "format": "json",
-      "bytes": 6165,
-      "sha256": "93e1d2a42c815f024a3f51cba2c000db0e205ff3f5be2884c957c6e8744f3db1"
+      "bytes": 9365,
+      "sha256": "b6cf045873dddd3324802f9504f992c6eb61cd2ddf76e892215561a18dec6397"
     },
     {
       "id": "file:./css/base.css",
@@ -1803,7 +1803,7 @@
       },
       "format": "json",
       "bytes": 37117,
-      "sha256": "81f7b19f07b7a46b86222fe67fc6f811c58ea095870c2f4f3f4f9ebb2e58972e"
+      "sha256": "59d32b0542c57b63d097cea331d9cef2a4a22f3c862aab0e339c02fe3338122a"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1901,7 +1901,7 @@
       },
       "format": "json",
       "bytes": 640673,
-      "sha256": "9c8e722d5df4170f7b981cd3ea8b6fc0defd2bb2728e8e14d461b017f0364746"
+      "sha256": "0e0b7a83496a9c2df756eb81090ab40536595004d5a946118caef7e0f114806b"
     },
     {
       "id": "file:./data/van/README.md",
@@ -11575,8 +11575,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 4118,
-      "sha256": "d3efa4c41cf1ccbbc3f1d14a43d10faf662be5843f9ac274cdbaa1345e2ce9e7"
+      "bytes": 5145,
+      "sha256": "c43d5c70be05d0045638aa228314433ae8f3267d1e632935274a26c1e55c0714"
     },
     {
       "id": "file:./tests/test_moc_human_cognition.py",
@@ -12177,8 +12177,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 18117,
-      "sha256": "6ff6b9511f5d222124ed2305d50cc726d8ee2b6025b29deb0879e93925998ed8"
+      "bytes": 21909,
+      "sha256": "163b65b632b14cb2cd091dca0c71dc22d072f500d06e2f91f7ab127670466aad"
     },
     {
       "id": "file:./tools/split_authors.py",
@@ -12648,6 +12648,12 @@
     },
     {
       "from": "file:./.github/workflows/deploy.yml",
+      "to": "dir:./.github",
+      "relation": "workflow-path-literal",
+      "specifier": ".github"
+    },
+    {
+      "from": "file:./.github/workflows/deploy.yml",
       "to": "dir:./assets",
       "relation": "workflow-path-literal",
       "specifier": "assets/**"
@@ -12666,15 +12672,21 @@
     },
     {
       "from": "file:./.github/workflows/deploy.yml",
+      "to": "dir:./docs",
+      "relation": "workflow-path-literal",
+      "specifier": "docs"
+    },
+    {
+      "from": "file:./.github/workflows/deploy.yml",
       "to": "dir:./js",
       "relation": "workflow-path-literal",
       "specifier": "js/**"
     },
     {
       "from": "file:./.github/workflows/deploy.yml",
-      "to": "dir:./tests",
+      "to": "dir:./tools",
       "relation": "workflow-path-literal",
-      "specifier": "tests/test_moc_*.py"
+      "specifier": "tools"
     },
     {
       "from": "file:./.github/workflows/deploy.yml",
