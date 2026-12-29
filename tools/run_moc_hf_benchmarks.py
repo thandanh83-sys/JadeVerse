@@ -1073,7 +1073,7 @@ def run_memorybench(limit: int | None) -> dict[str, Any]:
     seeded_turn_counts: dict[str, int] = {}
     with tempfile.TemporaryDirectory(prefix="moc-hf-memorybench-") as temporary:
         for index, row in enumerate(rows):
-            case_id = str(row.get("test_idx") if row.get("test_idx") is not None else index)
+            case_id = f"{_text(row.get('dataset_name'))}:{row.get('test_idx') if row.get('test_idx') is not None else index}"
             turns = _parse_locomo_turns(_text(row.get("input_prompt")))
             info = _mapping(row.get("info"))
             question = _text(row.get("origin_question"))
