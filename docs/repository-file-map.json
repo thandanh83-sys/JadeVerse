@@ -1648,8 +1648,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 8551,
-      "sha256": "c485dc41ffb8af987f3b23cf0cf8108492e2139b104a9454e2686f1e35569427"
+      "bytes": 9241,
+      "sha256": "ffce99049f07b747a1bb35400022e5bff644021c11878dbfb5f9c087007afb49"
     },
     {
       "id": "file:./benchmarks/huggingface/manifest.json",
@@ -1662,8 +1662,8 @@
         "runtime": "configuration"
       },
       "format": "json",
-      "bytes": 13749,
-      "sha256": "cfabde7e13c3290efc5150caae6d45fd213ab5ca68ca29ea6c5ef26f90f33967"
+      "bytes": 14060,
+      "sha256": "689d4b379f1a86aafe0791585548da7396c53e25012218b93f666bb948e4f388"
     },
     {
       "id": "file:./css/base.css",
@@ -8803,8 +8803,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 148695,
-      "sha256": "0dc4c438e55364cf9a8be51d3b56cb93143809aa8201d3531a64329fc655ef58"
+      "bytes": 150252,
+      "sha256": "bee7d369f5dce71b8b73382c5d103734e45db54efe168ed113170edd43db7cbc"
     },
     {
       "id": "file:./moc/CONTINUOUS_COLLABORATION_PROTOCOL.md",
@@ -11575,8 +11575,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 15544,
-      "sha256": "e8a38ba1934a8b54529203e593752b877e12abe7ec9a5b0edbce8daee674d97a"
+      "bytes": 15928,
+      "sha256": "2468bdaa596ae806e770dba463b3ba6bc576bc5461141947d810a21956e08351"
     },
     {
       "id": "file:./tests/test_moc_human_cognition.py",
@@ -12177,8 +12177,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 61301,
-      "sha256": "61a078136bbe33da20e1590b23647a7df0288a237545a227ddc9cfe743118408"
+      "bytes": 61688,
+      "sha256": "dc961d98214fcbb5508fbdf5175d0a75bc1cbf6e128b4b451f056fc43e508537"
     },
     {
       "id": "file:./tools/split_authors.py",
