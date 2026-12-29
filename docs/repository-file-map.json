@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 794,
     "directoryCount": 110,
-    "referenceEdgeCount": 2305,
+    "referenceEdgeCount": 2304,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -1410,8 +1410,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 21531,
-      "sha256": "563c2bc8e51d17a59b27bc50ac2f7d0750338959e76d60dd966d0a1c17ea1a2c"
+      "bytes": 21576,
+      "sha256": "a3f71f3130bc409cf3710c63ac65e272f95a3c44df5be9fcd724d47cdf5633d8"
     },
     {
       "id": "file:./SECURITY.md",
@@ -6982,8 +6982,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 16757,
-      "sha256": "3958ee64da37df07cd83935a06cbde29197185730cdbba5f6b20f3aca9cde646"
+      "bytes": 16888,
+      "sha256": "abddd72b26dc8b870653e766197df31f9ed89afee1e7501f9650df7870a852c4"
     },
     {
       "id": "file:./docs/MOC_PERSONALITY_CHARTER.md",
@@ -7108,8 +7108,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 13749,
-      "sha256": "c0a15f01fac359078589de8b3ad68a8175aa900fb73339d73d0296cac74a4049"
+      "bytes": 13473,
+      "sha256": "533cdfd195c8bd8a35c8867d5f0378f726c7e9874efadbe5ed1a10bfc1309220"
     },
     {
       "id": "file:./docs/ci-workflow.md",
@@ -8285,8 +8285,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 155965,
-      "sha256": "eae437f2530e8834f15f2466775e4db6e3cfb07a04aa1d8a8f29d080f002f2a8"
+      "bytes": 150143,
+      "sha256": "aaa6c126b508dd857f066f75f487a7f2f577e7b4e0729cd50517f554db94ea74"
     },
     {
       "id": "file:./js/ai/moc-style.js",
@@ -8663,8 +8663,8 @@
         "runtime": "active"
       },
       "format": "md",
-      "bytes": 6415,
-      "sha256": "990f92afc071ad538f112552184d6a806b5278522b7ee0a3c3155f6b4a7af922"
+      "bytes": 5292,
+      "sha256": "04b2fb47914d3e23bd300b4d20efbe0d5cc5c349895a5ef0932b35afe328eae7"
     },
     {
       "id": "file:./js/runtime/agentic-rag.js",
@@ -10161,8 +10161,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 28086,
-      "sha256": "c45ddf8c0a1af65c49b1b456d4154affe61d75d1898083bf73ae913a5a883570"
+      "bytes": 28277,
+      "sha256": "c2365bb408d6c33bd1d5fdfdaa513b2d2f23b88c784f7c0421356209fb1cb5d7"
     },
     {
       "id": "file:./tests/answer-format.test.mjs",
@@ -23471,12 +23471,6 @@
       "to": "file:./js/offline.js",
       "relation": "module-import",
       "specifier": "../offline.js"
-    },
-    {
-      "from": "file:./js/ai/moc-master.js",
-      "to": "file:./js/runtime/agentic-rag.js",
-      "relation": "module-import",
-      "specifier": "../runtime/agentic-rag.js"
     },
     {
       "from": "file:./js/ai/moc-master.js",
