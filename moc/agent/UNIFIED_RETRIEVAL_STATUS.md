@@ -4,6 +4,15 @@ Updated: 2026-12-29
 Repository: `thandanh83-sys/JadeVerse`
 Target branch: `main`
 
+## Benchmark suite expansion — 2026-12-29
+
+- Retired MMLU-Pro from the active benchmark inventory because closed-book model-knowledge scoring does not test this model-free, evidence-first retrieval runtime. Its old archive mirror is no longer referenced by the active manifest.
+- Added pinned BEIR NFCorpus and FiQA datasets, each with separate pinned corpus/query and official test-qrels revisions. NFCorpus expands biomedical/nutrition retrieval coverage; FiQA adds financial question-to-article retrieval.
+- Both adapters reuse the existing qrels builder, Local Agent unified retrieval, Store v1.2 scorer and evaluator. No new ranker or score formula was added.
+- NFCorpus and FiQA use isolated temporary SQLite corpora with DataHub mandatory ON. Their domain scores measure document retrieval only, not medical or financial advice correctness.
+- Active inventory: 8 supported / 3 requiring dedicated evaluators / 0 not applicable. RAGTruth, MemoryBench and IFStruct remain explicitly unscored until their own evaluators exist.
+- Live dataset execution and CI reports are pending; adding a pinned adapter does not constitute a benchmark pass.
+
 ## Current verified policy and benchmark classification
 
 ### DataHub policy — mandatory ON
@@ -23,13 +32,14 @@ Target branch: `main`
 | RAGBench / HotpotQA | Grounded supporting-document retrieval | Supported | Annotated supporting-document ranking |
 | HotpotQA | Multi-hop supporting-document retrieval | Supported | Supporting-fact document ranking on labelled validation |
 | SciFact | Scientific evidence retrieval | Supported | Official BEIR test qrels |
+| NFCorpus | Biomedical / nutrition evidence retrieval | Supported | Official BEIR test qrels; not medical advice evaluation |
+| FiQA | Financial question-to-article retrieval | Supported | Official BEIR test qrels; not financial advice evaluation |
 | GSM8K | Deterministic computation | Supported | Exact-match, parse rate and abstention using existing dispatcher; not full natural-language reasoning |
 | RAGTruth | Response hallucination / grounding | Requires dedicated evaluator | Run actual Mộc response composition and compare annotated response spans; never score as retrieval |
 | MemoryBench | Episodic / temporal personal memory | Requires dedicated evaluator | Isolated multi-session memory, temporal updates, consent and privacy; never import dialogue as literary evidence |
 | IFStruct | Structured-output instruction following | Requires dedicated evaluator | Validate actual Mộc output against JSON/YAML schema and presentation constraints; no fabricated generation |
-| MMLU-Pro | Closed-book model knowledge | Not applicable | Invalid target for model-free evidence-first runtime |
 
-**Classification: 6 supported / 3 require dedicated evaluators / 1 not applicable.** A supported evaluator means the adapter exists; it does not mean the runtime has passed the benchmark or reached an acceptance threshold.
+**Classification: 8 supported / 3 require dedicated evaluators / 0 not applicable.** A supported evaluator means the adapter exists; it does not mean the runtime has passed the benchmark or reached an acceptance threshold.
 
 ### Latest completed Hugging Face retrieval diagnostic
 
