@@ -49,6 +49,7 @@ class HuggingFaceBenchmarkAdapterTests(unittest.TestCase):
         self.assertEqual(metrics["reference_hallucination_rate"], 0.5)
         self.assertEqual(metrics["moc_abstention_rate"], 0.5)
         self.assertEqual(metrics["lexically_unsupported_claim_count"], 1)
+        self.assertEqual(result["cases"][0]["unsupported_claim_count"], 1)
         self.assertIn("not semantic entailment", result["scope"])
 
     def test_memorybench_evaluator_scores_exact_annotated_turn_recall(self):
@@ -63,7 +64,9 @@ class HuggingFaceBenchmarkAdapterTests(unittest.TestCase):
         }
         result = evaluate_memorybench_retrieval(rows, retrieved, k=5)
         self.assertEqual(result["metrics"]["evidence_recall_at_k"], 1.0)
+        self.assertEqual(result["metrics"]["evidence_precision_at_k"], 1.0)
         self.assertEqual(result["metrics"]["evidence_mrr_at_k"], 1.0)
+        self.assertEqual(result["metrics"]["eligible_query_count"], 1)
         self.assertEqual(result["cases"][0]["retrieved_evidence_count"], 1)
 
     def test_locomo_turn_parser_extracts_speaker_messages(self):
@@ -85,6 +88,7 @@ class HuggingFaceBenchmarkAdapterTests(unittest.TestCase):
                 "type": "object",
                 "properties": {"name": {"type": "string"}},
                 "required": ["name"],
+                "additionalProperties": False,
             },
         }
         row = {
@@ -98,6 +102,23 @@ class HuggingFaceBenchmarkAdapterTests(unittest.TestCase):
         self.assertTrue(passed["passed"], passed)
         self.assertFalse(failed["passed"])
         self.assertTrue(any("unexpected property" in error for error in failed["errors"]))
+
+    def test_ifstruct_allows_additional_properties_when_schema_does_not_forbid_them(self):
+        from tools.run_moc_hf_benchmarks import _schema_errors
+        schema = {"type": "object", "properties": {"name": {"type": "string"}}}
+        self.assertEqual(_schema_errors({"name": "Mộc", "extra": True}, schema), [])
+
+    def test_ifstruct_enforces_explicit_additional_properties_false(self):
+        from tools.run_moc_hf_benchmarks import _schema_errors
+        schema = {
+            "type": "object",
+            "properties": {"name": {"type": "string"}},
+            "additionalProperties": False,
+        }
+        self.assertTrue(any(
+            "unexpected property extra" in error
+            for error in _schema_errors({"name": "Mộc", "extra": True}, schema)
+        ))
 
     def test_ifstruct_yaml_code_block_is_parsed_and_validated(self):
         row = {
