@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 794,
     "directoryCount": 110,
-    "referenceEdgeCount": 2304,
+    "referenceEdgeCount": 2305,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -1298,8 +1298,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 32324,
-      "sha256": "b9307315931e12fa41b0082b6f89f9b6f2860fe50ff73456fc294130ddcae660"
+      "bytes": 32322,
+      "sha256": "bdb92574dd36db196e9b1c9d03ea3aff98a1ebbc93d63ed61eab9eb619f962f4"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -8145,8 +8145,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 2412,
-      "sha256": "0955d71f6847aac721bceff07cc9fae51c5125ca0ecaae1aae6aab7645a40a7f"
+      "bytes": 2466,
+      "sha256": "60eb91eebb334adb2582e1472b17c80be56815389e64015429071b83d03e2e5d"
     },
     {
       "id": "file:./js/ai/html-sanitizer.js",
@@ -8285,8 +8285,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 150143,
-      "sha256": "aaa6c126b508dd857f066f75f487a7f2f577e7b4e0729cd50517f554db94ea74"
+      "bytes": 150325,
+      "sha256": "5f099cee4e8ebb90f24d1335affe77a3b0736f82f098fb94a48f5fe470dc5aae"
     },
     {
       "id": "file:./js/ai/moc-style.js",
@@ -8411,8 +8411,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 35490,
-      "sha256": "93a15adc9ede7438540b4069a99551b47d1db1ea24038f3008e2bdf251443549"
+      "bytes": 35601,
+      "sha256": "4c47feb434690bee5be3831360928f08d760f8d4c8e69dc7c3d5313f8f0a3a61"
     },
     {
       "id": "file:./js/ai/skills-engine.js",
@@ -8803,8 +8803,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 153529,
-      "sha256": "e9aa4be1db9e0a8227b03b59bbbfb12f068c9e441fb48362a2fa44a243a69011"
+      "bytes": 162307,
+      "sha256": "88d8fa9e308eaf1588feae9d24bba8d83fadbf2d82be5cd669b2f478155d03a4"
     },
     {
       "id": "file:./moc/CONTINUOUS_COLLABORATION_PROTOCOL.md",
@@ -10161,8 +10161,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 28277,
-      "sha256": "c2365bb408d6c33bd1d5fdfdaa513b2d2f23b88c784f7c0421356209fb1cb5d7"
+      "bytes": 28275,
+      "sha256": "4ff269747b0ee2c09d1ee9affb506939034780d74182ead9bd3b41cae3d702ca"
     },
     {
       "id": "file:./tests/answer-format.test.mjs",
@@ -10637,8 +10637,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 18111,
-      "sha256": "285ce5b023e08205587e6bed072159c27cd53d5bd50482201ef1eb3f773c0e68"
+      "bytes": 20952,
+      "sha256": "031dbe32d56dca7dfb4816dd288179bf2d2dce7e8f70863dd4fdf74c0919d0a5"
     },
     {
       "id": "file:./tests/moc-orchestrator-contract.test.mjs",
@@ -24131,6 +24131,12 @@
       "to": "file:./tests/fixtures/moc-input-contract-parity.json",
       "relation": "markdown-code-path",
       "specifier": "tests/fixtures/moc-input-contract-parity.json"
+    },
+    {
+      "from": "file:./moc/CHECKPOINT.md",
+      "to": "file:./tests/moc-ledger-and-cancellation.test.mjs",
+      "relation": "markdown-code-path",
+      "specifier": "tests/moc-ledger-and-cancellation.test.mjs"
     },
     {
       "from": "file:./moc/CHECKPOINT.md",
