@@ -120,6 +120,14 @@ class HuggingFaceBenchmarkAdapterTests(unittest.TestCase):
             for error in _schema_errors({"name": "Mộc", "extra": True}, schema)
         ))
 
+    def test_ifstruct_reports_unsupported_schema_keywords_instead_of_silently_passing(self):
+        from tools.run_moc_hf_benchmarks import _schema_errors
+        errors = _schema_errors(["a"], {
+            "type": "array",
+            "contains": {"type": "string"},
+        })
+        self.assertTrue(any("unsupported JSON Schema keyword contains" in error for error in errors))
+
     def test_ifstruct_yaml_code_block_is_parsed_and_validated(self):
         row = {
             "doc_id": 4, "output_format": "yaml", "top_level_count": "1",
