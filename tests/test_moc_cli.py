@@ -5,6 +5,10 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import Mock
+from types import SimpleNamespace
+
+from moc.agent.local_agent import MocLocalAgent
 from pathlib import Path
 
 
@@ -155,6 +159,65 @@ class MocAuditCliTests(unittest.TestCase):
         self.assertEqual(report["record_targets"], 0)
         self.assertEqual(report["orphan_targets"], 0)
         self.assertEqual(result.stderr, "")
+
+
+
+class MocFullStoreDeploymentTests(unittest.TestCase):
+    def _agent(self, body_status="complete", internal_files=3, reflected_files=3):
+        agent = MocLocalAgent.__new__(MocLocalAgent)
+        agent.ingest_all = Mock(return_value={
+            "files_found": 5, "files_read": 3,
+            "empty_placeholders_skipped": 2, "records_read": 7,
+        })
+        reflection = {
+            "status": "completed",
+            "files_seen": reflected_files,
+            "files_reflected": reflected_files,
+            "all_files_accounted_for": True,
+            "unreadable_files": 0,
+        }
+        body_report = {
+            "status": body_status,
+            "reflection": reflection,
+            "body": {"graph_integrity": {"ok": True}},
+        }
+        agent.body = SimpleNamespace(
+            repository_root=None,
+            synchronize=Mock(return_value=body_report),
+        )
+        agent.stats = Mock(return_value={
+            "knowledge_records": 7,
+            "internal_files": internal_files,
+            "conversation_turns": 0,
+            "feedback_records": 0,
+            "preferences": 0,
+            "security_events": 0,
+        })
+        return agent
+
+    def test_deploy_store_builds_one_verified_sqlite_snapshot(self):
+        agent = self._agent()
+        report = agent.deploy_store("data", ".")
+        self.assertEqual(report["status"], "complete")
+        self.assertTrue(report["verification"]["data_file_accounting_complete"])
+        self.assertTrue(report["verification"]["repository_reflection_complete"])
+        self.assertTrue(report["verification"]["repository_index_count_matches_reflection"])
+        self.assertTrue(report["verification"]["system_graph_integrity_ok"])
+        self.assertTrue(report["verification"]["literary_and_internal_lanes_separate"])
+        self.assertFalse(report["verification"]["store_v1_2_ranking_modified"])
+        agent.ingest_all.assert_called_once_with("data")
+        agent.body.synchronize.assert_called_once_with()
+
+    def test_deploy_store_fails_closed_on_incomplete_repository_index(self):
+        agent = self._agent(internal_files=2, reflected_files=3)
+        report = agent.deploy_store("data", ".")
+        self.assertEqual(report["status"], "incomplete")
+        self.assertFalse(report["verification"]["repository_index_count_matches_reflection"])
+
+    def test_deploy_store_fails_closed_when_body_sync_is_incomplete(self):
+        agent = self._agent(body_status="incomplete")
+        report = agent.deploy_store("data", ".")
+        self.assertEqual(report["status"], "incomplete")
 
 
 if __name__ == "__main__":
