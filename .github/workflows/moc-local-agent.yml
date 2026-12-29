@@ -556,6 +556,7 @@ jobs:
           assert report["verification"]["system_graph_integrity_ok"], report
           assert report["verification"]["literary_and_internal_lanes_separate"], report
           assert not report["verification"]["store_v1_2_ranking_modified"], report
+          assert report["verification"]["datahub_mandatory_on"] is True, report
           assert report["verification"]["datahub_ablation_enabled"] is False, report
           with sqlite3.connect(database) as db:
               integrity = db.execute("PRAGMA integrity_check").fetchone()[0]
