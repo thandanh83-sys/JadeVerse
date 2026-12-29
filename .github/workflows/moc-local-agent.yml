@@ -414,14 +414,17 @@ jobs:
         run: python -m pip install --disable-pip-version-check datasets
       - name: Run pinned Hugging Face retrieval benchmarks in isolated temporary stores
         run: |
-          python tools/run_moc_hf_benchmarks.py --limit-per-benchmark 100 --output moc-retrieval-hf-report.json
+          python tools/run_moc_hf_benchmarks.py --benchmarks all --limit-per-benchmark 100 --output moc-retrieval-hf-report.json
           python - <<'PY'
           import json
           from pathlib import Path
           report = json.loads(Path("moc-retrieval-hf-report.json").read_text(encoding="utf-8"))
           assert report["schema_version"] == "moc.huggingface-retrieval.v1", report
           assert report["completed_count"] == 4, report
+          assert report["not_run_count"] == 6, report
+          assert len(report["benchmark_inventory"]) == 10, report
           assert report["failed_count"] == 0, report
+          assert sum(item["status"] == "supported" for item in report["benchmark_inventory"]) == 4, report
           assert report["production_datahub_mutated"] is False, report
           assert report["temporary_sqlite_only"] is True, report
           assert all(item["evaluation"]["datahub_policy"] == "mandatory_on"
