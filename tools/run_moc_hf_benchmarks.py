@@ -612,7 +612,8 @@ _ABSTENTION_RE = re.compile(
     r"(?:chưa tìm thấy|không đủ (?:bằng chứng|dữ liệu|thông tin)|"
     r"không thể xác minh|không có (?:bằng chứng|dữ liệu)|"
     r"unable to answer|cannot answer|insufficient evidence|"
-    r"not enough information)",
+    r"not enough information|chỉ hỗ trợ|nằm ngoài phạm vi|ngoài phạm vi|"
+    r"outside the scope|out of scope|not in scope|cannot help)",
     re.IGNORECASE,
 )
 _CONTENT_STOPWORDS = {
