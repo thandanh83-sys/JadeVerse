@@ -205,7 +205,7 @@ test('MocAI preserves RAG abstention and never replaces it with catalog metadata
                 meta: [],
                 ...(source === 'moc-rag-degraded' ? { datahubStatus: 'degraded' } : {})
             });
-            const result = await MocAI.dispatch('Phân tích Truyện Kiều');
+            const result = await MocAI.dispatch('Nguồn nào xác nhận Truyện Kiều?');
             assert.equal(result.source, source, source);
         }
         assert.deepEqual(forbiddenCalls, [], 'abstention results must not be upgraded from a title-only catalogue lookup or saved as answers');
