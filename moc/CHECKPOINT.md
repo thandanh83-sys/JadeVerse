@@ -1424,3 +1424,16 @@ Repository map trong cùng lần cập nhật manifest báo cáo **656 tracked f
 - Added regression tests for the metric changes, default/explicit additional-property behavior and unsupported schema keywords.
 - DataHub remains mandatory ON for the benchmark runtime; all evaluation stores are temporary SQLite; no production data, Store v1.2 ranking formula, model weights or external AI APIs are modified.
 - CI and live dataset execution are pending; do not mark the evaluator suite accepted until the new workflow runs complete and reports are inspected.
+
+
+---
+
+# FULL REPOSITORY STORE DEPLOYMENT — 2026-12-29
+
+- Added \`MocLocalAgent.deploy_store(data_root, repository_root)\` and CLI \`--deploy-store\`.
+- The deployment builds one SQLite database containing the existing separate lanes: canonical literary Store v1.2, internal Git-tracked file index, Repository Reflection, System Graph, Cognitive Graph and the existing memory/audit tables.
+- Completion is fail-closed: source-file accounting must reconcile; Repository Reflection must account for every tracked file with zero unreadable files; internal index count must equal reflection count; System Graph integrity must pass.
+- Store v1.2 ranking remains unchanged; DataHub ablation remains disabled in the deployment path. Benchmarks continue to use separate temporary stores and are not ingested into the production knowledge lane.
+- Added CLI/API regression tests for successful deployment and incomplete-index/body rejection.
+- Added a CI build step that creates \`build/moc-store/moc-store.sqlite3\`, runs SQLite integrity checks, records table counts and SHA-256, then uploads \`moc-full-store-main\` as a 90-day GitHub Actions artifact after successful workflow completion.
+- **Verification boundary:** code and workflow updates are committed; full CI, generated database integrity and artifact upload remain pending until the new main-branch workflow completes successfully.
