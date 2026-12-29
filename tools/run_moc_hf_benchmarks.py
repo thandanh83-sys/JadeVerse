@@ -718,7 +718,7 @@ def evaluate_ragtruth_outputs(
             "moc_abstained": is_abstention,
             "moc_response_present": bool(response),
             "lexical_support_scores": sentence_scores,
-            "unsupported_claim_count": sum(score < 0.35 for score in sentence_scores),
+            "unsupported_claim_count": sum(score < 0.75 for score in sentence_scores),
         })
     total = len(cases)
     return {
@@ -764,38 +764,49 @@ def evaluate_memorybench_retrieval(
     *,
     k: int = 5,
 ) -> dict[str, Any]:
-    """Evaluate whether Mộc retrieves the annotated LOCOMO evidence turns."""
+    """Evaluate unique annotated LOCOMO evidence turns in the top-k retrieved memories."""
     cases = []
     evidence_total = 0
     evidence_retrieved = 0
+    retrieved_total = 0
     reciprocal_ranks = []
+    eligible_queries = 0
     query_hits = 0
+    no_gold_evidence_queries = 0
     for index, row in enumerate(rows):
         case_id = f"{_text(row.get('dataset_name'))}:{row.get('test_idx') if row.get('test_idx') is not None else index}"
         info = _mapping(row.get("info"))
         evidence = info.get("evidence", [])
-        evidence_texts = [
+        evidence_texts = list(dict.fromkeys(
             _text(item.get("text")) for item in evidence
             if isinstance(item, Mapping) and _text(item.get("text"))
-        ] if isinstance(evidence, list) else []
+        )) if isinstance(evidence, list) else []
         retrieved = list(retrieved_by_case.get(case_id, []))[:max(1, k)]
         retrieved_texts = []
         for item in retrieved:
             record = item.get("record") if isinstance(item.get("record"), Mapping) else item
             retrieved_texts.append(_text(record.get("query")) + " " + _text(record.get("answer")))
+        retrieved_total += len(retrieved_texts)
+        evidence_total += len(evidence_texts)
+        if not evidence_texts:
+            no_gold_evidence_queries += 1
+        else:
+            eligible_queries += 1
+        used_ranks: set[int] = set()
         matched_ranks = []
         for expected in evidence_texts:
-            evidence_total += 1
             expected_norm = normalize(expected)
             rank = next((
                 rank for rank, actual in enumerate(retrieved_texts, 1)
-                if expected_norm and expected_norm in normalize(actual)
+                if rank not in used_ranks and expected_norm
+                and expected_norm in normalize(actual)
             ), None)
             if rank is not None:
+                used_ranks.add(rank)
                 evidence_retrieved += 1
                 matched_ranks.append(rank)
         first_rank = min(matched_ranks) if matched_ranks else None
-        if first_rank is not None:
+        if evidence_texts and first_rank is not None:
             query_hits += 1
             reciprocal_ranks.append(1.0 / first_rank)
         cases.append({
@@ -806,19 +817,24 @@ def evaluate_memorybench_retrieval(
             "retrieved_evidence_count": len(matched_ranks),
             "first_evidence_rank": first_rank,
             "retrieved_turn_count_at_k": len(retrieved_texts),
+            "has_gold_evidence": bool(evidence_texts),
         })
     total_queries = len(cases)
     return {
         "metrics": {
             "query_count": total_queries,
+            "eligible_query_count": eligible_queries,
+            "no_gold_evidence_query_count": no_gold_evidence_queries,
             "gold_evidence_count": evidence_total,
             "retrieved_evidence_count": evidence_retrieved,
+            "retrieved_turn_count_at_k": retrieved_total,
             "evidence_recall_at_k": evidence_retrieved / evidence_total if evidence_total else 0.0,
-            "query_evidence_hit_rate_at_k": query_hits / total_queries if total_queries else 0.0,
-            "evidence_mrr_at_k": sum(reciprocal_ranks) / total_queries if total_queries else 0.0,
+            "evidence_precision_at_k": evidence_retrieved / retrieved_total if retrieved_total else 0.0,
+            "query_evidence_hit_rate_at_k": query_hits / eligible_queries if eligible_queries else 0.0,
+            "evidence_mrr_at_k": sum(reciprocal_ranks) / eligible_queries if eligible_queries else 0.0,
             "k": max(1, k),
         },
-        "scope": "LOCOMO evidence-turn retrieval only; not full MemoryBench answer-quality or feedback-learning evaluation",
+        "scope": "LOCOMO evidence-turn retrieval only; exact normalized evidence-text matching; not full MemoryBench answer quality, temporal reasoning or feedback learning",
         "cases": cases,
     }
 
@@ -844,6 +860,8 @@ def _schema_errors(value: Any, schema: Mapping[str, Any], path: str = "$") -> li
             return [f"{path}: expected type {expected_type}"]
     if "enum" in schema and value not in schema["enum"]:
         errors.append(f"{path}: value is not in enum")
+    if "const" in schema and value != schema["const"]:
+        errors.append(f"{path}: value does not match const")
     if isinstance(value, (int, float)) and not isinstance(value, bool):
         for key, predicate in (
             ("minimum", lambda x, b: x >= b),
@@ -853,6 +871,10 @@ def _schema_errors(value: Any, schema: Mapping[str, Any], path: str = "$") -> li
         ):
             if key in schema and not predicate(value, schema[key]):
                 errors.append(f"{path}: violates {key}")
+        if "multipleOf" in schema and schema["multipleOf"]:
+            quotient = value / schema["multipleOf"]
+            if abs(quotient - round(quotient)) > 1e-9:
+                errors.append(f"{path}: violates multipleOf")
     if isinstance(value, str):
         if "minLength" in schema and len(value) < schema["minLength"]:
             errors.append(f"{path}: shorter than minLength")
@@ -865,25 +887,55 @@ def _schema_errors(value: Any, schema: Mapping[str, Any], path: str = "$") -> li
             errors.append(f"{path}: fewer than minItems")
         if "maxItems" in schema and len(value) > schema["maxItems"]:
             errors.append(f"{path}: more than maxItems")
-        if isinstance(schema.get("items"), Mapping):
+        if schema.get("uniqueItems") is True:
+            serialized = [json.dumps(item, ensure_ascii=False, sort_keys=True, default=str) for item in value]
+            if len(serialized) != len(set(serialized)):
+                errors.append(f"{path}: items are not unique")
+        item_schema = schema.get("items")
+        if isinstance(item_schema, Mapping):
             for index, item in enumerate(value):
-                errors.extend(_schema_errors(item, schema["items"], f"{path}[{index}]"))
+                errors.extend(_schema_errors(item, item_schema, f"{path}[{index}]"))
+        elif isinstance(item_schema, list):
+            for index, child in enumerate(item_schema[:len(value)]):
+                if isinstance(child, Mapping):
+                    errors.extend(_schema_errors(value[index], child, f"{path}[{index}]"))
     if isinstance(value, dict):
         properties = schema.get("properties", {})
         properties = properties if isinstance(properties, Mapping) else {}
+        pattern_properties = schema.get("patternProperties", {})
+        pattern_properties = pattern_properties if isinstance(pattern_properties, Mapping) else {}
         required = schema.get("required", [])
         for key in required if isinstance(required, list) else []:
             if key not in value:
                 errors.append(f"{path}: missing required property {key}")
+        if "minProperties" in schema and len(value) < schema["minProperties"]:
+            errors.append(f"{path}: fewer than minProperties")
+        if "maxProperties" in schema and len(value) > schema["maxProperties"]:
+            errors.append(f"{path}: more than maxProperties")
+        additional = schema.get("additionalProperties", True)
         for key, item in value.items():
-            if key not in properties:
-                errors.append(f"{path}: unexpected property {key}")
-            elif isinstance(properties[key], Mapping):
+            if key in properties and isinstance(properties[key], Mapping):
                 errors.extend(_schema_errors(item, properties[key], f"{path}.{key}"))
+                continue
+            matching_schemas = [
+                child for pattern, child in pattern_properties.items()
+                if re.search(str(pattern), str(key))
+            ]
+            if matching_schemas:
+                for child in matching_schemas:
+                    if isinstance(child, Mapping):
+                        errors.extend(_schema_errors(item, child, f"{path}.{key}"))
+                continue
+            if additional is False:
+                errors.append(f"{path}: unexpected property {key}")
+            elif isinstance(additional, Mapping):
+                errors.extend(_schema_errors(item, additional, f"{path}.{key}"))
     for key in ("allOf",):
         for child in schema.get(key, []) if isinstance(schema.get(key), list) else []:
             if isinstance(child, Mapping):
                 errors.extend(_schema_errors(value, child, path))
+    if isinstance(schema.get("not"), Mapping) and not _schema_errors(value, schema["not"], path):
+        errors.append(f"{path}: matches forbidden not schema")
     for key in ("anyOf", "oneOf"):
         children = schema.get(key, [])
         if isinstance(children, list) and children:
