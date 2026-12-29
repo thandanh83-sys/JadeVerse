@@ -255,9 +255,11 @@ test('DialogueEngine logs knowledge gaps and suppresses follow-ups on RAG empty/
     DialogueEngine.processConversation('Câu hỏi 1', { source: 'moc-rag-empty', answer: 'Không đủ căn cứ.' }, { mocServices: { memory } });
     DialogueEngine.processConversation('Câu hỏi 2', { source: 'moc-rag-error', answer: 'Lỗi truy xuất.' }, { mocServices: { memory } });
     DialogueEngine.processConversation('Câu hỏi 3', { source: 'agent-guided-search', answer: 'Chưa tìm thấy dữ liệu đủ phù hợp.' }, { mocServices: { memory } });
+    DialogueEngine.processConversation('Câu hỏi 4', { source: 'moc-rag-degraded', answer: 'DataHub gặp lỗi.' }, { mocServices: { memory } });
 
-    assert.deepEqual(gaps, ['Câu hỏi 1', 'Câu hỏi 2', 'Câu hỏi 3']);
+    assert.deepEqual(gaps, ['Câu hỏi 1', 'Câu hỏi 2', 'Câu hỏi 3', 'Câu hỏi 4']);
     assert.equal(DialogueEngine.generateFollowUp({ source: 'moc-rag-error', answer: 'x' }), '');
+    assert.equal(DialogueEngine.generateFollowUp({ source: 'moc-rag-degraded', answer: 'x' }), '');
     assert.equal(DialogueEngine.generateFollowUp({ source: 'moc-rag-cancelled', answer: '' }), '');
     assert.equal(DialogueEngine.generateFollowUp({ source: 'moc-verification-fallback', answer: 'x' }), '');
 });
