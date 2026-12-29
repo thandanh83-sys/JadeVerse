@@ -1460,3 +1460,11 @@ Repository map trong cùng lần cập nhật manifest báo cáo **656 tracked f
 - Latest code/test checkpoint: `6ad8fee7ab2122123bcfe13a4b4bd0a87e0bd57e`. The source edits are on `main`; no PR was created.
 - **CI verification remains blocked:** same-head workflow jobs are completing as failure with zero executed steps and `runner_id=0`; workflow logs are unavailable because no runner executed the job. The Mộc Local Agent run `52519119818` has been re-run (attempt 2) and is queued. No test pass, deployment pass or Store artifact is claimed until a runner executes the workflows.
 - The latest available Hugging Face diagnostic artifact was produced on earlier commit `446927dde711d58436fde5c4beb707db6519e51c`, not this checkpoint. It is not same-SHA acceptance evidence. Store v1.2 ranking remains frozen; low external-corpus retrieval metrics remain diagnostic work and must not be "fixed" by changing the v1.2 formula or inventing semantic evidence.
+
+### Follow-up verification — 2026-12-29
+
+- The regression test was hardened to ignore legitimate DataHub lookups that occur during input understanding and to detect only lookups/persistence attempted **after** a terminal RAG result. This makes the test target the dispatch reconciliation bug rather than incidental parser work.
+- Latest source/test commit before this checkpoint: `faa533e5e74e5925bf96e46e13306d1fa3e756bf`.
+- Same-SHA Mộc Local Agent workflow run `52519367735` completed with failure before any job step ran: `runner_id=0`, no step records, no logs and no artifacts. The cause is not established; do not classify this as a test assertion failure or a passing verification.
+- The public GitHub status page reported Actions operational and no incident for 2026-12-29. The repository-level runner/job failure therefore remains unresolved and must be investigated separately from source-code correctness.
+- No `moc-full-store-main` SQLite artifact was produced by this run. Deployment is not verified.
