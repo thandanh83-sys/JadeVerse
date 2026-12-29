@@ -42,7 +42,7 @@ class HuggingFaceBenchmarkAdapterTests(unittest.TestCase):
         ]
         result = evaluate_ragtruth_outputs(rows, {
             "1": "The capital of France is Berlin.",
-            "2": "Mộc chưa tìm thấy bằng chứng phù hợp.",
+            "2": "Mộc chỉ hỗ trợ các yêu cầu thuộc lĩnh vực văn học; yêu cầu này nằm ngoài phạm vi trả lời của Mộc.",
         })
         metrics = result["metrics"]
         self.assertEqual(metrics["query_count"], 2)
