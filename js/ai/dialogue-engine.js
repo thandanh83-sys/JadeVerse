@@ -6,7 +6,8 @@ import { Identity } from './identity.js';
 import { MemoryEngine } from './memory-engine.js';
 
 const FAILED_SOURCES = new Set([
-    'error', 'moc-rag-empty', 'moc-rag-error', 'moc-rag-cancelled',
+    'error', 'empty', 'moc-input-invalid',
+    'moc-rag-empty', 'moc-rag-error', 'moc-rag-degraded', 'moc-rag-cancelled',
     'moc-verification-fallback', 'moc-answer-unavailable'
 ]);
 
