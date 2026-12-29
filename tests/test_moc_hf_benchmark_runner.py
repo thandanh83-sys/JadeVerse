@@ -80,18 +80,12 @@ class HuggingFaceBenchmarkAdapterTests(unittest.TestCase):
 
     def test_ifstruct_validator_checks_schema_wrapper_count_and_extra_keys(self):
         schema = {
-            "type": "object",
-            "properties": {
-                "items": {
-                    "type": "array",
-                    "items": {
-                        "type": "object",
-                        "properties": {"name": {"type": "string"}},
-                        "required": ["name"],
-                    },
-                }
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {"name": {"type": "string"}},
+                "required": ["name"],
             },
-            "required": ["items"],
         }
         row = {
             "doc_id": 7, "output_format": "json",
