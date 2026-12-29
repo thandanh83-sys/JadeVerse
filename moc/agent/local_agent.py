@@ -2775,6 +2775,10 @@ class MocLocalAgent:
         body_snapshot = body_report.get("body", {})
         graph_integrity = body_snapshot.get("graph_integrity", {})
         store_stats = self.stats()
+        datahub_enabled = bool(
+            getattr(getattr(self.store, "unified_retrieval", None),
+                    "include_datahub_metadata", False)
+        )
         data_complete = (
             int(data_report.get("files_read", 0))
             + int(data_report.get("empty_placeholders_skipped", 0))
@@ -2796,6 +2800,7 @@ class MocLocalAgent:
             and reflection_complete
             and repository_complete
             and graph_integrity.get("ok") is True
+            and datahub_enabled
         )
         return {
             "version": "moc.full-store-deployment.v1",
@@ -2808,9 +2813,10 @@ class MocLocalAgent:
                 "repository_reflection_complete": reflection_complete,
                 "repository_index_count_matches_reflection": repository_complete,
                 "system_graph_integrity_ok": graph_integrity.get("ok") is True,
+                "datahub_mandatory_on": datahub_enabled,
                 "literary_and_internal_lanes_separate": True,
                 "store_v1_2_ranking_modified": False,
-                "datahub_ablation_enabled": False,
+                "datahub_ablation_enabled": not datahub_enabled,
             },
         }
 
