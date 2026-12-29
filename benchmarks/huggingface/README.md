@@ -79,4 +79,4 @@ FastViLR is the clearest quality/latency weakness in this sample. SciFact has on
 
 The paired DataHub ablation's 40-case fixture reports perfect metrics, but its labels are explicitly not independently human-reviewed. Treat it as a harness/fixture diagnostic, not a corpus-wide quality claim.
 
-The current suite has **8 supported / 3 requiring dedicated evaluators / 0 not applicable**. RAGTruth, MemoryBench, GSM8K and IFStruct must not be scored with retrieval metrics. MMLU-Pro remains not applicable to the model-free evidence-first runtime. Store v1.2, DataHub policy, and the independent 1,000-case acceptance gate are unchanged.
+The current suite has **8 supported / 3 requiring dedicated evaluators / 0 not applicable**. RAGTruth, MemoryBench and IFStruct remain unscored until matching evaluators are implemented. Arithmetic, memory and response-grounding must use their own evaluator contracts, never retrieval metrics. Store v1.2, DataHub policy, and the independent 1,000-case acceptance gate are unchanged.
