@@ -89,6 +89,9 @@ const SOURCE_LABELS = Object.freeze({
     'moc-rag':              'Mộc',
     'moc-rag-empty':        'Mộc',
     'moc-rag-error':        'Mộc',
+    'moc-rag-degraded':     'Mộc',
+    'moc-rag-cancelled':    'Mộc',
+    'moc-input-invalid':    'Mộc',
     'moc-answer-unavailable': 'Mộc',
 
     // ---- Mộc-owned capabilities ----
