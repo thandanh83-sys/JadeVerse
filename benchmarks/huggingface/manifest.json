@@ -232,13 +232,6 @@
       "score": "MRR/Recall@K/nDCG",
       "why": "Corpus/query/qrels provide explicit relevance labels."
     },
-    "ragbench_hotpotqa": {
-      "category": "grounded_retrieval",
-      "status": "supported",
-      "evaluator": "annotated_supporting_document_retrieval",
-      "score": "MRR/Recall@K/nDCG",
-      "why": "Supporting-sentence keys identify relevant documents; current adapter measures retrieval only."
-    },
     "hotpotqa": {
       "category": "multi_hop_retrieval",
       "status": "supported",
@@ -294,6 +287,13 @@
       "evaluator": "qrels_document_retrieval",
       "score": "MRR/Recall@K/nDCG",
       "why": "Official BEIR FiQA corpus, queries and test qrels; measures financial document retrieval, not financial advice quality."
+    },
+    "ragbench-hotpotqa": {
+      "category": "grounded_retrieval",
+      "status": "supported",
+      "evaluator": "annotated_supporting_document_retrieval",
+      "score": "MRR/Recall@K/nDCG",
+      "why": "Supporting-sentence keys identify relevant documents; current adapter measures retrieval only."
     }
   }
 }
