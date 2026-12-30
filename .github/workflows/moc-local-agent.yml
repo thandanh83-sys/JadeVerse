@@ -4,6 +4,10 @@ on:
   push:
     paths:
       - "moc/agent/**"
+      - "docs/JADEVERSE-MAIN-CONSOLIDATION-AUDIT-2026-12-30.md"
+      - "docs/MOC-MASTER-IMPLEMENTATION-STATUS.md"
+      - "docs/UNIFIED_RETRIEVAL_CONTRACT.md"
+      - "moc/agent/MATHEMATICAL_SPEC.md"
       - "moc/reviews/**"
       - "tests/test_moc_*.py"
       - "tests/fixtures/moc-retrieval-benchmark.jsonl"
