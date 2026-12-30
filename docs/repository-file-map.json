@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 794,
     "directoryCount": 110,
-    "referenceEdgeCount": 2305,
+    "referenceEdgeCount": 2311,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -1270,8 +1270,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 6126,
-      "sha256": "e0383e069f7fecd312fd6945a21316a8bd61983784f2cbad07b7f86703dbd9aa"
+      "bytes": 6173,
+      "sha256": "7091af166bbd055d1238479a8c5204b0e131610e46d7873221ca26dca0702370"
     },
     {
       "id": "file:./.github/workflows/live-browser-e2e.yml",
@@ -1298,8 +1298,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 33119,
-      "sha256": "de69f9db1bae77d04665b16d5bcc99d92342b0ddac99d71ca9573cdf611b8a3a"
+      "bytes": 33162,
+      "sha256": "b803d9de8803cd02248086613ed302b721cf2dfa2372c5af89e1602ae82a655e"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -6954,8 +6954,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 10659,
-      "sha256": "6565f4aa542891754f3336e84603723bb572b604f69412541e9fe69ebb1be241"
+      "bytes": 11506,
+      "sha256": "4395fc63056a0cf5542aab170fdca231e68659f1796b70cacaba17eeca11c5cf"
     },
     {
       "id": "file:./docs/MOC-SPACEFLIGHT-PATTERN-ADAPTATION.md",
@@ -8803,8 +8803,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 165850,
-      "sha256": "8eef858abf945f68fe435a8eb7ddce0e1254215a8b02a682f2163e93c0ceb1e1"
+      "bytes": 168191,
+      "sha256": "fe4147e4bf7936b7bb494da892d795abc69df6956f3b566d6a492c1f5569f39e"
     },
     {
       "id": "file:./moc/CONTINUOUS_COLLABORATION_PROTOCOL.md",
@@ -12947,6 +12947,12 @@
       "to": "file:./tools/run_moc_hf_benchmarks.py",
       "relation": "workflow-path-literal",
       "specifier": "tools/run_moc_hf_benchmarks.py"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "file:./tools/update_manifests.py",
+      "relation": "workflow-path-literal",
+      "specifier": "tools/update_manifests.py"
     },
     {
       "from": "file:./.github/workflows/moc-local-agent.yml",
@@ -21602,6 +21608,12 @@
     },
     {
       "from": "file:./docs/MOC-MASTER-IMPLEMENTATION-STATUS.md",
+      "to": "file:./data/manifests/system-map.json",
+      "relation": "markdown-code-path",
+      "specifier": "data/manifests/system-map.json"
+    },
+    {
+      "from": "file:./docs/MOC-MASTER-IMPLEMENTATION-STATUS.md",
       "to": "file:./docs/MOC-UNIFIED-COGNITIVE-ARCHITECTURE.md",
       "relation": "markdown-code-path",
       "specifier": "docs/MOC-UNIFIED-COGNITIVE-ARCHITECTURE.md"
@@ -21611,6 +21623,12 @@
       "to": "file:./tests/test_moc_cognitive_orchestrator.py",
       "relation": "markdown-code-path",
       "specifier": "tests/test_moc_cognitive_orchestrator.py"
+    },
+    {
+      "from": "file:./docs/MOC-MASTER-IMPLEMENTATION-STATUS.md",
+      "to": "file:./tools/update_manifests.py",
+      "relation": "markdown-code-path",
+      "specifier": "tools/update_manifests.py"
     },
     {
       "from": "file:./docs/MOC-UNIFIED-COGNITIVE-ARCHITECTURE.md",
@@ -24074,6 +24092,12 @@
     },
     {
       "from": "file:./moc/CHECKPOINT.md",
+      "to": "file:./data/manifests/data-version.json",
+      "relation": "markdown-code-path",
+      "specifier": "data/manifests/data-version.json"
+    },
+    {
+      "from": "file:./moc/CHECKPOINT.md",
       "to": "file:./data/manifests/system-map.json",
       "relation": "markdown-code-path",
       "specifier": "data/manifests/system-map.json"
@@ -24158,9 +24182,21 @@
     },
     {
       "from": "file:./moc/CHECKPOINT.md",
+      "to": "file:./tools/build_data_map.py",
+      "relation": "markdown-code-path",
+      "specifier": "tools/build_data_map.py"
+    },
+    {
+      "from": "file:./moc/CHECKPOINT.md",
       "to": "file:./tools/run_moc_hf_benchmarks.py",
       "relation": "markdown-code-path",
       "specifier": "tools/run_moc_hf_benchmarks.py"
+    },
+    {
+      "from": "file:./moc/CHECKPOINT.md",
+      "to": "file:./tools/update_manifests.py",
+      "relation": "markdown-code-path",
+      "specifier": "tools/update_manifests.py"
     },
     {
       "from": "file:./moc/CHECKPOINT.md",
