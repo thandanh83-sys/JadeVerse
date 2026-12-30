@@ -1534,3 +1534,42 @@ Human review, missing source texts, legal rights decisions and independent groun
 - Any acceptance statement must be scoped to the exact commit and the tests/artifacts actually observed.
 
 **Status at note creation:** pre-work inventory recorded; no application-code change has been made by this work session. This checkpoint note itself is the first intended write.
+
+
+---
+
+# PRE-WORK CHECKPOINT — DANH215 FOLLOW-UP / PRIVATE-DEPLOYMENT AND HF CI AUDIT (2026-12-30)
+
+**Repository:** `thandanh83-sys/JadeVerse`  
+**Branch:** `main`  
+**Authenticated write identity:** `thandanh215-sourse` (profile ID `375223132`)  
+**Repository permission observed:** `push=true`, `admin=false`  
+**Main SHA before this work:** `9069b8043fb774282d06ef01da3ab66842f4a970`  
+**Checkpoint source blob SHA before this work:** `676967333ebb6fbf2056bc189d309c8036b66117`
+
+## 1. Visibility and Pages facts observed
+
+- The connected GitHub repository metadata API currently returns `visibility=public` for `thandanh83-sys/JadeVerse`; this is the source-backed state visible to the connected account at checkpoint time.
+- The same API returns `admin=false` for `thandanh215-sourse`. Do not change repository visibility or Pages settings without admin authority.
+- Prior Deploy run `52563670856` failed at `Configure GitHub Pages` with a Pages site `Not Found` response. This is consistent with a missing/unconfigured Pages site; it is not evidence that this GitHub repository is private.
+- Private Hugging Face benchmark mirrors listed in `benchmarks/huggingface/manifest.json` are separate from GitHub repository visibility and must not be conflated.
+
+## 2. Newly established full Local Agent failure
+
+- Mộc Local Agent run `52563670928` on source SHA `8fc72c44db0364223076adbb9b98c50bb4fec36a` executed its benchmark step and then failed with an `AssertionError` in the workflow's inline report-contract check, not because the 11 adapters reported failed execution.
+- The uploaded artifact `moc-retrieval-benchmark-reports`, artifact ID `18167550502`, contains `moc-retrieval-hf-report.json`.
+- Report facts: `completed_count=11`, `not_run_count=0`, `failed_count=0`; every adapter completed.
+- Exact contract mismatch: the workflow currently asserts `evaluation_scope.datahub_policy == "mandatory_on"` for every completed adapter. GSM8K is the deterministic computation lane, not a retrieval adapter, and correctly reports `not_applicable_computation_lane`. The blanket assertion is therefore too broad.
+- This is a workflow contract bug. Do not change GSM8K's correct lane classification, falsify its report, or disable benchmark checks.
+
+## 3. Planned implementation after this note
+
+1. Narrow the DataHub mandatory-on assertion to retrieval/evidence/memory adapters whose evaluation scope requires DataHub; separately assert GSM8K uses the computation lane and does not touch production DataHub.
+2. Add an offline regression test for the mixed evaluator contract if the existing test structure can cover the workflow invariant without duplicating adapter logic.
+3. Inspect the deployment workflow and current visibility metadata; preserve build/artifact verification and do not attempt permission escalation or public/private toggling.
+4. Re-run focused Local Agent and workflow checks on the resulting exact main SHA; inspect the full Store artifact and all same-SHA run results.
+5. Refresh status/checkpoint with exact evidence. Keep Graph, attribution, independent benchmark, semantic entailment, real feedback and security review gates open.
+
+**Non-negotiable:** Store v1.2 equations/weights frozen; DataHub ON in production retrieval; no external AI inference, weight training, synthetic labels, human approvals or fabricated source data. No changes to poem records or Graph verification status.
+
+**Status at note creation:** checkpoint written before the follow-up workflow/code change; no application code changed yet.
