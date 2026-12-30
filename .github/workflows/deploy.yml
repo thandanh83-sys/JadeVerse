@@ -59,7 +59,7 @@ jobs:
             test -f "$file" || { echo "Missing required Pages input: $file"; exit 1; }
           done
           echo "Source commit: ${{ github.sha }}"
-          echo "Repository visibility: private; only the curated browser asset manifest is published."
+          echo "Repository visibility: ${{ github.event.repository.visibility || 'unknown' }}; only the curated browser asset manifest is published."
 
       - name: Prepare curated Pages artifact
         env:

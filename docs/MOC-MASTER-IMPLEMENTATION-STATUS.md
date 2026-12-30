@@ -109,3 +109,10 @@ This update is an implementation milestone, not proof of complete knowledge cove
 ## Hugging Face evaluator workflow contract correction — 2026-12-30
 
 The main-branch full Local Agent run `52563670928` completed all 11 Hugging Face adapters, then failed in the workflow's post-run assertion because it required `datahub_policy=mandatory_on` for every adapter. GSM8K is a deterministic computation evaluator and correctly reports `not_applicable_computation_lane`; it is not a retrieval adapter. The workflow contract is being narrowed so mandatory DataHub is asserted for retrieval/evidence/memory adapters, while GSM8K is explicitly checked for its computation-lane policy and no production DataHub mutation. This preserves the production retrieval policy and the benchmark's lane separation; it does not relax result validation or change Store v1.2.
+
+
+## Generated revision token and deployment visibility workflow fixes — 2026-12-30
+
+- The Mộc Local Agent workflow now refreshes offline revision tokens with `tools/update_manifests.py` immediately after rebuilding the date-sensitive `data/manifests/system-map.json`. Its existing strict map and catalogue checks remain enabled.
+- The deploy workflow now logs the actual GitHub event repository visibility instead of a hard-coded `private` string. This is diagnostic only; it does not change repository visibility, Pages settings or publication scope.
+- Current API observation at the pre-work checkpoint: GitHub reports the repository as public with no Pages site enabled. Pages deployment therefore still requires the repository owner/admin to enable/configure Pages; no automatic public exposure is authorized by this workflow correction.
