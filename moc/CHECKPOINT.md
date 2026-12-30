@@ -1646,3 +1646,29 @@ Human review, missing source texts, legal rights decisions and independent groun
 7. Write a fresh checkpoint entry before each new application/workflow-code batch, commit only to `main` as `thandanh215-sourse`, and verify exact commit and test evidence after push.
 
 **Status at note creation:** repository/branch/checkpoint and latest workflow state re-read; no application or workflow code changed in this continuation. This note is the first write for this work session.
+
+
+---
+
+# PRE-IMPLEMENTATION NOTE — BROWSER MEMORY CLEAR AND LEGACY RECOVERY (2026-12-30)
+
+**Repository:** `thandanh83-sys/JadeVerse`  
+**Branch:** `main`  
+**Identity:** `thandanh215-sourse`  
+**Current source SHA inspected:** `f000d89faea17824b6c78f65aa4610770f5b4dfd`  
+**Files inspected:** `js/ai/memory-engine.js`, `tests/memory-dialogue-literary.test.mjs`
+
+## Reproducible source-level defect
+
+1. `MemoryEngine.clear()` removes only `vandao_memory_v2`, while the legacy migration path still recognizes `vandao_ai_memory`. If both keys coexist (for example, a crash after v2 persistence but before legacy-key deletion), clearing v2 leaves the legacy copy available; the next `getData()` can migrate and restore the supposedly cleared history.
+2. `_loadData()` wraps v2 JSON parsing and legacy migration in one outer try/catch. A malformed v2 value returns empty memory immediately, so a still-present legacy backup is never consulted, even though migration deliberately retains that backup when a v2 write fails.
+3. Existing tests cover successful migration and preservation when a migration write fails, but do not cover clearing both storage keys or recovery from a corrupt v2 value while a legacy backup remains.
+
+## Narrow implementation plan
+
+- Make `clear()` attempt removal of both v2 and legacy keys and return false if either removal fails.
+- Make malformed/invalid v2 data fall through to the existing legacy migration path; preserve the legacy key unless the v2 write succeeds.
+- Add regression tests for legacy-key resurrection after clear and recovery from malformed v2 with a valid legacy backup.
+- Do not change entity resolution, memory fact semantics, the SQLite schema, Store v1.2, DataHub, literary records or ranking weights. Conversation history remains context only, not evidence or durable facts.
+
+**Status at note creation:** defect and missing regression coverage identified; no application code changed in this batch. This note is the first write for the memory-recovery batch.
