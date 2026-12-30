@@ -1573,3 +1573,30 @@ Human review, missing source texts, legal rights decisions and independent groun
 **Non-negotiable:** Store v1.2 equations/weights frozen; DataHub ON in production retrieval; no external AI inference, weight training, synthetic labels, human approvals or fabricated source data. No changes to poem records or Graph verification status.
 
 **Status at note creation:** checkpoint written before the follow-up workflow/code change; no application code changed yet.
+
+
+---
+
+# PRE-WORK CHECKPOINT — DANH215 FOLLOW-UP / GENERATED DATA REVISION TOKENS (2026-12-30)
+
+**Repository:** `thandanh83-sys/JadeVerse`  
+**Branch:** `main`  
+**Identity:** `thandanh215-sourse`  
+**Main SHA before this change:** `9dc04cf2184cd0ee12b66ec88e8595b090b5d2b9`
+
+## Newly verified failure
+
+- Mộc Local Agent run `52646445890` checked out source SHA `5efc198d16387e01c2eee8462df00ea688788fb9`.
+- Its early map rebuild step ran `tools/build_data_map.py` and passed the map check.
+- Later `tools/validate_data.py --json` failed with exactly one error: `Stale offline revision token: ./data/manifests/system-map.json`.
+- `build_data_map.py` writes the current date into `system-map.json`; `tools/update_manifests.py` is responsible for refreshing the Git-blob SHA-1 tokens in `data/manifests/data-version.json`. The Mộc Local Agent map-rebuild step omitted this second operation. On a date rollover, it could therefore create a fresh system map while retaining the prior system-map revision token.
+- The subsequent Auto Update Manifests commit `9dc04cf2184cd0ee12b66ec88e8595b090b5d2b9` refreshed manifests, and Validate Data on that exact SHA completed successfully. This supports the generated-token ordering diagnosis.
+
+## Planned workflow correction
+
+1. In the Mộc Local Agent map-rebuild step, run `python tools/update_manifests.py` after `python tools/build_data_map.py` and before the final map/repository checks. This refreshes the offline revision token after the date-sensitive system map is rebuilt.
+2. Preserve `build_data_map.py --check`, `build_repository_map.py --check --strict` and the downstream catalogue validation; do not weaken them.
+3. Replace the hard-coded deployment log text claiming repository visibility is private with the actual GitHub event repository visibility. Direct GitHub repository metadata observed by the connected account currently reports `private=false`, `visibility=public`, and `has_pages=false`. Do not change visibility or enable public publishing from this account.
+4. Re-run the full Mộc Local Agent workflow and inspect the full SQLite Store artifact, plus all same-SHA checks.
+
+**Status before this follow-up fix:** no new application data or ranking logic is changed. The next edits are workflow-only and preserve Store v1.2, DataHub policy and all human-review gates.
