@@ -1298,8 +1298,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 32322,
-      "sha256": "bdb92574dd36db196e9b1c9d03ea3aff98a1ebbc93d63ed61eab9eb619f962f4"
+      "bytes": 33119,
+      "sha256": "de69f9db1bae77d04665b16d5bcc99d92342b0ddac99d71ca9573cdf611b8a3a"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -1803,7 +1803,7 @@
       },
       "format": "json",
       "bytes": 37117,
-      "sha256": "59d32b0542c57b63d097cea331d9cef2a4a22f3c862aab0e339c02fe3338122a"
+      "sha256": "11d3aed21e0df61573c421f36c9579ee7c98c8d75ec3974c41e65b6c6b4c65f5"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1901,7 +1901,7 @@
       },
       "format": "json",
       "bytes": 640673,
-      "sha256": "0e0b7a83496a9c2df756eb81090ab40536595004d5a946118caef7e0f114806b"
+      "sha256": "8fb213ebb1a56ca822a335de3574560ef90a079d96a6ce980eab9c7878943c56"
     },
     {
       "id": "file:./data/van/README.md",
@@ -6954,8 +6954,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 9885,
-      "sha256": "e5dda61c2e11af05f89fc6cd94177ad30bf6c86c1c90206d548f88251df08718"
+      "bytes": 10659,
+      "sha256": "6565f4aa542891754f3336e84603723bb572b604f69412541e9fe69ebb1be241"
     },
     {
       "id": "file:./docs/MOC-SPACEFLIGHT-PATTERN-ADAPTATION.md",
@@ -8803,8 +8803,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 162307,
-      "sha256": "88d8fa9e308eaf1588feae9d24bba8d83fadbf2d82be5cd669b2f478155d03a4"
+      "bytes": 165850,
+      "sha256": "8eef858abf945f68fe435a8eb7ddce0e1254215a8b02a682f2163e93c0ceb1e1"
     },
     {
       "id": "file:./moc/CONTINUOUS_COLLABORATION_PROTOCOL.md",
