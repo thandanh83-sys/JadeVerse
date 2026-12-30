@@ -29,9 +29,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 796,
+    "fileCount": 798,
     "directoryCount": 110,
-    "referenceEdgeCount": 2313,
+    "referenceEdgeCount": 2319,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -40,16 +40,16 @@
       "automation": 13,
       "build-and-validation-tools": 16,
       "data": 363,
-      "documentation": 29,
+      "documentation": 30,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
       "root-or-configuration": 97,
       "styles": 6,
-      "tests": 139
+      "tests": 140
     },
     "filesByMocRole": {
       "application-organ": 6,
-      "architectural-memory": 30,
+      "architectural-memory": 31,
       "capability-registry": 1,
       "central-intelligence": 1,
       "cognitive-engine": 28,
@@ -67,10 +67,10 @@
       "shared-capability-semantics": 1,
       "system-configuration": 95,
       "system-maintenance": 16,
-      "verification": 139,
+      "verification": 140,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 796
+    "filesWithMocFootprint": 798
   },
   "directories": [
     {
@@ -1298,8 +1298,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 33162,
-      "sha256": "b803d9de8803cd02248086613ed302b721cf2dfa2372c5af89e1602ae82a655e"
+      "bytes": 33363,
+      "sha256": "239ef95e09d59859d7202ec51d4efb3a595a2d929bca5d6206543452e3291634"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -6874,6 +6874,20 @@
       "sha256": "841f63f30a3f3a419fd3f710e3368622d7ef4ec2dee1b76735441df295fd9679"
     },
     {
+      "id": "file:./docs/JADEVERSE-MAIN-CONSOLIDATION-AUDIT-2026-12-30.md",
+      "path": "./docs/JADEVERSE-MAIN-CONSOLIDATION-AUDIT-2026-12-30.md",
+      "category": "documentation",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "architectural-memory",
+        "relation": "system-contracts-and-maintainer-guidance",
+        "runtime": "documentation"
+      },
+      "format": "md",
+      "bytes": 9501,
+      "sha256": "6af55de6ce4c9a0736ffc66253c2ab4c3cb88b65698f1486d7e5540b54494085"
+    },
+    {
       "id": "file:./docs/JADEVERSE-UPDATE-2026-12-11.md",
       "path": "./docs/JADEVERSE-UPDATE-2026-12-11.md",
       "category": "documentation",
@@ -11901,6 +11915,20 @@
       "sha256": "b9a2ab0eac98928f71f114be193afe0d45624ff8b7f264f2f8e1a83b26d0ad6f"
     },
     {
+      "id": "file:./tests/test_moc_storage_backends.py",
+      "path": "./tests/test_moc_storage_backends.py",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 1332,
+      "sha256": "e19e06c31c49afd89b30cf9d3962b4207be61d525afda6cc80f95be3523c7396"
+    },
+    {
       "id": "file:./tests/test_moc_system_graph.py",
       "path": "./tests/test_moc_system_graph.py",
       "category": "tests",
@@ -12843,6 +12871,24 @@
       "to": "file:./.github/workflows/validate-runtime.yml",
       "relation": "workflow-path-literal",
       "specifier": ".github/workflows/validate-runtime.yml"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "file:./docs/JADEVERSE-MAIN-CONSOLIDATION-AUDIT-2026-12-30.md",
+      "relation": "workflow-path-literal",
+      "specifier": "docs/JADEVERSE-MAIN-CONSOLIDATION-AUDIT-2026-12-30.md"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "file:./docs/MOC-MASTER-IMPLEMENTATION-STATUS.md",
+      "relation": "workflow-path-literal",
+      "specifier": "docs/MOC-MASTER-IMPLEMENTATION-STATUS.md"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "file:./docs/UNIFIED_RETRIEVAL_CONTRACT.md",
+      "relation": "workflow-path-literal",
+      "specifier": "docs/UNIFIED_RETRIEVAL_CONTRACT.md"
     },
     {
       "from": "file:./.github/workflows/moc-local-agent.yml",
@@ -21615,6 +21661,24 @@
       "to": "file:./tests/native-workflow-toolkit.test.mjs",
       "relation": "markdown-code-path",
       "specifier": "tests/native-workflow-toolkit.test.mjs"
+    },
+    {
+      "from": "file:./docs/JADEVERSE-MAIN-CONSOLIDATION-AUDIT-2026-12-30.md",
+      "to": "dir:./.github/workflows",
+      "relation": "markdown-code-path",
+      "specifier": ".github/workflows/"
+    },
+    {
+      "from": "file:./docs/JADEVERSE-MAIN-CONSOLIDATION-AUDIT-2026-12-30.md",
+      "to": "file:./docs/MOC-STORAGE-BACKEND-REGISTRY.md",
+      "relation": "markdown-code-path",
+      "specifier": "docs/MOC-STORAGE-BACKEND-REGISTRY.md"
+    },
+    {
+      "from": "file:./docs/JADEVERSE-MAIN-CONSOLIDATION-AUDIT-2026-12-30.md",
+      "to": "file:./tests/test_moc_storage_backends.py",
+      "relation": "markdown-code-path",
+      "specifier": "tests/test_moc_storage_backends.py"
     },
     {
       "from": "file:./docs/MOC-CONFIDENCE-AND-COGNITIVE-GATES.md",
