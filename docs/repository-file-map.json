@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 794,
     "directoryCount": 110,
-    "referenceEdgeCount": 2311,
+    "referenceEdgeCount": 2312,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -8257,8 +8257,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 9203,
-      "sha256": "50d32c965cc916b77493bc8188232d3d259ac0da11c9ab71c7738ce6b4c07d03"
+      "bytes": 9754,
+      "sha256": "7ca792888f32229a465be993f205c44486529a0d6305120bbba8c642c30bc6c0"
     },
     {
       "id": "file:./js/ai/moc-hybrid.js",
@@ -8803,8 +8803,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 173330,
-      "sha256": "1e2b131806718a5b82de91bae1e65981c4ff69009ecfc983bf02bc6c270ac7b7"
+      "bytes": 175340,
+      "sha256": "c11e0a7bbd9453ec1fb5f50549084a4875592d20a235ba22c9b5049d41151120"
     },
     {
       "id": "file:./moc/CONTINUOUS_COLLABORATION_PROTOCOL.md",
@@ -10483,8 +10483,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 12096,
-      "sha256": "5c403b1ac0a1f4ebd91b5e1332c9df9d4a8977cb3957c419397fff089ff8d345"
+      "bytes": 13640,
+      "sha256": "6f835fe743a922ed935ceccc6bf45f46c53b7af635238a69b90640a54461a381"
     },
     {
       "id": "file:./tests/moc-ai-ecosystem.test.mjs",
@@ -24155,6 +24155,12 @@
       "to": "file:./tests/fixtures/moc-input-contract-parity.json",
       "relation": "markdown-code-path",
       "specifier": "tests/fixtures/moc-input-contract-parity.json"
+    },
+    {
+      "from": "file:./moc/CHECKPOINT.md",
+      "to": "file:./tests/memory-dialogue-literary.test.mjs",
+      "relation": "markdown-code-path",
+      "specifier": "tests/memory-dialogue-literary.test.mjs"
     },
     {
       "from": "file:./moc/CHECKPOINT.md",
