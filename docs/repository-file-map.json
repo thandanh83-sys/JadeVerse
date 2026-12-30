@@ -29,9 +29,9 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 794,
+    "fileCount": 796,
     "directoryCount": 110,
-    "referenceEdgeCount": 2312,
+    "referenceEdgeCount": 2313,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -40,16 +40,16 @@
       "automation": 13,
       "build-and-validation-tools": 16,
       "data": 363,
-      "documentation": 28,
+      "documentation": 29,
       "generated-repository-map": 1,
       "native-model-runtime": 11,
-      "root-or-configuration": 96,
+      "root-or-configuration": 97,
       "styles": 6,
       "tests": 139
     },
     "filesByMocRole": {
       "application-organ": 6,
-      "architectural-memory": 29,
+      "architectural-memory": 30,
       "capability-registry": 1,
       "central-intelligence": 1,
       "cognitive-engine": 28,
@@ -65,12 +65,12 @@
       "public-interface": 2,
       "retrieval-index": 1,
       "shared-capability-semantics": 1,
-      "system-configuration": 94,
+      "system-configuration": 95,
       "system-maintenance": 16,
       "verification": 139,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 794
+    "filesWithMocFootprint": 796
   },
   "directories": [
     {
@@ -6972,6 +6972,20 @@
       "sha256": "0e394d660d528542f37cd088166519e2a7f69c1932b1a35b93bad602acb5073f"
     },
     {
+      "id": "file:./docs/MOC-STORAGE-BACKEND-REGISTRY.md",
+      "path": "./docs/MOC-STORAGE-BACKEND-REGISTRY.md",
+      "category": "documentation",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "architectural-memory",
+        "relation": "system-contracts-and-maintainer-guidance",
+        "runtime": "documentation"
+      },
+      "format": "md",
+      "bytes": 3660,
+      "sha256": "c65ca3b227301388d53bb5e0b2bf53bff3624ebc6450328dbbfce59c64e7f684"
+    },
+    {
       "id": "file:./docs/MOC-UNIFIED-COGNITIVE-ARCHITECTURE.md",
       "path": "./docs/MOC-UNIFIED-COGNITIVE-ARCHITECTURE.md",
       "category": "documentation",
@@ -8803,8 +8817,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 175340,
-      "sha256": "c11e0a7bbd9453ec1fb5f50549084a4875592d20a235ba22c9b5049d41151120"
+      "bytes": 176584,
+      "sha256": "0068227a84adebf94f540661fd46e62eb0e98363feba9e92f15ed1fdf36ea907"
     },
     {
       "id": "file:./moc/CONTINUOUS_COLLABORATION_PROTOCOL.md",
@@ -9715,6 +9729,20 @@
       "format": "py",
       "bytes": 15082,
       "sha256": "42a37621d58d37b1e3f8ee39b20c7b2100a9db90719091784e8530a4735f28cb"
+    },
+    {
+      "id": "file:./moc/agent/storage_backends.py",
+      "path": "./moc/agent/storage_backends.py",
+      "category": "root-or-configuration",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "system-configuration",
+        "relation": "application-packaging-or-project-governance",
+        "runtime": "configuration"
+      },
+      "format": "py",
+      "bytes": 2652,
+      "sha256": "eb03b6d39499a6bd63cd1bfd71b7f13d287ecb10b8141efc8cb9ee90471d0ec9"
     },
     {
       "id": "file:./moc/agent/store.py",
@@ -24101,6 +24129,12 @@
       "to": "file:./data/manifests/system-map.json",
       "relation": "markdown-code-path",
       "specifier": "data/manifests/system-map.json"
+    },
+    {
+      "from": "file:./moc/CHECKPOINT.md",
+      "to": "file:./docs/MOC-STORAGE-BACKEND-REGISTRY.md",
+      "relation": "markdown-code-path",
+      "specifier": "docs/MOC-STORAGE-BACKEND-REGISTRY.md"
     },
     {
       "from": "file:./moc/CHECKPOINT.md",
