@@ -1672,3 +1672,15 @@ Human review, missing source texts, legal rights decisions and independent groun
 - Do not change entity resolution, memory fact semantics, the SQLite schema, Store v1.2, DataHub, literary records or ranking weights. Conversation history remains context only, not evidence or durable facts.
 
 **Status at note creation:** defect and missing regression coverage identified; no application code changed in this batch. This note is the first write for the memory-recovery batch.
+
+
+# CHECKPOINT ADDENDUM — STORAGE BACKEND CANDIDATE REGISTRY
+
+**Repository:** `thandanh83-sys/JadeVerse`  
+**Branch:** `main`
+
+- Added dependency-free registry `moc/agent/storage_backends.py` for SQLite/FTS5 plus six requested candidates: Lux DB, ZapDB, LanceDB, Qdrant, SQLite-vec and Chroma.
+- Added `docs/MOC-STORAGE-BACKEND-REGISTRY.md` documenting the adapter contract, activation policy, data-lane isolation, benchmark gates and Hugging Face research candidates.
+- Hugging Face discovery identified multilingual-e5-small/base, BGE-M3 and Transformers.js/ONNX variants as optional local embedding research candidates. No weights were downloaded, no hosted inference was called, and no model was enabled. This preserves the current model-free runtime.
+- **Important boundary:** the six storage entries are registry descriptors only; no third-party driver, adapter, dual-write, migration, or retrieval path has been implemented. SQLite/FTS5 remains the only production backend. Store v1.2 ranking and DataHub policy are unchanged.
+- No CI or runtime test result is claimed for this documentation/registry-only change. Adapter implementation requires API/version/license review and contract/parity/failure-recovery tests before activation.
