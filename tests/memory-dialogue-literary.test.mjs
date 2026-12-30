@@ -206,6 +206,42 @@ test('MemoryEngine and Mộc can clear only local conversation memory', () => {
     });
 });
 
+
+test('MemoryEngine clear removes both v2 data and a retained legacy backup', () => {
+    withStorage(() => {
+        localStorage.setItem('vandao_memory_v2', JSON.stringify({
+            history: [{ query: 'V2 turn', answer: 'V2 answer', entities: ['work-v2'] }],
+            lessons: [],
+            gaps: []
+        }));
+        localStorage.setItem('vandao_ai_memory', JSON.stringify([{
+            query: 'Legacy turn', answer: 'Legacy answer',
+            entities: ['work-legacy'], timestamp: 1730000000000
+        }]));
+
+        assert.equal(MemoryEngine.clear(), true);
+        assert.equal(localStorage.getItem('vandao_memory_v2'), null);
+        assert.equal(localStorage.getItem('vandao_ai_memory'), null);
+        assert.deepEqual(MemoryEngine.getData(), { history: [], lessons: [], gaps: [] });
+    });
+});
+
+test('MemoryEngine recovers a valid legacy backup when the v2 value is malformed', () => {
+    withStorage(() => {
+        localStorage.setItem('vandao_memory_v2', '{malformed-json');
+        localStorage.setItem('vandao_ai_memory', JSON.stringify([{
+            query: 'Nguyễn Du', answer: 'Hồ sơ tác giả Nguyễn Du.',
+            entities: ['tac-gia-nguyen-du'], timestamp: 1730000000000
+        }]));
+
+        const data = MemoryEngine.getData();
+        assert.equal(data.history.length, 1);
+        assert.equal(data.history[0].targetEntity, 'tac-gia-nguyen-du');
+        assert.ok(localStorage.getItem('vandao_memory_v2'));
+        assert.equal(localStorage.getItem('vandao_ai_memory'), null);
+    });
+});
+
 test('MemoryEngine excludes the current persisted turn when requested', () => {
     withStorage(() => {
         MemoryEngine.saveTurn('Câu hỏi thứ nhất', {answer:'A',meta:[{id:'tac-gia-a'}]});

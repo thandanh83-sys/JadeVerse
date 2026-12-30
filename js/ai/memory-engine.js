@@ -127,13 +127,18 @@ export const MemoryEngine = {
   },
 
   clear() {
-    try {
-      if (typeof localStorage === 'undefined') return false;
-      localStorage.removeItem(MEMORY_KEY);
-      return true;
-    } catch {
-      return false;
+    if (typeof localStorage === 'undefined') return false;
+    let cleared = true;
+    // Remove both generations so a retained legacy backup cannot resurrect
+    // conversation history after the user explicitly clears local memory.
+    for (const key of [MEMORY_KEY, LEGACY_MEMORY_KEY]) {
+      try {
+        localStorage.removeItem(key);
+      } catch {
+        cleared = false;
+      }
     }
+    return cleared;
   },
 
   _loadData() {
@@ -141,27 +146,39 @@ export const MemoryEngine = {
       if (typeof localStorage === 'undefined') return emptyData();
       const raw = localStorage.getItem(MEMORY_KEY);
       if (raw) {
-        const parsed = JSON.parse(raw);
+        let parsed = null;
+        try {
+          parsed = JSON.parse(raw);
+        } catch {
+          // A damaged v2 entry must not hide a still-preserved legacy backup.
+        }
         // A short-lived legacy build stored the history array under the v2 key.
         if (Array.isArray(parsed)) {
           const migrated = this._migrateLegacyHistory(parsed);
           this._saveData(migrated);
           return migrated;
         }
-        if (!parsed || typeof parsed !== 'object') return emptyData();
-        return {
-          history: Array.isArray(parsed.history) ? parsed.history.filter(item => item && typeof item === 'object' && !Array.isArray(item)).slice(-MAX_HISTORY) : [],
-          lessons: Array.isArray(parsed.lessons) ? parsed.lessons.filter(item => item && typeof item === 'object' && !Array.isArray(item)).slice(-MAX_LESSONS) : [],
-          gaps: Array.isArray(parsed.gaps) ? parsed.gaps.filter(item => typeof item === 'string').slice(-MAX_GAPS) : []
-        };
+        if (parsed && typeof parsed === 'object') {
+          return {
+            history: Array.isArray(parsed.history) ? parsed.history.filter(item => item && typeof item === 'object' && !Array.isArray(item)).slice(-MAX_HISTORY) : [],
+            lessons: Array.isArray(parsed.lessons) ? parsed.lessons.filter(item => item && typeof item === 'object' && !Array.isArray(item)).slice(-MAX_LESSONS) : [],
+            gaps: Array.isArray(parsed.gaps) ? parsed.gaps.filter(item => typeof item === 'string').slice(-MAX_GAPS) : []
+          };
+        }
       }
 
       // Migrate the original array-only browser store. Remove the legacy key
       // only after the v2 write succeeds, so quota/private-mode failures never
-      // destroy the only surviving copy.
+      // destroy the only surviving copy. This is also the recovery path for
+      // malformed or otherwise unusable v2 data.
       const legacyRaw = localStorage.getItem(LEGACY_MEMORY_KEY);
       if (!legacyRaw) return emptyData();
-      const legacy = JSON.parse(legacyRaw);
+      let legacy;
+      try {
+        legacy = JSON.parse(legacyRaw);
+      } catch {
+        return emptyData();
+      }
       if (!Array.isArray(legacy)) return emptyData();
       const migrated = this._migrateLegacyHistory(legacy);
       if (this._saveData(migrated)) localStorage.removeItem(LEGACY_MEMORY_KEY);
