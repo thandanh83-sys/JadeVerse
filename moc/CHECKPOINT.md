@@ -1600,3 +1600,49 @@ Human review, missing source texts, legal rights decisions and independent groun
 4. Re-run the full Mộc Local Agent workflow and inspect the full SQLite Store artifact, plus all same-SHA checks.
 
 **Status before this follow-up fix:** no new application data or ranking logic is changed. The next edits are workflow-only and preserve Store v1.2, DataHub policy and all human-review gates.
+
+
+---
+
+# PRE-WORK CHECKPOINT — DANH215 CONTINUATION / PRIVATE REPOSITORY CLAIM AND REMAINING ACCEPTANCE (2026-12-30)
+
+**Repository:** `thandanh83-sys/JadeVerse`  
+**Branch:** `main`  
+**Authenticated write identity:** `thandanh215-sourse` (GitHub account ID `375223132`)  
+**Observed repository permission:** `push=true`, `admin=false`  
+**Main SHA before this work:** `226cfb06bddb06c43cb703794fd51a03f47096c9`  
+**Checkpoint source blob SHA before this work:** `83d588528a73754d600068d08f0edaff58b1f60e`
+
+## 1. Freshly verified repository and visibility facts
+
+- GitHub REST repository metadata, fetched directly with the connected account on 2026-12-30, reports `private=false`, `visibility=public`, `has_pages=false` for `thandanh83-sys/JadeVerse`.
+- The user's statement that the repo is private conflicts with the current API response. Do not change visibility or Pages settings; this connected account has `admin=false`.
+- The Hugging Face benchmark mirror repositories enumerated in `benchmarks/huggingface/manifest.json` are private, but they are distinct repositories from JadeVerse. Do not conflate their visibility with GitHub JadeVerse.
+- GitHub Pages deployment is still unavailable because no Pages site is enabled/configured (`has_pages=false`); the previous deploy failure at `Configure GitHub Pages` is not a reason to make the repository public or to weaken deployment checks.
+
+## 2. Main branch and current Actions snapshot
+
+- Main currently points to `226cfb06bddb06c43cb703794fd51a03f47096c9`, authored/committed by `github-actions[bot]` as an automatic capability/manifest update.
+- Only `main` and `gh-pages` branches were returned; no open pull requests were returned.
+- On `3f30d1427a9a63ec05686d61cb9a60a4db2bc1c8`: Validate Data run `52646841357` SUCCESS; Browser E2E run `52646841358` SUCCESS; Focused RAG/DataHub run `52646841344` SUCCESS; Auto Update Manifests run `52646841374` SUCCESS; Deploy run `52646841350` FAILURE; Mộc Local Agent run `52646841339` was in progress at pre-work inspection.
+- On the generated main SHA `226cfb06bddb06c43cb703794fd51a03f47096c9`: Validate Data run `52646856016` SUCCESS; Focused RAG/DataHub runs `52646888925` and `52646922105` SUCCESS; Live Browser E2E was SKIPPED because Pages is unavailable.
+- The latest observed full Local Agent run had completed 31 steps with no failed step and was executing pinned Hugging Face evaluator adapters in isolated temporary SQLite stores. Its final outcome and full Store artifact must be inspected before acceptance.
+
+## 3. Prior failures already corrected on main
+
+- Hugging Face evaluator report contract: the previous blanket DataHub mandatory-on assertion incorrectly included GSM8K, which is the deterministic computation lane. The workflow now checks retrieval adapters for mandatory-on and checks GSM8K separately for `not_applicable_computation_lane` and no production DataHub mutation.
+- Date-sensitive map revision token: the workflow now runs `tools/update_manifests.py` after `tools/build_data_map.py` and before strict downstream map/catalogue validation.
+- Deployment visibility log: the workflow now reports the actual GitHub event repository visibility instead of a hard-coded `private` label.
+- These are already present in current main history; do not re-implement them. The evaluator contract fix and generated revision token fix must be verified on their exact workflow source SHAs.
+
+## 4. Scope for this continuation after this note
+
+1. Inspect the completion/failure and artifacts for full Local Agent run `52646841339`; if a new failure is found, obtain the exact failing step and log before changing code.
+2. Inspect all same-SHA run results and the full Store artifact. Keep Pages deploy failure separate from code/test acceptance because Pages is disabled.
+3. Audit remaining implementation and test gaps from the current source, focusing on DataHub hydration/provenance, RAG terminal-state behavior, memory contradictions, cross-runtime input contract parity, recovery and benchmark report quality.
+4. Fix only reproducible code/workflow defects, with a focused regression test. Do not create parallel architecture or duplicate already implemented supervisor, evaluator, migration, Store or RAG modules.
+5. Keep the Store v1.2 ranking equations/weights frozen; DataHub mandatory ON for production retrieval; no external AI inference/API, no model-weight training, no synthetic feedback, no invented sources, no automatic human approvals and no unsupported literary-data edits.
+6. Keep Graph-edge review, disputed attribution, independently reviewed 1,000-case benchmark, semantic entailment/contradiction adjudication, real feedback efficacy and independent security review open until actual evidence exists.
+7. Write a fresh checkpoint entry before each new application/workflow-code batch, commit only to `main` as `thandanh215-sourse`, and verify exact commit and test evidence after push.
+
+**Status at note creation:** repository/branch/checkpoint and latest workflow state re-read; no application or workflow code changed in this continuation. This note is the first write for this work session.
