@@ -104,3 +104,8 @@ This update is an implementation milestone, not proof of complete knowledge cove
 - Regression tests cover parse-error preservation, deterministic plan IDs, read-only behavior and stale-record preservation. CI checks that the generated plan remains non-mutating.
 - Acceptance remains conditional on the workflow result for the exact implementation commit. A clean inventory proves identity coverage for that snapshot; it does not prove semantic correctness or rights clearance.
 
+
+
+## Hugging Face evaluator workflow contract correction — 2026-12-30
+
+The main-branch full Local Agent run `52563670928` completed all 11 Hugging Face adapters, then failed in the workflow's post-run assertion because it required `datahub_policy=mandatory_on` for every adapter. GSM8K is a deterministic computation evaluator and correctly reports `not_applicable_computation_lane`; it is not a retrieval adapter. The workflow contract is being narrowed so mandatory DataHub is asserted for retrieval/evidence/memory adapters, while GSM8K is explicitly checked for its computation-lane policy and no production DataHub mutation. This preserves the production retrieval policy and the benchmark's lane separation; it does not relax result validation or change Store v1.2.

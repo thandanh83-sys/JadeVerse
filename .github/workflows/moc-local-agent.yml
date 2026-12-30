@@ -437,8 +437,17 @@ jobs:
           assert sum(item["status"] == "supported" for item in report["benchmark_inventory"]) == 11, report
           assert report["production_datahub_mutated"] is False, report
           assert report["temporary_sqlite_only"] is True, report
+          completed = [item for item in report["results"] if item["status"] == "completed"]
+          retrieval_results = [item for item in completed
+                               if item["evaluation_scope"]["mode"] != "deterministic_computation"]
           assert all(item["evaluation_scope"]["datahub_policy"] == "mandatory_on"
-                     for item in report["results"] if item["status"] == "completed"), report
+                     for item in retrieval_results), retrieval_results
+          computation_results = [item for item in completed
+                                 if item["evaluation_scope"]["mode"] == "deterministic_computation"]
+          assert len(computation_results) == 1, computation_results
+          assert computation_results[0]["benchmark"] == "gsm8k", computation_results
+          assert computation_results[0]["evaluation_scope"]["datahub_policy"] == "not_applicable_computation_lane", computation_results
+          assert computation_results[0]["evaluation_scope"]["production_datahub_mutated"] is False, computation_results
           ragtruth = next(item for item in report["results"] if item["benchmark"] == "ragtruth")
           assert ragtruth["evaluation_scope"]["mode"] == "response_grounding_and_abstention_diagnostic", ragtruth
           assert ragtruth["evaluation"]["metrics"]["query_count"] > 0, ragtruth
