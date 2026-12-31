@@ -261,18 +261,36 @@ class CognitiveOrchestrator:
     def graph_audit(self) -> dict[str, Any]:
         return self.reasoner.audit()
 
+    @staticmethod
+    def execute_capability(capability_id: str, inputs: Mapping[str, Any] | None = None) -> dict[str, Any]:
+        """Run one allowlisted deterministic capability for its applicable domain.
+
+        This explicit dispatch does not fan out every formula on every query and
+        cannot alter Store v1.2 ranking or disable mandatory DataHub retrieval.
+        """
+        from .algorithm_catalog import run_capability
+
+        return run_capability(capability_id, inputs)
+
     def manifest(self) -> dict[str, Any]:
         return {
             "version": self.VERSION,
             "mode": "single_deterministic_orchestrator",
             "model_weights": self.MODEL_WEIGHTS,
             "external_inference": self.EXTERNAL_INFERENCE,
+            "algorithm_foundation": {
+                "catalog": "algorithm_catalog.capability_catalog",
+                "dispatch_policy": "explicit_on_demand_by_domain",
+                "production_ranker": "Store v1.2 (unchanged)",
+                "datahub_policy": "mandatory_on_for_normal_retrieval",
+            },
             "components": {
                 "input_perception": "human_cognition.PerceptionEngine",
                 "semantic_interpretation": "human_cognition.SemanticUnderstanding",
                 "episodic_memory": "human_cognition.MemoryModel",
                 "planning": "cognitive_core.CognitiveCore",
                 "deduction_and_exact_calculation": "cognitive_algorithms.run_cognitive_pipeline",
+                "allowlisted_algorithm_dispatch": "CognitiveOrchestrator.execute_capability",
                 "request_lane_dispatch": "CognitiveOrchestrator.route_request",
             "natural_language_computation_dispatch": "reasoning_dispatch.dispatch_computation",
                 "multi_domain_solver_registry": "computation_engine.SOLVER_REGISTRY",
