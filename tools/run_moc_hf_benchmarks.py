@@ -878,7 +878,7 @@ def _parse_locomo_corpus_rows(rows: Iterable[Mapping[str, Any]]) -> list[dict[st
             continue
         session_keys = sorted(
             key for key, value in conversation.items()
-            if re.fullmatch(r"session_\\d+", str(key))
+            if re.fullmatch(r"session_\d+", str(key))
             and isinstance(value, list)
         )
         for session_key in session_keys:
