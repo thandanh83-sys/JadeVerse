@@ -7361,8 +7361,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 15782,
-      "sha256": "2a5af06110a2081215b87b899366626e0d5c5efce171d3344d619187e8684624"
+      "bytes": 15893,
+      "sha256": "8efaf33641bd58cfd247e41f0f132c1ef1240f898c92e634aecd00421de47e8c"
     },
     {
       "id": "file:./js/ai/capabilities/comparison.js",
@@ -7515,8 +7515,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 21662,
-      "sha256": "46ac6471a163f3161eee4716a02aba202ce074312045fcf202350a4bd59cd5a7"
+      "bytes": 21750,
+      "sha256": "c3eece202479a86ec7033b0b6c826f73dfa0e98e19e6c40748d3da2715359156"
     },
     {
       "id": "file:./js/ai/capabilities/math-simulator.js",
@@ -8495,8 +8495,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 10145,
-      "sha256": "810079adb670c125a16b5326001cb825c41ce0da3b11ed868165776be53ae2ba"
+      "bytes": 9906,
+      "sha256": "2aacff8c35be12b39a7e9a928cbe138a8777cd12f7438cc9115cb5d844a9a1e9"
     },
     {
       "id": "file:./js/ask-dao.js",
@@ -8747,8 +8747,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 30881,
-      "sha256": "9e962f1c7765306867b4a0fc6a90df0cd4e6815a96de954443aa554fb7022da6"
+      "bytes": 31167,
+      "sha256": "ffc492a5cfef7069fa5abde9c733bd9b29306c13d3322c6bb6e15e9e264f0761"
     },
     {
       "id": "file:./js/runtime/rag-engine.js",
@@ -10161,8 +10161,8 @@
         "runtime": "configuration"
       },
       "format": "js",
-      "bytes": 31432,
-      "sha256": "933494e88587869ebbf65bea2a10e4bfc237db1395862742a68f35c83f75a3cb"
+      "bytes": 31546,
+      "sha256": "e9927ce6a3e6a3f79005d9ce1748061a7c26950dc262043f01e61d7f09152abb"
     },
     {
       "id": "file:./tests/accordion-request-race.test.mjs",
@@ -10329,8 +10329,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 1703,
-      "sha256": "fff531fd8d464cd20d9168594eea2ad5b1edae068e0d3288e671599110ff5bc0"
+      "bytes": 1698,
+      "sha256": "0cc2adedc85f408cdad38ed49010ed8b261156ac93f893e269951f08a0165498"
     },
     {
       "id": "file:./tests/fixtures/moc-input-contract-parity.json",
@@ -10413,8 +10413,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 1760,
-      "sha256": "49b9b35201399c44f0b8f810220740f23aa721d359a3d6ad0b836f00ecf62cde"
+      "bytes": 1707,
+      "sha256": "df476c75960deb6ecc38d89a9c4307d4aae95c71086a36b11ab3f3cc4bdcd794"
     },
     {
       "id": "file:./tests/history-attribution-status.test.mjs",
@@ -10609,8 +10609,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 8980,
-      "sha256": "985cf5160bb9a3330d4e2db92e15ae0c7b9a5c3e8d45935854bec8cb2e31508f"
+      "bytes": 9160,
+      "sha256": "f753635bbc116d29961082135ec1f6928c2e81c0d4470aedb280da91efd7986e"
     },
     {
       "id": "file:./tests/moc-deterministic-algorithms.test.mjs",
@@ -10987,8 +10987,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 6498,
-      "sha256": "ca3c28c13179fb231a8bb84469380d99a2d2a8722cd3e51c97164ffae5aabf21"
+      "bytes": 6668,
+      "sha256": "09c8ef9f66e4aca9888573a9e4fff9e8940f29c22b6e7888478a33a546d4fea0"
     },
     {
       "id": "file:./tests/offline-lifecycle.test.mjs",
@@ -12135,8 +12135,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 11120,
-      "sha256": "20a7e88124f5a8c91216b5996203e66e1d7ca84c70b27983ed0dfa2d29c50170"
+      "bytes": 11427,
+      "sha256": "05813ba45973facd73397e32984c7daa4cad67759e87212f172bf0e2c9d474da"
     },
     {
       "id": "file:./tools/audit_moc_architecture.py",
