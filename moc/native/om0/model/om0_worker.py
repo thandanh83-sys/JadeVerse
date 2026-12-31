@@ -42,13 +42,16 @@ def run(checkpoint: str, requested_device: str) -> int:
     model, metadata = load_model(Path(checkpoint).expanduser(), device)
     tokenizer = ByteTokenizer()
     training = metadata.get("training", {}) if isinstance(metadata, dict) else {}
+    model_config = getattr(model, "config", None)
+    context_window = getattr(model_config, "max_seq_len", None)
     print(json.dumps({
         "type": "ready",
         "ok": True,
         "model": "moc-native-model",
         "display_name": "Mộc",
         "device": str(device),
-        "context_window": int(model.config.max_seq_len),
+        "model_ready": model is not None,
+        "context_window": int(context_window) if context_window is not None else None,
         "completed_steps": training.get("completed_steps", training.get("steps")) if isinstance(training, dict) else None
     }, ensure_ascii=False), flush=True)
 
@@ -79,6 +82,8 @@ def run(checkpoint: str, requested_device: str) -> int:
                 raise ValueError("temperature must be a number between 0 and 2")
 
             prompt_ids = tokenizer.encode(prompt, add_bos=True, add_eos=False)
+            if model is None:
+                raise RuntimeError("checkpoint did not provide a model; inference is unavailable")
             input_ids = torch.tensor([prompt_ids], dtype=torch.long, device=device)
             with torch.inference_mode():
                 output = model.generate(

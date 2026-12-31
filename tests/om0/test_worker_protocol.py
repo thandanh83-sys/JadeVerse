@@ -55,6 +55,8 @@ class WorkerProtocolTests(unittest.TestCase):
         lines = [json.loads(line) for line in stdout.getvalue().splitlines()]
         self.assertEqual(exit_code, 0)
         self.assertEqual(lines[0]["type"], "ready")
+        self.assertFalse(lines[0]["model_ready"])
+        self.assertIsNone(lines[0]["context_window"])
         self.assertFalse(lines[1]["ok"])
         self.assertEqual(lines[1]["code"], "OM0_INFERENCE_FAILED")
         self.assertIsNone(lines[1]["id"])
