@@ -114,6 +114,7 @@ test("calculator evaluates bounded arithmetic without eval and rejects invalid e
     assert.equal(calculateExpression("2*x+1",{x:3}).value,7);
     assert.throws(()=>calculateExpression("x+1",{x:Infinity}),/variables/);
     assert.throws(()=>calculateExpression("x+1",{process:1}),/variables/);
+    assert.throws(()=>calculateExpression("missing+1"),/unknown variable.*variables/);
     assert.throws(()=>calculateExpression("1 / 0"),/zero/);
     assert.throws(()=>calculateExpression("process.exit()"),/unsupported token/);
 });

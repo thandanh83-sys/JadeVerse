@@ -462,6 +462,12 @@ export function buildExecutionPlan({tasks=[],maxTasks=32}={}) {
     return {ok:true,capability:"coordination",layers,taskCount:byId.size,executionPerformed:false};
 }
 
+const BLOCKED_VARIABLE_NAMES = new Set([
+    "process", "global", "globalthis", "window", "document", "require",
+    "module", "exports", "eval", "function", "constructor", "prototype",
+    "__proto__"
+]);
+
 const FUNCTIONS = Object.freeze({
     abs:{min:1,max:1,run:Math.abs},sqrt:{min:1,max:1,run:Math.sqrt},
     sin:{min:1,max:1,run:Math.sin},cos:{min:1,max:1,run:Math.cos},tan:{min:1,max:1,run:Math.tan},
@@ -480,7 +486,8 @@ export function calculateExpression(expression, variables = {}) {
     for (const [name, value] of Object.entries(variables)) {
         const lower = name.toLowerCase();
         if (!/^[a-z][a-z0-9_]{0,15}$/iu.test(name) || !Number.isFinite(value)
-            || lower === "pi" || lower === "e" || Object.hasOwn(FUNCTIONS, lower)) {
+            || lower === "pi" || lower === "e" || Object.hasOwn(FUNCTIONS, lower)
+            || BLOCKED_VARIABLE_NAMES.has(lower)) {
             throw new TypeError("variables must contain bounded finite numeric values with non-reserved names");
         }
         safeVariables[lower] = value;
@@ -533,6 +540,7 @@ export function calculateExpression(expression, variables = {}) {
             if(token.value==="pi") return Math.PI;
             if(token.value==="e") return Math.E;
             if (Object.hasOwn(safeVariables, token.value)) return safeVariables[token.value];
+            throw new ReferenceError('unknown variable "' + token.value + '"; provide it in the variables object');
         }
         throw new SyntaxError("expected a number, constant, function or parenthesis");
     }

@@ -180,13 +180,26 @@ export function isSingleAuthorAttributionEligible(work) {
  */
 export function formatWorkAttribution(work) {
   if (!work || typeof work !== 'object' || Array.isArray(work)) return 'Khuyết danh';
-  if (work.recordType === 'collection') {
-    return 'Bản ghi nhóm chủ đề hoặc tuyển tập; không xác định tác giả riêng';
-  }
 
   const statusPresent = hasExplicitAuthorshipStatus(work);
   const status = normalizeStatus(work.authorshipStatus);
   const author = formatAuthorList(work.author) || formatAuthorList(work.authors) || 'chưa rõ tác giả';
+
+  // Disputed status must survive collection/legacy classification. A collection
+  // label must never hide the source-backed attribution caveat.
+  if (status === AUTHORSHIP_STATUS.DISPUTED) {
+    const traditional = formatAuthorList(work.traditionalAttribution);
+    const attribution = traditional || ('Hồ sơ ghi nhận ' + author);
+    const collectionNote = work.recordType === 'collection'
+      ? 'Bản ghi được phân loại là nhóm/tuyển tập. '
+      : '';
+    return collectionNote + attribution
+      + ' (tác quyền còn tranh luận học thuật; không khẳng định danh tính tác giả).';
+  }
+
+  if (work.recordType === 'collection') {
+    return 'Bản ghi nhóm chủ đề hoặc tuyển tập; không xác định tác giả riêng';
+  }
 
   switch (status) {
     case AUTHORSHIP_STATUS.VERIFIED: {

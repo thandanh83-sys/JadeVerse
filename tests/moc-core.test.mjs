@@ -9,6 +9,7 @@ test('Native Mộc tổng hợp dữ kiện, giữ trạng thái tác giả và 
         data: {
             title: 'Tác phẩm thử nghiệm', author: 'Tác giả mẫu',
             desc: 'Đây là mô tả đã có trong bản ghi.',
+            rightsStatus: 'public_domain',
             the_loai: ['Truyện ngắn'], authorshipStatus: 'unverified'
         }
     }]);
@@ -23,8 +24,8 @@ test('Native Mộc tổng hợp dữ kiện, giữ trạng thái tác giả và 
 
 test('Native Mộc loại bản ghi trùng và không tự tạo ID nguồn', () => {
     const result = new NativeMocCore().answer('So sánh Bài Thơ Mùa Xuân và Dòng Sông Quê', [
-        { id: 'work-a', title: 'Bài Thơ Mùa Xuân', type: 'tinh-hoa', data: { desc: 'Mô tả A.' } },
-        { id: 'work-b', title: 'Dòng Sông Quê', type: 'tinh-hoa', data: { desc: 'Mô tả B.' } },
+        { id: 'work-a', title: 'Bài Thơ Mùa Xuân', type: 'tinh-hoa', data: { desc: 'Mô tả A.', rightsStatus: 'public_domain' } },
+        { id: 'work-b', title: 'Dòng Sông Quê', type: 'tinh-hoa', data: { desc: 'Mô tả B.', rightsStatus: 'public_domain' } },
         { id: 'work-a', title: 'Bản trùng', type: 'tinh-hoa', data: { desc: 'Không dùng.' } }
     ]);
     assert.equal(result.source, 'moc-native-grounded');
@@ -44,7 +45,7 @@ test('Native Mộc từ chối khi thiếu bằng chứng hợp lệ', () => {
 test('Native Mộc làm sạch HTML và chỉ chấp nhận citation ID trong bằng chứng', () => {
     const result = new NativeMocCore().answer('Nội dung tác phẩm', [{
         id: 'work-html', title: 'Tác phẩm HTML', type: 'tinh-hoa',
-        data: { desc: '<p>Nội dung có căn cứ.</p><script>alert(1)</script>' }
+        data: { desc: '<p>Nội dung có căn cứ.</p><script>alert(1)</script>', rightsStatus: 'public_domain' }
     }]);
     assert.match(result.answer, /Nội dung có căn cứ/);
     assert.doesNotMatch(result.answer, /script|alert\(1\)/i);
@@ -105,7 +106,7 @@ test('Native Mộc labels disputed authorship and never infers a shared author f
     assert.match(result.answer, /Khuyết danh/);
     assert.match(result.answer, /không khẳng định Lý Thường Kiệt là tác giả/i);
     assert.doesNotMatch(result.answer, /Cùng tên tác giả được ghi trong hồ sơ: Lý Thường Kiệt/);
-    assert.match(result.evidenceText, /Truyền thống gắn bài thơ với Lý Thường Kiệt/);
+    assert.match(result.meta[0].traditionalAttribution, /Truyền thống gắn bài thơ với Lý Thường Kiệt/);
 });
 
 test('Native Mộc never infers a shared author from anonymous, co-authored or legacy records', () => {

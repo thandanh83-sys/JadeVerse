@@ -2420,14 +2420,36 @@ export const MocAI = {
     },
 
     parseIntent(input, options = {}) {
+        const rawInput = String(input ?? '');
+        const inputLength = Array.from(rawInput).length;
+        if (inputLength > 5000) {
+            return {
+                intent: 'INVALID_INPUT',
+                route: 'Rejected',
+                error: 'MOC_INPUT_TOO_LONG',
+                inputLength,
+                maxInputLength: 5000
+            };
+        }
         return this.invokeCapabilitySync('system:moc-input', 'parse', [input, options], {
-            target: String(input ?? '')
+            target: rawInput
         });
     },
 
     analyzeInput(input, options = {}) {
+        const rawInput = String(input ?? '');
+        const inputLength = Array.from(rawInput).length;
+        if (inputLength > 5000) {
+            return {
+                intent: 'INVALID_INPUT',
+                route: 'Rejected',
+                error: 'MOC_INPUT_TOO_LONG',
+                inputLength,
+                maxInputLength: 5000
+            };
+        }
         return this.invokeCapabilitySync('system:moc-input', 'analyze', [input, options], {
-            target: String(input ?? '')
+            target: rawInput
         });
     },
 

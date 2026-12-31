@@ -49,7 +49,7 @@ test('Mộc carries prior entity context into its internal interpretation withou
 test('Native Mộc exposes retrieved source text for output quote verification', () => {
     const sourceText = 'Dòng sông lặng lẽ trôi qua miền ký ức.';
     const result = new NativeMocCore().answer('Truyện A', [
-        sample('work-a', 'Truyện A', { content: sourceText })
+        sample('work-a', 'Truyện A', { content: sourceText, rightsStatus: 'public_domain' })
     ]);
     assert.equal(result.source, 'moc-native-grounded');
     assert.ok(result.evidenceText.includes(sourceText));
