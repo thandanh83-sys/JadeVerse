@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 798,
     "directoryCount": 110,
-    "referenceEdgeCount": 2319,
+    "referenceEdgeCount": 2321,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -1803,7 +1803,7 @@
       },
       "format": "json",
       "bytes": 37117,
-      "sha256": "11d3aed21e0df61573c421f36c9579ee7c98c8d75ec3974c41e65b6c6b4c65f5"
+      "sha256": "05c89103752445999980d1a3a41f2369ba547c7d68e8dbb0da35fea876a2be87"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1901,7 +1901,7 @@
       },
       "format": "json",
       "bytes": 640673,
-      "sha256": "8fb213ebb1a56ca822a335de3574560ef90a079d96a6ce980eab9c7878943c56"
+      "sha256": "f4b2bec2acbf0a1834d1470f299d30a431d69519ac7b26a1ca622b76538dd16d"
     },
     {
       "id": "file:./data/van/README.md",
@@ -8971,8 +8971,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 4865,
-      "sha256": "6e3f2d22756a546becf641f642ee499264fb964fac67deccc00164fec1757534"
+      "bytes": 21208,
+      "sha256": "5f2065cdd1233517faa03ccc6c5a94915ece717a3871513223b9ad2910a18aeb"
     },
     {
       "id": "file:./moc/agent/benchmark_algorithms.py",
@@ -9069,8 +9069,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 14477,
-      "sha256": "b8f88cdfbf05cbf71200e52530866d1d74ead8c4aa588ce470258afa46d30202"
+      "bytes": 15383,
+      "sha256": "09e9db78ff28bc9b36cdb8f16815ab102499cf612258bb966f65a9ae47c21697"
     },
     {
       "id": "file:./moc/agent/cognitive_reasoning.py",
@@ -24489,6 +24489,12 @@
       "specifier": "moc/agent/server.py"
     },
     {
+      "from": "file:./moc/agent/algorithm_catalog.py",
+      "to": "file:./moc/agent/__init__.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/__init__.py"
+    },
+    {
       "from": "file:./moc/agent/benchmark_algorithms.py",
       "to": "file:./moc/agent/probabilistic_algorithms.py",
       "relation": "python-import",
@@ -24529,6 +24535,12 @@
       "to": "file:./moc/agent/reasoning_dispatch.py",
       "relation": "python-import",
       "specifier": "moc/agent/reasoning_dispatch.py"
+    },
+    {
+      "from": "file:./moc/agent/cognitive_orchestrator.py",
+      "to": "file:./moc/agent/algorithm_catalog.py",
+      "relation": "python-import",
+      "specifier": "moc/agent/algorithm_catalog.py"
     },
     {
       "from": "file:./moc/agent/cognitive_orchestrator.py",
