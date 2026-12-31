@@ -348,6 +348,37 @@ class UnifiedRetrievalTests(unittest.TestCase):
         alias = engine.retrieve("Ức Trai thi tập")
         self.assertEqual(alias["literary_evidence"][0]["match_type"], "exact_alias")
 
+    def test_conversation_lane_searches_older_turns_beyond_previous_100_row_window(self):
+        # The relevant memory is oldest; newer unrelated turns must not hide it.
+        self.db.execute(
+            "INSERT INTO turns(id,query,answer,intent,created_at) VALUES(?,?,?,?,?)",
+            (2, "Caroline remembers a yellow umbrella", "", "memory", "2026-12-20"),
+        )
+        for index in range(3, 183):
+            self.db.execute(
+                "INSERT INTO turns(id,query,answer,intent,created_at) VALUES(?,?,?,?,?)",
+                (index, f"unrelated note {index} about ordinary daily activities",
+                 "", "memory", "2026-12-21"),
+            )
+        self.db.commit()
+
+        class FakeIndex:
+            def run_pipeline(self, query):
+                return {
+                    "score_data": {
+                        "corpus_rows": [], "exact_scores": {}, "bm25_scores": {},
+                        "lev_scores": {}, "jaccard_scores": {},
+                    },
+                    "breakdowns": {}, "graph_hits": [],
+                }
+
+        result = UnifiedRetrieval(self.db, FakeIndex()).retrieve("yellow umbrella")
+        self.assertTrue(result["conversation_context"])
+        self.assertIn(
+            "yellow umbrella",
+            result["conversation_context"][0]["record"]["query"],
+        )
+
     def test_dedup_key_includes_source_store_and_provenance(self):
         class FakeIndex:
             def run_pipeline(self, query):
