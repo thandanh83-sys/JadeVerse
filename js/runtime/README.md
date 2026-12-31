@@ -1,16 +1,15 @@
 # Mộc — Native Runtime, Agentic RAG và Local Model
 
-Mộc là bộ điều phối duy nhất của Ngọc Thanh. Website vẫn có thể chạy bằng Native JavaScript Core và DataHub mà không cần model, API AI bên ngoài hoặc máy chủ suy luận. Native local LLM là adapter tùy chọn chạy trong host cục bộ; không được giả định model đã sẵn sàng nếu chưa có checkpoint hợp lệ.
+Mộc là bộ điều phối duy nhất của Ngọc Thanh. Runtime chuẩn hoạt động bằng Native JavaScript Core và DataHub, không dùng mô hình trọng số, runtime suy luận bên thứ ba, API AI hoặc máy chủ suy luận. OM-0 chỉ là mã nghiên cứu/khả năng tương thích được cô lập; không thuộc đường xử lý yêu cầu chuẩn và không có checkpoint production đã được xác minh.
 
 ## Request flow
 
-`main.js / ask-dao.js → MocAI → Input Understanding → bounded Agentic RAG → DataHub / Graph → Evidence Pack → NativeMocCore → optional one-shot local LLM → verification → Memory / Output`
+`main.js / ask-dao.js → MocAI → Input Understanding → bounded Agentic RAG → DataHub / Graph → Evidence Pack → NativeMocCore → verification → Memory / Output`
 
 - MocAI giữ quyền điều phối request duy nhất; MasterAI và AIDispatcher là bí danh tương thích của cùng object.
 - Agentic RAG là planner nội bộ do Mộc sở hữu, không phải một agent độc lập và không tạo vòng lặp tự trị không giới hạn.
 - DataHub là nguồn dữ liệu nội bộ duy nhất của nhánh RAG.
 - NativeMocCore tạo câu trả lời nền có cấu trúc và liên kết bằng chứng.
-- Local LLM chỉ diễn đạt lại câu trả lời nền từ evidence đã chọn; model không được tự gọi công cụ hoặc tự mở rộng nguồn.
 - Khi không có căn cứ phù hợp, Mộc trả về trạng thái thiếu dữ liệu.
 
 ## Bounded Agentic RAG

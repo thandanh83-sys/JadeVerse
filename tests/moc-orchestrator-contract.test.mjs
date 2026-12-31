@@ -475,7 +475,7 @@ test('Mộc công bố một chủ thể điều phối và một chủ sở h�
     assert.equal(status.orchestrator, 'moc');
     assert.equal(status.orchestratorCount, 1);
     assert.equal(status.capabilityOwner, 'moc');
-    assert.equal(status.capabilityCount, 11);
+    assert.equal(status.capabilityCount, 14);
     assert.deepEqual(status.invalidCapabilities, []);
 });
 

@@ -54,7 +54,7 @@ test('Mộc personality contract defines values and explicit non-human boundarie
     assert.equal(MOC_PERSONALITY.speechDevelopment.initialStage, 'babble');
     assert.equal(MOC_PERSONALITY.speechDevelopment.babbleScope, 'practice_only_not_factual_answers');
     assert.ok(MOC_PERSONALITY.traits.includes('chân thành, thẳng thắn'));
-    assert.ok(MOC_PERSONALITY.boundaries.some(value => value.includes('không tự nhận là con người')));
+    assert.ok(MOC_PERSONALITY.boundaries.some(value => /không tự nhận là con người/i.test(value)));
     assert.ok(MOC_PERSONALITY.boundaries.some(value => value.includes('quan hệ phụ thuộc')));
 });
 

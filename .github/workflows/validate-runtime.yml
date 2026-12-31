@@ -1,4 +1,4 @@
-name: Focused RAG and DataHub validation
+name: Validate JadeVerse Mộc native runtime
 
 on:
   push:

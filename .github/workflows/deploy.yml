@@ -9,22 +9,10 @@
 name: Deploy to GitHub Pages
 
 on:
-  push:
+  workflow_run:
+    workflows: ["Validate JadeVerse Mộc native runtime"]
+    types: [completed]
     branches: [main]
-    paths:
-      - "index.html"
-      - "manifest.json"
-      - "sw.js"
-      - "js/**"
-      - "css/**"
-      - "data/**"
-      - "assets/**"
-      - ".nojekyll"
-      - "moc/agent/**"
-      - ".github/workflows/moc-local-agent.yml"
-      - ".github/workflows/live-browser-e2e.yml"
-      - ".github/workflows/deploy.yml"
-      - ".github/workflows/validate-data.yml"
   workflow_dispatch:
 
 permissions:
@@ -49,7 +37,7 @@ jobs:
       - name: Checkout validated source commit
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           fetch-depth: 1
 
       - name: Verify required browser entry points
@@ -58,7 +46,7 @@ jobs:
           for file in index.html manifest.json sw.js data/manifests/static-assets.json; do
             test -f "$file" || { echo "Missing required Pages input: $file"; exit 1; }
           done
-          echo "Source commit: ${{ github.sha }}"
+          echo "Source commit: ${{ github.event.workflow_run.head_sha || github.sha }}"
           echo "Repository visibility: ${{ github.event.repository.visibility || 'unknown' }}; only the curated browser asset manifest is published."
 
       - name: Prepare curated Pages artifact
@@ -146,7 +134,7 @@ jobs:
         env:
           DEPLOY_STATUS: ${{ job.status }}
           PAGES_URL: ${{ steps.deployment.outputs.page_url }}
-          SOURCE_SHA: ${{ github.sha }}
+          SOURCE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
         run: |
           {
             echo "## JadeVerse — GitHub Pages deployment"
