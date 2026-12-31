@@ -140,3 +140,10 @@ Repairs in this batch:
 
 The acceptance rule is unchanged: no capability is complete merely because a module exists. Completion requires same-SHA tests, inspected benchmark evidence and SQLite deployment verification. The 97 unresolved references, independent human-reviewed 1,000-case benchmark, live Pages verification, cross-runtime parity and independent security assessment remain open. Store v1.2 and normal DataHub mandatory-ON behavior are unchanged.
 
+## Follow-up correction — full JavaScript test discovery (2026-12-31)
+
+- Mộc Local Agent run `52969839965` failed at the new complete JavaScript test step before any unit test ran. The failure was shell syntax from an over-escaped grouped `find` expression; all later steps were skipped, so no Python, benchmark or Store result is implied.
+- Corrected discovery to collect `*.test.mjs` and `*.test.js` with two separate null-delimited `find` commands, then pass the combined array to Node's test runner. This avoids shell grouping escapes and preserves filenames safely.
+- The failure was in the workflow command introduced in this repair batch, not evidence of a Mộc runtime regression. The corrected workflow must rerun on a new exact `main` SHA before any full-suite conclusion.
+- Data validation, focused RAG/DataHub and browser E2E statuses are tracked separately; the Pages deploy failure remains an account/site configuration gate.
+

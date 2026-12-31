@@ -88,9 +88,13 @@ jobs:
       - name: Run complete JavaScript unit-test suite
         shell: bash
         run: |
-          mapfile -d '' test_files < <(
-            find tests -type f \\( -name '*.test.mjs' -o -name '*.test.js' \\) -print0 | sort -z
+          mapfile -d '' mjs_files < <(
+            find tests -type f -name '*.test.mjs' -print0 | sort -z
           )
+          mapfile -d '' js_files < <(
+            find tests -type f -name '*.test.js' -print0 | sort -z
+          )
+          test_files=( "${mjs_files[@]}" "${js_files[@]}" )
           if [ "${#test_files[@]}" -eq 0 ]; then
             echo "No JavaScript unit-test files were found."
             exit 1
@@ -425,7 +429,7 @@ jobs:
         run: python -m unittest discover -s tests -p "test_moc_hf_benchmark_runner.py" -v
       - name: Install optional Hugging Face dataset reader
         run: python -m pip install --disable-pip-version-check datasets PyYAML
-# The suite runs retrieval, response-grounding, episodic-memory, structured-output and deterministic-computation evaluators.
+      # The suite runs retrieval, response-grounding, episodic-memory, structured-output and deterministic-computation evaluators.
       - name: Run pinned Hugging Face retrieval benchmarks in isolated temporary stores
         timeout-minutes: 75
         run: |
