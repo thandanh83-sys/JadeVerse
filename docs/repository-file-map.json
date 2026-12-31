@@ -8565,8 +8565,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 56381,
-      "sha256": "fb2823b6d82ef5ed59277c69f3b852a237dcce46b89ba8d16b62430ea2166650"
+      "bytes": 56382,
+      "sha256": "66b5dab23ee830ba72d72916cef2d87405eae06247470a4d41f1b008795d42de"
     },
     {
       "id": "file:./js/network/README.md",
@@ -10162,7 +10162,7 @@
       },
       "format": "js",
       "bytes": 31432,
-      "sha256": "99670bc270d9b384ea9b1894cbc3b8d0031ddb137ac66d2f667e15b5e02d7927"
+      "sha256": "933494e88587869ebbf65bea2a10e4bfc237db1395862742a68f35c83f75a3cb"
     },
     {
       "id": "file:./tests/accordion-request-race.test.mjs",
@@ -10329,8 +10329,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 1577,
-      "sha256": "77573ef879d0451fb40eb3f0724af0ba9640e0bbc010e1a31b5fd35a57e8ad66"
+      "bytes": 1703,
+      "sha256": "fff531fd8d464cd20d9168594eea2ad5b1edae068e0d3288e671599110ff5bc0"
     },
     {
       "id": "file:./tests/fixtures/moc-input-contract-parity.json",
@@ -10413,8 +10413,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 1497,
-      "sha256": "7f41bcf914e29e61d5aa87cf330cb59e2376627ad7bc724a2f4e754d1c2a2c11"
+      "bytes": 1760,
+      "sha256": "49b9b35201399c44f0b8f810220740f23aa721d359a3d6ad0b836f00ecf62cde"
     },
     {
       "id": "file:./tests/history-attribution-status.test.mjs",
