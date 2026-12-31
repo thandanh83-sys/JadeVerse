@@ -11,7 +11,7 @@ from tools.run_moc_hf_benchmarks import (
     evaluate_gsm8k_rows, ragbench_relevant_indexes, benchmark_classification_rows,
     evaluate_ragtruth_outputs, evaluate_memorybench_retrieval,
     evaluate_ifstruct_response, evaluate_ifstruct_rows, _parse_locomo_turns,
-    _load_rows, _reservoir_sample, _load_labelled_query_rows,
+    _load_rows, _reservoir_sample, _load_labelled_query_rows, _positive_qrel_query_ids,
 )
 
 
