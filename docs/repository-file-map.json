@@ -29,7 +29,7 @@
     "dynamicRuntimePathConstruction": false
   },
   "summary": {
-    "fileCount": 798,
+    "fileCount": 799,
     "directoryCount": 110,
     "referenceEdgeCount": 2321,
     "unresolvedStaticReferenceCount": 0,
@@ -45,7 +45,7 @@
       "native-model-runtime": 11,
       "root-or-configuration": 97,
       "styles": 6,
-      "tests": 140
+      "tests": 141
     },
     "filesByMocRole": {
       "application-organ": 6,
@@ -67,10 +67,10 @@
       "shared-capability-semantics": 1,
       "system-configuration": 95,
       "system-maintenance": 16,
-      "verification": 140,
+      "verification": 141,
       "web-bootstrap": 1
     },
-    "filesWithMocFootprint": 798
+    "filesWithMocFootprint": 799
   },
   "directories": [
     {
@@ -11297,6 +11297,20 @@
       "format": "py",
       "bytes": 1064,
       "sha256": "57dd87875f905bffe48937adac7980c4ebea631f76500087f63762a5bac515ef"
+    },
+    {
+      "id": "file:./tests/test_moc_algorithm_dispatch.py",
+      "path": "./tests/test_moc_algorithm_dispatch.py",
+      "category": "tests",
+      "mocFootprint": {
+        "owner": "moc",
+        "role": "verification",
+        "relation": "regression-and-system-contracts",
+        "runtime": "development"
+      },
+      "format": "py",
+      "bytes": 7497,
+      "sha256": "c91e24f0fc764e8dbdf895630a4dbbba7d14ed1587df5e465713e3f1c9e19eef"
     },
     {
       "id": "file:./tests/test_moc_algorithm_families.py",
