@@ -8971,8 +8971,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 21208,
-      "sha256": "5f2065cdd1233517faa03ccc6c5a94915ece717a3871513223b9ad2910a18aeb"
+      "bytes": 25820,
+      "sha256": "0b95309438fe37cfd16241341bf20d23454f6777b706eeed04a203f21386dba6"
     },
     {
       "id": "file:./moc/agent/benchmark_algorithms.py",
@@ -11309,8 +11309,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 7497,
-      "sha256": "c91e24f0fc764e8dbdf895630a4dbbba7d14ed1587df5e465713e3f1c9e19eef"
+      "bytes": 9445,
+      "sha256": "a6bca2622757df9822dee9d51e8bb10c6c0592a989ea700e72d83aa90f72df89"
     },
     {
       "id": "file:./tests/test_moc_algorithm_families.py",
