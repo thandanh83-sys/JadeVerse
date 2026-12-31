@@ -860,6 +860,67 @@ def _parse_locomo_turns(prompt: str) -> list[dict[str, str]]:
     return turns
 
 
+def _parse_locomo_corpus_rows(rows: Iterable[Mapping[str, Any]]) -> list[dict[str, str]]:
+    """Extract dialogue turns from the pinned MemoryBench LOCOMO corpus file."""
+    turns: list[dict[str, str]] = []
+    for row in rows:
+        raw_text = _text(row.get("text"))
+        if not raw_text:
+            continue
+        try:
+            payload = json.loads(raw_text)
+        except (TypeError, ValueError, json.JSONDecodeError):
+            continue
+        if not isinstance(payload, Mapping):
+            continue
+        conversation = payload.get("conversation", payload)
+        if not isinstance(conversation, Mapping):
+            continue
+        session_keys = sorted(
+            key for key, value in conversation.items()
+            if re.fullmatch(r"session_\\d+", str(key))
+            and isinstance(value, list)
+        )
+        for session_key in session_keys:
+            for item in conversation.get(session_key, []):
+                if not isinstance(item, Mapping):
+                    continue
+                speaker = _text(item.get("speaker"))
+                body = _text(item.get("text"))
+                dia_id = _text(item.get("dia_id"))
+                if speaker and body:
+                    turns.append({
+                        "speaker": speaker,
+                        "text": body,
+                        "dia_id": dia_id,
+                    })
+    return turns
+
+
+def _load_locomo_corpus_turns(
+    repo: str, config: str, revision: str
+) -> list[dict[str, str]]:
+    """Load the separately published long-context corpus for one LOCOMO config."""
+    try:
+        from datasets import load_dataset
+    except ImportError as exc:
+        raise RuntimeError("Install the optional CI dependency with: python -m pip install datasets") from exc
+
+    dataset = load_dataset(
+        repo,
+        data_files=f"corpus/{config}.jsonl",
+        split="train",
+        revision=revision,
+        streaming=False,
+    )
+    turns = _parse_locomo_corpus_rows(dataset)
+    if not turns:
+        raise RuntimeError(
+            f"{repo}/corpus/{config}.jsonl: no dialogue turns were found in the pinned corpus"
+        )
+    return turns
+
+
 def evaluate_memorybench_retrieval(
     rows: Iterable[Mapping[str, Any]],
     retrieved_by_case: Mapping[str, list[Mapping[str, Any]]],
@@ -1229,8 +1290,15 @@ def run_memorybench(limit: int | None) -> dict[str, Any]:
     started_at = datetime.now(timezone.utc).isoformat()
     rows: list[dict[str, Any]] = []
     configs = list(spec["configs"])
-    # Take a deterministic, balanced streamed sample from every LOCOMO config
-    # instead of materializing all ten test splits before applying the cap.
+    # MemoryBench stores LOCOMO dialogue in separate corpus/Locomo-N.jsonl
+    # files. input_prompt is a question string, not the conversation history.
+    # Load each pinned long-context corpus once, then reuse its turns in isolated
+    # per-case SQLite stores while preserving the conversation boundary.
+    corpus_turns_by_config = {
+        config: _load_locomo_corpus_turns(spec["repo"], config, spec["revision"])
+        for config in configs
+    }
+    # Take a deterministic, balanced streamed sample from every LOCOMO config.
     per_config_limit = (
         None if limit is None
         else max(1, (limit + len(configs) - 1) // len(configs))
@@ -1247,13 +1315,9 @@ def run_memorybench(limit: int | None) -> dict[str, Any]:
     with tempfile.TemporaryDirectory(prefix="moc-hf-memorybench-") as temporary:
         for index, row in enumerate(rows):
             case_id = f"{_text(row.get('dataset_name'))}:{row.get('test_idx') if row.get('test_idx') is not None else index}"
-            turns = _parse_locomo_turns(_text(row.get("input_prompt")))
-            info = _mapping(row.get("info"))
-            question = _text(row.get("origin_question"))
-            if not question:
-                match = re.search(r"Question:\s*(.*?)(?:\s*(?:Short answer:|Answer:)|\Z)",
-                                  _text(row.get("input_prompt")), re.IGNORECASE | re.DOTALL)
-                question = _text(match.group(1)) if match else ""
+            config = _text(row.get("dataset_name"))
+            turns = corpus_turns_by_config.get(config, [])
+            question = _text(row.get("origin_question")) or _text(row.get("input_prompt"))
             if not turns or not question:
                 retrieved_by_case[case_id] = []
                 seeded_turn_counts[case_id] = 0
@@ -1261,7 +1325,7 @@ def run_memorybench(limit: int | None) -> dict[str, Any]:
             db_path = Path(temporary) / f"memory-{index}.sqlite3"
             agent = MocLocalAgent(db_path)
             try:
-                for turn_index, turn in enumerate(turns):
+                for turn in turns:
                     memory_text = f"{turn['speaker']}: {turn['text']}"
                     agent.remember_turn(
                         memory_text,
@@ -1285,6 +1349,10 @@ def run_memorybench(limit: int | None) -> dict[str, Any]:
             "query_count": len(rows), "query_limit": limit,
             "configs": spec["configs"], "split": spec["split"],
             "sampling_policy": "balanced_streaming_sample_per_config" if limit is not None else "all_test_rows",
+            "conversation_source": "pinned_memorybench_corpus_files",
+            "conversation_turns_loaded_by_config": {
+                config: len(turns) for config, turns in corpus_turns_by_config.items()
+            },
             "datahub_policy": "mandatory_on", "store": "temporary_sqlite_only",
             "production_datahub_mutated": False,
             "model_weight_training": False, "external_ai_inference": False,
