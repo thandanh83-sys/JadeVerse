@@ -9839,8 +9839,8 @@
         "runtime": "configuration"
       },
       "format": "py",
-      "bytes": 87134,
-      "sha256": "b248aa97598b5b4b07ff4adf682f43d06e50014d6c51a676ef3e1fddeb8757fe"
+      "bytes": 87264,
+      "sha256": "e8464c10872b0c4f361267e8c7102006e9a49f84f7ee18d104e57809a6eac9f8"
     },
     {
       "id": "file:./moc/agent/university_curriculum.py",
@@ -11981,8 +11981,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 73156,
-      "sha256": "2e9a93e5c38722d55b09b246568a6503de950df4eb4371245dd8544a6d71876d"
+      "bytes": 74501,
+      "sha256": "387e72c3e87c75180a86fe65e33aa90644e5d471649ddd8db82b119469ede55e"
     },
     {
       "id": "file:./tests/test_moc_university_curriculum.py",
@@ -12261,8 +12261,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 70032,
-      "sha256": "e43b24ba982efb1f51420449d6b4f9a0a50aa0d6a27707b1d219e2c2fe97d771"
+      "bytes": 70135,
+      "sha256": "e279f57351977c2f3715b39227b74b69b2db776b2890476d1cecc7f348da95da"
     },
     {
       "id": "file:./tools/split_authors.py",
