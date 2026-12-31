@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 799,
     "directoryCount": 110,
-    "referenceEdgeCount": 2321,
+    "referenceEdgeCount": 2322,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -6968,8 +6968,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 11506,
-      "sha256": "4395fc63056a0cf5542aab170fdca231e68659f1796b70cacaba17eeca11c5cf"
+      "bytes": 13292,
+      "sha256": "e4e21fbe7a296c64241bb485d8c290f81bcaf1dee40425ea8f7eb24c9333ae41"
     },
     {
       "id": "file:./docs/MOC-SPACEFLIGHT-PATTERN-ADAPTATION.md",
@@ -21723,6 +21723,12 @@
       "to": "file:./docs/MOC-UNIFIED-COGNITIVE-ARCHITECTURE.md",
       "relation": "markdown-code-path",
       "specifier": "docs/MOC-UNIFIED-COGNITIVE-ARCHITECTURE.md"
+    },
+    {
+      "from": "file:./docs/MOC-MASTER-IMPLEMENTATION-STATUS.md",
+      "to": "file:./tests/test_moc_algorithm_dispatch.py",
+      "relation": "markdown-code-path",
+      "specifier": "tests/test_moc_algorithm_dispatch.py"
     },
     {
       "from": "file:./docs/MOC-MASTER-IMPLEMENTATION-STATUS.md",
