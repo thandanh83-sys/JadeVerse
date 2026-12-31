@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 799,
     "directoryCount": 110,
-    "referenceEdgeCount": 2322,
+    "referenceEdgeCount": 2323,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -1298,8 +1298,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 33363,
-      "sha256": "239ef95e09d59859d7202ec51d4efb3a595a2d929bca5d6206543452e3291634"
+      "bytes": 33707,
+      "sha256": "6df8b769c8bdadbf4eb8b8398857189d549916bb6864cc38abcb9ba2248c0ac1"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -6968,8 +6968,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 13292,
-      "sha256": "e4e21fbe7a296c64241bb485d8c290f81bcaf1dee40425ea8f7eb24c9333ae41"
+      "bytes": 14575,
+      "sha256": "a207df9e8cdb8c73cbbce6c48cbc1116c1cbb2f8686c99b2f9dccb346d4c0d36"
     },
     {
       "id": "file:./docs/MOC-SPACEFLIGHT-PATTERN-ADAPTATION.md",
@@ -7066,8 +7066,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 631613,
-      "sha256": "a5661d45af82e93a658930705e56d971b2ae157dd513fad7fa12f44cbe813caa"
+      "bytes": 634699,
+      "sha256": "d5f8964ec22dbff9c1affea2885614393f89910fc7893540b308877f5eefec2b"
     },
     {
       "id": "file:./docs/SINGLE_INTELLIGENCE_ARCHITECTURE.md",
@@ -8831,8 +8831,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 176584,
-      "sha256": "0068227a84adebf94f540661fd46e62eb0e98363feba9e92f15ed1fdf36ea907"
+      "bytes": 179670,
+      "sha256": "029013299bcf0733e9fc823ae4f6136195648dffecc1800c64d87965eaf57739"
     },
     {
       "id": "file:./moc/CONTINUOUS_COLLABORATION_PROTOCOL.md",
@@ -8915,8 +8915,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 97566,
-      "sha256": "e2ef23f8494906ad32e7a6fed32c0ba81de7047a25a50a91702df5660db8d66a"
+      "bytes": 98622,
+      "sha256": "a4e3a594ff581755196e38f5b1194dd8e092dd1a74648c66e5ab8e06ea882398"
     },
     {
       "id": "file:./moc/agent/UNIFIED_RETRIEVAL_STATUS.md",
@@ -8929,8 +8929,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 42711,
-      "sha256": "5f1364aebc7e315bb6a39f5fd8c62986aa349b31dd4384cc4a7e6921aee31ca8"
+      "bytes": 44155,
+      "sha256": "935c9e40401e5708370937ad0f8568d03edebec6d58f03af74d0a8c3f2bcd86b"
     },
     {
       "id": "file:./moc/agent/__init__.py",
@@ -11645,8 +11645,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 16829,
-      "sha256": "9073e9613148ab9eccba59f99257160d1cd673767e5e29a6ce7e3d6345b54e6d"
+      "bytes": 18071,
+      "sha256": "f5ceb76db12aa00b9bb8533e29b5d7b0666e27a622e3bd4377add3daed2e9d72"
     },
     {
       "id": "file:./tests/test_moc_human_cognition.py",
@@ -12261,8 +12261,8 @@
         "runtime": "development"
       },
       "format": "py",
-      "bytes": 61692,
-      "sha256": "0941da1ba49349b6c28ff38219116cd5fa723acaa182e05ff8e2c836dd22c023"
+      "bytes": 64870,
+      "sha256": "484ec273c734f9a0769572d88cec6f3b9e640d25b9e3d0562f3b95125e7f11f7"
     },
     {
       "id": "file:./tools/split_authors.py",
@@ -12849,6 +12849,12 @@
       "to": "dir:./tests/fixtures",
       "relation": "workflow-path-literal",
       "specifier": "tests/fixtures"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "dir:./tests/om0",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/om0"
     },
     {
       "from": "file:./.github/workflows/moc-local-agent.yml",
