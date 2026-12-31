@@ -2,7 +2,7 @@
  * ==========================================================
  * JADEVERSE — SERVICE WORKER
  * Vị trí: sw.js
- * App version: 0.0.2; static cache revision: v0.0.13.
+ * App version: 0.0.2; static cache revision: v0.0.16.
  * ==========================================================
  *
  * TRIẾT LÝ THIẾT KẾ (DESIGN PHILOSOPHY):
@@ -36,7 +36,7 @@
 // =====================================================================
 // I. KHAI BÁO PHIÊN BẢN (BẮT BUỘC ĐỔI MỖI KHI SỬA CODE)
 // =====================================================================
-const CACHE_VERSION = 'v0.0.15';
+const CACHE_VERSION = 'v0.0.16';
 const PRECACHE_CONCURRENCY = 8;
 // These browser-runtime entry points are required even if a generated manifest
 // is stale or omits a nested module. Install must fail closed if any cannot cache.
