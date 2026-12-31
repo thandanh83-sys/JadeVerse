@@ -622,3 +622,14 @@ The earlier “Next implementation gates” that called for RAGTruth, MemoryBenc
 8. FastViLR/SciFact/RAGBench/HotpotQA latency and zero-evidence diagnosis before any ranking change.
 
 No new ranking formula, model weight, external AI API, synthetic feedback, human approval or literary source is introduced by this documentation reconciliation.
+
+## Full-capability diagnosis and benchmark execution repair — 2026-12-31
+
+- Baseline `88cdab92686763c79d94b91f429547f148c8c9e8`: Validate Data and Focused RAG/DataHub passed on the exact SHA. Browser E2E passed on the immediately preceding code-equivalent SHA; offline 503 events were recorded only during the deliberate offline phase and separately from page, console and first-party resource failures.
+- Two full Local Agent runs were still at the Hugging Face benchmark step after 31 successful steps; no final metrics or deployable SQLite Store artifact was available.
+- Bounded query samples now stream from pinned Hugging Face revisions with a deterministic seed and bounded shuffle buffer. Full corpus/qrels inputs remain exhaustive. MemoryBench sampling is balanced across all ten LOCOMO configurations.
+- The runner writes atomic per-adapter progress snapshots and flushes start/completion/error messages to CI logs.
+- The Local Agent workflow now has bounded job and benchmark-step timeouts and invokes all discovered Python and JavaScript unit-test files.
+- Remaining gates: same-SHA full report and SQLite artifact; review any expanded-suite failures; classify 97 unresolved data-reference nodes; independently review the 1,000-case benchmark; enable and verify Pages before live E2E.
+- The configured sample cap is a diagnostic limit, not an independent acceptance benchmark. Mộc does not create or approve relevance labels.
+

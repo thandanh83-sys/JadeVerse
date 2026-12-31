@@ -127,3 +127,16 @@ The main-branch full Local Agent run `52563670928` completed all 11 Hugging Face
 - BM25F, TF-IDF, MMR, RRF, PageRank and probability outputs remain diagnostic/candidate utilities; they do not replace or modify the frozen Store v1.2 literary ranker. DataHub remains mandatory ON for ordinary retrieval.
 - No LLM, external inference API, pretrained model weights, GPU dependency, third-party database activation or automatic model training was added.
 - `tests/test_moc_algorithm_dispatch.py` exercises every catalog ID, confirms JSON-compatible outputs, checks rejection of unknown capabilities and verifies the Store v1.2 boundary. Full Mộc Local Agent CI remains the acceptance gate for the commit containing the dispatcher.
+
+## Full-capability diagnostic and CI repair — 2026-12-31
+
+The diagnosis baseline was `88cdab92686763c79d94b91f429547f148c8c9e8`. Validate Data and Focused RAG/DataHub passed on that SHA. Browser E2E passed on the immediately preceding code-equivalent SHA; full Mộc Local Agent jobs had not completed the Hugging Face benchmark, paired ablation or deployable SQLite Store steps.
+
+Repairs in this batch:
+- Bounded Hugging Face samples use deterministic streaming and a bounded shuffle buffer; full corpus and qrels remain complete.
+- MemoryBench sampling is balanced across its ten LOCOMO configurations.
+- The benchmark runner persists atomic progress reports after each adapter and flushes live progress.
+- The full Local Agent workflow now has a bounded job/benchmark timeout and invokes the complete Python and JavaScript unit-test suites.
+
+The acceptance rule is unchanged: no capability is complete merely because a module exists. Completion requires same-SHA tests, inspected benchmark evidence and SQLite deployment verification. The 97 unresolved references, independent human-reviewed 1,000-case benchmark, live Pages verification, cross-runtime parity and independent security assessment remain open. Store v1.2 and normal DataHub mandatory-ON behavior are unchanged.
+

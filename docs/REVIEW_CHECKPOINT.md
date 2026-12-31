@@ -7771,3 +7771,38 @@ Repair committed directly to main:
 
 Validation:
 - This is a workflow scheduling change only. It does not prove that GitHub has assigned a runner or that Mộc tests have passed. Check the newly triggered Browser E2E run and its answer-report artifact before claiming actual answers.
+
+# CHECKPOINT — FULL-CAPABILITY DIAGNOSIS AND REPAIR BATCH (2026-12-31)
+
+**Repository:** `thandanh83-sys/JadeVerse`  
+**Branch:** `main`  
+**Baseline inspected:** `88cdab92686763c79d94b91f429547f148c8c9e8`  
+**Policy:** diagnosis before repair; no feature expansion; no fabricated benchmark labels.
+
+## Verified before this repair batch
+
+- `Validate Data` run `52965183456` and `Focused RAG and DataHub validation` run `52965226811` succeeded on the baseline SHA.
+- Browser E2E run `52964930611` succeeded on code-equivalent commit `2af446d`: HTTP 200, zero page errors, zero console errors, zero accessibility violations; 29 accessibility passes and 2 incomplete checks.
+- Mộc repository reflection showed 800/800 tracked components indexed/reflected, zero unreadable files, 1,279 graph nodes, 8,222 edges and zero dangling edges. The graph also surfaced 97 unresolved data-reference nodes; these remain an audit queue, not verified references.
+- Full Local Agent runs `52964930690` and `52965126232` were still in progress at the Hugging Face benchmark step after 31 successful steps. Neither had produced a final benchmark report or deployable SQLite Store artifact at inspection time.
+- The independent 1,000-case benchmark remains `planned_not_populated`; do not synthesize cases, labels or reviewer attestations.
+- Live Pages E2E was skipped because its deployment prerequisite was not met. It is not a browser-runtime pass.
+
+## Repairs in this batch
+
+- Bounded Hugging Face query/evaluation samples use the streaming API with a fixed seed and bounded shuffle buffer. Full corpus and qrels remain exhaustive where retrieval evaluation requires them.
+- MemoryBench uses a deterministic, balanced sample from each of its ten LOCOMO configurations instead of loading every test row before truncation.
+- The benchmark runner writes atomic progress reports before and after each adapter and flushes per-adapter progress to CI logs. A timed-out run can retain its most recent completed benchmark checkpoint.
+- Mộc Local Agent CI now has a 120-minute job ceiling, a 75-minute benchmark-step ceiling, and runs all discovered Python `test_*.py` suites and JavaScript `*.test.mjs` / `*.test.js` suites. Browser smoke remains a separate Playwright journey.
+
+## Acceptance still open
+
+1. Inspect the same-SHA full Local Agent result, per-adapter report, paired DataHub ablation and deployable SQLite Store artifact.
+2. Inspect failures from the expanded Python and JavaScript suites and repair only reproducible causes.
+3. Classify the 97 unresolved graph references by source and relationship; do not promote them to verified edges automatically.
+4. Keep the independent human-reviewed 1,000-case benchmark open until real source-backed labels and reviewer attestations exist.
+5. Keep live Pages E2E open until the repository owner enables/configures Pages and the exact deployed SHA is verified.
+6. Preserve Store v1.2, DataHub mandatory ON, source provenance, rights policy and the no-external-AI/no-weight-training boundary.
+
+**No acceptance score is claimed by this checkpoint.**
+

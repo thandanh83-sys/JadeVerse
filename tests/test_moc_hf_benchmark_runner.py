@@ -1,17 +1,48 @@
 """Tests for the Hugging Face benchmark adapters; no network access is used."""
 from __future__ import annotations
 
+import sys
+import types
 import unittest
+from unittest.mock import patch
 
 from tools.run_moc_hf_benchmarks import (
     build_fastvilr, build_hotpotqa, build_ragbench, build_scifact, build_vifactcheck,
     evaluate_gsm8k_rows, ragbench_relevant_indexes, benchmark_classification_rows,
     evaluate_ragtruth_outputs, evaluate_memorybench_retrieval,
     evaluate_ifstruct_response, evaluate_ifstruct_rows, _parse_locomo_turns,
+    _load_rows,
 )
 
 
 class HuggingFaceBenchmarkAdapterTests(unittest.TestCase):
+
+    def test_bounded_dataset_sampling_uses_streaming_shuffle_and_take(self):
+        rows = [{"id": index, "text": f"row-{index}"} for index in range(5)]
+        calls = {}
+
+        class FakeIterableDataset:
+            def shuffle(self, *, seed, buffer_size):
+                calls["shuffle"] = {"seed": seed, "buffer_size": buffer_size}
+                return self
+
+            def take(self, count):
+                calls["take"] = count
+                return iter(rows[:count])
+
+        def fake_load_dataset(repo, config, **kwargs):
+            calls["load"] = {"repo": repo, "config": config, **kwargs}
+            return FakeIterableDataset()
+
+        fake_module = types.SimpleNamespace(load_dataset=fake_load_dataset)
+        with patch.dict(sys.modules, {"datasets": fake_module}):
+            selected = _load_rows("example/corpus", "default", "test", "abc123", 2)
+
+        self.assertEqual(selected, rows[:2])
+        self.assertIs(calls["load"]["streaming"], True)
+        self.assertEqual(calls["load"]["revision"], "abc123")
+        self.assertEqual(calls["shuffle"], {"seed": 20261228, "buffer_size": 1000})
+        self.assertEqual(calls["take"], 2)
 
     def test_complete_inventory_classifies_all_eleven_benchmarks_without_fake_scores(self):
         rows = benchmark_classification_rows()

@@ -466,10 +466,28 @@ def _load_rows(
         from datasets import load_dataset
     except ImportError as exc:
         raise RuntimeError("Install the optional CI dependency with: python -m pip install datasets") from exc
-    dataset = load_dataset(repo, config, split=split, revision=revision)
-    if limit is not None and len(dataset) > limit:
-        dataset = dataset.shuffle(seed=20261228).select(range(limit))
-    return [dict(row) for row in dataset]
+
+    # Full corpora and qrels are intentionally exhaustive. Bounded query/test
+    # samples use IterableDataset so the runner does not materialize an entire
+    # split before selecting a small, deterministic sample.
+    if limit is None:
+        dataset = load_dataset(
+            repo, config, split=split, revision=revision, streaming=False
+        )
+        return [dict(row) for row in dataset]
+
+    dataset = load_dataset(
+        repo, config, split=split, revision=revision, streaming=True
+    )
+    shuffle = getattr(dataset, "shuffle", None)
+    if not callable(shuffle):
+        raise TypeError(f"{repo}/{config}/{split}: streaming dataset has no shuffle()")
+    buffer_size = min(10_000, max(1_000, limit * 20))
+    shuffled = shuffle(seed=20261228, buffer_size=buffer_size)
+    take = getattr(shuffled, "take", None)
+    if not callable(take):
+        raise TypeError(f"{repo}/{config}/{split}: streaming dataset has no take()")
+    return [dict(row) for row in take(limit)]
 
 
 def load_task(name: str, limit: int | None) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
@@ -1126,8 +1144,17 @@ def run_memorybench(limit: int | None) -> dict[str, Any]:
     spec = SOURCES["memorybench"]
     started_at = datetime.now(timezone.utc).isoformat()
     rows: list[dict[str, Any]] = []
-    for config in spec["configs"]:
-        rows.extend(_load_rows(spec["repo"], config, spec["split"], spec["revision"], None))
+    configs = list(spec["configs"])
+    # Take a deterministic, balanced streamed sample from every LOCOMO config
+    # instead of materializing all ten test splits before applying the cap.
+    per_config_limit = (
+        None if limit is None
+        else max(1, (limit + len(configs) - 1) // len(configs))
+    )
+    for config in configs:
+        rows.extend(_load_rows(
+            spec["repo"], config, spec["split"], spec["revision"], per_config_limit
+        ))
     random.Random(20261229).shuffle(rows)
     if limit is not None:
         rows = rows[:limit]
@@ -1173,6 +1200,7 @@ def run_memorybench(limit: int | None) -> dict[str, Any]:
             "mode": "episodic_memory_evidence_retrieval",
             "query_count": len(rows), "query_limit": limit,
             "configs": spec["configs"], "split": spec["split"],
+            "sampling_policy": "balanced_streaming_sample_per_config" if limit is not None else "all_test_rows",
             "datahub_policy": "mandatory_on", "store": "temporary_sqlite_only",
             "production_datahub_mutated": False,
             "model_weight_training": False, "external_ai_inference": False,
@@ -1274,6 +1302,76 @@ def run_one(name: str, limit: int | None) -> dict[str, Any]:
             agent.close()
 
 
+def _build_suite_report(
+    results: list[dict[str, Any]],
+    failures: int,
+    limit: int,
+    run_all: bool,
+    run_status: str,
+    created_at: str,
+    active_benchmark: str | None = None,
+) -> dict[str, Any]:
+    """Build the same report schema for live checkpoints and the final result."""
+    report_results = list(results)
+    if run_all:
+        for name, reason in DEFERRED.items():
+            classification = BENCHMARK_CLASSIFICATION[name]
+            report_results.append({
+                "status": classification["status"],
+                "benchmark": name,
+                "classification": classification,
+                "reason": reason,
+                "evaluation_scope": {"mode": "not_run_no_valid_adapter"},
+            })
+    return {
+        "schema_version": SUITE_VERSION,
+        "agent": "MocLocalAgent / UnifiedRetrieval + deterministic computation dispatcher",
+        "created_at": created_at,
+        "run_status": run_status,
+        "active_benchmark": active_benchmark,
+        "last_completed_benchmark": next(
+            (item.get("benchmark") for item in reversed(results)
+             if item.get("status") == "completed"),
+            None,
+        ),
+        "run_kind": "diagnostic_sample_not_independent_acceptance",
+        "limit_per_benchmark": limit,
+        "datahub_policy": "mandatory_on",
+        "production_datahub_mutated": False,
+        "temporary_sqlite_only": True,
+        "model_weight_training": False,
+        "external_ai_inference": False,
+        "benchmark_inventory": benchmark_classification_rows(),
+        "completed_count": sum(item.get("status") == "completed" for item in report_results),
+        "not_run_count": sum(
+            item.get("evaluation_scope", {}).get("mode") == "not_run_no_valid_adapter"
+            for item in report_results
+        ),
+        "failed_count": failures,
+        "deferred_benchmarks": DEFERRED,
+        "results": report_results,
+        "interpretation": (
+            "Retrieval adapters report document-ranking diagnostics on their stated source splits. "
+            "GSM8K separately measures exact numeric answers and abstentions from Mộc's existing deterministic "
+            "computation dispatcher; it does not use model generation or infer missing reasoning steps. "
+            "These results do not certify semantic entailment, hallucination refusal, long-term memory, "
+            "or the browser JavaScript runtime. Unsupported benchmark families remain unscored until "
+            "a matching evaluator and verified labels exist. A capped sample is not independent human-reviewed acceptance."
+        ),
+    }
+
+
+def _write_suite_report(path: Path, report: Mapping[str, Any]) -> None:
+    """Atomically persist a report so a timed-out run leaves its last checkpoint."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(path.name + ".tmp")
+    temporary.write_text(
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    temporary.replace(path)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -1303,7 +1401,20 @@ def main() -> int:
 
     results: list[dict[str, Any]] = []
     failures = 0
+    created_at = datetime.now(timezone.utc).isoformat()
     for name in names:
+        print(json.dumps({
+            "benchmark": name, "status": "started",
+            "limit": args.limit_per_benchmark,
+        }, ensure_ascii=False), flush=True)
+        if args.output:
+            _write_suite_report(
+                args.output,
+                _build_suite_report(
+                    results, failures, args.limit_per_benchmark, run_all,
+                    "running", created_at, active_benchmark=name,
+                ),
+            )
         try:
             result = run_one(name, limit)
             result["classification"] = BENCHMARK_CLASSIFICATION[name]
@@ -1328,7 +1439,7 @@ def main() -> int:
             else:
                 summary.update({"moc_abstention_rate": aggregate.get("moc_abstention_rate"),
                                 "lexical_support_rate": aggregate.get("lexical_support_rate")})
-            print(json.dumps(summary, ensure_ascii=False))
+            print(json.dumps(summary, ensure_ascii=False), flush=True)
         except Exception as exc:
             failures += 1
             result = {
@@ -1339,52 +1450,26 @@ def main() -> int:
                 "finished_at": datetime.now(timezone.utc).isoformat(),
             }
             results.append(result)
-            print(json.dumps(result, ensure_ascii=False), file=sys.stderr)
+            print(json.dumps(result, ensure_ascii=False), file=sys.stderr, flush=True)
+        if args.output:
+            _write_suite_report(
+                args.output,
+                _build_suite_report(
+                    results, failures, args.limit_per_benchmark, run_all,
+                    "running", created_at,
+                ),
+            )
 
-    if run_all:
-        for name, reason in DEFERRED.items():
-            classification = BENCHMARK_CLASSIFICATION[name]
-            results.append({
-                "status": classification["status"],
-                "benchmark": name,
-                "classification": classification,
-                "reason": reason,
-                "evaluation_scope": {"mode": "not_run_no_valid_adapter"},
-            })
-
-    report = {
-        "schema_version": SUITE_VERSION,
-        "agent": "MocLocalAgent / UnifiedRetrieval + deterministic computation dispatcher",
-        "created_at": datetime.now(timezone.utc).isoformat(),
-        "run_kind": "diagnostic_sample_not_independent_acceptance",
-        "limit_per_benchmark": args.limit_per_benchmark,
-        "datahub_policy": "mandatory_on",
-        "production_datahub_mutated": False,
-        "temporary_sqlite_only": True,
-        "model_weight_training": False,
-        "external_ai_inference": False,
-        "benchmark_inventory": benchmark_classification_rows(),
-        "completed_count": sum(item.get("status") == "completed" for item in results),
-        "not_run_count": sum(item.get("evaluation_scope", {}).get("mode") == "not_run_no_valid_adapter" for item in results),
-        "failed_count": failures,
-        "deferred_benchmarks": DEFERRED,
-        "results": results,
-        "interpretation": (
-            "Retrieval adapters report document-ranking diagnostics on their stated source splits. "
-            "GSM8K separately measures exact numeric answers and abstentions from Mộc's existing deterministic "
-            "computation dispatcher; it does not use model generation or infer missing reasoning steps. "
-            "These results do not certify semantic entailment, hallucination refusal, long-term memory, "
-            "or the browser JavaScript runtime. Unsupported benchmark families remain unscored until "
-            "a matching evaluator and verified labels exist. A capped sample is not independent human-reviewed acceptance."
-        ),
-    }
-    encoded = json.dumps(report, ensure_ascii=False, indent=2)
+    run_status = "failed" if failures else "completed"
+    report = _build_suite_report(
+        results, failures, args.limit_per_benchmark, run_all,
+        run_status, created_at,
+    )
     if args.output:
-        args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text(encoded + "\n", encoding="utf-8")
-    print(encoded)
+        _write_suite_report(args.output, report)
+    encoded = json.dumps(report, ensure_ascii=False, indent=2)
+    print(encoded, flush=True)
     return 1 if failures else 0
-
 
 if __name__ == "__main__":
     raise SystemExit(main())

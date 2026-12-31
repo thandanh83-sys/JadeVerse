@@ -905,3 +905,12 @@ Updating this file under `moc/agent/**` intentionally triggers the existing main
 6. Keep the human Graph, disputed attribution, 1,000-case benchmark, semantic adjudication, real feedback and independent security gates visibly OPEN.
 
 **Status:** source audit and documentation reconciliation are prepared. Automated same-SHA verification is pending the new push-triggered workflow results; final acceptance is not asserted.
+
+## Full-repository diagnosis checkpoint — 2026-12-31
+
+- Baseline `88cdab92686763c79d94b91f429547f148c8c9e8`: data validation and focused RAG/DataHub passed; browser E2E passed on code-equivalent `2af446d`; two full Local Agent runs had not completed the Hugging Face benchmark step.
+- Mộc reflected/indexed all 800 tracked components with zero unreadable files and zero dangling graph edges. The audit found 97 unresolved data-reference nodes; these require classification and are not trusted automatically.
+- The full CI path was updated to stream bounded Hugging Face samples, sample MemoryBench evenly across its ten configs, save atomic per-adapter progress reports, cap job/benchmark duration and execute the existing Python/JavaScript unit-test suites.
+- Same-SHA full Store artifact, 97-reference review, Pages/live E2E and independent security/parity reviews remain acceptance gates.
+- Do not change Store v1.2, normal DataHub mandatory-ON behavior, literary source records, rights decisions or benchmark labels while diagnosing these gates.
+
