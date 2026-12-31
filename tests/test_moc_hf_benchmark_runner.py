@@ -11,24 +11,19 @@ from tools.run_moc_hf_benchmarks import (
     evaluate_gsm8k_rows, ragbench_relevant_indexes, benchmark_classification_rows,
     evaluate_ragtruth_outputs, evaluate_memorybench_retrieval,
     evaluate_ifstruct_response, evaluate_ifstruct_rows, _parse_locomo_turns,
-    _load_rows,
+    _load_rows, _reservoir_sample, _load_labelled_query_rows,
 )
 
 
 class HuggingFaceBenchmarkAdapterTests(unittest.TestCase):
 
-    def test_bounded_dataset_sampling_uses_streaming_shuffle_and_take(self):
-        rows = [{"id": index, "text": f"row-{index}"} for index in range(5)]
+    def test_bounded_dataset_sampling_covers_the_complete_stream_deterministically(self):
+        rows = [{"id": index, "text": f"row-{index}"} for index in range(20_000)]
         calls = {}
 
         class FakeIterableDataset:
-            def shuffle(self, *, seed, buffer_size):
-                calls["shuffle"] = {"seed": seed, "buffer_size": buffer_size}
-                return self
-
-            def take(self, count):
-                calls["take"] = count
-                return iter(rows[:count])
+            def __iter__(self):
+                return iter(rows)
 
         def fake_load_dataset(repo, config, **kwargs):
             calls["load"] = {"repo": repo, "config": config, **kwargs}
@@ -36,13 +31,50 @@ class HuggingFaceBenchmarkAdapterTests(unittest.TestCase):
 
         fake_module = types.SimpleNamespace(load_dataset=fake_load_dataset)
         with patch.dict(sys.modules, {"datasets": fake_module}):
-            selected = _load_rows("example/corpus", "default", "test", "abc123", 2)
+            first = _load_rows("example/corpus", "default", "test", "abc123", 100)
+            second = _load_rows("example/corpus", "default", "test", "abc123", 100)
 
-        self.assertEqual(selected, rows[:2])
+        self.assertEqual(len(first), 100)
+        self.assertEqual(first, second)
+        self.assertTrue(any(row["id"] >= 10_000 for row in first))
         self.assertIs(calls["load"]["streaming"], True)
         self.assertEqual(calls["load"]["revision"], "abc123")
-        self.assertEqual(calls["shuffle"], {"seed": 20261228, "buffer_size": 1000})
-        self.assertEqual(calls["take"], 2)
+
+    def test_labelled_query_sampling_finds_qrels_covered_queries_at_the_end_of_a_split(self):
+        rows = [
+            {"_id": f"query-{index}", "text": f"query text {index}"}
+            for index in range(3_000)
+        ]
+        target = {"_id": "PLAIN-2", "text": "Do cholesterol statin drugs cause breast cancer?"}
+        rows.append(target)
+        calls = {}
+
+        class FakeIterableDataset:
+            def __iter__(self):
+                return iter(rows)
+
+        def fake_load_dataset(repo, config, **kwargs):
+            calls["load"] = {"repo": repo, "config": config, **kwargs}
+            return FakeIterableDataset()
+
+        fake_module = types.SimpleNamespace(load_dataset=fake_load_dataset)
+        qrels = [
+            {"query-id": "PLAIN-2", "corpus-id": "MED-10", "score": 2},
+            {"query-id": "ignored", "corpus-id": "missing-doc", "score": 2},
+            {"query-id": "negative", "corpus-id": "MED-10", "score": 0},
+        ]
+        with patch.dict(sys.modules, {"datasets": fake_module}):
+            selected = _load_labelled_query_rows(
+                "example/queries", "queries", "queries", "abc123",
+                qrels, {"MED-10"}, 100,
+            )
+
+        self.assertEqual(selected, [target])
+        self.assertIs(calls["load"]["streaming"], True)
+        self.assertEqual(calls["load"]["revision"], "abc123")
+        self.assertEqual(
+            _positive_qrel_query_ids(qrels, {"MED-10"}), {"PLAIN-2"}
+        )
 
     def test_complete_inventory_classifies_all_eleven_benchmarks_without_fake_scores(self):
         rows = benchmark_classification_rows()
