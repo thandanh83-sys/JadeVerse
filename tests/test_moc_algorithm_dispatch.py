@@ -36,8 +36,17 @@ class AlgorithmDispatchTests(unittest.TestCase):
             "uncertainty.wilson_interval": {"successes": 8, "trials": 10},
             "uncertainty.monte_carlo_summary": {"samples": [1.0, 2.0, 3.0]},
             "text.unicode_normalization": {"text": "Đại Việt"},
+            "text.search_normalization": {"text": "Đại Việt"},
+            "text.tokenization": {"text": "Đại Việt 2026"},
+            "text.character_ngrams": {"text": "moc local", "n": 3},
+            "text.jaccard_similarity": {"left": ["a", "b"], "right": ["b", "c"]},
+            "text.weighted_jaccard": {"left": {"a": 1.0}, "right": {"a": 0.5}},
+            "text.term_frequency": {"text": "hoa sen hoa"},
+            "text.cosine_similarity": {"left": {"a": 1.0}, "right": {"a": 0.5}},
             "text.alias_expansion": {"query": "poem", "aliases": {"poem": ["poetry"]}},
             "query.deterministic_planning": {"query": "phân tích bài thơ Đồng chí"},
+            "query.classify_shape": {"query": "tác giả Nguyễn Trãi là ai"},
+            "query.extract_exact_phrases": {"query": 'Tìm "Nam quốc sơn hà" trong kho'},
             "retrieval.bm25f": {
                 "query": "hoa sen", "documents": [
                     {"id": "w1", "title": "Hoa sen", "author": "A", "body": "hoa sen"},
@@ -45,11 +54,20 @@ class AlgorithmDispatchTests(unittest.TestCase):
                 ],
             },
             "retrieval.tfidf": {"documents": ["hoa sen", "con meo"]},
+            "ranking.minmax_normalization": {"values": [0.2, 0.6, 1.0]},
+            "ranking.weighted_feature_score": {
+                "features": {"title": 1.0, "body": 0.5},
+                "weights": {"title": 3.0, "body": 1.0},
+            },
             "ranking.maximal_marginal_relevance": {
                 "candidates": ["a", "b"], "relevance": {"a": 1.0, "b": 0.5},
                 "terms": {"a": ["hoa"], "b": ["meo"]},
             },
             "ranking.rank_biased_overlap": {"left": ["a", "b"], "right": ["a", "c"]},
+            "graph.adjacency": {"edges": [["a", "b"], ["b", "c"]], "directed": True},
+            "graph.breadth_first_distances": {
+                "graph": {"a": ["b"], "b": ["c"], "c": []}, "start": "a",
+            },
             "graph.shortest_path": {
                 "graph": {"a": ["b"], "b": ["c"], "c": []}, "start": "a", "target": "c",
             },
@@ -76,6 +94,10 @@ class AlgorithmDispatchTests(unittest.TestCase):
             "calculation.exact_fraction_arithmetic": {"expression": "1/3 + 1/6"},
             "calculation.linear_equation_solver": {"equation": "2*x = 10"},
             "calculation.safe_expression_parser": {"expression": "(2 + 3) * 4"},
+            "validation.sha256": {"text": "source"},
+            "validation.unicode_integrity": {"text": "Văn bản Việt Nam."},
+            "validation.safe_relative_path": {"path": "data/works/item.json"},
+            "validation.record_ids": {"records": [{"id": "one"}, {"id": "two"}]},
             "validation.source_identity": {
                 "record_id": "works.json#one", "source_path": "works.json",
                 "source_id": "one", "repository_path": "data/works.json",
@@ -84,8 +106,18 @@ class AlgorithmDispatchTests(unittest.TestCase):
                 "required_fields": ["title", "author"], "record": {"title": "Hoa sen", "author": "A"},
             },
             "source.content_fingerprint": {"text": "Một văn bản nguồn."},
+            "source.family_key": {"source_id": "source-1"},
+            "source.duplicate_content_groups": {
+                "records": [
+                    {"id": "one", "body": "same text"},
+                    {"id": "two", "body": "same text"},
+                ],
+            },
             "source.family_collision_detection": {"records": []},
             "feedback.beta_posterior": {"positive": 3, "negative": 1},
+            "feedback.preference_update": {
+                "current": {"short": 0.0}, "positive": ["short"], "negative": ["long"],
+            },
             "feedback.ucb1": {"counts": {"a": 2}, "rewards": {"a": 1.5}},
             "evaluation.precision_recall_mrr_ndcg": {
                 "ranked": ["a", "b"], "relevant": ["a"], "k": 2,
@@ -96,6 +128,7 @@ class AlgorithmDispatchTests(unittest.TestCase):
             "learning.classification_metrics": {"labels": [1, 0], "predictions": [1, 0]},
             "learning.deterministic_split": {"items": ["a", "b", "c"], "test_fraction": 0.3},
             "learning.drift_detection": {"reference": [0.1, 0.2, 0.3], "current": [0.2, 0.3, 0.4]},
+            "learning.feedback_rate": {"successes": 4, "failures": 1},
             "algorithm.search_and_range_queries": {
                 "action": "binary_search", "values": [1, 3, 5, 7], "target": 5,
             },
