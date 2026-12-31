@@ -350,7 +350,8 @@ def capability_catalog():
             {**dict(item), "dispatchable": item["id"] in DISPATCHABLE_CAPABILITIES}
             for item in CAPABILITIES
         ],
-        "promotion_status": "deterministic_algorithm_dispatch_available",
+        "promotion_status": "pre_core_algorithm_foundation",
+        "dispatch_status": "all_catalogued_capabilities_have_allowlisted_handlers",
         "execution_policy": "explicit_on_demand_by_domain",
         "production_integrated": False,
         "production_invariants": [
