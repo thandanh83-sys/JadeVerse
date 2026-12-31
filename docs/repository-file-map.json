@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 799,
     "directoryCount": 110,
-    "referenceEdgeCount": 2315,
+    "referenceEdgeCount": 2320,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -1298,8 +1298,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 33860,
-      "sha256": "58bf13a15362e02b89e2f685d2762bac33d9ee7bf86661dba3a84bba8b607f90"
+      "bytes": 33868,
+      "sha256": "898392d6751eb1dc9a5a0978ff05baf955a88ccec808aa01df032266d72b7c64"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -6968,8 +6968,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 15521,
-      "sha256": "4b1ad2d5574386edf5fcc05d8f8f91f12903f1f3d73a796df23e2fe89417e991"
+      "bytes": 16307,
+      "sha256": "1080c4756584303cec42cd6166fd281ec41c2dd82e8461e3407bb5ffdd215ee6"
     },
     {
       "id": "file:./docs/MOC-SPACEFLIGHT-PATTERN-ADAPTATION.md",
@@ -7066,8 +7066,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 635645,
-      "sha256": "0fe4e1e9743814de6d6ce542f0e79638013446fd971d5944a9865a1926b607b0"
+      "bytes": 639556,
+      "sha256": "2a624de5dae3bd963c0cfea3ad6dbda1bad6e2dbe554a94ece20f92b6e0a9420"
     },
     {
       "id": "file:./docs/SINGLE_INTELLIGENCE_ARCHITECTURE.md",
@@ -8831,8 +8831,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 180616,
-      "sha256": "0ad2795ee7a15ce169e3069b2d5828df6504690c1577273a6a0353cc28777196"
+      "bytes": 184527,
+      "sha256": "2c7bb6eedbe7cbd853b02eada15e91f03d517847b2747cce09fca83ec450585c"
     },
     {
       "id": "file:./moc/CONTINUOUS_COLLABORATION_PROTOCOL.md",
@@ -8915,8 +8915,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 99568,
-      "sha256": "0ed59f1b54c915ef71693e215da2ed2dfe41953d3c78ca48840911a1433ba374"
+      "bytes": 100362,
+      "sha256": "fbc3a687dcb81034463c75ea243bc51e36f6b013181295d42d6105b0f7c0e40c"
     },
     {
       "id": "file:./moc/agent/UNIFIED_RETRIEVAL_STATUS.md",
@@ -8929,8 +8929,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 44155,
-      "sha256": "935c9e40401e5708370937ad0f8568d03edebec6d58f03af74d0a8c3f2bcd86b"
+      "bytes": 45321,
+      "sha256": "d2c3d8bd74d485aa7f0122fc269a09140eb0c6cac9dc4109170943678601ae01"
     },
     {
       "id": "file:./moc/agent/__init__.py",
@@ -10735,8 +10735,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 4990,
-      "sha256": "aaeb7821e6c785568fc5c66e7b17980d8cd19907a57ca9751da07781377e62f1"
+      "bytes": 5081,
+      "sha256": "c05ea6fa5b2331647df2e4a28aeba8a66854e7af1808c67aa611f37805594191"
     },
     {
       "id": "file:./tests/moc/_helpers.mjs",
@@ -12789,6 +12789,12 @@
       "to": "dir:./js/runtime",
       "relation": "workflow-path-literal",
       "specifier": "js/runtime/**"
+    },
+    {
+      "from": "file:./.github/workflows/moc-local-agent.yml",
+      "to": "dir:./tests",
+      "relation": "workflow-path-literal",
+      "specifier": "tests/**"
     },
     {
       "from": "file:./.github/workflows/moc-local-agent.yml",
@@ -21672,6 +21678,12 @@
     },
     {
       "from": "file:./docs/MOC-MASTER-IMPLEMENTATION-STATUS.md",
+      "to": "dir:./tests",
+      "relation": "markdown-code-path",
+      "specifier": "tests/**"
+    },
+    {
+      "from": "file:./docs/MOC-MASTER-IMPLEMENTATION-STATUS.md",
       "to": "file:./data/manifests/system-map.json",
       "relation": "markdown-code-path",
       "specifier": "data/manifests/system-map.json"
@@ -24150,6 +24162,12 @@
     },
     {
       "from": "file:./moc/CHECKPOINT.md",
+      "to": "dir:./tests",
+      "relation": "markdown-code-path",
+      "specifier": "tests/**"
+    },
+    {
+      "from": "file:./moc/CHECKPOINT.md",
       "to": "file:./.github/workflows/moc-local-agent.yml",
       "relation": "markdown-code-path",
       "specifier": ".github/workflows/moc-local-agent.yml"
@@ -24360,6 +24378,12 @@
     },
     {
       "from": "file:./moc/agent/SYSTEM_COMPLETION_PLAN.md",
+      "to": "dir:./tests",
+      "relation": "markdown-code-path",
+      "specifier": "tests/**"
+    },
+    {
+      "from": "file:./moc/agent/SYSTEM_COMPLETION_PLAN.md",
       "to": "file:./.github/workflows/moc-local-agent.yml",
       "relation": "markdown-code-path",
       "specifier": ".github/workflows/moc-local-agent.yml"
@@ -24429,6 +24453,12 @@
       "to": "file:./tools/validate_moc_benchmark.py",
       "relation": "markdown-code-path",
       "specifier": "tools/validate_moc_benchmark.py"
+    },
+    {
+      "from": "file:./moc/agent/UNIFIED_RETRIEVAL_STATUS.md",
+      "to": "dir:./tests",
+      "relation": "markdown-code-path",
+      "specifier": "tests/**"
     },
     {
       "from": "file:./moc/agent/UNIFIED_RETRIEVAL_STATUS.md",
