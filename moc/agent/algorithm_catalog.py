@@ -33,12 +33,25 @@ CAPABILITIES = (
     {"id":"uncertainty.wilson_interval","module":"uncertainty_algorithms","stage":"offline_evaluation"},
     {"id":"uncertainty.monte_carlo_summary","module":"uncertainty_algorithms","stage":"offline_evaluation"},
     {"id":"text.unicode_normalization","module":"text_algorithms","stage":"input_utility"},
+    {"id":"text.search_normalization","module":"text_algorithms","stage":"input_utility"},
+    {"id":"text.tokenization","module":"text_algorithms","stage":"query_utility"},
+    {"id":"text.character_ngrams","module":"text_algorithms","stage":"query_utility"},
+    {"id":"text.jaccard_similarity","module":"text_algorithms","stage":"candidate_diagnostic"},
+    {"id":"text.weighted_jaccard","module":"text_algorithms","stage":"candidate_diagnostic"},
+    {"id":"text.term_frequency","module":"text_algorithms","stage":"query_utility"},
+    {"id":"text.cosine_similarity","module":"text_algorithms","stage":"candidate_diagnostic"},
     {"id":"text.alias_expansion","module":"text_algorithms","stage":"query_utility"},
     {"id":"query.deterministic_planning","module":"query_algorithms","stage":"query_utility"},
+    {"id":"query.classify_shape","module":"query_algorithms","stage":"query_utility"},
+    {"id":"query.extract_exact_phrases","module":"query_algorithms","stage":"query_utility"},
     {"id":"retrieval.bm25f","module":"retrieval_algorithms","stage":"candidate_diagnostic"},
     {"id":"retrieval.tfidf","module":"retrieval_algorithms","stage":"candidate_diagnostic"},
+    {"id":"ranking.minmax_normalization","module":"ranking_algorithms","stage":"candidate_diagnostic"},
+    {"id":"ranking.weighted_feature_score","module":"ranking_algorithms","stage":"candidate_diagnostic"},
     {"id":"ranking.maximal_marginal_relevance","module":"ranking_algorithms","stage":"candidate_diagnostic"},
     {"id":"ranking.rank_biased_overlap","module":"ranking_algorithms","stage":"offline_evaluation"},
+    {"id":"graph.adjacency","module":"graph_algorithms","stage":"graph_utility"},
+    {"id":"graph.breadth_first_distances","module":"graph_algorithms","stage":"graph_utility"},
     {"id":"graph.shortest_path","module":"graph_algorithms","stage":"graph_utility"},
     {"id":"graph.connected_components","module":"graph_algorithms","stage":"graph_diagnostic"},
     {"id":"graph.pagerank","module":"graph_algorithms","stage":"graph_diagnostic"},
@@ -52,17 +65,25 @@ CAPABILITIES = (
     {"id":"calculation.exact_fraction_arithmetic","module":"cognitive_algorithms","stage":"computation"},
     {"id":"calculation.linear_equation_solver","module":"cognitive_algorithms","stage":"computation"},
     {"id":"calculation.safe_expression_parser","module":"cognitive_algorithms","stage":"computation"},
+    {"id":"validation.sha256","module":"validation_algorithms","stage":"ingestion_audit"},
+    {"id":"validation.unicode_integrity","module":"validation_algorithms","stage":"ingestion_audit"},
+    {"id":"validation.safe_relative_path","module":"validation_algorithms","stage":"ingestion_audit"},
+    {"id":"validation.record_ids","module":"validation_algorithms","stage":"ingestion_audit"},
     {"id":"validation.source_identity","module":"validation_algorithms","stage":"ingestion_audit"},
     {"id":"validation.completeness","module":"validation_algorithms","stage":"ingestion_audit"},
     {"id":"source.content_fingerprint","module":"source_algorithms","stage":"ingestion_audit"},
+    {"id":"source.family_key","module":"source_algorithms","stage":"ingestion_audit"},
+    {"id":"source.duplicate_content_groups","module":"source_algorithms","stage":"ingestion_audit"},
     {"id":"source.family_collision_detection","module":"source_algorithms","stage":"ingestion_audit"},
     {"id":"feedback.beta_posterior","module":"feedback_algorithms","stage":"offline_diagnostic"},
     {"id":"feedback.ucb1","module":"feedback_algorithms","stage":"offline_diagnostic"},
+    {"id":"feedback.preference_update","module":"feedback_algorithms","stage":"offline_diagnostic"},
     {"id":"evaluation.precision_recall_mrr_ndcg","module":"benchmark_algorithms","stage":"offline_evaluation"},
     {"id":"evaluation.expected_calibration_error","module":"benchmark_algorithms","stage":"offline_evaluation"},
     {"id":"learning.classification_metrics","module":"learning_algorithms","stage":"offline_evaluation"},
     {"id":"learning.deterministic_split","module":"learning_algorithms","stage":"offline_evaluation"},
     {"id":"learning.drift_detection","module":"learning_algorithms","stage":"offline_diagnostic"},
+    {"id":"learning.feedback_rate","module":"learning_algorithms","stage":"offline_diagnostic"},
     {"id":"algorithm.search_and_range_queries","module":"deterministic_algorithms","stage":"computation_utility"},
 )
 
@@ -259,20 +280,41 @@ def run_capability(capability_id: str, inputs: Mapping[str, Any] | None = None) 
             d["samples"]),
         "text.unicode_normalization": lambda d: text_algorithms.normalize_unicode(
             d["text"], form=str(d.get("form", "NFC"))),
+        "text.search_normalization": lambda d: text_algorithms.normalize_search_text(d["text"]),
+        "text.tokenization": lambda d: text_algorithms.tokenize(
+            d["text"], keep_numbers=bool(d.get("keep_numbers", True))),
+        "text.character_ngrams": lambda d: text_algorithms.character_ngrams(
+            d["text"], n=int(d.get("n", 3))),
+        "text.jaccard_similarity": lambda d: text_algorithms.jaccard_similarity(
+            d["left"], d["right"]),
+        "text.weighted_jaccard": lambda d: text_algorithms.weighted_jaccard(
+            d["left"], d["right"]),
+        "text.term_frequency": lambda d: text_algorithms.term_frequency(d["text"]),
+        "text.cosine_similarity": lambda d: text_algorithms.cosine_similarity(
+            d["left"], d["right"]),
         "text.alias_expansion": lambda d: text_algorithms.expand_query_terms(
             d["query"], d.get("aliases", {})),
         "query.deterministic_planning": lambda d: asdict(query_algorithms.build_query_plan(
             d["query"], aliases=d.get("aliases"),
             requested_fields=d.get("requested_fields", ("title", "author", "body")))),
+        "query.classify_shape": lambda d: query_algorithms.classify_query_shape(d["query"]),
+        "query.extract_exact_phrases": lambda d: query_algorithms.extract_exact_phrases(d["query"]),
         "retrieval.bm25f": lambda d: retrieval_algorithms.bm25f(
             d["query"], d["documents"], fields=d.get("fields"),
             k1=d.get("k1", 1.5), b=d.get("b", 0.75)),
         "retrieval.tfidf": lambda d: retrieval_algorithms.tfidf_vectors(d["documents"]),
+        "ranking.minmax_normalization": lambda d: ranking_algorithms.minmax_normalize(d["values"]),
+        "ranking.weighted_feature_score": lambda d: ranking_algorithms.weighted_score(
+            d["features"], d["weights"]),
         "ranking.maximal_marginal_relevance": lambda d: ranking_algorithms.maximal_marginal_relevance(
             d["candidates"], d["relevance"], d["terms"],
             lambda_relevance=d.get("lambda_relevance", 0.7), limit=d.get("limit")),
         "ranking.rank_biased_overlap": lambda d: ranking_algorithms.rank_biased_overlap(
             d["left"], d["right"], persistence=d.get("persistence", 0.9)),
+        "graph.adjacency": lambda d: graph_algorithms.adjacency_from_edges(
+            d["edges"], directed=bool(d.get("directed", True))),
+        "graph.breadth_first_distances": lambda d: graph_algorithms.breadth_first_distances(
+            d["graph"], d["start"], max_depth=d.get("max_depth", 3)),
         "graph.shortest_path": lambda d: graph_algorithms.shortest_path(
             d["graph"], d["start"], d["target"], max_depth=d.get("max_depth", 6)),
         "graph.connected_components": lambda d: graph_algorithms.connected_components(d["graph"]),
@@ -300,11 +342,20 @@ def run_capability(capability_id: str, inputs: Mapping[str, Any] | None = None) 
             d["equation"], variable=d.get("variable", "x")),
         "calculation.safe_expression_parser": lambda d: cognitive_algorithms.evaluate_expression(
             d["expression"]),
+        "validation.sha256": lambda d: validation_algorithms.sha256_text(d["text"]),
+        "validation.unicode_integrity": lambda d: validation_algorithms.inspect_unicode(d["text"]),
+        "validation.safe_relative_path": lambda d: validation_algorithms.validate_relative_source_path(d["path"]),
+        "validation.record_ids": lambda d: validation_algorithms.audit_record_ids(d["records"]),
         "validation.source_identity": lambda d: validation_algorithms.audit_source_identity(
             d["record_id"], d["source_path"], d["source_id"], d["repository_path"]),
         "validation.completeness": lambda d: validation_algorithms.completeness_ratio(
             d["required_fields"], d["record"]),
         "source.content_fingerprint": lambda d: source_algorithms.content_fingerprint(d["text"]),
+        "source.family_key": lambda d: source_algorithms.source_family_key(
+            source_id=d.get("source_id", ""), source_path=d.get("source_path", ""),
+            publisher=d.get("publisher", "")),
+        "source.duplicate_content_groups": lambda d: source_algorithms.group_duplicate_content(
+            d["records"]),
         "source.family_collision_detection": lambda d: source_algorithms.detect_source_family_collisions(
             d["records"]),
         "feedback.beta_posterior": lambda d: feedback_algorithms.posterior_from_feedback(
@@ -313,6 +364,9 @@ def run_capability(capability_id: str, inputs: Mapping[str, Any] | None = None) 
         "feedback.ucb1": lambda d: feedback_algorithms.upper_confidence_bound(
             d["counts"], d["rewards"], total_observations=d.get("total_observations"),
             exploration=d.get("exploration", 2.0)),
+        "feedback.preference_update": lambda d: feedback_algorithms.deterministic_feedback_update(
+            d.get("current", {}), d.get("positive", ()), d.get("negative", ()),
+            step=d.get("step", 0.1), lower=d.get("lower", -1.0), upper=d.get("upper", 1.0)),
         "evaluation.precision_recall_mrr_ndcg": evaluation_metrics,
         "evaluation.expected_calibration_error": lambda d: benchmark_algorithms.expected_calibration_error(
             d["probabilities"], d["outcomes"], bins=d.get("bins", 10)),
@@ -322,6 +376,8 @@ def run_capability(capability_id: str, inputs: Mapping[str, Any] | None = None) 
             d["items"], test_fraction=d.get("test_fraction", 0.2), salt=d.get("salt", "moc-split-v1")),
         "learning.drift_detection": lambda d: learning_algorithms.population_stability_index(
             d["reference"], d["current"], bins=d.get("bins", 10), epsilon=d.get("epsilon", 1e-6)),
+        "learning.feedback_rate": lambda d: learning_algorithms.feedback_rate(
+            d["successes"], d["failures"]),
         "algorithm.search_and_range_queries": search_and_ranges,
     }
 
