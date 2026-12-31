@@ -25,6 +25,8 @@ from .store import (
 MAX_LITERARY = 8
 MAX_INTERNAL = 8
 MAX_CONVERSATION = 5
+# Scan a bounded long-history window, then retain only the best five turns.
+MAX_CONVERSATION_SCAN = 1_000
 MAX_UNIFIED_RESULTS = MAX_LITERARY + MAX_INTERNAL + MAX_CONVERSATION
 MAX_QUERY_VARIANTS = 3
 
@@ -1310,8 +1312,8 @@ class UnifiedRetrieval:
         evidence_projection = "evidence_ids" if "evidence_ids" in turn_columns else "'[]' AS evidence_ids"
         rows = self.db.execute(f"""
             SELECT id,query,answer,intent,{evidence_projection},created_at FROM turns
-            ORDER BY id DESC LIMIT 100
-        """).fetchall()
+            ORDER BY id DESC LIMIT ?
+        """, (MAX_CONVERSATION_SCAN,)).fetchall()
 
         # Pronoun-only follow-ups ("còn tác phẩm nào khác của bà?") contain
         # almost no discriminative lexical terms. In that case, anchor to the
