@@ -26,11 +26,13 @@ import {
 } from './semantics.js';
 
 function authorshipLabel(work) {
+    const attribution = formatWorkAttribution(work);
+    if (work?.authorshipStatus === 'disputed') {
+        return `${attribution}.`;
+    }
     if (work?.recordType === 'collection') {
         return 'Tác giả chưa xác định.';
     }
-
-    const attribution = formatWorkAttribution(work);
     if (isVerifiedSingleAuthorAttribution(work)) {
         return `Tác giả ${attribution}.`;
     }

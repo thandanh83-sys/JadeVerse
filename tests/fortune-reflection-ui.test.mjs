@@ -9,7 +9,6 @@ test('fortune reflection uses the same jade-accent card system as other B√≥i Th∆
     const main = readRepoFile('../js/main.js');
     const css = readRepoFile('../css/components.css');
     const index = readRepoFile('../index.html');
-    const main = readRepoFile('../js/main.js');
     const sw = readRepoFile('../sw.js');
 
     assert.match(main, /class="fortune-reflection-card"/);
@@ -26,7 +25,7 @@ test('fortune reflection uses the same jade-accent card system as other B√≥i Th∆
     assert.match(css, /\.fortune-reflection-badge\s*\{[^}]*color:\s*var\(--accent-text\)/s);
 
     assert.match(index, /components\.css\?v=0.0.2/);
-    const cacheVersion = sw.match(/const CACHE_VERSION = '(v\\d+\\.\\d+\\.\\d+)';/)?.[1];
+    const cacheVersion = sw.match(/const CACHE_VERSION = '(v\d+\.\d+\.\d+)';/)?.[1];
     assert.ok(cacheVersion, 'Service Worker must expose its cache version');
     assert.ok(main.includes(`navigator.serviceWorker.register('./sw.js?v=${cacheVersion.slice(1)}')`));
 });

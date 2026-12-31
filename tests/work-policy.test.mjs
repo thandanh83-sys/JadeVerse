@@ -70,6 +70,10 @@ test('bibliographic verification is independent from authorship and gates establ
   );
 });
 
+test('disputed collection keeps traditional attribution caveat', () => {
+  assert.match(formatWorkAttribution({ id: 'disputed-collection', recordType: 'collection', author: 'Hồ Xuân Hương', authorshipStatus: 'disputed' }), /^Theo truyền thống quy thuộc: Hồ Xuân Hương .*tranh luận/);
+});
+
 test('disputed attribution remains discoverable and explicitly qualified', () => {
   assert.equal(
     formatWorkAttribution({

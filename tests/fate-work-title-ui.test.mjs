@@ -21,7 +21,7 @@ test('Bói Thơ work title is separately styled with larger, lighter-weight call
     assert.doesNotMatch(css, /#fate-title \.fate-work-title\s*\{[^}]*-webkit-text-stroke:/s);
     assert.match(css, /@media\s*\(max-width:\s*850px\)[\s\S]*?#fate-title \.fate-work-title/);
         assert.match(html, /href="css\/reader\.css\?v=0\.0\.11"/);
-    const cacheVersion = worker.match(/const CACHE_VERSION = '(v\\d+\\.\\d+\\.\\d+)';/)?.[1];
+    const cacheVersion = worker.match(/const CACHE_VERSION = '(v\d+\.\d+\.\d+)';/)?.[1];
     assert.ok(cacheVersion, 'Service Worker must expose its cache version');
     assert.ok(main.includes(`navigator.serviceWorker.register('./sw.js?v=${cacheVersion.slice(1)}')`));
 });

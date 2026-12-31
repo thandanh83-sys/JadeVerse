@@ -247,7 +247,10 @@ function shorten(value, limit) {
 function describe(record) {
     const parts = [];
     if (record.type === 'tinh-hoa') {
-        if (record.recordType === 'collection') {
+        if (record.recordType === 'collection' && record.authorshipStatus === 'disputed') {
+            parts.push(formatWorkAttribution(record) + '.');
+            parts.push('Bản ghi là tuyển tập; không xác nhận một tác giả riêng cho toàn bộ tập thơ.');
+        } else if (record.recordType === 'collection') {
             parts.push('Bản ghi nhóm chủ đề hoặc tuyển tập; không xác định một tác giả riêng cho toàn bộ bản ghi.');
         } else {
             const hasAuthorLink = typeof record.authorId === 'string' && record.authorId.trim();

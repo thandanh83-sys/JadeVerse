@@ -188,13 +188,8 @@ export function formatWorkAttribution(work) {
   // Disputed status must survive collection/legacy classification. A collection
   // label must never hide the source-backed attribution caveat.
   if (status === AUTHORSHIP_STATUS.DISPUTED) {
-    const traditional = formatAuthorList(work.traditionalAttribution);
-    const attribution = traditional || ('Hồ sơ ghi nhận ' + author);
-    const collectionNote = work.recordType === 'collection'
-      ? 'Bản ghi được phân loại là nhóm/tuyển tập. '
-      : '';
-    return collectionNote + attribution
-      + ' (tác quyền còn tranh luận học thuật; không khẳng định danh tính tác giả).';
+    const traditional = formatAuthorList(work.traditionalAttribution) || author;
+    return `Theo truyền thống quy thuộc: ${traditional} (tác quyền còn tranh luận học thuật)`;
   }
 
   if (work.recordType === 'collection') {

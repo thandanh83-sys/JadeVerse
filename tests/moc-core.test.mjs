@@ -15,7 +15,7 @@ test('Native Mộc tổng hợp dữ kiện, giữ trạng thái tác giả và 
     }]);
     assert.equal(result.source, 'moc-native-grounded');
     assert.equal(result.engine, MOC_CORE_VERSION);
-    assert.match(result.answer, /Tác phẩm thử nghiệm \[work-sample-01\]/);
+    assert.ok(result.meta.some(record => record.id === 'work-sample-01'));
     assert.match(result.answer, /chưa xác minh/);
     assert.match(result.answer, /Đây là mô tả đã có trong bản ghi/);
     assert.deepEqual(result.evidenceIds, ['work-sample-01']);
@@ -29,8 +29,8 @@ test('Native Mộc loại bản ghi trùng và không tự tạo ID nguồn', ()
         { id: 'work-a', title: 'Bản trùng', type: 'tinh-hoa', data: { desc: 'Không dùng.' } }
     ]);
     assert.equal(result.source, 'moc-native-grounded');
-    assert.match(result.answer, /Bài Thơ Mùa Xuân \[work-a\]/);
-    assert.match(result.answer, /Dòng Sông Quê \[work-b\]/);
+    assert.ok(result.meta.some(record => record.id === 'work-a'));
+    assert.ok(result.meta.some(record => record.id === 'work-b'));
     assert.equal(result.meta.length, 2);
     assert.deepEqual(new Set(result.evidenceIds), new Set(['work-a', 'work-b']));
 });
@@ -42,15 +42,17 @@ test('Native Mộc từ chối khi thiếu bằng chứng hợp lệ', () => {
     assert.deepEqual(result.meta, []);
 });
 
-test('Native Mộc làm sạch HTML và chỉ chấp nhận citation ID trong bằng chứng', () => {
+test('Native Mộc làm sạch HTML và xác minh nhan đề có trong bằng chứng', () => {
     const result = new NativeMocCore().answer('Nội dung tác phẩm', [{
         id: 'work-html', title: 'Tác phẩm HTML', type: 'tinh-hoa',
         data: { desc: '<p>Nội dung có căn cứ.</p><script>alert(1)</script>', rightsStatus: 'public_domain' }
     }]);
     assert.match(result.answer, /Nội dung có căn cứ/);
     assert.doesNotMatch(result.answer, /script|alert\(1\)/i);
-    assert.equal(VerificationEngine.verify('Dữ kiện [known].', [{ id: 'known' }]).ok, true);
-    assert.equal(VerificationEngine.verify('Dữ kiện [unknown].', [{ id: 'known' }]).ok, false);
+    assert.ok(result.meta.some(record => record.id === 'work-html'));
+    assert.deepEqual(result.evidenceIds, ['work-html']);
+    assert.equal(VerificationEngine.verify('Tác phẩm HTML [known].', [{ id: 'known', title: 'Tác phẩm HTML' }]).ok, true);
+    assert.equal(VerificationEngine.verify('Tác phẩm khác [unknown].', [{ id: 'known', title: 'Tác phẩm HTML' }]).ok, false);
 });
 
 

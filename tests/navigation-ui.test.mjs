@@ -55,6 +55,7 @@ test('mobile hamburger is wired before asynchronous startup and bootstrap surviv
 test('navigation markup, home actions and cache-busted entry assets remain connected', () => {
     const html = readRepoFile('../index.html');
     const main = readRepoFile('../js/main.js');
+    const sw = readRepoFile('../sw.js');
 
     assert.equal((html.match(/<header id="app-header">/g) || []).length, 1);
     for (const view of ['home', 'heritage', 'encyclopedia', 'games']) {
@@ -68,7 +69,9 @@ test('navigation markup, home actions and cache-busted entry assets remain conne
     assert.match(html, /href="css\/layouts\.css\?v=0\.0\.2"/);
     assert.ok(main.includes('window.switchView = viewId => MocAI.switchView(viewId);'));
     assert.match(main, /window\.randomPoem\s*=\s*randomPoem/);
-    assert.match(main, /navigator\.serviceWorker\.register\('\.\/sw\.js\?v=0\.0\.4'\)/);
+    const cacheVersion = sw.match(/const CACHE_VERSION = '(v\d+\.\d+\.\d+)';/)?.[1];
+    assert.ok(cacheVersion);
+    assert.ok(main.includes(`navigator.serviceWorker.register('./sw.js?v=${cacheVersion.slice(1)}')`));
 });
 
 

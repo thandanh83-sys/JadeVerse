@@ -200,6 +200,9 @@ const FALLBACK_ASSETS = [
     './js/ask-dao.js',
     './js/main.js',
     './js/ai.js',
+    './js/runtime/agentic-rag.js',
+    './js/runtime/local-agent-client.js',
+    './js/runtime/rights-policy.js',
 
     // ---- JS AI (Core) ----
     './js/ai/core.js',
