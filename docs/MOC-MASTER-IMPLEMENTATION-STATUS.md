@@ -116,3 +116,14 @@ The main-branch full Local Agent run `52563670928` completed all 11 Hugging Face
 - The Mộc Local Agent workflow now refreshes offline revision tokens with `tools/update_manifests.py` immediately after rebuilding the date-sensitive `data/manifests/system-map.json`. Its existing strict map and catalogue checks remain enabled.
 - The deploy workflow now logs the actual GitHub event repository visibility instead of a hard-coded `private` string. This is diagnostic only; it does not change repository visibility, Pages settings or publication scope.
 - Current API observation at the pre-work checkpoint: GitHub reports the repository as public with no Pages site enabled. Pages deployment therefore still requires the repository owner/admin to enable/configure Pages; no automatic public exposure is authorized by this workflow correction.
+
+
+## Allowlisted deterministic algorithm dispatch — 2026-12-31
+
+- The existing algorithm foundation now exposes **65 catalogued capabilities** through `algorithm_catalog.run_capability()`; the full set has one explicit capability ID per operation or operation family.
+- `CognitiveOrchestrator.execute_capability()` is the single Mộc-owned entry point. It validates the selected capability against a fixed allowlist and accepts explicit, typed-by-contract inputs; unknown capabilities and invalid input containers are rejected.
+- The dispatch covers probability/calibration, evidence and claim mapping, uncertainty, text/query utilities, BM25F/TF-IDF candidate diagnostics, MMR/RRF diagnostics, graph utilities, explicit rule reasoning, exact arithmetic, source/provenance validation, feedback diagnostics, retrieval metrics, drift diagnostics and deterministic search/range algorithms.
+- The dispatcher is **explicit on-demand by domain**, not a fan-out that runs every formula for every user request. The offline classification/calibration/evaluation operations require supplied samples or labels and do not persist fitted parameters.
+- BM25F, TF-IDF, MMR, RRF, PageRank and probability outputs remain diagnostic/candidate utilities; they do not replace or modify the frozen Store v1.2 literary ranker. DataHub remains mandatory ON for ordinary retrieval.
+- No LLM, external inference API, pretrained model weights, GPU dependency, third-party database activation or automatic model training was added.
+- `tests/test_moc_algorithm_dispatch.py` exercises every catalog ID, confirms JSON-compatible outputs, checks rejection of unknown capabilities and verifies the Store v1.2 boundary. Full Mộc Local Agent CI remains the acceptance gate for the commit containing the dispatcher.
