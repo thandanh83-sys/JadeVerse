@@ -10,7 +10,7 @@ from tools.run_moc_hf_benchmarks import (
     build_fastvilr, build_hotpotqa, build_ragbench, build_scifact, build_vifactcheck,
     evaluate_gsm8k_rows, ragbench_relevant_indexes, benchmark_classification_rows,
     evaluate_ragtruth_outputs, evaluate_memorybench_retrieval,
-    evaluate_ifstruct_response, evaluate_ifstruct_rows, _parse_locomo_turns,
+    evaluate_ifstruct_response, evaluate_ifstruct_rows, _parse_locomo_turns, _parse_locomo_corpus_rows,
     _load_rows, _reservoir_sample, _load_labelled_query_rows, _positive_qrel_query_ids,
 )
 
@@ -163,6 +163,27 @@ class HuggingFaceBenchmarkAdapterTests(unittest.TestCase):
         self.assertEqual(len(turns), 2)
         self.assertEqual(turns[0]["speaker"], "Caroline")
         self.assertEqual(turns[1]["text"], "I read books.")
+
+    def test_memorybench_corpus_parser_reads_sessions_and_dia_ids(self):
+        payload = {
+            "conversation": {
+                "speaker_a": "Caroline",
+                "speaker_b": "Melanie",
+                "session_1": [
+                    {"speaker": "Caroline", "dia_id": "D1:1", "text": "I paint every week."},
+                    {"speaker": "Melanie", "dia_id": "D1:2", "text": "I read books."},
+                ],
+                "session_2": [
+                    {"speaker": "Caroline", "dia_id": "D2:1", "text": "I play the violin."},
+                ],
+            }
+        }
+        rows = [{"text": __import__("json").dumps(payload)}]
+        turns = _parse_locomo_corpus_rows(rows)
+        self.assertEqual(len(turns), 3)
+        self.assertEqual(turns[0]["dia_id"], "D1:1")
+        self.assertEqual(turns[1]["speaker"], "Melanie")
+        self.assertEqual(turns[2]["text"], "I play the violin.")
 
     def test_ifstruct_validator_checks_schema_wrapper_count_and_extra_keys(self):
         schema = {
