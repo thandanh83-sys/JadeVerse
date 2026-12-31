@@ -1298,8 +1298,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 33707,
-      "sha256": "6df8b769c8bdadbf4eb8b8398857189d549916bb6864cc38abcb9ba2248c0ac1"
+      "bytes": 33860,
+      "sha256": "58bf13a15362e02b89e2f685d2762bac33d9ee7bf86661dba3a84bba8b607f90"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -6968,8 +6968,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 14575,
-      "sha256": "a207df9e8cdb8c73cbbce6c48cbc1116c1cbb2f8686c99b2f9dccb346d4c0d36"
+      "bytes": 15521,
+      "sha256": "4b1ad2d5574386edf5fcc05d8f8f91f12903f1f3d73a796df23e2fe89417e991"
     },
     {
       "id": "file:./docs/MOC-SPACEFLIGHT-PATTERN-ADAPTATION.md",
@@ -7066,8 +7066,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 634699,
-      "sha256": "d5f8964ec22dbff9c1affea2885614393f89910fc7893540b308877f5eefec2b"
+      "bytes": 635645,
+      "sha256": "0fe4e1e9743814de6d6ce542f0e79638013446fd971d5944a9865a1926b607b0"
     },
     {
       "id": "file:./docs/SINGLE_INTELLIGENCE_ARCHITECTURE.md",
@@ -8831,8 +8831,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 179670,
-      "sha256": "029013299bcf0733e9fc823ae4f6136195648dffecc1800c64d87965eaf57739"
+      "bytes": 180616,
+      "sha256": "0ad2795ee7a15ce169e3069b2d5828df6504690c1577273a6a0353cc28777196"
     },
     {
       "id": "file:./moc/CONTINUOUS_COLLABORATION_PROTOCOL.md",
@@ -8915,8 +8915,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 98622,
-      "sha256": "a4e3a594ff581755196e38f5b1194dd8e092dd1a74648c66e5ab8e06ea882398"
+      "bytes": 99568,
+      "sha256": "0ed59f1b54c915ef71693e215da2ed2dfe41953d3c78ca48840911a1433ba374"
     },
     {
       "id": "file:./moc/agent/UNIFIED_RETRIEVAL_STATUS.md",
