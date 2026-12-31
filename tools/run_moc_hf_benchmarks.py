@@ -459,6 +459,88 @@ def build_hotpotqa(
     return list(by_id.values()), cases
 
 
+def _reservoir_sample(
+    rows: Iterable[Mapping[str, Any]], limit: int | None, *, seed: int = 20261228
+) -> list[dict[str, Any]]:
+    """Take a deterministic uniform sample while scanning a stream once.
+
+    Unlike a finite shuffle buffer, reservoir sampling covers the complete split
+    while retaining only O(limit) rows in memory.
+    """
+    if limit is None:
+        return [dict(row) for row in rows]
+    if limit <= 0:
+        return []
+
+    rng = random.Random(seed)
+    selected: list[dict[str, Any]] = []
+    seen = 0
+    for row in rows:
+        seen += 1
+        item = dict(row)
+        if len(selected) < limit:
+            selected.append(item)
+            continue
+        replacement = rng.randrange(seen)
+        if replacement < limit:
+            selected[replacement] = item
+    return selected
+
+
+def _positive_qrel_query_ids(
+    qrel_rows: Iterable[Mapping[str, Any]], valid_corpus_ids: set[str]
+) -> set[str]:
+    """Return query IDs with at least one positive qrel to a loaded document."""
+    query_ids: set[str] = set()
+    for row in qrel_rows:
+        query_id = _text(row.get("query-id"))
+        corpus_id = _text(row.get("corpus-id"))
+        try:
+            score = float(row.get("score", 0))
+        except (TypeError, ValueError):
+            score = 0.0
+        if query_id and corpus_id in valid_corpus_ids and score > 0:
+            query_ids.add(query_id)
+    return query_ids
+
+
+def _load_labelled_query_rows(
+    repo: str,
+    config: str,
+    split: str,
+    revision: str,
+    qrel_rows: Iterable[Mapping[str, Any]],
+    valid_corpus_ids: set[str],
+    limit: int | None,
+) -> list[dict[str, Any]]:
+    """Uniformly sample only queries covered by positive, corpus-valid qrels."""
+    eligible_query_ids = _positive_qrel_query_ids(qrel_rows, valid_corpus_ids)
+    if not eligible_query_ids:
+        raise RuntimeError(
+            f"{repo}/{config}/{split}: official qrels contain no positive query-to-corpus labels"
+        )
+
+    try:
+        from datasets import load_dataset
+    except ImportError as exc:
+        raise RuntimeError("Install the optional CI dependency with: python -m pip install datasets") from exc
+
+    dataset = load_dataset(
+        repo, config, split=split, revision=revision, streaming=True
+    )
+    matching_rows = (
+        dict(row) for row in dataset
+        if _text(row.get("_id")) in eligible_query_ids
+    )
+    selected = _reservoir_sample(matching_rows, limit)
+    if not selected:
+        raise RuntimeError(
+            f"{repo}/{config}/{split}: qrels cover {len(eligible_query_ids)} query IDs "
+            "but none were found in the selected query split"
+        )
+    return selected
+
+
 def _load_rows(
     repo: str, config: str, split: str, revision: str, limit: int | None
 ) -> list[dict[str, Any]]:
@@ -468,26 +550,17 @@ def _load_rows(
         raise RuntimeError("Install the optional CI dependency with: python -m pip install datasets") from exc
 
     # Full corpora and qrels are intentionally exhaustive. Bounded query/test
-    # samples use IterableDataset so the runner does not materialize an entire
-    # split before selecting a small, deterministic sample.
+    # samples use a single-pass reservoir over the complete stream, avoiding
+    # the coverage bias of taking rows from a finite shuffle buffer.
     if limit is None:
         dataset = load_dataset(
             repo, config, split=split, revision=revision, streaming=False
         )
-        return [dict(row) for row in dataset]
-
-    dataset = load_dataset(
-        repo, config, split=split, revision=revision, streaming=True
-    )
-    shuffle = getattr(dataset, "shuffle", None)
-    if not callable(shuffle):
-        raise TypeError(f"{repo}/{config}/{split}: streaming dataset has no shuffle()")
-    buffer_size = min(10_000, max(1_000, limit * 20))
-    shuffled = shuffle(seed=20261228, buffer_size=buffer_size)
-    take = getattr(shuffled, "take", None)
-    if not callable(take):
-        raise TypeError(f"{repo}/{config}/{split}: streaming dataset has no take()")
-    return [dict(row) for row in take(limit)]
+    else:
+        dataset = load_dataset(
+            repo, config, split=split, revision=revision, streaming=True
+        )
+    return _reservoir_sample(dataset, limit)
 
 
 def load_task(name: str, limit: int | None) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
@@ -500,12 +573,17 @@ def load_task(name: str, limit: int | None) -> tuple[list[dict[str, Any]], list[
         corpus = _load_rows(
             repo, spec["corpus_config"], spec["corpus_split"], revision, None
         )
-        queries = _load_rows(
-            repo, spec["query_config"], spec["query_split"], revision, limit
-        )
         qrels = _load_rows(
             spec["qrels_repo"], spec["qrels_config"], spec["qrels_split"],
             spec["qrels_revision"], None
+        )
+        valid_corpus_ids = {
+            _text(row.get("_id")) for row in corpus
+            if _text(row.get("_id")) and _text(row.get("text"))
+        }
+        queries = _load_labelled_query_rows(
+            repo, spec["query_config"], spec["query_split"], revision,
+            qrels, valid_corpus_ids, limit,
         )
         return build_scifact(
             corpus, queries, qrels, spec["url"], spec["qrels_url"], limit,
@@ -513,8 +591,14 @@ def load_task(name: str, limit: int | None) -> tuple[list[dict[str, Any]], list[
         )
     if name == "fastvilr":
         corpus = _load_rows(repo, "corpus", "test", revision, None)
-        queries = _load_rows(repo, "queries", "test", revision, limit)
         qrels = _load_rows(repo, "qrels", "test", revision, None)
+        valid_corpus_ids = {
+            _text(row.get("_id")) for row in corpus
+            if _text(row.get("_id")) and _text(row.get("text"))
+        }
+        queries = _load_labelled_query_rows(
+            repo, "queries", "test", revision, qrels, valid_corpus_ids, limit
+        )
         return build_fastvilr(corpus, queries, qrels, spec["url"], limit)
     rows = _load_rows(repo, spec["config"], spec["split"], revision, limit)
     if name == "ragbench-hotpotqa":
@@ -1383,7 +1467,7 @@ def main() -> int:
         "--limit-per-benchmark",
         type=int,
         default=DEFAULT_LIMIT,
-        help="Deterministic shuffled query cap. Use 0 to run all available labelled queries.",
+        help="Deterministic uniform streaming sample cap. Use 0 to run all available labelled queries.",
     )
     parser.add_argument("--output", type=Path, help="Write full JSON report to this path.")
     args = parser.parse_args()
