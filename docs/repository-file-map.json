@@ -8313,8 +8313,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 150325,
-      "sha256": "5f099cee4e8ebb90f24d1335affe77a3b0736f82f098fb94a48f5fe470dc5aae"
+      "bytes": 151043,
+      "sha256": "7ee8788165bb62b98e5c6ecfd4ebf256e117e8ec290cea816feb9d112d4ac6cb"
     },
     {
       "id": "file:./js/ai/moc-style.js",
@@ -8453,8 +8453,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 80462,
-      "sha256": "46c62c5a52fadbab04404ecf99c951c4145d3e42883fa3428706b6e7a0c6ab48"
+      "bytes": 80834,
+      "sha256": "c3cfcd17b1205a8c2479f09e47634bc9cfd156b521ce9913e1214c43249e6b38"
     },
     {
       "id": "file:./js/ai/smart-input-parser.js",
@@ -8495,8 +8495,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 9515,
-      "sha256": "6caec2e84050284e9719e1de3696dc464e70ce70e781a68a6b65406bb7394d33"
+      "bytes": 10145,
+      "sha256": "810079adb670c125a16b5326001cb825c41ce0da3b11ed868165776be53ae2ba"
     },
     {
       "id": "file:./js/ask-dao.js",
@@ -8747,8 +8747,8 @@
         "runtime": "active"
       },
       "format": "js",
-      "bytes": 30637,
-      "sha256": "e05c8f5372153270a642c838270226de677e4eb5cca86f54f74e5c12d938ec47"
+      "bytes": 30881,
+      "sha256": "9e962f1c7765306867b4a0fc6a90df0cd4e6815a96de954443aa554fb7022da6"
     },
     {
       "id": "file:./js/runtime/rag-engine.js",
@@ -10595,8 +10595,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 7974,
-      "sha256": "f74468274da25d6aa53a18a23a644448063834227162381ccb45c5ccbdc01b88"
+      "bytes": 8005,
+      "sha256": "ed20230340fd96e27c2bd2480be64f6aad104c2daec245e52001008b1ea3d402"
     },
     {
       "id": "file:./tests/moc-core.test.mjs",
@@ -10609,8 +10609,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 8826,
-      "sha256": "c978c8f7cbf41919bcaf94b990d8672c35292fb91f5338022733baf61ad85979"
+      "bytes": 8980,
+      "sha256": "985cf5160bb9a3330d4e2db92e15ae0c7b9a5c3e8d45935854bec8cb2e31508f"
     },
     {
       "id": "file:./tests/moc-deterministic-algorithms.test.mjs",
@@ -11239,8 +11239,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 11765,
-      "sha256": "18752c8bf2f5322161158f8067eeed291f97230991d109415fb469eea4fafc8a"
+      "bytes": 11852,
+      "sha256": "85df280bf9aff3b4986fe8372f70dbb1beef140338fe79ca35090aa68611caba"
     },
     {
       "id": "file:./tests/test_build_data_map.py",
