@@ -6968,8 +6968,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 21608,
-      "sha256": "fab01c9bd7bf1ff3ea9b0e719527e15b616861043ba4a05637ca61f225bd76ef"
+      "bytes": 26231,
+      "sha256": "3a61562b7a545fa16d906c6ee46421c8230793bb360a757ae5ac50e314927613"
     },
     {
       "id": "file:./docs/MOC-SPACEFLIGHT-PATTERN-ADAPTATION.md",
@@ -7066,8 +7066,8 @@
         "runtime": "documentation"
       },
       "format": "md",
-      "bytes": 644857,
-      "sha256": "ffc9346b7d423c5303edf35acc9cb315fa79b63b6d29df733c94b5fe359d93e7"
+      "bytes": 649480,
+      "sha256": "2d1b4d570c3b3398fb0777f4132a435076fd3a40c9a327364b00b5dc02082384"
     },
     {
       "id": "file:./docs/SINGLE_INTELLIGENCE_ARCHITECTURE.md",
@@ -8831,8 +8831,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 189828,
-      "sha256": "34c6d3269b80160f7b5ef298cb4fbc2d0f36a22b1530c12614e87dbf590eb202"
+      "bytes": 194451,
+      "sha256": "45c95869c52d9e0214c3775e8ed2c6ddd8d71abbd54589f5bf3712413222b7af"
     },
     {
       "id": "file:./moc/CONTINUOUS_COLLABORATION_PROTOCOL.md",
@@ -8915,8 +8915,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 105663,
-      "sha256": "03f537d6798efc3d7779193362a20bd6e27c81ce9f98b3dce143f23fde112442"
+      "bytes": 110286,
+      "sha256": "7eea85590f003189358653d84bdac4fed33252336756078d224313ed388b1e6b"
     },
     {
       "id": "file:./moc/agent/UNIFIED_RETRIEVAL_STATUS.md",
@@ -8929,8 +8929,8 @@
         "runtime": "configuration"
       },
       "format": "md",
-      "bytes": 50622,
-      "sha256": "8caa44d0204e5831c6caa0caebb50067297e1aa860d23377aea595dc6beb871c"
+      "bytes": 55245,
+      "sha256": "dbe88ea5093d4d3fa0556a10a3bbe5a848fe66972656de9ab5e2914042bb6ff1"
     },
     {
       "id": "file:./moc/agent/__init__.py",
