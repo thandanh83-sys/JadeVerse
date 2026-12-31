@@ -1726,3 +1726,46 @@ Human review, missing source texts, legal rights decisions and independent groun
 - The failure was in the workflow command introduced in this repair batch, not evidence of a Mộc runtime regression. The corrected workflow must rerun on a new exact `main` SHA before any full-suite conclusion.
 - Data validation, focused RAG/DataHub and browser E2E statuses are tracked separately; the Pages deploy failure remains an account/site configuration gate.
 
+# CHECKPOINT UPDATE — NATIVE RUNTIME, FULL TEST DISCOVERY AND PWA REPAIRS (2026-12-31)
+
+**Current repair baseline before this update:** `7d076cb22e03a6bc05a0fb0949d84fcdef22b6ac`  
+**Repair commits on main:** `ab7880c`, `19acf9c`, `1303e9a`, `ebd8ea7`, `83e16c8`.
+
+## Verified diagnostics
+
+- The first expanded JavaScript run executed 1,053 tests: 1,035 passed, 18 failed. The failures comprised real runtime-boundary defects and outdated test expectations; no failed test file was excluded.
+- The findings were grouped into stale Service Worker version assertions, native evidence/right-to-export assumptions, disputed attribution hidden by collection classification, oversized input escaping as an exception, a stale capability-count assertion, contradictory runtime documentation, a Pages validation-trigger mismatch, and calculator identifier error classification.
+- The first CI discovery command itself had a shell-escaping defect; it was corrected separately. That first attempt never ran product tests and is not counted as a product regression.
+- Data validation and Native Runtime validation have passed on recent commits, but each later code change still requires a full same-SHA suite run.
+- Live Pages E2E remains skipped because Pages is not enabled/configured by a repository administrator.
+
+## Code repairs on main
+
+1. HF query samples use deterministic streaming with a bounded shuffle buffer; full corpus/qrels remain exhaustive. MemoryBench samples evenly across its ten configs. The runner writes atomic per-adapter progress reports. Job and benchmark timeouts are bounded.
+2. CI discovers all checked-in JavaScript tests and Python `test_*.py` suites; it now triggers on any `tests/**` change.
+3. Disputed authorship is surfaced before collection labels. Traditional attribution, attribution notes and source references remain metadata, not quotable source text.
+4. Native parse/analyze APIs return structured rejection for inputs over 5,000 Unicode code points.
+5. Calculator variable validation blocks dangerous runtime names and distinguishes unknown identifiers from malformed expressions.
+6. Service Worker cache version and page registration URL are synchronized at `0.0.16`.
+7. Pages deployment is gated on a successful completed Native Runtime validation and checks out the exact validated SHA.
+8. Runtime documentation now describes the canonical model-free request path; OM-0 remains isolated research/compatibility code, not production inference.
+
+## Test contract adjustments
+
+- Fixtures requiring full text explicitly set an exportable rights status. Unknown/restricted text remains fail-closed.
+- Citation IDs are asserted in metadata/evidence IDs, not injected into user-facing answer prose.
+- Disputed attribution is asserted through provenance metadata, not exported as source quotation.
+- Test changes preserve the underlying rights, evidence and attribution safeguards.
+
+## Acceptance gates still open
+
+1. Re-run complete Python and JavaScript suites on latest main and inspect every remaining failure.
+2. Complete the full Local Agent path: real HF benchmark adapters, paired DataHub ablation, Nguyễn Trãi retrieval smoke, SQLite Store integrity and uploaded deployable artifact.
+3. Inspect live benchmark outputs and progress checkpoints; partial report or timeout is not a pass.
+4. Review 97 unresolved graph-reference entries by source/relationship; do not auto-verify category conflicts or non-verified authorship.
+5. The independent 1,000-case human-reviewed retrieval benchmark remains unpopulated; do not fabricate cases, labels or reviewer attestations.
+6. Live Pages verification requires administrator-side Pages enablement, deployment and exact-SHA browser verification.
+7. Cross-runtime ranking parity and independent security review remain uncertified.
+
+**This checkpoint records repairs and evidence; it does not claim whole-repository acceptance.**
+

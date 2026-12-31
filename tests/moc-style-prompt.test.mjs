@@ -12,10 +12,11 @@ const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 test('Native Mộc Core trả lời bằng dữ kiện và không cần mô hình', () => {
     const result = new NativeMocCore().answer('Giới thiệu tác giả này', [{
         id: 'author-sample', title: 'Tác giả thử', type: 'ky-tai',
-        data: { title: 'Tác giả thử', nationality: 'Việt Nam', bio: 'Thông tin tiểu sử có trong hồ sơ.' }
+        data: { title: 'Tác giả thử', nationality: 'Việt Nam', bio: 'Thông tin tiểu sử có trong hồ sơ.', rightsStatus: 'public_domain' }
     }]);
     assert.equal(result.source, 'moc-native-grounded');
-    assert.match(result.answer, /Tác giả thử \[author-sample\]/);
+    assert.ok(result.meta.some(item => item.id === 'author-sample'));
+    assert.deepEqual(result.evidenceIds, ['author-sample']);
     assert.match(result.answer, /Việt Nam/);
     assert.match(result.answer, /Thông tin tiểu sử/);
 });

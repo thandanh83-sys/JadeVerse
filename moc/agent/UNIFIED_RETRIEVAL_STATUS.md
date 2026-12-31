@@ -633,3 +633,13 @@ No new ranking formula, model weight, external AI API, synthetic feedback, human
 - Remaining gates: same-SHA full report and SQLite artifact; review any expanded-suite failures; classify 97 unresolved data-reference nodes; independently review the 1,000-case benchmark; enable and verify Pages before live E2E.
 - The configured sample cap is a diagnostic limit, not an independent acceptance benchmark. Mộc does not create or approve relevance labels.
 
+## Checkpoint update — Native Runtime and full-repository tests (2026-12-31)
+
+- Initial expanded JS run: 1,053 tests, 1,035 passed, 18 failed. Findings were grouped and repaired across evidence/rights, disputed attribution, input length, calculator variable validation, PWA cache parity and deployment gating.
+- Bounded HF query splits now stream deterministically; full corpus/qrels remain exhaustive. MemoryBench samples across ten LOCOMO configs. The runner preserves atomic per-adapter checkpoints.
+- Local Agent CI runs all checked-in Python and JavaScript test files and is triggered by any `tests/**` change.
+- Disputed attribution is preserved independently of collection classification; citation IDs stay in metadata; rights-unknown text remains blocked.
+- Service Worker revision and page registration query are synchronized at `0.0.16`.
+- Pages deploy is gated on successful Native Runtime validation and uses the exact validated SHA.
+- Remaining gates: latest-SHA full suite, HF results, DataHub ablation, SQLite artifact, 97 unresolved-reference review, independent 1,000-case benchmark, Pages/live E2E, cross-runtime parity and security assessment.
+

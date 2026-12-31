@@ -147,3 +147,9 @@ The acceptance rule is unchanged: no capability is complete merely because a mod
 - The failure was in the workflow command introduced in this repair batch, not evidence of a Mộc runtime regression. The corrected workflow must rerun on a new exact `main` SHA before any full-suite conclusion.
 - Data validation, focused RAG/DataHub and browser E2E statuses are tracked separately; the Pages deploy failure remains an account/site configuration gate.
 
+## Repository-wide repair checkpoint — 2026-12-31
+
+The expanded JavaScript suite initially ran 1,053 tests (1,035 passed, 18 failed). Findings exposed runtime boundary defects and stale test expectations; they were not hidden by removing tests. Repairs address disputed attribution display, explicit rights-gated text, citation placement in metadata, long-input rejection, calculator variable names, PWA cache revision parity and exact-SHA Pages gating. CI now executes all existing test files and triggers on `tests/**`.
+
+The full Local Agent HF benchmark, paired DataHub ablation, deployable SQLite artifact, review of 97 unresolved graph references, independent 1,000-case benchmark and live Pages E2E remain open. Store v1.2 and normal DataHub mandatory-ON policy are unchanged.
+

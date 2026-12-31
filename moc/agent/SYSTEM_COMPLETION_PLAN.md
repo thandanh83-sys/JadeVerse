@@ -921,3 +921,11 @@ Updating this file under `moc/agent/**` intentionally triggers the existing main
 - The failure was in the workflow command introduced in this repair batch, not evidence of a Mộc runtime regression. The corrected workflow must rerun on a new exact `main` SHA before any full-suite conclusion.
 - Data validation, focused RAG/DataHub and browser E2E statuses are tracked separately; the Pages deploy failure remains an account/site configuration gate.
 
+## Latest repair checkpoint — 2026-12-31
+
+- CI now runs every checked-in JavaScript and Python test file and triggers on any `tests/**` change.
+- HF query sampling is deterministic/streamed; MemoryBench is balanced across ten configs; per-adapter progress snapshots are atomic.
+- Runtime repairs preserve disputed attribution, rights-gated export, metadata citations, structured long-input rejection and bounded calculator variables.
+- PWA Service Worker cache revision is synchronized with its page registration; Pages deployment follows successful exact-SHA Native Runtime validation.
+- Acceptance still requires same-SHA full-suite results, full HF benchmark, DataHub ablation, full SQLite artifact, unresolved-reference review, independent 1,000-case review and live Pages verification.
+
