@@ -31,7 +31,7 @@
   "summary": {
     "fileCount": 799,
     "directoryCount": 110,
-    "referenceEdgeCount": 2323,
+    "referenceEdgeCount": 2315,
     "unresolvedStaticReferenceCount": 0,
     "optionalReferenceCount": 2,
     "filesByCategory": {
@@ -1270,8 +1270,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 6173,
-      "sha256": "7091af166bbd055d1238479a8c5204b0e131610e46d7873221ca26dca0702370"
+      "bytes": 6009,
+      "sha256": "138ca9b54cb7a1235e4f0d949ec6122cfabe054bbdfdef6af64b18ccb4577712"
     },
     {
       "id": "file:./.github/workflows/live-browser-e2e.yml",
@@ -1354,8 +1354,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 2708,
-      "sha256": "f4daa25f6b374e91ffc605bb958b853701fb7464a332093a76f221b372240a7e"
+      "bytes": 2713,
+      "sha256": "98486a86032788f33996df5413b7711afb83cc27702dd749b0676906d3648910"
     },
     {
       "id": "file:./.gitignore",
@@ -8691,8 +8691,8 @@
         "runtime": "active"
       },
       "format": "md",
-      "bytes": 5292,
-      "sha256": "04b2fb47914d3e23bd300b4d20efbe0d5cc5c349895a5ef0932b35afe328eae7"
+      "bytes": 5163,
+      "sha256": "6c6506132f66eb3bc7f4a192f9f4d65a2b2db5b0cc1184dcfc5e52ee3f4f8e70"
     },
     {
       "id": "file:./js/runtime/agentic-rag.js",
@@ -10694,7 +10694,7 @@
       },
       "format": "mjs",
       "bytes": 43370,
-      "sha256": "a8faeea44d6684dc4353ca5d496b34f731e642989479f8ac51efbe9f2952c9c0"
+      "sha256": "079c12687305f60c79243bc23b46d97a699e3f9f1cc56d610f4d5e2a1585dda4"
     },
     {
       "id": "file:./tests/moc-provider-boundary.test.mjs",
@@ -10735,8 +10735,8 @@
         "runtime": "development"
       },
       "format": "mjs",
-      "bytes": 4993,
-      "sha256": "9eb0441090fc75365141a0cc26e2461d40dfaaf719bfdd485227a3d275ee30d6"
+      "bytes": 4990,
+      "sha256": "aaeb7821e6c785568fc5c66e7b17980d8cd19907a57ca9751da07781377e62f1"
     },
     {
       "id": "file:./tests/moc/_helpers.mjs",
@@ -12738,63 +12738,15 @@
     },
     {
       "from": "file:./.github/workflows/deploy.yml",
-      "to": "dir:./assets",
-      "relation": "workflow-path-literal",
-      "specifier": "assets/**"
-    },
-    {
-      "from": "file:./.github/workflows/deploy.yml",
-      "to": "dir:./css",
-      "relation": "workflow-path-literal",
-      "specifier": "css/**"
-    },
-    {
-      "from": "file:./.github/workflows/deploy.yml",
-      "to": "dir:./data",
-      "relation": "workflow-path-literal",
-      "specifier": "data/**"
-    },
-    {
-      "from": "file:./.github/workflows/deploy.yml",
       "to": "dir:./docs",
       "relation": "workflow-path-literal",
       "specifier": "docs"
     },
     {
       "from": "file:./.github/workflows/deploy.yml",
-      "to": "dir:./js",
-      "relation": "workflow-path-literal",
-      "specifier": "js/**"
-    },
-    {
-      "from": "file:./.github/workflows/deploy.yml",
       "to": "dir:./tools",
       "relation": "workflow-path-literal",
       "specifier": "tools"
-    },
-    {
-      "from": "file:./.github/workflows/deploy.yml",
-      "to": "file:./.github/workflows/deploy.yml",
-      "relation": "workflow-path-literal",
-      "specifier": ".github/workflows/deploy.yml"
-    },
-    {
-      "from": "file:./.github/workflows/deploy.yml",
-      "to": "file:./.github/workflows/live-browser-e2e.yml",
-      "relation": "workflow-path-literal",
-      "specifier": ".github/workflows/live-browser-e2e.yml"
-    },
-    {
-      "from": "file:./.github/workflows/deploy.yml",
-      "to": "file:./.github/workflows/moc-local-agent.yml",
-      "relation": "workflow-path-literal",
-      "specifier": ".github/workflows/moc-local-agent.yml"
-    },
-    {
-      "from": "file:./.github/workflows/deploy.yml",
-      "to": "file:./.github/workflows/validate-data.yml",
-      "relation": "workflow-path-literal",
-      "specifier": ".github/workflows/validate-data.yml"
     },
     {
       "from": "file:./.github/workflows/deploy.yml",
