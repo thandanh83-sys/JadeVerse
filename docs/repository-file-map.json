@@ -1298,8 +1298,8 @@
         "runtime": "automation"
       },
       "format": "yml",
-      "bytes": 33868,
-      "sha256": "898392d6751eb1dc9a5a0978ff05baf955a88ccec808aa01df032266d72b7c64"
+      "bytes": 34489,
+      "sha256": "a27e3f31ff39005498d757605465e63ba58e86cf8d8693b742b33f4cc9903516"
     },
     {
       "id": "file:./.github/workflows/normalize-data.yml",
@@ -1803,7 +1803,7 @@
       },
       "format": "json",
       "bytes": 37117,
-      "sha256": "05c89103752445999980d1a3a41f2369ba547c7d68e8dbb0da35fea876a2be87"
+      "sha256": "59c7d071d7a9385d5f3ab90361f614bc02582964591a3fbab78f86da26c47901"
     },
     {
       "id": "file:./data/manifests/index.json",
@@ -1901,7 +1901,7 @@
       },
       "format": "json",
       "bytes": 640673,
-      "sha256": "f4b2bec2acbf0a1834d1470f299d30a431d69519ac7b26a1ca622b76538dd16d"
+      "sha256": "fd72a924913de5e9ca626a9bf2c3e0480be99e393cf4ecdb98421f66332d5759"
     },
     {
       "id": "file:./data/van/README.md",
